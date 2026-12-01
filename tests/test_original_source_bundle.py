@@ -49,7 +49,8 @@ class Original3GPPBundleTests(unittest.TestCase):
             (PACKAGE_ROOT / "standard/TS29571_CommonData.yaml").read_bytes()
         )
         rat = common["components"]["schemas"]["RatType"]
-        self.assertNotIn("HSPA_EVOLUTION", str(rat.get("anyOf", [])))
+        self.assertEqual(len(rat["anyOf"]), 1)
+        self.assertIn("HSPA_EVOLUTION        - type: string", rat["anyOf"][0]["enum"])
         self.assertEqual(self.lock["overlay"]["kind"], "none")
 
     def test_original_consumer_archive_is_deterministic_and_excludes_registry_manifest(self):

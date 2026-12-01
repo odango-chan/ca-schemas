@@ -53,24 +53,24 @@ properties:
           commit:
             type: string
             pattern: '^[a-f0-9]{40}$'
-          providerCatalogVersion:
-            const: "3"
-          providerCatalogPath:
-            const: contracts/provider-bindings/v3/provider-bindings.yaml
+          providerCatalogVersion: {type: string, minLength: 1}
+          providerCatalogPath: {type: string, minLength: 1}
           providerCatalogGitBlobSha1:
             type: string
             pattern: '^[a-f0-9]{40}$'
           sharedSbiTransport:
-            const: implemented
+            enum: [implemented, partial, not_implemented, not_verified]
           genericSbiExecutor:
-            const: implemented
+            enum: [implemented, partial, not_implemented, not_verified]
           productionGenericSbiBindingCount:
-            const: 0
+            type: integer
+            minimum: 0
           packageQualification:
-            const: TEST_FIXTURE_ONLY
+            type: string
+            minLength: 1
       capabilityCount: {type: integer, minimum: 1}
       productAcceptance:
-        const: NOT_RUN
+        enum: [NOT_RUN, PASS, PARTIAL, BLOCKED, FAILED]
       executable:
         const: false
   spec:
@@ -147,7 +147,7 @@ properties:
               properties:
                 status: {enum: [implemented, partial, not_implemented, not_verified, not_applicable]}
                 mode: {enum: [typed, generic_sbi, none, not_applicable]}
-                verificationStatus: {enum: [catalog_audit_passed, not_run, failed, not_applicable]}
+                verificationStatus: {enum: [static_candidate, catalog_audit_passed, implementation_test_passed, integration_test_passed, e2e_passed, not_run, failed, not_applicable]}
                 evidence:
                   type: array
                   items:
@@ -155,7 +155,7 @@ properties:
                     additionalProperties: false
                     required: [type, repository, commit, path, gitBlobSha1]
                     properties:
-                      type: {const: catalog_audit}
+                      type: {enum: [catalog_audit, implementation, test, integration_test, e2e]}
                       repository: {const: odango-chan/ca-client-tools}
                       commit:
                         type: string
@@ -168,9 +168,27 @@ properties:
             runtime:
               type: object
               additionalProperties: false
-              required: [agentExposure, runtimeEligible]
+              required: [agentExposure, runtimeEligible, callable]
               properties:
-                agentExposure: {enum: [NOT_EXPOSED, BLOCKED, NOT_APPLICABLE]}
-                runtimeEligible: {const: false}
+                agentExposure: {enum: [AVAILABLE, NOT_EXPOSED, BLOCKED, NOT_APPLICABLE]}
+                runtimeEligible: {type: boolean}
                 callable:
-                  type: "null"
+                  type: [string, "null"]
+                  minLength: 1
+              allOf:
+                - if:
+                    properties:
+                      agentExposure:
+                        const: AVAILABLE
+                    required: [agentExposure]
+                  then:
+                    properties:
+                      runtimeEligible: {const: true}
+                      callable:
+                        type: string
+                        minLength: 1
+                  else:
+                    properties:
+                      runtimeEligible: {const: false}
+                      callable:
+                        type: "null"

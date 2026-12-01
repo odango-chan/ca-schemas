@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import copy
 import unittest
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote
 
 import yaml
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = ROOT / "packages/ca/3gpp/nsmf-pdusession/r19-capabilities"
@@ -116,6 +117,54 @@ class CapabilityInventoryTests(unittest.TestCase):
         for item in self.inventory["spec"]["capabilities"]:
             self.assertFalse(item["runtime"]["runtimeEligible"])
             self.assertIsNone(item["runtime"]["callable"])
+
+    def test_inventory_schema_accepts_future_binding_and_agent_exposure_states(self):
+        future = copy.deepcopy(self.inventory)
+        target = future["metadata"]["clientImplementationTarget"]
+        target["providerCatalogVersion"] = "4"
+        target["providerCatalogPath"] = "contracts/provider-bindings/v4/provider-bindings.yaml"
+        target["providerCatalogGitBlobSha1"] = "a" * 40
+        target["commit"] = "b" * 40
+        target["productionGenericSbiBindingCount"] = 1
+        target["packageQualification"] = "CANDIDATE"
+        future["metadata"]["productAcceptance"] = "PASS"
+        future["spec"]["caClientToolsImplementationStatuses"] = [
+            "implemented", "not_implemented", "not_applicable"
+        ]
+
+        item = next(
+            x for x in future["spec"]["capabilities"]
+            if x["source"]["operationKind"] == "service_operation"
+        )
+        item["caClientToolsImplementation"] = {
+            "status": "implemented",
+            "mode": "generic_sbi",
+            "verificationStatus": "integration_test_passed",
+            "evidence": [{
+                "type": "integration_test",
+                "repository": "odango-chan/ca-client-tools",
+                "commit": "c" * 40,
+                "path": "tests/integration/test_generic_sbi.py",
+                "gitBlobSha1": "d" * 40,
+                "note": "Future-state schema fixture only",
+            }],
+        }
+        item["runtime"] = {
+            "agentExposure": "AVAILABLE",
+            "runtimeEligible": True,
+            "callable": "ca-client-tools.test.get-nf-instance",
+        }
+        Draft202012Validator(self.schema).validate(future)
+
+        invalid = copy.deepcopy(future)
+        invalid_item = next(
+            x for x in invalid["spec"]["capabilities"]
+            if x["source"]["operationKind"] == "service_operation"
+        )
+        invalid_item["runtime"]["runtimeEligible"] = False
+        with self.assertRaises(ValidationError):
+            Draft202012Validator(self.schema).validate(invalid)
+
 
     def test_implementation_evidence_is_pinned_to_one_openamsm_snapshot(self):
         target = self.inventory["metadata"]["implementationTarget"]

@@ -1,0 +1,159 @@
+source_bundle_version: 1
+bundle:
+  id: ca.3gpp.5gc.sm-lifecycle.r19
+  version: 0.1.0
+  snapshot_id: ca-r19-sm-lifecycle-20261201
+  kind: ca-maintained-derived
+  status: candidate
+  maintainer: ConnectionAgent
+  authority: CA-maintained source for the selected R19 SM lifecycle Schema closure
+  official_upstream_claim: false
+  openapi_version: 3.0.0
+  scope:
+    - SM Context Create
+    - SM Context Modify
+    - SM Context Release
+source:
+  base_snapshot:
+    repository: odango-chan/env-openamsm
+    commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+    source_directory: upstream/openamsm/lib/sbi/support/r19-20260402-openapitools-7.20.0/standard
+    public_byte_equivalent:
+      repository: open5gs/open5gs
+      commit: 0c6be246f061613982519f19c07f4146d4eb3044
+      note: Four base files were checked against this pinned snapshot; the CA overlay is not an upstream file.
+normative_basis:
+  specification: 3GPP TS 29.571
+  versions:
+    - V19.7.0
+    - V19.8.0
+  change_request:
+    id: CR-0722
+    revision: 1
+    title: RAT Type
+    working_group_tdoc: C4-262281
+    tsg_tdoc: CP-261046
+    status: approved
+    introduced_in: V19.7.0
+  documents:
+    - title: ETSI TS 129 571 V19.7.0
+      url: https://www.etsi.org/deliver/etsi_ts/129500_129599/129571/19.07.00_60/ts_129571v190700p.pdf
+    - title: ETSI TS 129 571 V19.8.0
+      url: https://www.etsi.org/deliver/etsi_ts/129500_129599/129571/19.08.00_60/ts_129571v190800p.pdf
+overlay:
+  kind: applied
+  id: RATTYPE-001
+  file: standard/TS29571_CommonData.yaml
+  json_pointer: /components/schemas/RatType
+  operation: Split the merged final enum line into the HSPA_EVOLUTION enum item and the independent open-string anyOf branch.
+  expected_shape:
+    anyOf_member_count: 2
+    enum_branch:
+      type: string
+      contains: HSPA_EVOLUTION
+      all_enum_items_are_strings: true
+    open_branch:
+      type: string
+      enum_absent: true
+files:
+  - path: standard/TS29502_Nsmf_PDUSession.yaml
+    specification: 3GPP TS 29.502 V19.5.0
+    byte_length: 203425
+    git_blob_sha1: 3572be0315a782691ce8b5546b7bc1d5b22fcd64
+    base_git_blob_sha1: 3572be0315a782691ce8b5546b7bc1d5b22fcd64
+    relation: byte-identical-to-pinned-base
+  - path: standard/TS29571_CommonData.yaml
+    specification: 3GPP TS 29.571 V19.6.0 base with V19.7.0+ RATTYPE-001 overlay
+    byte_length: 248011
+    git_blob_sha1: 0b089fa6acfccc3ad130d0b80cfc1497b1e5242a
+    base_byte_length: 248010
+    base_git_blob_sha1: e09e9bb4aef0cf24aee008da06b1ef0023475efb
+    relation: ca-maintained-derived-rattype-001-overlay
+  - path: standard/TS29510_Nnrf_NFManagement.yaml
+    specification: 3GPP TS 29.510 V19.6.0
+    byte_length: 204917
+    git_blob_sha1: 59d115ee6c7f4854aa123ad0c4ff7112fa879d73
+    base_git_blob_sha1: 59d115ee6c7f4854aa123ad0c4ff7112fa879d73
+    relation: byte-identical-to-pinned-base
+  - path: standard/TS29518_Namf_Communication.yaml
+    specification: 3GPP TS 29.518 V19.6.0
+    byte_length: 171163
+    git_blob_sha1: b695453dad07d1dd7b0d9a5ee28a80a71fee805d
+    base_git_blob_sha1: b695453dad07d1dd7b0d9a5ee28a80a71fee805d
+    relation: byte-identical-to-pinned-base
+selections:
+  - id: create
+    lifecycle: create
+    operation:
+      method: POST
+      path: /sm-contexts
+      operation_id: PostSmContexts
+      request_body_required: true
+      media_types:
+        - multipart/related
+      json_part: jsonData
+    root:
+      file: standard/TS29502_Nsmf_PDUSession.yaml
+      json_pointer: /components/schemas/SmContextCreateData
+    closure:
+      files:
+        - standard/TS29502_Nsmf_PDUSession.yaml
+        - standard/TS29571_CommonData.yaml
+        - standard/TS29510_Nnrf_NFManagement.yaml
+        - standard/TS29518_Namf_Communication.yaml
+      component_count: 102
+  - id: modify
+    lifecycle: modify
+    operation:
+      method: POST
+      path: /sm-contexts/{smContextRef}/modify
+      operation_id: UpdateSmContext
+      request_body_required: true
+      media_types:
+        - application/json
+        - multipart/related
+      json_part: jsonData
+    root:
+      file: standard/TS29502_Nsmf_PDUSession.yaml
+      json_pointer: /components/schemas/SmContextUpdateData
+    closure:
+      files:
+        - standard/TS29502_Nsmf_PDUSession.yaml
+        - standard/TS29571_CommonData.yaml
+        - standard/TS29518_Namf_Communication.yaml
+      component_count: 97
+  - id: release
+    lifecycle: release
+    operation:
+      method: POST
+      path: /sm-contexts/{smContextRef}/release
+      operation_id: ReleaseSmContext
+      request_body_required: false
+      media_types:
+        - application/json
+        - multipart/related
+      json_part: jsonData
+    root:
+      file: standard/TS29502_Nsmf_PDUSession.yaml
+      json_pointer: /components/schemas/SmContextReleaseData
+    closure:
+      files:
+        - standard/TS29502_Nsmf_PDUSession.yaml
+        - standard/TS29571_CommonData.yaml
+      component_count: 49
+closure:
+  file_count: 4
+  component_count: 119
+  files:
+    - standard/TS29502_Nsmf_PDUSession.yaml
+    - standard/TS29571_CommonData.yaml
+    - standard/TS29510_Nnrf_NFManagement.yaml
+    - standard/TS29518_Namf_Communication.yaml
+validation:
+  source_integrity: passed
+  selected_ref_closure: passed
+  rat_type_profile: passed
+  oas3_dialect_link_validate: not_run
+  compiler_consumption: not_run
+  studio_import: not_run
+  product_acceptance: NOT_RUN

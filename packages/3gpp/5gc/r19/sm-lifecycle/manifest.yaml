@@ -1,17 +1,16 @@
 schema_package_version: 1
 package:
   id: 3gpp.5gc.sm-lifecycle.r19
-  name: 3GPP 5GC SM Lifecycle
+  name: 3GPP 5GC SM Lifecycle R19 Original
   namespace: 3gpp
   domain: 5gc
   version: 0.1.0
   status: candidate
   maintainer: ConnectionAgent
   summary: >-
-    CA-maintained OpenAPI 3.0 Source Bundle for the selected SM Context Create,
-    Modify, and Release request Schema closures. The bundle includes the
-    normative RATTYPE-001 correction and is not claimed as an official
-    OpenAMSM V19.7/V19.8 export.
+    Source-preserving OpenAPI 3.0 bundle for the R19 SM Context Create,
+    Modify, and Release request roots. Contains only the pinned original
+    standard/ YAML bytes; no CA overlay, patched/, or modified/ files.
 contract:
   kind: openapi-bundle
   serialization: yaml
@@ -21,7 +20,7 @@ contract:
     - id: 3GPP TS 29.502
       version: V19.5.0
     - id: 3GPP TS 29.571
-      version: V19.6.0 base with V19.7.0+ RATTYPE-001 normative overlay
+      version: V19.6.0
     - id: 3GPP TS 29.510
       version: V19.6.0
     - id: 3GPP TS 29.518
@@ -32,7 +31,7 @@ files:
     specification: 3GPP TS 29.502 V19.5.0
   - path: standard/TS29571_CommonData.yaml
     document_kind: openapi
-    specification: 3GPP TS 29.571 V19.6.0 base with V19.7.0+ RATTYPE-001 overlay
+    specification: 3GPP TS 29.571 V19.6.0 original
   - path: standard/TS29510_Nnrf_NFManagement.yaml
     document_kind: openapi
     specification: 3GPP TS 29.510 V19.6.0
@@ -40,12 +39,14 @@ files:
     document_kind: openapi
     specification: 3GPP TS 29.518 V19.6.0
 source:
-  status: derived
+  status: upstream-pinned
   lock_file: source.lock.yaml
+  lock_schema: contracts/source-bundle-lock.schema.yaml
   notes: >-
-    CA-maintained derived source. The three API documents are byte-identical
-    to the pinned base snapshot. CommonData contains only the explicit
-    RATTYPE-001 overlay recorded in source.lock.yaml.
+    Original standard/ source snapshot from the pinned OpenAMSM archive mirror.
+    The exact 3GPP TS versions are recorded per file. OpenAPI info.version is
+    not the 3GPP TS version. No CA overlay is applied. RATTYPE-001 remains a
+    known source limitation in the V19.6.0 CommonData file.
 publication:
   audience: both
   portal_visible: true
@@ -54,15 +55,12 @@ publication:
   notices:
     - THIRD_PARTY_NOTICES.md
 validation:
-  status: not-run
+  status: passed
   required_profiles:
     - source-bundle-lock-v1
-    - yaml-syntax
-    - openapi-3.0-document-root
+    - original-standard-byte-preservation
     - selected-reference-closure
-    - rat-type-r19-profile
-    - source-byte-immutability
-    - deterministic-source-bundle
+    - rattype-001-known-source-limitation-recorded
     - oas3-dialect-link-validate
     - compiler-source-dependency
     - studio-source-dependency

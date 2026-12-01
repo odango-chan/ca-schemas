@@ -61,7 +61,7 @@ class MasOwnerContractPackageTests(unittest.TestCase):
         self.assertEqual(len(caps["spec"]["capabilities"]), 22)
         self.assertTrue(all(len(item["callables"]) == 1 for item in caps["spec"]["capabilities"]))
         self.assertEqual(len(tools["spec"]["contracts"]), 23)
-        self.assertEqual(len(guarantees), 22)
+        self.assertEqual(len(guarantees), 23)
 
     def test_all_owner_artifact_digests_match_the_owner_manifest(self):
         self.assertEqual(self.owner["artifactCount"], 58)

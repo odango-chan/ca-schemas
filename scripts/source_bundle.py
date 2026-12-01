@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic CA OpenAPI Source Bundle v1 archives."""
+"""Build deterministic consumer archives for registered CA Schema packages."""
 
 from __future__ import annotations
 
@@ -7,7 +7,14 @@ import stat
 import zipfile
 from pathlib import Path, PurePosixPath
 
-import yaml
+SUPPORTED_KINDS = {
+    "openapi-bundle",
+    "owner-contract-bundle",
+    "capability-inventory",
+    "schema-set",
+    "json-schema",
+    "codec-contract",
+}
 
 
 def _safe_archive_path(value: str) -> str:
@@ -20,30 +27,31 @@ def _safe_archive_path(value: str) -> str:
 
 
 def build_source_bundle(package_root: Path, manifest: dict, output: Path) -> Path:
-    """Write a ZIP containing only source.lock.yaml and the original source files.
+    """Write a deterministic consumer ZIP from one Registry package.
 
-    The Registry manifest is deliberately not embedded: it is Registry metadata,
-    not a Compiler Interface Package manifest or a Source Bundle consumer DTO.
+    The Registry manifest is deliberately excluded. The package-specific Lock
+    and exactly the manifest-declared consumer files are included. This keeps
+    Registry metadata, 3GPP Source Bundles, and MAS Owner Contract packages
+    separate without inventing a Compiler Interface Package manifest.
     """
-    if manifest.get("contract", {}).get("kind") != "openapi-bundle":
-        raise ValueError(
-            "no Source Bundle v1 builder is registered for this contract.kind"
-        )
+    kind = manifest.get("contract", {}).get("kind")
+    if kind not in SUPPORTED_KINDS:
+        raise ValueError(f"no consumer package builder registered for contract.kind={kind!r}")
 
     lock_relative = _safe_archive_path(manifest.get("source", {}).get("lock_file", ""))
     lock_path = (package_root / lock_relative).resolve()
     root = package_root.resolve()
     if root not in lock_path.parents or not lock_path.is_file():
-        raise ValueError("missing or unsafe Source Lock")
+        raise ValueError("missing or unsafe package Source Lock")
 
     entries: dict[str, bytes] = {lock_relative: lock_path.read_bytes()}
     for item in manifest.get("files", []):
         relative = _safe_archive_path(item.get("path", ""))
         path = (package_root / relative).resolve()
         if root not in path.parents or not path.is_file():
-            raise ValueError(f"missing or unsafe source file: {relative}")
+            raise ValueError(f"missing or unsafe package file: {relative}")
         if relative in entries:
-            raise ValueError(f"duplicate Source Bundle entry: {relative}")
+            raise ValueError(f"duplicate package archive entry: {relative}")
         entries[relative] = path.read_bytes()
 
     output.parent.mkdir(parents=True, exist_ok=True)

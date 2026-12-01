@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Build a versioned ZIP for one explicitly eligible package release tag."""
+"""Build one explicitly eligible immutable CA OpenAPI Source Bundle release."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-import zipfile
 from pathlib import Path
 
 import yaml
+
+from source_bundle import build_source_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,11 +26,14 @@ def main() -> int:
             matches.append((manifest_path, manifest))
 
     if len(matches) != 1:
-        raise SystemExit(f"Expected exactly one package for tag {args.tag}; found {len(matches)}")
+        raise SystemExit(
+            f"Expected exactly one package for tag {args.tag}; found {len(matches)}"
+        )
 
     manifest_path, manifest = matches[0]
     package = manifest["package"]
     publication = manifest["publication"]
+
     if package["status"] != "released":
         raise SystemExit("Refusing release: package.status is not released")
     if not publication["release_enabled"] or publication["rights_status"] != "approved":
@@ -38,42 +41,22 @@ def main() -> int:
     if manifest["validation"]["status"] != "passed" or manifest["release"]["status"] != "released":
         raise SystemExit("Refusing release: validation or release status is not passed/released")
     if not publication.get("license"):
-        raise SystemExit("Refusing release: explicit license / redistribution permission is missing")
+        raise SystemExit("Refusing release: explicit license / permission metadata is missing")
     if not manifest["files"]:
         raise SystemExit("Refusing release: package has no schema files")
+    if manifest["contract"]["kind"] != "openapi-bundle":
+        raise SystemExit(
+            "Refusing release: no consumer packaging contract is registered for this package kind"
+        )
 
-    package_root = manifest_path.parent
-    output = (ROOT / args.output).resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    safe_id = package["id"].replace(".", "-")
-    archive = output / f"{safe_id}-v{package['version']}.zip"
-
-    include_paths = [
-        (manifest_path, "manifest.yaml"),
-        (package_root / manifest["source"]["lock_file"], "source.lock.yaml"),
-    ]
-    for notice in publication.get("notices", []):
-        notice_path = (ROOT / notice).resolve()
-        if ROOT not in notice_path.parents or not notice_path.is_file():
-            raise SystemExit(f"Missing or unsafe required notice: {notice}")
-        include_paths.append((notice_path, f"notices/{notice_path.name}"))
-    for item in manifest["files"]:
-        path = (package_root / item["path"]).resolve()
-        if package_root.resolve() not in path.parents or not path.is_file():
-            raise SystemExit(f"Invalid package file path: {item['path']}")
-        if item.get("sha256") and hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
-            raise SystemExit(f"SHA-256 mismatch: {item['path']}")
-        include_paths.append((path, item["path"]))
-
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for path, archive_name in include_paths:
-            zf.write(path, archive_name)
-
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    checksum = output / f"{archive.name}.sha256"
-    checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    output_dir = (ROOT / args.output).resolve()
+    if ROOT not in output_dir.parents:
+        raise SystemExit("Output must be a child of the repository root")
+    name = package["id"].replace(".", "-")
+    archive = output_dir / f"source-bundle-{name}-v{package['version']}.zip"
+    build_source_bundle(manifest_path.parent, manifest, archive)
     print(f"Created {archive}")
-    print(f"SHA-256 {digest}")
+    print("The archive contains source.lock.yaml and original source files only.")
     return 0
 
 

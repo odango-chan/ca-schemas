@@ -159,18 +159,26 @@ spec:
         path: '/nf-instances/{nfInstanceID}'
         direction: inbound
       implementation:
-        status: not_implemented
-        verificationStatus: static_candidate
+        status: implemented
+        verificationStatus: static_audit_passed
         evidence:
-          - type: absence_audit
+          - type: handler
             repository: odango-chan/env-openamsm
             commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
-            path: upstream/openamsm/src/nrf/nnrf-handler.c
-            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
-            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+            path: upstream/openamsm/src/nrf/nrf-sm.c
+            gitBlobSha1: 3cefec969fd8bfc6123f0d3666f1316d4b30813b
+            symbol: nrf_state_operational
+            note: Nnrf NFInstances routes requests with an existing NFInstanceId into the per-NF instance FSM; after de_registered it removes that instance.
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nf-sm.c
+            gitBlobSha1: dab999bb4669648cd9594470a4bdf9b11ef02efd
+            symbol: nrf_nf_state_registered
+            note: DELETE in the registered NF FSM returns HTTP 204 No Content and transitions to nrf_nf_state_de_registered.
       runtime:
-        exposure: none
-        agentExposure: BLOCKED
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data/get'

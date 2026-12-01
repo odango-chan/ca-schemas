@@ -121,7 +121,20 @@ class R19OperationCatalogTests(unittest.TestCase):
             self.assertIn(required_profile, manifest["validation"]["required_profiles"])
             self.assertEqual(inventory["metadata"]["productAcceptance"], "NOT_RUN")
             for item in inventory["spec"]["capabilities"]:
-                self.assertEqual(item["implementation"]["verificationStatus"], level)
+                verified = "static_audit_passed" if (
+                    stem == "TS29510_Nnrf_NFManagement"
+                    and item["source"]["operationId"] == "DeregisterNFInstance"
+                ) else level
+                self.assertEqual(item["implementation"]["verificationStatus"], verified)
+                if verified == "static_audit_passed" and stem == "TS29510_Nnrf_NFManagement":
+                    self.assertEqual(item["implementation"]["status"], "implemented")
+                    paths = {e["path"] for e in item["implementation"]["evidence"]}
+                    self.assertEqual(paths, {
+                        "upstream/openamsm/src/nrf/nrf-sm.c",
+                        "upstream/openamsm/src/nrf/nf-sm.c",
+                    })
+                    self.assertEqual(item["runtime"]["exposure"], "server_endpoint")
+                    self.assertEqual(item["runtime"]["agentExposure"], "NOT_EXPOSED")
                 self.assertFalse(item["runtime"]["runtimeEligible"])
                 self.assertIsNone(item["runtime"]["callable"])
         self.assertEqual(seen, set(expected))
@@ -130,7 +143,7 @@ class R19OperationCatalogTests(unittest.TestCase):
         # Expected total, implementation candidates, callbacks at the SR-038 snapshot.
         expected = {
             "TS29502_Nsmf_PDUSession": (16, 8, 6),
-            "TS29510_Nnrf_NFManagement": (14, 7, 0),
+            "TS29510_Nnrf_NFManagement": (14, 8, 0),
             "TS29518_Namf_Communication": (23, 3, 7),
             "TS29571_CommonData": (0, 0, 0),
         }

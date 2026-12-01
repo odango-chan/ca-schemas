@@ -9,7 +9,8 @@ package:
   maintainer: ConnectionAgent
   summary: >-
     CA-owned inventory of all 14 TS 29.510 R19 Nnrf NFManagement operations,
-    with initial OpenAMSM 2.8.0 implementation candidates (not a completed source audit). This is metadata for
+    with initial OpenAMSM 2.8.0 implementation candidates and a separately
+    route-audited NF deregistration; full service audit remains pending. This is metadata for
     discovery and planning, not an executable CapabilityContracts package.
 contract:
   kind: capability-inventory
@@ -27,7 +28,8 @@ source:
   lock_schema: contracts/package-artifact-lock.schema.yaml
   notes: >-
     Each standardRef identifies an operation in the pinned 3GPP document.
-    implementation.status records a static_candidate classification pending a complete source audit. All entries
+    implementation.status records initial source classifications; one NF deregister
+    entry has route/FSM static audit evidence, while other entries remain static_candidate. All entries
     are discovery-only and have no Callable.
 publication:
   audience: both

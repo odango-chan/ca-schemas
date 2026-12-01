@@ -9,16 +9,17 @@ source:
   repository: odango-chan/ca-schemas
   notes: >-
     CA-owned, non-executable capability inventory derived from 3GPP TS 29.510
-    V19.6.0 and a static source audit of OpenAMSM 2.8.0. The inventory is not
+    V19.6.0 and pinned OpenAMSM 2.8.0: candidate classifications plus one
+    route-to-FSM audit of DeregisterNFInstance. The inventory is not
     a 3GPP-defined CapabilityContracts document and not a CA-SL runtime contract.
 files:
   - path: capability-inventory.yaml
-    byte_length: 14710
-    git_blob_sha1: 7f6f939907a47badb9757e812bca09b226b6585d
+    byte_length: 15227
+    git_blob_sha1: 03f97da9e3517b6c3f8160250deda74aeb9d5de4
     source_path: capability-inventory.yaml
 metadata:
   capability_count: 14
-  implemented_count: 7
-  not_implemented_count: 7
+  implemented_count: 8
+  not_implemented_count: 6
   executable: false
   product_acceptance: NOT_RUN

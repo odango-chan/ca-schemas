@@ -8,18 +8,23 @@ source:
   kind: ca-authored
   repository: odango-chan/ca-schemas
   notes: >-
-    CA-owned, non-executable capability inventory derived from 3GPP TS 29.510
-    V19.6.0 and pinned OpenAMSM 2.8.0: candidate classifications plus one
-    route-to-FSM audit of DeregisterNFInstance. The inventory is not
-    a 3GPP-defined CapabilityContracts document and not a CA-SL runtime contract.
+    CA-owned, non-executable inventory. openamsmImplementation records the
+    OpenAMSM 2.8.0 source-side implementation and role; caClientToolsImplementation
+    records per-standard-operation outbound SBI client binding status. Shared SBI
+    transport and generic executor are foundations, not per-operation bindings.
 files:
   - path: capability-inventory.yaml
-    byte_length: 15227
-    git_blob_sha1: 03f97da9e3517b6c3f8160250deda74aeb9d5de4
+    byte_length: 26449
+    git_blob_sha1: ae0d06592d8446582a35e759cababedc0e6388c6
     source_path: capability-inventory.yaml
 metadata:
   capability_count: 14
-  implemented_count: 8
-  not_implemented_count: 6
+  openamsm_implemented_count: 8
+  openamsm_not_implemented_count: 6
+  ca_client_sbi_binding_count: 0
+  ca_client_sbi_not_implemented_count: 14
+  ca_client_callback_not_applicable_count: 0
+  ca_client_target_commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+  ca_client_catalog_git_blob_sha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
   executable: false
   product_acceptance: NOT_RUN

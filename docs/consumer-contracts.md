@@ -1,6 +1,6 @@
 # Consumer Contracts and Release Artifacts
 
-## One Registry, two distinct consumer artifact types
+## One Registry, three distinct consumer artifact types
 
 ca-schemas is the canonical registry and source owner. Its repository-side `manifest.yaml` is **Registry metadata only**. It is validated by `catalog/schema-package.schema.yaml`, is used by the portal and release automation, and is never embedded in a consumer ZIP.
 
@@ -37,7 +37,20 @@ python scripts/build_source_bundle.py \
 
 A local candidate build is not a GitHub Release, Compiler acceptance, Studio import acceptance, or product qualification.
 
-### 2. Schema-only Interface Package — SR-030
+### 2. 3GPP Standard Operation Inventory v2 — SR-038
+
+Use this for a non-executable, versioned catalog of 3GPP API Operations and their independent implementation planes.
+
+- `standardRef` is the versioned identity of the exact operation in the pinned OpenAPI source.
+- `openamsmImplementation` records OpenAMSM's source-side implementation status, role (server endpoint / outbound SBI client / callback / bidirectional) and pinned evidence.
+- `caClientToolsImplementation` records whether CA Client Tools has an operation-specific outbound SBI client binding. A shared h2c transport or Generic SBI Executor is only a reusable foundation; it is not a production operation binding.
+- `source.operationKind` is derived from the standardRef JSON Pointer (`/callbacks/` means callback operation). Do not infer callback counts from `source.direction`.
+- Callback operations are not ordinary outbound Skill actions; the CA Client Tools outbound client dimension is `not_applicable` for them. A callback receiver, if needed, belongs to a separately owned Host/Ingress component.
+- Runtime exposure is a third independent dimension. Inventory records remain non-executable and cannot create a Callable or Agent permission.
+
+Current fixed snapshot: 53 operations = 40 service operations + 13 callbacks; OpenAMSM source-side static classification is 19 implemented / 34 not implemented. CA Client Tools has **0/40** operation-specific production bindings in Provider Catalog v3; its shared transport and generic executor are implemented. Product acceptance remains NOT_RUN.
+
+### 3. Schema-only Interface Package — SR-030
 
 Use this for packages such as Host Context Schema exports that participate in the CA-SL 1.6.0 Interface Package dependency graph.
 

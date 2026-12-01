@@ -9,7 +9,7 @@ package:
   maintainer: ConnectionAgent
   summary: >-
     CA-owned inventory of all 16 TS 29.502 R19 Nsmf PDUSession operations,
-    including OpenAMSM 2.8.0 implementation evidence. This is metadata for
+    including OpenAMSM 2.8.0 source evidence and CA Client Tools per-operation client binding audit. This is metadata for
     discovery and planning, not an executable CapabilityContracts package.
 contract:
   kind: capability-inventory
@@ -27,8 +27,9 @@ source:
   lock_schema: contracts/package-artifact-lock.schema.yaml
   notes: >-
     Each standardRef identifies an operation in the pinned 3GPP document.
-    implementation.status records the OpenAMSM audit result. All entries
-    are discovery-only and have no Callable.
+    openamsmImplementation records OpenAMSM source-side implementation and role;
+    caClientToolsImplementation records per-operation SBI client binding status.
+    Shared transport/executor foundation does not count as a production operation binding.
 publication:
   audience: both
   portal_visible: true
@@ -38,7 +39,9 @@ validation:
   status: passed
   required_profiles:
     - package-artifact-lock-v1
-    - capability-inventory-schema
+    - capability-inventory-schema-v2
+    - operation-kind-pointer-classification-53
+    - ca-client-tools-operation-binding-catalog-audit
     - operation-id-coverage-16-of-16
     - implementation-evidence-static-audit
     - standard-ref-operation-resolution

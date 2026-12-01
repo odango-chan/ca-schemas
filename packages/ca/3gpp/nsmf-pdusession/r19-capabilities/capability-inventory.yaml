@@ -1,4 +1,4 @@
-apiVersion: connectionagent.io/3gpp-capability-inventory/1
+apiVersion: connectionagent.io/3gpp-capability-inventory/2
 kind: CapabilityInventory
 metadata:
   name: CA 3GPP TS 29.502 R19 Nsmf PDUSession Capability Inventory
@@ -15,13 +15,28 @@ metadata:
     repository: odango-chan/env-openamsm
     commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
     upstreamArchiveCommit: c27e1761ae09957a474cc2b0208d227cde64aabf
+  clientImplementationTarget:
+    product: CA Client Tools
+    version: 2.0.0-rc.1
+    repository: odango-chan/ca-client-tools
+    commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+    providerCatalogVersion: "3"
+    providerCatalogPath: contracts/provider-bindings/v3/provider-bindings.yaml
+    providerCatalogGitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+    sharedSbiTransport: implemented
+    genericSbiExecutor: implemented
+    productionGenericSbiBindingCount: 0
+    packageQualification: TEST_FIXTURE_ONLY
   capabilityCount: 16
   productAcceptance: NOT_RUN
   executable: false
 spec:
-  implementationStatuses:
+  openamsmImplementationStatuses:
     - implemented
     - not_implemented
+  caClientToolsImplementationStatuses:
+    - not_implemented
+    - not_applicable
   capabilities:
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1sm-contexts/post'
       displayName: Create SM Context
@@ -33,9 +48,11 @@ spec:
         method: POST
         path: /sm-contexts
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -43,8 +60,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.c
             gitBlobSha1: 3de740448ba0ac4a0419fd1f51d12cae347feee3
             symbol: smf_nsmf_handle_create_sm_context
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -58,9 +85,11 @@ spec:
         method: POST
         path: /sm-contexts/{smContextRef}/retrieve
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -74,8 +103,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.h
             gitBlobSha1: b80e033543c312f40169cd33802039b25e39d99f
             note: No RetrieveSmContext handler declaration exists.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -89,9 +128,11 @@ spec:
         method: POST
         path: /sm-contexts/{smContextRef}/modify
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -99,8 +140,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.c
             gitBlobSha1: 3de740448ba0ac4a0419fd1f51d12cae347feee3
             symbol: smf_nsmf_handle_update_sm_context
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -114,9 +165,11 @@ spec:
         method: POST
         path: /sm-contexts/{smContextRef}/release
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -124,8 +177,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.c
             gitBlobSha1: 3de740448ba0ac4a0419fd1f51d12cae347feee3
             symbol: smf_nsmf_handle_release_sm_context
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -139,9 +202,11 @@ spec:
         method: POST
         path: /sm-contexts/{smContextRef}/send-mo-data
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -155,8 +220,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.h
             gitBlobSha1: b80e033543c312f40169cd33802039b25e39d99f
             note: No SendMoData handler declaration exists.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -170,9 +245,11 @@ spec:
         method: POST
         path: /pdu-sessions
         direction: bidirectional
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: bidirectional
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -192,8 +269,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             symbol: smf_nsmf_pdusession_build_create_data
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: bidirectional
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -207,9 +294,11 @@ spec:
         method: POST
         path: "{$request.body#/vsmfPduSessionUri}"
         direction: callback
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: client_callback
         evidence:
           - type: builder
             repository: odango-chan/env-openamsm
@@ -223,8 +312,12 @@ spec:
             path: upstream/openamsm/src/smf/sbi-path.c
             gitBlobSha1: d7b4f8aab9317c1aa42a908c98250c852e75bdf3
             symbol: smf_sbi_send_status_notify
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: client_callback
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -238,9 +331,11 @@ spec:
         method: POST
         path: "{$request.body#/ismfPduSessionUri}"
         direction: callback
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -254,8 +349,12 @@ spec:
             path: upstream/openamsm/src/smf/sbi-path.c
             gitBlobSha1: d7b4f8aab9317c1aa42a908c98250c852e75bdf3
             note: No I-SMF status notification client path was found.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: none
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -269,9 +368,11 @@ spec:
         method: POST
         path: "{$request.body#/vsmfPduSessionUri}/modify"
         direction: bidirectional
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: bidirectional
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -285,8 +386,12 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             symbol: smf_nsmf_pdusession_build_vsmf_update_data
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: bidirectional
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -300,9 +405,11 @@ spec:
         method: POST
         path: "{$request.body#/ismfPduSessionUri}/modify"
         direction: callback
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -316,8 +423,12 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             note: No IsmfUpdateData builder exists in the audited Nsmf build surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: none
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -331,9 +442,11 @@ spec:
         method: POST
         path: "{$request.body#/vsmfPduSessionUri}/transfer-mt-data"
         direction: callback
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -347,8 +460,12 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             note: No TransferMtData builder exists in the audited Nsmf build surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: none
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -362,9 +479,11 @@ spec:
         method: POST
         path: "{$request.body#/ismfPduSessionUri}/transfer-mt-data"
         direction: callback
-      implementation:
+        operationKind: callback_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -378,8 +497,12 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             note: No TransferMtData-ismf builder exists in the audited Nsmf build surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
       runtime:
-        exposure: none
         agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
@@ -393,9 +516,11 @@ spec:
         method: POST
         path: /pdu-sessions/{pduSessionRef}/modify
         direction: bidirectional
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: bidirectional
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -409,8 +534,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             symbol: smf_nsmf_pdusession_build_hsmf_update_data
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: bidirectional
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -424,9 +559,11 @@ spec:
         method: POST
         path: /pdu-sessions/{pduSessionRef}/release
         direction: bidirectional
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: bidirectional
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -440,8 +577,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-build.c
             gitBlobSha1: e37a35cf8d6cbff1f6b966c12cc07dac51a1b448
             symbol: smf_nsmf_pdusession_build_release_data
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: bidirectional
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -455,9 +602,11 @@ spec:
         method: POST
         path: /pdu-sessions/{pduSessionRef}/retrieve
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -471,8 +620,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.h
             gitBlobSha1: b80e033543c312f40169cd33802039b25e39d99f
             note: No RetrievePduSession handler declaration exists.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -486,9 +645,11 @@ spec:
         method: POST
         path: /pdu-sessions/{pduSessionRef}/transfer-mo-data
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_audit_passed
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -502,8 +663,18 @@ spec:
             path: upstream/openamsm/src/smf/nsmf-handler.h
             gitBlobSha1: b80e033543c312f40169cd33802039b25e39d99f
             note: No TransferMoData handler declaration exists.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null

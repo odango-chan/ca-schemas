@@ -40,7 +40,9 @@ validation:
   status: passed
   required_profiles:
     - package-artifact-lock-v1
-    - capability-inventory-schema
+    - capability-inventory-schema-v2
+    - operation-kind-pointer-classification-53
+    - ca-client-tools-operation-binding-catalog-audit
     - operation-id-coverage-14-of-14
     - implementation-evidence-static-candidate
     - standard-ref-operation-resolution

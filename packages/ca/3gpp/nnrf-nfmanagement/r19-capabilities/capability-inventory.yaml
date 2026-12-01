@@ -1,4 +1,4 @@
-apiVersion: connectionagent.io/3gpp-capability-inventory/1
+apiVersion: connectionagent.io/3gpp-capability-inventory/2
 kind: CapabilityInventory
 metadata:
   name: CA 3GPP TS 29.510 R19 Nnrf NFManagement Capability Inventory
@@ -15,13 +15,28 @@ metadata:
     repository: odango-chan/env-openamsm
     commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
     upstreamArchiveCommit: c27e1761ae09957a474cc2b0208d227cde64aabf
+  clientImplementationTarget:
+    product: CA Client Tools
+    version: 2.0.0-rc.1
+    repository: odango-chan/ca-client-tools
+    commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+    providerCatalogVersion: "3"
+    providerCatalogPath: contracts/provider-bindings/v3/provider-bindings.yaml
+    providerCatalogGitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+    sharedSbiTransport: implemented
+    genericSbiExecutor: implemented
+    productionGenericSbiBindingCount: 0
+    packageQualification: TEST_FIXTURE_ONLY
   capabilityCount: 14
   productAcceptance: NOT_RUN
   executable: false
 spec:
-  implementationStatuses:
+  openamsmImplementationStatuses:
     - implemented
     - not_implemented
+  caClientToolsImplementationStatuses:
+    - not_implemented
+    - not_applicable
   capabilities:
     - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances/get'
       displayName: GetNFInstances
@@ -33,9 +48,11 @@ spec:
         method: GET
         path: '/nf-instances'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -43,8 +60,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_list_retrieval
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -58,9 +85,11 @@ spec:
         method: OPTIONS
         path: '/nf-instances'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -68,8 +97,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -83,9 +122,11 @@ spec:
         method: GET
         path: '/nf-instances/{nfInstanceID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -93,8 +134,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_profile_retrieval
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -108,9 +159,11 @@ spec:
         method: PUT
         path: '/nf-instances/{nfInstanceID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -118,8 +171,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_register
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -133,9 +196,11 @@ spec:
         method: PATCH
         path: '/nf-instances/{nfInstanceID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -143,8 +208,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_update
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -158,9 +233,11 @@ spec:
         method: DELETE
         path: '/nf-instances/{nfInstanceID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_audit_passed
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -176,8 +253,18 @@ spec:
             gitBlobSha1: dab999bb4669648cd9594470a4bdf9b11ef02efd
             symbol: nrf_nf_state_registered
             note: DELETE in the registered NF FSM returns HTTP 204 No Content and transitions to nrf_nf_state_de_registered.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -191,9 +278,11 @@ spec:
         method: GET
         path: '/shared-data'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -201,8 +290,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -216,9 +315,11 @@ spec:
         method: GET
         path: '/shared-data/{sharedDataId}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -226,8 +327,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -241,9 +352,11 @@ spec:
         method: PUT
         path: '/shared-data/{sharedDataId}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -251,8 +364,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -266,9 +389,11 @@ spec:
         method: PATCH
         path: '/shared-data/{sharedDataId}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -276,8 +401,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -291,9 +426,11 @@ spec:
         method: DELETE
         path: '/shared-data/{sharedDataId}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: not_implemented
         verificationStatus: static_candidate
+        role: none
         evidence:
           - type: absence_audit
             repository: odango-chan/env-openamsm
@@ -301,8 +438,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: none
         agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
@@ -316,9 +463,11 @@ spec:
         method: POST
         path: '/subscriptions'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -326,8 +475,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_status_subscribe
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -341,9 +500,11 @@ spec:
         method: PATCH
         path: '/subscriptions/{subscriptionID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -351,8 +512,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_status_update
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
@@ -366,9 +537,11 @@ spec:
         method: DELETE
         path: '/subscriptions/{subscriptionID}'
         direction: inbound
-      implementation:
+        operationKind: service_operation
+      openamsmImplementation:
         status: implemented
         verificationStatus: static_candidate
+        role: server_endpoint
         evidence:
           - type: handler
             repository: odango-chan/env-openamsm
@@ -376,8 +549,18 @@ spec:
             path: upstream/openamsm/src/nrf/nnrf-handler.c
             gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
             symbol: nrf_nnrf_handle_nf_status_unsubscribe
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
-        exposure: server_endpoint
         agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null

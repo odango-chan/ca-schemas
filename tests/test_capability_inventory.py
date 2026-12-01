@@ -56,16 +56,44 @@ class CapabilityInventoryTests(unittest.TestCase):
         self.assertEqual(len(set(inventory_ids)), 16)
         self.assertEqual(set(inventory_ids), set(source_ids))
 
-    def test_implementation_status_matches_evidence(self):
+    def test_openamsm_implementation_status_matches_evidence(self):
         items = self.inventory["spec"]["capabilities"]
-        implemented = [x for x in items if x["implementation"]["status"] == "implemented"]
-        missing = [x for x in items if x["implementation"]["status"] == "not_implemented"]
+        implemented = [x for x in items if x["openamsmImplementation"]["status"] == "implemented"]
+        missing = [x for x in items if x["openamsmImplementation"]["status"] == "not_implemented"]
         self.assertEqual((len(implemented), len(missing)), (8, 8))
         for item in implemented:
-            self.assertNotEqual(item["runtime"]["exposure"], "none")
+            self.assertNotEqual(item["openamsmImplementation"]["role"], "none")
         for item in missing:
-            self.assertEqual(item["runtime"]["exposure"], "none")
-            self.assertTrue(all(e["type"] == "absence_audit" for e in item["implementation"]["evidence"]))
+            self.assertEqual(item["openamsmImplementation"]["role"], "none")
+            self.assertTrue(all(e["type"] == "absence_audit" for e in item["openamsmImplementation"]["evidence"]))
+
+    def test_ca_client_tools_is_a_separate_operation_binding_plane(self):
+        target = self.inventory["metadata"]["clientImplementationTarget"]
+        self.assertEqual(target["commit"], "950067baee55e32ef7f57c92518ee6163bd8f333")
+        self.assertEqual(target["providerCatalogGitBlobSha1"], "49e5884d6cdef10f3b24eae57ee17ba437e1f17f")
+        self.assertEqual(target["sharedSbiTransport"], "implemented")
+        self.assertEqual(target["genericSbiExecutor"], "implemented")
+        self.assertEqual(target["productionGenericSbiBindingCount"], 0)
+        for item in self.inventory["spec"]["capabilities"]:
+            client = item["caClientToolsImplementation"]
+            callback = "/callbacks/" in item["standardRef"]
+            if callback:
+                self.assertEqual(item["source"]["operationKind"], "callback_operation")
+                self.assertEqual(client["status"], "not_applicable")
+                self.assertEqual(client["mode"], "not_applicable")
+                self.assertEqual(client["verificationStatus"], "not_applicable")
+                self.assertEqual(client["evidence"], [])
+            else:
+                self.assertEqual(item["source"]["operationKind"], "service_operation")
+                self.assertEqual(client["status"], "not_implemented")
+                self.assertEqual(client["mode"], "none")
+                self.assertEqual(client["verificationStatus"], "catalog_audit_passed")
+                self.assertEqual(len(client["evidence"]), 1)
+                evidence = client["evidence"][0]
+                self.assertEqual(evidence["repository"], "odango-chan/ca-client-tools")
+                self.assertEqual(evidence["commit"], target["commit"])
+                self.assertEqual(evidence["path"], target["providerCatalogPath"])
+                self.assertEqual(evidence["gitBlobSha1"], target["providerCatalogGitBlobSha1"])
 
     def test_standard_refs_resolve_to_the_declared_operations(self):
         standard = self.inventory["metadata"]["standard"]
@@ -92,7 +120,7 @@ class CapabilityInventoryTests(unittest.TestCase):
     def test_implementation_evidence_is_pinned_to_one_openamsm_snapshot(self):
         target = self.inventory["metadata"]["implementationTarget"]
         for item in self.inventory["spec"]["capabilities"]:
-            for evidence in item["implementation"]["evidence"]:
+            for evidence in item["openamsmImplementation"]["evidence"]:
                 self.assertEqual(evidence["repository"], target["repository"])
                 self.assertEqual(evidence["commit"], target["commit"])
                 self.assertRegex(evidence["gitBlobSha1"], r"^[a-f0-9]{40}$")
@@ -125,15 +153,15 @@ class R19OperationCatalogTests(unittest.TestCase):
                     stem == "TS29510_Nnrf_NFManagement"
                     and item["source"]["operationId"] == "DeregisterNFInstance"
                 ) else level
-                self.assertEqual(item["implementation"]["verificationStatus"], verified)
+                self.assertEqual(item["openamsmImplementation"]["verificationStatus"], verified)
                 if verified == "static_audit_passed" and stem == "TS29510_Nnrf_NFManagement":
-                    self.assertEqual(item["implementation"]["status"], "implemented")
-                    paths = {e["path"] for e in item["implementation"]["evidence"]}
+                    self.assertEqual(item["openamsmImplementation"]["status"], "implemented")
+                    paths = {e["path"] for e in item["openamsmImplementation"]["evidence"]}
                     self.assertEqual(paths, {
                         "upstream/openamsm/src/nrf/nrf-sm.c",
                         "upstream/openamsm/src/nrf/nf-sm.c",
                     })
-                    self.assertEqual(item["runtime"]["exposure"], "server_endpoint")
+                    self.assertEqual(item["openamsmImplementation"]["role"], "server_endpoint")
                     self.assertEqual(item["runtime"]["agentExposure"], "NOT_EXPOSED")
                 self.assertFalse(item["runtime"]["runtimeEligible"])
                 self.assertIsNone(item["runtime"]["callable"])
@@ -183,7 +211,20 @@ class R19OperationCatalogTests(unittest.TestCase):
                         node = node[token]
                     self.assertEqual(node["operationId"], item["source"]["operationId"])
                     callback = "callbacks" in tokens
-                    candidate = item["implementation"]["status"] == "implemented"
+                    expected_kind = "callback_operation" if callback else "service_operation"
+                    self.assertEqual(item["source"]["operationKind"], expected_kind)
+                    client = item["caClientToolsImplementation"]
+                    if callback:
+                        self.assertEqual(client["status"], "not_applicable")
+                        self.assertEqual(client["mode"], "not_applicable")
+                        self.assertEqual(client["verificationStatus"], "not_applicable")
+                        self.assertEqual(client["evidence"], [])
+                    else:
+                        self.assertEqual(client["status"], "not_implemented")
+                        self.assertEqual(client["mode"], "none")
+                        self.assertEqual(client["verificationStatus"], "catalog_audit_passed")
+                        self.assertEqual(len(client["evidence"]), 1)
+                    candidate = item["openamsmImplementation"]["status"] == "implemented"
                     exposure = "NOT_APPLICABLE" if callback else ("NOT_EXPOSED" if candidate else "BLOCKED")
                     self.assertEqual(item["runtime"]["agentExposure"], exposure)
                     self.assertFalse(item["runtime"]["runtimeEligible"])
@@ -191,6 +232,16 @@ class R19OperationCatalogTests(unittest.TestCase):
                     callbacks += callback
                     implemented += candidate
                 self.assertEqual((len(items), implemented, callbacks), counts)
+                service_count = len(items) - callbacks
+                client_not_implemented = sum(
+                    item["caClientToolsImplementation"]["status"] == "not_implemented"
+                    for item in items
+                )
+                client_not_applicable = sum(
+                    item["caClientToolsImplementation"]["status"] == "not_applicable"
+                    for item in items
+                )
+                self.assertEqual((client_not_implemented, client_not_applicable), (service_count, callbacks))
 
 
 if __name__ == "__main__":

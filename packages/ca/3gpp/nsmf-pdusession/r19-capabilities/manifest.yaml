@@ -20,7 +20,7 @@ contract:
 files:
   - path: capability-inventory.yaml
     document_kind: yaml-data
-    specification: CA 3GPP TS 29.502 R19 Nsmf Capability Inventory v1
+    specification: CA 3GPP TS 29.502 R19 Nsmf Capability Inventory v2
 source:
   status: ca-authored
   lock_file: source.lock.yaml

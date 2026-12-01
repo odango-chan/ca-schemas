@@ -20,15 +20,16 @@ contract:
 files:
   - path: capability-inventory.yaml
     document_kind: yaml-data
-    specification: CA 3GPP TS 29.518 R19 Namf Communication Capability Inventory v1
+    specification: CA 3GPP TS 29.518 R19 Namf Communication Capability Inventory v2
 source:
   status: ca-authored
   lock_file: source.lock.yaml
   lock_schema: contracts/package-artifact-lock.schema.yaml
   notes: >-
     Each standardRef identifies an operation in the pinned 3GPP document.
-    implementation.status records a static_candidate classification pending a complete source audit. All entries
-    are discovery-only and have no Callable.
+    openamsmImplementation records OpenAMSM source-side implementation and role;
+    caClientToolsImplementation records per-operation SBI client binding status.
+    Shared transport/executor foundation does not count as a production operation binding.
 publication:
   audience: both
   portal_visible: true

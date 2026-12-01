@@ -45,6 +45,7 @@ spec:
             symbol: smf_nsmf_handle_create_sm_context
       runtime:
         exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1sm-contexts~1%7BsmContextRef%7D~1retrieve/post'
@@ -75,6 +76,7 @@ spec:
             note: No RetrieveSmContext handler declaration exists.
       runtime:
         exposure: none
+        agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1sm-contexts~1%7BsmContextRef%7D~1modify/post'
@@ -99,6 +101,7 @@ spec:
             symbol: smf_nsmf_handle_update_sm_context
       runtime:
         exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1sm-contexts~1%7BsmContextRef%7D~1release/post'
@@ -123,6 +126,7 @@ spec:
             symbol: smf_nsmf_handle_release_sm_context
       runtime:
         exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1sm-contexts~1%7BsmContextRef%7D~1send-mo-data/post'
@@ -153,6 +157,7 @@ spec:
             note: No SendMoData handler declaration exists.
       runtime:
         exposure: none
+        agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post'
@@ -189,6 +194,7 @@ spec:
             symbol: smf_nsmf_pdusession_build_create_data
       runtime:
         exposure: bidirectional
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/statusNotification/%7B%24request.body%23~1vsmfPduSessionUri%7D/post'
@@ -219,6 +225,7 @@ spec:
             symbol: smf_sbi_send_status_notify
       runtime:
         exposure: client_callback
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/statusNotification-ismf/%7B%24request.body%23~1ismfPduSessionUri%7D/post'
@@ -249,6 +256,7 @@ spec:
             note: No I-SMF status notification client path was found.
       runtime:
         exposure: none
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/update/%7B%24request.body%23~1vsmfPduSessionUri%7D~1modify/post'
@@ -279,6 +287,7 @@ spec:
             symbol: smf_nsmf_pdusession_build_vsmf_update_data
       runtime:
         exposure: bidirectional
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/update-ismf/%7B%24request.body%23~1ismfPduSessionUri%7D~1modify/post'
@@ -309,6 +318,7 @@ spec:
             note: No IsmfUpdateData builder exists in the audited Nsmf build surface.
       runtime:
         exposure: none
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/transferMtData/%7B%24request.body%23~1vsmfPduSessionUri%7D~1transfer-mt-data/post'
@@ -339,6 +349,7 @@ spec:
             note: No TransferMtData builder exists in the audited Nsmf build surface.
       runtime:
         exposure: none
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions/post/callbacks/transferMtData-ismf/%7B%24request.body%23~1ismfPduSessionUri%7D~1transfer-mt-data/post'
@@ -369,6 +380,7 @@ spec:
             note: No TransferMtData-ismf builder exists in the audited Nsmf build surface.
       runtime:
         exposure: none
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions~1%7BpduSessionRef%7D~1modify/post'
@@ -399,6 +411,7 @@ spec:
             symbol: smf_nsmf_pdusession_build_hsmf_update_data
       runtime:
         exposure: bidirectional
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions~1%7BpduSessionRef%7D~1release/post'
@@ -429,6 +442,7 @@ spec:
             symbol: smf_nsmf_pdusession_build_release_data
       runtime:
         exposure: bidirectional
+        agentExposure: NOT_EXPOSED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions~1%7BpduSessionRef%7D~1retrieve/post'
@@ -459,6 +473,7 @@ spec:
             note: No RetrievePduSession handler declaration exists.
       runtime:
         exposure: none
+        agentExposure: BLOCKED
         runtimeEligible: false
         callable: null
     - standardRef: '3gpp:TS29502_Nsmf_PDUSession@V19.5.0#/paths/~1pdu-sessions~1%7BpduSessionRef%7D~1transfer-mo-data/post'
@@ -489,5 +504,6 @@ spec:
             note: No TransferMoData handler declaration exists.
       runtime:
         exposure: none
+        agentExposure: BLOCKED
         runtimeEligible: false
         callable: null

@@ -33,6 +33,10 @@ jobs:
         run: python scripts/build_source_bundle.py --package-id openamsm.mas.owner-contracts --output dist/candidates
       - name: Build CA 3GPP capability inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19 --output dist/candidates
+      - name: Build Nnrf NFManagement inventory candidate
+        run: python scripts/build_source_bundle.py --package-id ca.3gpp.nnrf-nfmanagement.capabilities.r19 --output dist/candidates
+      - name: Build Namf Communication inventory candidate
+        run: python scripts/build_source_bundle.py --package-id ca.3gpp.namf-communication.capabilities.r19 --output dist/candidates
       - name: Upload all candidate consumer packages
         uses: actions/upload-artifact@v4
         with:

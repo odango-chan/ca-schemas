@@ -1,0 +1,375 @@
+apiVersion: connectionagent.io/3gpp-capability-inventory/1
+kind: CapabilityInventory
+metadata:
+  name: CA 3GPP TS 29.510 R19 Nnrf NFManagement Capability Inventory
+  authority: ConnectionAgent
+  standard:
+    specification: 3GPP TS 29.510
+    version: V19.6.0
+    sourcePackageId: 3gpp.5gc.sm-lifecycle.r19
+    sourcePackageVersion: 0.1.0
+    openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+  implementationTarget:
+    product: OpenAMSM
+    version: 2.8.0
+    repository: odango-chan/env-openamsm
+    commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+    upstreamArchiveCommit: c27e1761ae09957a474cc2b0208d227cde64aabf
+  capabilityCount: 14
+  productAcceptance: NOT_RUN
+  executable: false
+spec:
+  implementationStatuses:
+    - implemented
+    - not_implemented
+  capabilities:
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances/get'
+      displayName: GetNFInstances
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: GetNFInstances
+        method: GET
+        path: '/nf-instances'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_list_retrieval
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances/options'
+      displayName: OptionsNFInstances
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: OptionsNFInstances
+        method: OPTIONS
+        path: '/nf-instances'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances~1%7BnfInstanceID%7D/get'
+      displayName: GetNFInstance
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: GetNFInstance
+        method: GET
+        path: '/nf-instances/{nfInstanceID}'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_profile_retrieval
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances~1%7BnfInstanceID%7D/put'
+      displayName: RegisterNFInstance
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: RegisterNFInstance
+        method: PUT
+        path: '/nf-instances/{nfInstanceID}'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_register
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances~1%7BnfInstanceID%7D/patch'
+      displayName: UpdateNFInstance
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: UpdateNFInstance
+        method: PATCH
+        path: '/nf-instances/{nfInstanceID}'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_update
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances~1%7BnfInstanceID%7D/delete'
+      displayName: DeregisterNFInstance
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: DeregisterNFInstance
+        method: DELETE
+        path: '/nf-instances/{nfInstanceID}'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data/get'
+      displayName: GetSharedDataCollection
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: GetSharedDataCollection
+        method: GET
+        path: '/shared-data'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data~1%7BsharedDataId%7D/get'
+      displayName: GetSharedData
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: GetSharedData
+        method: GET
+        path: '/shared-data/{sharedDataId}'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data~1%7BsharedDataId%7D/put'
+      displayName: RegisterSharedData
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: RegisterSharedData
+        method: PUT
+        path: '/shared-data/{sharedDataId}'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data~1%7BsharedDataId%7D/patch'
+      displayName: UpdateSharedData
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: UpdateSharedData
+        method: PATCH
+        path: '/shared-data/{sharedDataId}'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1shared-data~1%7BsharedDataId%7D/delete'
+      displayName: DeleteSharedData
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: DeleteSharedData
+        method: DELETE
+        path: '/shared-data/{sharedDataId}'
+        direction: inbound
+      implementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      runtime:
+        exposure: none
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1subscriptions/post'
+      displayName: CreateSubscription
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: CreateSubscription
+        method: POST
+        path: '/subscriptions'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_status_subscribe
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1subscriptions~1%7BsubscriptionID%7D/patch'
+      displayName: UpdateSubscription
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: UpdateSubscription
+        method: PATCH
+        path: '/subscriptions/{subscriptionID}'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_status_update
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1subscriptions~1%7BsubscriptionID%7D/delete'
+      displayName: RemoveSubscription
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: RemoveSubscription
+        method: DELETE
+        path: '/subscriptions/{subscriptionID}'
+        direction: inbound
+      implementation:
+        status: implemented
+        verificationStatus: static_candidate
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/nrf/nnrf-handler.c
+            gitBlobSha1: b29ebd39a5128b66f082af5a91c19a50c3f9157e
+            symbol: nrf_nnrf_handle_nf_status_unsubscribe
+      runtime:
+        exposure: server_endpoint
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null

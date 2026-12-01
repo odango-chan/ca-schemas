@@ -1,0 +1,24 @@
+lock_version: 1
+package:
+  id: ca.3gpp.namf-communication.capabilities.r19
+  version: 0.1.0
+  snapshot_id: ca-namf-communication-r19-capabilities-20261201
+  kind: capability-inventory
+source:
+  kind: ca-authored
+  repository: odango-chan/ca-schemas
+  notes: >-
+    CA-owned, non-executable capability inventory derived from 3GPP TS 29.518
+    V19.6.0 and a static source audit of OpenAMSM 2.8.0. The inventory is not
+    a 3GPP-defined CapabilityContracts document and not a CA-SL runtime contract.
+files:
+  - path: capability-inventory.yaml
+    byte_length: 26551
+    git_blob_sha1: e44bb4db02a26fdee31cf0e16c0f77fbacb1a0dc
+    source_path: capability-inventory.yaml
+metadata:
+  capability_count: 23
+  implemented_count: 3
+  not_implemented_count: 20
+  executable: false
+  product_acceptance: NOT_RUN

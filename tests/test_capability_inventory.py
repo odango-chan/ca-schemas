@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -95,6 +96,61 @@ class CapabilityInventoryTests(unittest.TestCase):
                 self.assertEqual(evidence["repository"], target["repository"])
                 self.assertEqual(evidence["commit"], target["commit"])
                 self.assertRegex(evidence["gitBlobSha1"], r"^[a-f0-9]{40}$")
+
+
+class R19OperationCatalogTests(unittest.TestCase):
+    def test_catalog_matches_each_pinned_document(self):
+        # Expected total, implementation candidates, callbacks at the SR-038 snapshot.
+        expected = {
+            "TS29502_Nsmf_PDUSession": (16, 8, 6),
+            "TS29510_Nnrf_NFManagement": (14, 7, 0),
+            "TS29518_Namf_Communication": (23, 3, 7),
+            "TS29571_CommonData": (0, 0, 0),
+        }
+        catalog = yaml.safe_load((ROOT / "catalog/index.yaml").read_text())
+        inventories = {}
+        for package in catalog["packages"]:
+            if package["family"] == "ca-capability-inventory":
+                path = (ROOT / package["manifest"]).with_name("capability-inventory.yaml")
+                inventory = yaml.safe_load(path.read_text(encoding="utf-8"))
+                stem = Path(inventory["metadata"]["standard"]["openapiFile"]).stem
+                self.assertNotIn(stem, inventories)
+                inventories[stem] = inventory
+        self.assertEqual(set(inventories), {name for name, counts in expected.items() if counts[0]})
+        validator = Draft202012Validator(yaml.safe_load(SCHEMA_PATH.read_text()))
+        for stem, counts in expected.items():
+            with self.subTest(document=stem):
+                document = yaml.safe_load(STANDARD_PATH.with_name(stem + ".yaml").read_text(encoding="utf-8"))
+                source_ids = walk_operation_ids(document)
+                self.assertEqual(len(source_ids), counts[0])
+                if not source_ids:
+                    continue
+                inventory = inventories[stem]
+                validator.validate(inventory)
+                items = inventory["spec"]["capabilities"]
+                self.assertEqual(Counter(source_ids), Counter(item["source"]["operationId"] for item in items))
+                self.assertEqual(inventory["metadata"]["capabilityCount"], len(items))
+                implemented = callbacks = 0
+                for item in items:
+                    identity, fragment = item["standardRef"].split("#")
+                    version = "V19.5.0" if stem.startswith("TS29502") else "V19.6.0"
+                    self.assertEqual(identity, f"3gpp:{stem}@{version}")
+                    tokens = [t.replace("~1", "/").replace("~0", "~") for t in unquote(fragment).split("/")[1:]]
+                    self.assertEqual(tokens[0], "paths")
+                    self.assertEqual(tokens[-2:], [item["source"]["path"], item["source"]["method"].lower()])
+                    node = document
+                    for token in tokens:
+                        node = node[token]
+                    self.assertEqual(node["operationId"], item["source"]["operationId"])
+                    callback = "callbacks" in tokens
+                    candidate = item["implementation"]["status"] == "implemented"
+                    exposure = "NOT_APPLICABLE" if callback else ("NOT_EXPOSED" if candidate else "BLOCKED")
+                    self.assertEqual(item["runtime"]["agentExposure"], exposure)
+                    self.assertFalse(item["runtime"]["runtimeEligible"])
+                    self.assertIsNone(item["runtime"]["callable"])
+                    callbacks += callback
+                    implemented += candidate
+                self.assertEqual((len(items), implemented, callbacks), counts)
 
 
 if __name__ == "__main__":

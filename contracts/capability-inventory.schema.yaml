@@ -77,7 +77,7 @@ properties:
                 version: {type: string}
                 openapiFile: {type: string}
                 operationId: {type: string}
-                method: {enum: [GET, POST, PUT, PATCH, DELETE]}
+                method: {enum: [OPTIONS, GET, POST, PUT, PATCH, DELETE]}
                 path: {type: string}
                 direction: {enum: [inbound, outbound, callback, bidirectional]}
             implementation:
@@ -86,7 +86,7 @@ properties:
               required: [status, verificationStatus, evidence]
               properties:
                 status: {enum: [implemented, partial, not_implemented, not_verified]}
-                verificationStatus: {enum: [static_audit_passed, not_run, failed]}
+                verificationStatus: {enum: [static_candidate, static_audit_passed, not_run, failed]}
                 evidence:
                   type: array
                   minItems: 1
@@ -109,9 +109,10 @@ properties:
             runtime:
               type: object
               additionalProperties: false
-              required: [exposure, runtimeEligible]
+              required: [exposure, agentExposure, runtimeEligible]
               properties:
                 exposure: {enum: [server_endpoint, client_operation, client_callback, bidirectional, none]}
+                agentExposure: {enum: [NOT_EXPOSED, BLOCKED, NOT_APPLICABLE]}
                 runtimeEligible: {const: false}
                 callable:
                   type: "null"

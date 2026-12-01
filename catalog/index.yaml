@@ -34,3 +34,19 @@ packages:
     audience: both
     portal_visible: true
     public_release_enabled: false
+  - id: ca.3gpp.nnrf-nfmanagement.capabilities.r19
+    family: ca-capability-inventory
+    manifest: packages/ca/3gpp/nnrf-nfmanagement/r19-capabilities/manifest.yaml
+    version: 0.1.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false
+  - id: ca.3gpp.namf-communication.capabilities.r19
+    family: ca-capability-inventory
+    manifest: packages/ca/3gpp/namf-communication/r19-capabilities/manifest.yaml
+    version: 0.1.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false

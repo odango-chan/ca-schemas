@@ -1,0 +1,24 @@
+lock_version: 1
+package:
+  id: ca.3gpp.nnrf-nfmanagement.capabilities.r19
+  version: 0.1.0
+  snapshot_id: ca-nnrf-nfmanagement-r19-capabilities-20261201
+  kind: capability-inventory
+source:
+  kind: ca-authored
+  repository: odango-chan/ca-schemas
+  notes: >-
+    CA-owned, non-executable capability inventory derived from 3GPP TS 29.510
+    V19.6.0 and a static source audit of OpenAMSM 2.8.0. The inventory is not
+    a 3GPP-defined CapabilityContracts document and not a CA-SL runtime contract.
+files:
+  - path: capability-inventory.yaml
+    byte_length: 14710
+    git_blob_sha1: 7f6f939907a47badb9757e812bca09b226b6585d
+    source_path: capability-inventory.yaml
+metadata:
+  capability_count: 14
+  implemented_count: 7
+  not_implemented_count: 7
+  executable: false
+  product_acceptance: NOT_RUN

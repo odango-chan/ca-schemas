@@ -13,8 +13,8 @@ source:
     a 3GPP-defined CapabilityContracts document and not a CA-SL runtime contract.
 files:
   - path: capability-inventory.yaml
-    byte_length: 21134
-    git_blob_sha1: d5dd343897f68dc18b8ce58fd527213cce0e196a
+    byte_length: 21426
+    git_blob_sha1: 00a15b77ccec8dcbe88418f846a38518abce0bd7
     source_path: capability-inventory.yaml
 metadata:
   capability_count: 16

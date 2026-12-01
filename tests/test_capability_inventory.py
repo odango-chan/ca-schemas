@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import re
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -55,27 +55,35 @@ class CapabilityInventoryTests(unittest.TestCase):
         self.assertEqual(len(set(inventory_ids)), 16)
         self.assertEqual(set(inventory_ids), set(source_ids))
 
-    def test_implemented_and_not_implemented_markers_are_explicit(self):
+    def test_implementation_status_matches_evidence(self):
         items = self.inventory["spec"]["capabilities"]
         implemented = [x for x in items if x["implementation"]["status"] == "implemented"]
         missing = [x for x in items if x["implementation"]["status"] == "not_implemented"]
         self.assertEqual((len(implemented), len(missing)), (8, 8))
         for item in implemented:
-            self.assertTrue(item["displayName"].endswith("[IMPLEMENTED]"))
-            self.assertEqual(item["implementation"]["displayMarker"], "IMPLEMENTED")
             self.assertNotEqual(item["runtime"]["exposure"], "none")
         for item in missing:
-            self.assertTrue(item["displayName"].endswith("[NO_IMPLEMENTATION]"))
-            self.assertEqual(item["implementation"]["displayMarker"], "NO_IMPLEMENTATION")
             self.assertEqual(item["runtime"]["exposure"], "none")
             self.assertTrue(all(e["type"] == "absence_audit" for e in item["implementation"]["evidence"]))
+
+    def test_standard_refs_resolve_to_the_declared_operations(self):
+        standard = self.inventory["metadata"]["standard"]
+        prefix = f"3gpp:{Path(standard['openapiFile']).stem}@{standard['version']}"
+        for item in self.inventory["spec"]["capabilities"]:
+            with self.subTest(ref=item["standardRef"]):
+                identity, fragment = item["standardRef"].split("#")
+                self.assertEqual(identity, prefix)
+                tokens = unquote(fragment).split("/")
+                self.assertEqual(tokens[:2], ["", "paths"])
+                self.assertEqual(tokens[-1], item["source"]["method"].lower())
+                node = self.standard
+                for token in tokens[1:]:
+                    node = node[token.replace("~1", "/").replace("~0", "~")]
+                self.assertEqual(node["operationId"], item["source"]["operationId"])
 
     def test_inventory_is_not_a_runtime_capability_contract(self):
         self.assertFalse(self.inventory["metadata"]["executable"])
         self.assertEqual(self.inventory["metadata"]["productAcceptance"], "NOT_RUN")
-        ids = [x["id"] for x in self.inventory["spec"]["capabilities"]]
-        self.assertTrue(all(x.startswith("ca.3gpp.") for x in ids))
-        self.assertFalse(any("no_implementation" in x.lower() for x in ids))
         for item in self.inventory["spec"]["capabilities"]:
             self.assertFalse(item["runtime"]["runtimeEligible"])
             self.assertIsNone(item["runtime"]["callable"])

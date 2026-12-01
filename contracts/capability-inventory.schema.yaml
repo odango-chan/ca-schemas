@@ -49,16 +49,8 @@ properties:
   spec:
     type: object
     additionalProperties: false
-    required: [naming, implementationStatuses, capabilities]
+    required: [implementationStatuses, capabilities]
     properties:
-      naming:
-        type: object
-        additionalProperties: false
-        required: [idPrefix, idStableAcrossImplementationChanges, implementationMarkerInDisplayName]
-        properties:
-          idPrefix: {const: ca.3gpp.}
-          idStableAcrossImplementationChanges: {const: true}
-          implementationMarkerInDisplayName: {const: true}
       implementationStatuses:
         type: array
         uniqueItems: true
@@ -70,11 +62,11 @@ properties:
         items:
           type: object
           additionalProperties: false
-          required: [id, displayName, source, implementation, runtime]
+          required: [standardRef, displayName, source, implementation, runtime]
           properties:
-            id:
+            standardRef:
               type: string
-              pattern: '^ca\.3gpp\.[a-z0-9.-]+$'
+              pattern: '^3gpp:[A-Za-z0-9_]+@V[0-9]+\.[0-9]+\.[0-9]+#/paths/[^#\s]+$'
             displayName: {type: string, minLength: 1}
             source:
               type: object
@@ -91,10 +83,9 @@ properties:
             implementation:
               type: object
               additionalProperties: false
-              required: [status, displayMarker, verificationStatus, evidence]
+              required: [status, verificationStatus, evidence]
               properties:
                 status: {enum: [implemented, partial, not_implemented, not_verified]}
-                displayMarker: {enum: [IMPLEMENTED, PARTIAL, NO_IMPLEMENTATION, NOT_VERIFIED]}
                 verificationStatus: {enum: [static_audit_passed, not_run, failed]}
                 evidence:
                   type: array

@@ -3,23 +3,24 @@
 ## Independent validation layers
 
 1. **Registry validation:** Registry Manifest schema, catalog consistency, package-relative paths, Source Lock schema, source Git blob identities, and declared file presence.
-2. **Document validation:** YAML syntax and OpenAPI 3.0.x / 3.1.x document validation.
+2. **Document syntax:** YAML parsing and OpenAPI 3.0.x / 3.1.x root/version checks.
 3. **Source Bundle profile:** selected operation/requestBody roots, selected reachable `$ref` closure, source-byte immutability, and domain-specific profiles such as RATTYPE-001.
-4. **Compiler acceptance:** explicit Source Bundle dependency Link / Build / Verify using the pinned snapshot and native OAS dialect.
-5. **Studio acceptance:** Source Bundle import, read-only Source Explorer, Project Lock persistence, close/reopen, and exact snapshot reload.
-6. **Product acceptance:** Runtime and end-to-end behavior.
+4. **OAS3 dialect Link/Validate:** full Schema Object dialect validation over the selected roots and their reachable closure.
+5. **Compiler acceptance:** explicit Source Bundle dependency Link / Build / Verify using the pinned snapshot and native OAS dialect.
+6. **Studio acceptance:** Source Bundle import, read-only Source Explorer, Project Lock persistence, close/reopen, and exact snapshot reload.
+7. **Product acceptance:** Runtime and end-to-end behavior.
 
-A PASS at one layer does not imply a PASS at another. In particular, static closure checks are not full OAS3 dialect Link/Validate, and a Source Bundle release is not proof that Compiler or Studio has consumed it successfully.
+A PASS at one layer does not imply a PASS at another. In particular, selected-root static closure checks are not full OAS3 dialect Link/Validate, and a Source Bundle release is not proof that Compiler or Studio has consumed it successfully.
 
 ## Source Bundle v1
 
 For `contract.kind: openapi-bundle`, CI validates `source.lock.yaml` against `contracts/source-bundle-lock.schema.yaml`, checks every declared Git blob identity and byte length, and runs the selected-root static auditor. The candidate builder creates a deterministic ZIP containing only `source.lock.yaml` and the original source tree. It excludes the Registry `manifest.yaml` and does not add per-file SHA-256 or package digests.
 
-The R19 candidate currently keeps OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance as separate gates.
+The validator deliberately does not eagerly validate every operation in the full original OpenAPI documents: that would resolve unrelated external references outside the selected source closure. OAS3 dialect Link/Validate remains an explicit selected-root gate and is not claimed by the current static auditor.
 
 ## Pull request workflow
 
-Every pull request runs unit tests, Registry validation, Source Bundle candidate packaging, and portal build. It does not publish a Release.
+Every pull request runs unit tests, Registry validation, Source Bundle candidate packaging tests, and portal build. It does not publish a Release.
 
 ## Portal workflow
 

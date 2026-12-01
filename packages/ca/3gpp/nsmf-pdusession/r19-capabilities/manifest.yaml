@@ -1,0 +1,50 @@
+schema_package_version: 1
+package:
+  id: ca.3gpp.nsmf-pdusession.capabilities.r19
+  name: CA 3GPP TS 29.502 R19 Nsmf Capability Inventory
+  namespace: ca.3gpp
+  domain: 5gc.nsmf-pdusession
+  version: 0.1.0
+  status: candidate
+  maintainer: ConnectionAgent
+  summary: >-
+    CA-owned inventory of all 16 TS 29.502 R19 Nsmf PDUSession operations,
+    including OpenAMSM 2.8.0 implementation evidence. This is metadata for
+    discovery and planning, not an executable CapabilityContracts package.
+contract:
+  kind: capability-inventory
+  serialization: yaml
+  specifications:
+    - id: 3GPP TS 29.502
+      version: V19.5.0
+files:
+  - path: capability-inventory.yaml
+    document_kind: yaml-data
+    specification: CA 3GPP TS 29.502 R19 Nsmf Capability Inventory v1
+source:
+  status: ca-authored
+  lock_file: source.lock.yaml
+  lock_schema: contracts/package-artifact-lock.schema.yaml
+  notes: >-
+    Capability IDs are CA-owned and stable. Implementation state is explicit
+    metadata and a display marker; NO_IMPLEMENTATION entries have no Callable
+    and runtimeEligible=false. Only CA-SL CapabilityContracts with a real
+    one-to-one Callable may be invoked by Skills.
+publication:
+  audience: both
+  portal_visible: true
+  release_enabled: false
+  rights_status: not-applicable
+validation:
+  status: passed
+  required_profiles:
+    - package-artifact-lock-v1
+    - capability-inventory-schema
+    - operation-id-coverage-16-of-16
+    - implementation-evidence-static-audit
+    - no-implementation-marker-consistency
+    - runtime-non-executable
+    - product-acceptance-not-run
+release:
+  tag: schema-ca-3gpp-nsmf-pdusession-capabilities-r19-v0.1.0
+  status: not-released

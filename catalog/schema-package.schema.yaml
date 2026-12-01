@@ -28,7 +28,7 @@ properties:
       domain: {type: string, minLength: 1}
       version:
         type: string
-        pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+        pattern: '^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$'
       status:
         enum: [draft, candidate, released]
       maintainer: {type: string, minLength: 1}
@@ -39,15 +39,22 @@ properties:
     required: [kind, serialization]
     properties:
       kind:
-        enum: [openapi, openapi-bundle, json-schema, codec-contract, schema-set]
+        enum:
+          - openapi
+          - openapi-bundle
+          - json-schema
+          - codec-contract
+          - schema-set
+          - owner-contract-bundle
+          - capability-inventory
       serialization:
-        const: yaml
+        enum: [yaml, json, mixed]
       openapi_versions:
         type: array
         uniqueItems: true
         items:
           type: string
-          pattern: '^3\.(0|1)\.[0-9]+$'
+          pattern: '^3\\.(0|1)\\.[0-9]+$'
       specifications:
         type: array
         items:
@@ -65,7 +72,7 @@ properties:
       properties:
         path: {type: string, minLength: 1}
         document_kind:
-          enum: [openapi, schema-object, json-schema, codec-contract, yaml-data]
+          enum: [openapi, schema-object, json-schema, codec-contract, yaml-data, json-data]
         sha256:
           type: string
           pattern: '^[a-f0-9]{64}$'
@@ -77,7 +84,8 @@ properties:
     properties:
       status:
         enum: [ca-authored, owner-supplied, upstream-pinned, derived, provenance-recorded, rights-review-required]
-      lock_file: {type: string}
+      lock_file: {type: string, minLength: 1}
+      lock_schema: {type: string}
       notes: {type: string}
   publication:
     type: object

@@ -25,5 +25,17 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate manifests, catalog, source locks and files
         run: python scripts/validate_registry.py
+      - name: Build R19 candidate Source Bundle
+        run: >-
+          python scripts/build_source_bundle.py
+          --package-id 3gpp.5gc.sm-lifecycle.r19
+          --output dist/candidates
+      - name: Upload candidate Source Bundle for consumer integration tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: ca-r19-source-bundle-candidate
+          path: dist/candidates/*.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Build portal
         run: python scripts/build_portal.py --output dist/site

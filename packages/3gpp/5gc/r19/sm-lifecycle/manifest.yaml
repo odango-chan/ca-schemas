@@ -58,11 +58,12 @@ validation:
   required_profiles:
     - source-bundle-lock-v1
     - yaml-syntax
-    - openapi-3.0-document-validation
+    - openapi-3.0-document-root
     - selected-reference-closure
     - rat-type-r19-profile
     - source-byte-immutability
     - deterministic-source-bundle
+    - oas3-dialect-link-validate
     - compiler-source-dependency
     - studio-source-dependency
 release:

@@ -1,0 +1,60 @@
+# Consumer Contracts and Release Artifacts
+
+## One Registry, two distinct consumer artifact types
+
+ca-schemas is the canonical registry and source owner. Its repository-side `manifest.yaml` is **Registry metadata only**. It is validated by `catalog/schema-package.schema.yaml`, is used by the portal and release automation, and is never embedded in a consumer ZIP.
+
+The registry currently distinguishes two consumer artifact families. They are not interchangeable.
+
+### 1. OpenAPI Source Bundle v1 — SR-031
+
+Use this for pinned OpenAPI 3.0 source trees, including the CA-maintained 3GPP R19 SM lifecycle bundle.
+
+The ZIP root is:
+
+```text
+source.lock.yaml
+standard/
+  <original OpenAPI YAML files and relative references>
+```
+
+Rules:
+
+- The original OpenAPI file names, relative paths, YAML bytes, and relative `$ref` values are preserved.
+- The Source Lock is outside the `standard/` source tree.
+- The Source Lock uses `contracts/source-bundle-lock.schema.yaml` and carries a stable bundle ID, SemVer, immutable snapshot ID, source commit/blob identities, selected operation/requestBody/Schema roots, and selected reference closures.
+- Source file identity uses Git-native commit/blob identities and byte-for-byte comparison. No extra per-file SHA-256, package digest, signature, or trust registry is introduced.
+- The ZIP excludes the Registry `manifest.yaml`; it is not a Compiler Interface Package manifest.
+- A source bundle exports no Capability, Callable, Tool, or runtime binding.
+
+The local candidate builder is:
+
+```sh
+python scripts/build_source_bundle.py \
+  --package-id 3gpp.5gc.sm-lifecycle.r19 \
+  --output dist/candidates
+```
+
+A local candidate build is not a GitHub Release, Compiler acceptance, Studio import acceptance, or product qualification.
+
+### 2. Schema-only Interface Package — SR-030
+
+Use this for packages such as Host Context Schema exports that participate in the CA-SL 1.6.0 Interface Package dependency graph.
+
+This ZIP must contain the exact Compiler 3.0.0 / API `/2` root Manifest and the declared original Schema files. It must pass the Compiler Owner's formally published Package Schema and Manifest Golden. It must permit zero Capability exports and zero Callable exports.
+
+**This publisher profile is intentionally not implemented yet.** The Compiler Owner's formal Interface Package Schema, Build DTO Schema, Manifest Golden, consumable Package API, and Release are still pending. ca-schemas must not invent a substitute Manifest or repurpose the Source Bundle Lock as an Interface Package Manifest. Until those assets are published, this artifact type fails closed.
+
+## Skill Studio and Compiler consumption boundary
+
+- Skill Studio imports an OpenAPI Source Bundle as a distinct, read-only source dependency, not through the existing Interface Package ZIP importer. It records the exact bundle identity, selected roots, and installed snapshot in the Studio Project Lock. The current Studio product import/reload acceptance remains a separate gate.
+- Compiler consumes only an explicitly pinned Source Bundle dependency snapshot. It resolves the exact OAS 3.0 Schema Component pointers and reachable files offline; it never fetches a floating branch, URL, or `latest`.
+- The Compiler BuildRequest / DependencyInspection wire fields remain owned by the Compiler 3.0.0 contract. This repository publishes the source artifact and Source Lock; it does not invent Compiler DTO fields.
+- Local G.4 Schema roots and external OAS 3.0 Schema Objects retain their distinct dialects. No projection, Adapter, or YAML rewrite is performed.
+- Registry validation, Source Bundle static validation, Compiler Link/Build/Verify, Studio import/reload, and product E2E are independent acceptance gates.
+
+## Current R19 status
+
+`3gpp.5gc.sm-lifecycle.r19@0.1.0` is a CA-maintained derived Source Bundle candidate. Three API YAML files are byte-identical to the pinned OpenAMSM base; the CommonData file carries the explicit RATTYPE-001 overlay based on 3GPP CR-0722 Rev.1 and ETSI TS 29.571 V19.7.0/V19.8.0 Annex A.2. It is not claimed to be an official OpenAMSM V19.7/V19.8 export.
+
+The source files are committed in this public repository and are therefore publicly readable. The downloadable GitHub Release remains disabled pending the recorded redistribution-rights decision. OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance are not inferred from source static tests.

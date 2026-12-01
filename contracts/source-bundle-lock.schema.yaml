@@ -148,7 +148,6 @@
       "required": [
         "specification",
         "versions",
-        "change_request",
         "documents"
       ],
       "properties": {
@@ -229,79 +228,104 @@
       }
     },
     "overlay": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "file",
-        "json_pointer",
-        "operation",
-        "expected_shape"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "file": {
-          "type": "string"
-        },
-        "json_pointer": {
-          "type": "string"
-        },
-        "operation": {
-          "type": "string"
-        },
-        "expected_shape": {
+      "oneOf": [
+        {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "anyOf_member_count",
-            "enum_branch",
-            "open_branch"
+            "kind",
+            "id",
+            "file",
+            "json_pointer",
+            "operation",
+            "expected_shape"
           ],
           "properties": {
-            "anyOf_member_count": {
-              "const": 2
+            "id": {
+              "type": "string"
             },
-            "enum_branch": {
+            "file": {
+              "type": "string"
+            },
+            "json_pointer": {
+              "type": "string"
+            },
+            "operation": {
+              "type": "string"
+            },
+            "expected_shape": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "type",
-                "contains",
-                "all_enum_items_are_strings"
+                "anyOf_member_count",
+                "enum_branch",
+                "open_branch"
               ],
               "properties": {
-                "type": {
-                  "const": "string"
+                "anyOf_member_count": {
+                  "const": 2
                 },
-                "contains": {
-                  "type": "string"
+                "enum_branch": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "contains",
+                    "all_enum_items_are_strings"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "string"
+                    },
+                    "contains": {
+                      "type": "string"
+                    },
+                    "all_enum_items_are_strings": {
+                      "const": true
+                    }
+                  }
                 },
-                "all_enum_items_are_strings": {
-                  "const": true
+                "open_branch": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "enum_absent"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "string"
+                    },
+                    "enum_absent": {
+                      "const": true
+                    }
+                  }
                 }
               }
             },
-            "open_branch": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "type",
-                "enum_absent"
-              ],
-              "properties": {
-                "type": {
-                  "const": "string"
-                },
-                "enum_absent": {
-                  "const": true
-                }
-              }
+            "kind": {
+              "const": "applied"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "description"
+          ],
+          "properties": {
+            "kind": {
+              "const": "none"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }
-      }
+      ]
     },
     "files": {
       "type": "array",
@@ -514,7 +538,8 @@
           "enum": [
             "pending",
             "passed",
-            "failed"
+            "failed",
+            "not_applicable"
           ]
         },
         "oas3_dialect_link_validate": {

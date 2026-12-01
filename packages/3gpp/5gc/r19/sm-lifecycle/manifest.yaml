@@ -1,0 +1,50 @@
+schema_package_version: 1
+package:
+  id: 3gpp.5gc.sm-lifecycle.r19
+  name: 3GPP 5GC SM Lifecycle
+  namespace: 3gpp
+  domain: 5gc
+  version: 0.1.0
+  status: candidate
+  maintainer: ConnectionAgent
+  summary: >-
+    OpenAPI 3 bundle for SM Context Create, Modify, and Release, with pinned
+    3GPP TS versions and explicit source provenance.
+contract:
+  kind: openapi-bundle
+  serialization: yaml
+  openapi_versions:
+    - 3.0.0
+  specifications:
+    - id: 3GPP TS 29.502
+      version: V19.5.0
+    - id: 3GPP TS 29.571
+      version: V19.6.0 base with V19.7.0+ RATTYPE-001 normative overlay
+    - id: 3GPP TS 29.510
+      version: V19.6.0
+    - id: 3GPP TS 29.518
+      version: V19.6.0
+files: []
+source:
+  status: rights-review-required
+  lock_file: source.lock.yaml
+  notes: >-
+    Source identities and file hashes are recorded. The YAML payloads are not
+    included pending a documented redistribution basis for the 3GPP notices.
+publication:
+  audience: external
+  portal_visible: true
+  release_enabled: false
+  rights_status: review-required
+  notices:
+    - THIRD_PARTY_NOTICES.md
+validation:
+  status: not-run
+  required_profiles:
+    - yaml-syntax
+    - openapi-3.0-dialect-link-validate
+    - local-reference-closure
+    - rat-type-r19-profile
+release:
+  tag: schema-3gpp-5gc-sm-lifecycle-r19-v0.1.0
+  status: not-released

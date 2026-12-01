@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CA Schemas — unified YAML-first Schema registry">
+  <title>CA Schemas</title>
+  <link rel="stylesheet" href="./assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">CA</span><span>SCHEMAS</span></a>
+    <span class="top-note">Unified Schema Registry</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">CONNECTION AGENT · DEVELOPER INFRASTRUCTURE</p>
+      <h1>One place for<br><span>every Schema.</span></h1>
+      <p class="intro">Discover versioned YAML contracts, OpenAPI definitions, provenance, dependencies and release status across the CA ecosystem.</p>
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search packages, standards, domains…" autocomplete="off">
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="all">All packages</button>
+        <button class="filter" data-filter="openapi-bundle">OpenAPI bundles</button>
+        <button class="filter" data-filter="candidate">Candidates</button>
+        <button class="filter" data-filter="released">Released</button>
+      </div>
+    </section>
+    <section class="catalog-head">
+      <div><p class="eyebrow">REGISTRY CATALOG</p><h2>Explore Schemas</h2></div>
+      <span id="count" class="count">Loading…</span>
+    </section>
+    <section id="packages" class="packages" aria-live="polite"></section>
+    <footer>
+      <span>CA Schemas · YAML-first · OpenAPI 3</span>
+      <span>Every release is versioned. Every source is traceable.</span>
+    </footer>
+  </main>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

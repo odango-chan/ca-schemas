@@ -1,0 +1,69 @@
+lock_version: 1
+package:
+  id: 3gpp.5gc.sm-lifecycle.r19
+  version: 0.1.0
+source:
+  status: provenance-recorded-rights-review-required
+  public_reference:
+    repository: open5gs/open5gs
+    commit: 0c6be246f061613982519f19c07f4146d4eb3044
+    source_directory: lib/sbi/support/r19-20260402-openapitools-7.20.0/standard
+  files:
+    - path: TS29502_Nsmf_PDUSession.yaml
+      specification: 3GPP TS 29.502 V19.5.0
+      byte_length: 203425
+      git_blob_sha1: 3572be0315a782691ce8b5546b7bc1d5b22fcd64
+      sha256: ee12d9f4474d5ea346dd4ef906ac496a38b63920eeb1a10be8b25946279a7897
+      relation: byte-identical-to-pinned-public-reference
+    - path: TS29571_CommonData.yaml
+      specification: 3GPP TS 29.571 V19.6.0 base
+      byte_length: 248010
+      git_blob_sha1: e09e9bb4aef0cf24aee008da06b1ef0023475efb
+      sha256: 8813520ea6940852456ef9ee3ea3a8010173d204bf08b527d70bff0e5187b894
+      relation: base-for-explicit-ca-derived-overlay
+    - path: TS29510_Nnrf_NFManagement.yaml
+      specification: 3GPP TS 29.510 V19.6.0
+      byte_length: 204917
+      git_blob_sha1: 59d115ee6c7f4854aa123ad0c4ff7112fa879d73
+      sha256: 1695d7aed83f274f736518f08f8632ebde934825d571ecc029879a6616fd540a
+      relation: byte-identical-to-pinned-public-reference
+    - path: TS29518_Namf_Communication.yaml
+      specification: 3GPP TS 29.518 V19.6.0
+      byte_length: 171163
+      git_blob_sha1: b695453dad07d1dd7b0d9a5ee28a80a71fee805d
+      sha256: 2e17d99be053e649d5c8898866d97f810045604bde9e5882379bbd804ef83e2e
+      relation: byte-identical-to-pinned-public-reference
+normative_basis:
+  specification: 3GPP TS 29.571
+  change_request:
+    id: CR-0722
+    revision: 1
+    working_group_tdoc: C4-262281
+    tsg_tdoc: CP-261046
+    status: approved
+    introduced_in: V19.7.0
+  documents:
+    - title: ETSI TS 129 571 V19.7.0
+      url: https://www.etsi.org/deliver/etsi_ts/129500_129599/129571/19.07.00_60/ts_129571v190700p.pdf
+      sha256: f15719c83dee732fe1bc7d5e7ed6cf3c09f82d7e642bf913c2c64d07a1dd98b1
+    - title: ETSI TS 129 571 V19.8.0
+      url: https://www.etsi.org/deliver/etsi_ts/129500_129599/129571/19.08.00_60/ts_129571v190800p.pdf
+      sha256: 0703c366187711ec39613a71bbb903f5bed28ba2ebbf51402c4ffd9fc94c181f
+derived_content:
+  overlay:
+    id: RATTYPE-001
+    target_file: TS29571_CommonData.yaml
+    json_pointer: /components/schemas/RatType
+    description: Split the malformed merged final enum line into the HSPA_EVOLUTION enum item and a separate open string branch.
+    normative_basis: 3GPP TS 29.571 V19.7.0+ Annex A.2, CR-0722 Rev.1
+    payload_included: false
+rights:
+  status: review-required
+  reason: >-
+    Source YAML contains 3GPP Organizational Partners copyright notices stating
+    all rights reserved. Public redistribution eligibility has not been
+    established for the original files or the derived overlay.
+validation:
+  source_reference_closure: previously statically inspected in env-openamsm; not a ca-schemas package validation result
+  openapi_dialect_link_validate: not-run
+  package_acceptance: not-run

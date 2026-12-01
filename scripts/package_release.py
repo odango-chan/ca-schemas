@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build one explicitly eligible immutable CA OpenAPI Source Bundle release."""
+"""Build one explicitly eligible immutable CA consumer package release."""
 
 from __future__ import annotations
 
@@ -43,20 +43,16 @@ def main() -> int:
     if not publication.get("license"):
         raise SystemExit("Refusing release: explicit license / permission metadata is missing")
     if not manifest["files"]:
-        raise SystemExit("Refusing release: package has no schema files")
-    if manifest["contract"]["kind"] != "openapi-bundle":
-        raise SystemExit(
-            "Refusing release: no consumer packaging contract is registered for this package kind"
-        )
+        raise SystemExit("Refusing release: package has no consumer files")
 
     output_dir = (ROOT / args.output).resolve()
     if ROOT not in output_dir.parents:
         raise SystemExit("Output must be a child of the repository root")
     name = package["id"].replace(".", "-")
-    archive = output_dir / f"source-bundle-{name}-v{package['version']}.zip"
+    archive = output_dir / f"ca-package-{name}-v{package['version']}.zip"
     build_source_bundle(manifest_path.parent, manifest, archive)
     print(f"Created {archive}")
-    print("The archive contains source.lock.yaml and original source files only.")
+    print("The archive contains the package-specific Lock and declared consumer files only.")
     return 0
 
 

@@ -1,9 +1,34 @@
 catalog_version: 1
 name: CA Schemas
-description: Unified catalog of CA-managed YAML Schema packages and consumer artifact types.
+description: Separate source-preserving 3GPP bundles, CA-maintained overlays, OpenAMSM Owner contracts, and CA capability inventories.
 packages:
   - id: 3gpp.5gc.sm-lifecycle.r19
+    family: 3gpp-original
     manifest: packages/3gpp/5gc/r19/sm-lifecycle/manifest.yaml
+    version: 0.1.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false
+  - id: ca.3gpp.5gc.sm-lifecycle.r19
+    family: ca-derived
+    manifest: packages/ca/3gpp/5gc/r19/sm-lifecycle/manifest.yaml
+    version: 0.1.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false
+  - id: openamsm.mas.owner-contracts
+    family: openamsm-owner
+    manifest: packages/openamsm/mas/v1_6_0/manifest.yaml
+    version: 1.6.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false
+  - id: ca.3gpp.nsmf-pdusession.capabilities.r19
+    family: ca-capability-inventory
+    manifest: packages/ca/3gpp/nsmf-pdusession/r19-capabilities/manifest.yaml
     version: 0.1.0
     status: candidate
     audience: both

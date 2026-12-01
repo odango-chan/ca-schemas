@@ -12,7 +12,7 @@ properties:
   metadata:
     type: object
     additionalProperties: false
-    required: [name, authority, standard, implementationTarget, capabilityCount, productAcceptance]
+    required: [name, authority, standard, implementationTarget, capabilityCount, productAcceptance, executable]
     properties:
       name: {type: string, minLength: 1}
       authority:
@@ -44,6 +44,8 @@ properties:
       capabilityCount: {type: integer, minimum: 1}
       productAcceptance:
         const: NOT_RUN
+      executable:
+        const: false
   spec:
     type: object
     additionalProperties: false
@@ -85,7 +87,7 @@ properties:
                 operationId: {type: string}
                 method: {enum: [GET, POST, PUT, PATCH, DELETE]}
                 path: {type: string}
-                direction: {enum: [inbound, outbound, callback]}
+                direction: {enum: [inbound, outbound, callback, bidirectional]}
             implementation:
               type: object
               additionalProperties: false
@@ -118,7 +120,7 @@ properties:
               additionalProperties: false
               required: [exposure, runtimeEligible]
               properties:
-                exposure: {enum: [server_endpoint, client_operation, client_callback, none]}
+                exposure: {enum: [server_endpoint, client_operation, client_callback, bidirectional, none]}
                 runtimeEligible: {const: false}
                 callable:
                   type: "null"

@@ -1,25 +1,27 @@
 # Registry Roadmap
 
-## Foundation
+## Registry foundation
 - [x] Establish the public repository and default branch.
-- [ ] Merge the registry package/catalog conventions.
+- [x] Establish Registry Manifest, catalog, validation, portal, and Actions foundation.
+- [ ] Merge the consumer-contract alignment changes.
 - [ ] Enable GitHub Pages with Actions.
-- [ ] Validate the first package metadata candidate.
 
-## First package
-- [ ] Resolve R19 source and derived-content redistribution rights.
-- [ ] Import the eligible source files and complete Source Lock.
-- [ ] Run exact-head YAML, OAS3 dialect, reference-closure, and RATTYPE-001 profile tests.
-- [ ] Qualify and release the first immutable R19 package version.
+## Consumer artifact contracts
+- [x] Define OpenAPI Source Bundle v1 with a strict Source Lock schema and deterministic archive layout.
+- [x] Separate Source Bundle from Compiler Schema-only Interface Package.
+- [ ] Publish the Compiler 3.0.0 / API `/2` Interface Package schema and Golden from the Compiler Owner.
+- [ ] Implement the Schema-only Interface Package publisher only against that formal contract.
 
-## Portal and automation
-- [ ] Deploy the initial CA Schemas Portal.
-- [ ] Add package search, versions, dependencies, and download links.
-- [ ] Add consumer examples and exact-version pinning guidance.
+## First R19 Source Bundle
+- [x] Transfer the CA-maintained four-file candidate and explicit RATTYPE-001 overlay into the canonical registry branch.
+- [ ] Run exact-head Git blob, byte-length, selected-root closure, RATTYPE-001, and OpenAPI document CI.
+- [ ] Complete OAS3 dialect-aware Link/Validate.
+- [ ] Resolve the public redistribution basis before enabling the GitHub Release.
+- [ ] Integrate Compiler pinned Source Bundle Link/Build/Verify.
+- [ ] Integrate Skill Studio Source Bundle import, read-only explorer, Project Lock persistence, and reload acceptance.
+- [ ] Qualify product/runtime behavior separately.
+
+## Portal and ecosystem
+- [ ] Add package dependencies, source roots, validation layers, and artifact-kind details to the portal.
+- [ ] Add ca-docs links and consumer guidance.
 - [ ] Add schema-diff and compatibility reporting.
-
-## Consumers
-- [ ] Update ca-agent-next to consume exact ca-schemas package versions.
-- [ ] Add Studio Schema Explorer integration.
-- [ ] Add Plugin / Runtime package resolution guidance.
-- [ ] Integrate public package documentation with ca-docs.

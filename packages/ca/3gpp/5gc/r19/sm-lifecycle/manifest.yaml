@@ -68,5 +68,5 @@ validation:
     - compiler-source-dependency
     - studio-source-dependency
 release:
-  tag: schema-3gpp-5gc-sm-lifecycle-r19-v0.1.0
+  tag: schema-ca-3gpp-5gc-sm-lifecycle-r19-v0.1.0
   status: not-released

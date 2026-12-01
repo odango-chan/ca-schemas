@@ -1,27 +1,32 @@
 # Validation and Release
 
-## Validation layers
-The generic registry workflow checks:
-1. YAML syntax.
-2. Package manifest schema and catalog consistency.
-3. Package-relative file existence and declared SHA-256 values.
-4. OpenAPI 3.0.x / 3.1.x document validation for every declared OpenAPI file.
-5. Release eligibility invariants.
+## Independent validation layers
 
-Package-specific profiles must separately cover complete local and cross-file `$ref` closure, domain-specific semantic constraints, compatibility analysis, consumer integration, and product acceptance. The generic OAS validator does not replace package-specific source provenance or semantic-profile gates.
+1. **Registry validation:** Registry Manifest schema, catalog consistency, package-relative paths, Source Lock schema, source Git blob identities, and declared file presence.
+2. **Document validation:** YAML syntax and OpenAPI 3.0.x / 3.1.x document validation.
+3. **Source Bundle profile:** selected operation/requestBody roots, selected reachable `$ref` closure, source-byte immutability, and domain-specific profiles such as RATTYPE-001.
+4. **Compiler acceptance:** explicit Source Bundle dependency Link / Build / Verify using the pinned snapshot and native OAS dialect.
+5. **Studio acceptance:** Source Bundle import, read-only Source Explorer, Project Lock persistence, close/reopen, and exact snapshot reload.
+6. **Product acceptance:** Runtime and end-to-end behavior.
 
-A generic registry PASS does not imply that any package-specific profile or product acceptance has passed.
+A PASS at one layer does not imply a PASS at another. In particular, static closure checks are not full OAS3 dialect Link/Validate, and a Source Bundle release is not proof that Compiler or Studio has consumed it successfully.
+
+## Source Bundle v1
+
+For `contract.kind: openapi-bundle`, CI validates `source.lock.yaml` against `contracts/source-bundle-lock.schema.yaml`, checks every declared Git blob identity and byte length, and runs the selected-root static auditor. The candidate builder creates a deterministic ZIP containing only `source.lock.yaml` and the original source tree. It excludes the Registry `manifest.yaml` and does not add per-file SHA-256 or package digests.
+
+The R19 candidate currently keeps OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance as separate gates.
 
 ## Pull request workflow
-Every pull request runs `scripts/validate_registry.py`. It does not publish a release.
+
+Every pull request runs unit tests, Registry validation, Source Bundle candidate packaging, and portal build. It does not publish a Release.
 
 ## Portal workflow
-Changes merged to `main` rebuild the static portal and deploy it to GitHub Pages. Enable Pages in repository Settings and select **GitHub Actions** as the deployment source.
+
+Changes merged to `main` rebuild the static portal and deploy to GitHub Pages. Enable Pages in repository Settings and select **GitHub Actions** as the deployment source.
 
 ## Release workflow
-A tag matching `schema-*` starts the release workflow. The packaging script resolves the tag against package manifests and refuses to publish unless the package is released, public release is explicitly enabled, rights status is approved, validation status is passed, and every declared package file exists and matches its hash.
 
-The release contains a versioned ZIP and SHA-256 checksum. A GitHub Release is not created for a candidate or an ineligible package.
+A tag matching `schema-*` starts the release workflow. The packaging script refuses to publish unless the package is released, public release is explicitly enabled, redistribution rights are approved, validation status is passed, and the package has a registered consumer artifact builder.
 
-## Reproducibility
-Release assets are built from the tagged commit, not from a floating branch or a mutable `latest` pointer. Consumers should pin the exact package version and verify checksums.
+The GitHub Release contains the consumer ZIP only. Registry metadata remains in the repository; the Release does not contain a substitute Compiler Manifest or an extra checksum sidecar.

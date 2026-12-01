@@ -1,0 +1,551 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.connection-agent.dev/contracts/source-bundle-lock/v1",
+  "title": "CA OpenAPI Source Bundle Lock v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_bundle_version",
+    "bundle",
+    "source",
+    "normative_basis",
+    "overlay",
+    "files",
+    "selections",
+    "closure",
+    "validation"
+  ],
+  "properties": {
+    "source_bundle_version": {
+      "const": 1
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "snapshot_id",
+        "kind",
+        "status",
+        "maintainer",
+        "authority",
+        "official_upstream_claim",
+        "openapi_version",
+        "scope"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "upstream-pinned",
+            "ca-maintained-derived",
+            "ca-authored"
+          ]
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "released",
+            "withdrawn"
+          ]
+        },
+        "maintainer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "official_upstream_claim": {
+          "type": "boolean"
+        },
+        "openapi_version": {
+          "type": "string",
+          "pattern": "^3\\.0\\.[0-9]+$"
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_snapshot"
+      ],
+      "properties": {
+        "base_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "commit",
+            "source_directory",
+            "public_byte_equivalent"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "source_directory": {
+              "type": "string",
+              "minLength": 1
+            },
+            "public_byte_equivalent": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "repository",
+                "commit",
+                "note"
+              ],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "normative_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "specification",
+        "versions",
+        "change_request",
+        "documents"
+      ],
+      "properties": {
+        "specification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "change_request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "title",
+            "working_group_tdoc",
+            "tsg_tdoc",
+            "status",
+            "introduced_in"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "title": {
+              "type": "string"
+            },
+            "working_group_tdoc": {
+              "type": "string"
+            },
+            "tsg_tdoc": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "agreed",
+                "approved"
+              ]
+            },
+            "introduced_in": {
+              "type": "string"
+            }
+          }
+        },
+        "documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "url"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "file",
+        "json_pointer",
+        "operation",
+        "expected_shape"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "json_pointer": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "expected_shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anyOf_member_count",
+            "enum_branch",
+            "open_branch"
+          ],
+          "properties": {
+            "anyOf_member_count": {
+              "const": 2
+            },
+            "enum_branch": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "contains",
+                "all_enum_items_are_strings"
+              ],
+              "properties": {
+                "type": {
+                  "const": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "all_enum_items_are_strings": {
+                  "const": true
+                }
+              }
+            },
+            "open_branch": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "enum_absent"
+              ],
+              "properties": {
+                "type": {
+                  "const": "string"
+                },
+                "enum_absent": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "specification",
+          "byte_length",
+          "git_blob_sha1",
+          "relation"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "specification": {
+            "type": "string",
+            "minLength": 1
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "git_blob_sha1": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "base_byte_length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "base_git_blob_sha1": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "relation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "selections": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "lifecycle",
+          "operation",
+          "root",
+          "closure"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "create",
+              "modify",
+              "release"
+            ]
+          },
+          "lifecycle": {
+            "enum": [
+              "create",
+              "modify",
+              "release"
+            ]
+          },
+          "operation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "path",
+              "operation_id",
+              "request_body_required",
+              "media_types",
+              "json_part"
+            ],
+            "properties": {
+              "method": {
+                "const": "POST"
+              },
+              "path": {
+                "type": "string"
+              },
+              "operation_id": {
+                "type": "string"
+              },
+              "request_body_required": {
+                "type": "boolean"
+              },
+              "media_types": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "json_part": {
+                "const": "jsonData"
+              }
+            }
+          },
+          "root": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "json_pointer"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "json_pointer": {
+                "type": "string",
+                "pattern": "^/components/schemas/.+"
+              }
+            }
+          },
+          "closure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "files",
+              "component_count"
+            ],
+            "properties": {
+              "files": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "component_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_count",
+        "component_count",
+        "files"
+      ],
+      "properties": {
+        "file_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "component_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_integrity",
+        "selected_ref_closure",
+        "rat_type_profile",
+        "oas3_dialect_link_validate",
+        "compiler_consumption",
+        "studio_import",
+        "product_acceptance"
+      ],
+      "properties": {
+        "source_integrity": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "selected_ref_closure": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "rat_type_profile": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "oas3_dialect_link_validate": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed"
+          ]
+        },
+        "compiler_consumption": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed"
+          ]
+        },
+        "studio_import": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed"
+          ]
+        },
+        "product_acceptance": {
+          "enum": [
+            "NOT_RUN",
+            "PASS",
+            "FAIL"
+          ]
+        }
+      }
+    }
+  }
+}

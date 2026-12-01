@@ -55,7 +55,9 @@ publication:
   notices:
     - THIRD_PARTY_NOTICES.md
 validation:
-  status: passed
+  # The source-byte/static checks passed, but the declared OAS3/Compiler/Studio
+  # consumer profiles remain NOT_RUN. Do not claim aggregate PASS.
+  status: not-run
   required_profiles:
     - source-bundle-lock-v1
     - original-standard-byte-preservation

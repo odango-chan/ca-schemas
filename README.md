@@ -31,7 +31,7 @@ The Registry `manifest.yaml` is metadata only and is excluded from consumer ZIPs
 - `ca.3gpp.nnrf-nfmanagement.capabilities.r19@0.1.0` — 14 TS 29.510 operations. SR-038 records 7 implementation candidates at the pinned OpenAMSM snapshot.
 - `ca.3gpp.namf-communication.capabilities.r19@0.1.0` — 23 TS 29.518 operations. SR-038 records 3 implementation candidates at the pinned OpenAMSM snapshot.
 
-The three inventories cover 40 service operations and 13 callbacks. TS 29.571 contributes shared data types and zero operations. The fixed SR-038 source inventory is recorded at [ca-agent-next commit 6db20bf](https://github.com/odango-chan/ca-agent-next/tree/6db20bf3f2cb6f2ca05b8ca4924f4002773ab0e7/docs/SR). All Agent bindings remain unverified.
+The three inventories cover 40 service operations and 13 callbacks. The Nsmf 16-entry classification has `static_audit_passed` evidence; Nnrf's 14 entries and Namf's 23 entries are still `static_candidate` classifications, not completed source audits. TS 29.571 contributes shared data types and zero operations. The fixed SR-038 source inventory is recorded at [ca-agent-next commit 6db20bf](https://github.com/odango-chan/ca-agent-next/tree/6db20bf3f2cb6f2ca05b8ca4924f4002773ab0e7/docs/SR). All Agent bindings remain unverified.
 
 All candidates remain unreleased while redistribution rights or product qualification gates are unresolved. Static registry / archive validation does not claim OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, Runtime parity, or product acceptance.
 
@@ -53,5 +53,7 @@ python scripts/build_source_bundle.py --package-id 3gpp.5gc.sm-lifecycle.r19
 python scripts/build_source_bundle.py --package-id ca.3gpp.5gc.sm-lifecycle.r19
 python scripts/build_source_bundle.py --package-id openamsm.mas.owner-contracts
 python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19
+python scripts/build_source_bundle.py --package-id ca.3gpp.nnrf-nfmanagement.capabilities.r19
+python scripts/build_source_bundle.py --package-id ca.3gpp.namf-communication.capabilities.r19
 python scripts/build_portal.py --output dist/site
 ```

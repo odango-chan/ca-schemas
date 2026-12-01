@@ -99,6 +99,33 @@ class CapabilityInventoryTests(unittest.TestCase):
 
 
 class R19OperationCatalogTests(unittest.TestCase):
+    def test_inventory_audit_level_matches_manifest_claims(self):
+        catalog = yaml.safe_load((ROOT / "catalog/index.yaml").read_text(encoding="utf-8"))
+        expected = {
+            "TS29502_Nsmf_PDUSession": ("static_audit_passed", "implementation-evidence-static-audit"),
+            "TS29510_Nnrf_NFManagement": ("static_candidate", "implementation-evidence-static-candidate"),
+            "TS29518_Namf_Communication": ("static_candidate", "implementation-evidence-static-candidate"),
+        }
+        seen = set()
+        for entry in catalog["packages"]:
+            if entry["family"] != "ca-capability-inventory":
+                continue
+            manifest_path = ROOT / entry["manifest"]
+            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            inventory = yaml.safe_load(manifest_path.with_name("capability-inventory.yaml").read_text(encoding="utf-8"))
+            stem = Path(inventory["metadata"]["standard"]["openapiFile"]).stem
+            self.assertIn(stem, expected)
+            self.assertNotIn(stem, seen)
+            seen.add(stem)
+            level, required_profile = expected[stem]
+            self.assertIn(required_profile, manifest["validation"]["required_profiles"])
+            self.assertEqual(inventory["metadata"]["productAcceptance"], "NOT_RUN")
+            for item in inventory["spec"]["capabilities"]:
+                self.assertEqual(item["implementation"]["verificationStatus"], level)
+                self.assertFalse(item["runtime"]["runtimeEligible"])
+                self.assertIsNone(item["runtime"]["callable"])
+        self.assertEqual(seen, set(expected))
+
     def test_catalog_matches_each_pinned_document(self):
         # Expected total, implementation candidates, callbacks at the SR-038 snapshot.
         expected = {

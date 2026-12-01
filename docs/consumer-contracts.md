@@ -20,7 +20,7 @@ standard/
 
 Rules:
 
-- The original OpenAPI file names, relative paths, YAML bytes, and relative `$ref` values are preserved.
+- The original 3GPP package preserves OpenAPI file names, relative paths, YAML bytes, and relative `$ref` values. The separate CA-derived package preserves the same layout and references while applying only the explicitly recorded RATTYPE-001 CommonData overlay.
 - The Source Lock is outside the `standard/` source tree.
 - The Source Lock uses `contracts/source-bundle-lock.schema.yaml` and carries a stable bundle ID, SemVer, immutable snapshot ID, source commit/blob identities, selected operation/requestBody/Schema roots, and selected reference closures.
 - Source file identity uses Git-native commit/blob identities and byte-for-byte comparison. No extra per-file SHA-256, package digest, signature, or trust registry is introduced.
@@ -55,6 +55,8 @@ This ZIP must contain the exact Compiler 3.0.0 / API `/2` root Manifest and the 
 
 ## Current R19 status
 
-`3gpp.5gc.sm-lifecycle.r19@0.1.0` is a CA-maintained derived Source Bundle candidate. Three API YAML files are byte-identical to the pinned OpenAMSM base; the CommonData file carries the explicit RATTYPE-001 overlay based on 3GPP CR-0722 Rev.1 and ETSI TS 29.571 V19.7.0/V19.8.0 Annex A.2. It is not claimed to be an official OpenAMSM V19.7/V19.8 export.
+`3gpp.5gc.sm-lifecycle.r19@0.1.0` is the **source-preserving original** Source Bundle candidate: its four YAML files retain the pinned bytes and known CommonData RATTYPE-001 defect, without CA repair.
+
+`ca.3gpp.5gc.sm-lifecycle.r19@0.1.0` is a **separate CA-maintained derived** Source Bundle candidate: three API YAML files remain byte-identical to the pinned source, while CommonData carries the explicit RATTYPE-001 overlay based on 3GPP CR-0722 Rev.1 and ETSI TS 29.571 V19.7.0/V19.8.0 Annex A.2. Neither package claims to be an official OpenAMSM V19.7/V19.8 export.
 
 The source files are committed in this public repository and are therefore publicly readable. The downloadable GitHub Release remains disabled pending the recorded redistribution-rights decision. OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance are not inferred from source static tests.

@@ -13,9 +13,10 @@
 - [ ] Implement the Schema-only Interface Package publisher only against that formal contract.
 
 ## First R19 Source Bundle
-- [x] Transfer the CA-maintained four-file candidate and explicit RATTYPE-001 overlay into the canonical registry branch.
-- [ ] Run exact-head Git blob, byte-length, selected-root closure, RATTYPE-001, and OpenAPI document CI.
-- [ ] Complete OAS3 dialect-aware Link/Validate.
+- [x] Commit distinct, pinned original and CA-derived four-file candidates; record RATTYPE-001 only in the derived package.
+- [x] Run exact-head Git blob, byte-length, selected-root static closure, RATTYPE-001 shape, YAML syntax, and OpenAPI root/version checks in Registry CI.
+- [ ] Complete the separate OpenAPI selected-root dialect qualification; syntax/root checks are **not** OAS3 dialect Link/Validate.
+- [ ] Record per-profile validation evidence before setting the original and derived source bundles to `validation.status: passed`.
 - [ ] Resolve the public redistribution basis before enabling the GitHub Release.
 - [ ] Integrate Compiler pinned Source Bundle Link/Build/Verify.
 - [ ] Integrate Skill Studio Source Bundle import, read-only explorer, Project Lock persistence, and reload acceptance.

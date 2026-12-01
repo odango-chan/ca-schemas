@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from openapi_spec_validator import validate as validate_openapi
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_SCHEMA = ROOT / "catalog" / "schema-package.schema.yaml"
 SOURCE_BUNDLE_LOCK_SCHEMA = ROOT / "contracts" / "source-bundle-lock.schema.yaml"
+PACKAGE_ARTIFACT_LOCK_SCHEMA = ROOT / "contracts" / "package-artifact-lock.schema.yaml"
 CATALOG = ROOT / "catalog" / "index.yaml"
 
 
@@ -35,10 +37,6 @@ def main() -> int:
     schema = load_yaml(MANIFEST_SCHEMA)
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
-
-    source_lock_schema = load_yaml(SOURCE_BUNDLE_LOCK_SCHEMA)
-    Draft202012Validator.check_schema(source_lock_schema)
-    source_lock_validator = Draft202012Validator(source_lock_schema)
 
     catalog = load_yaml(CATALOG)
     if not isinstance(catalog, dict) or catalog.get("catalog_version") != 1:
@@ -86,6 +84,8 @@ def main() -> int:
                 fail(f"{package_id}: file path escapes package root: {relative}")
             if not candidate.is_file():
                 fail(f"{package_id}: declared file does not exist: {relative}")
+            if relative in manifest_paths:
+                fail(f"{package_id}: duplicate declared file path: {relative}")
             manifest_paths.add(relative)
             raw = candidate.read_bytes()
             if item.get("sha256") and hashlib.sha256(raw).hexdigest() != item["sha256"]:
@@ -94,6 +94,16 @@ def main() -> int:
                 document = yaml.safe_load(raw.decode("utf-8"))
             except Exception as exc:
                 fail(f"{package_id}: invalid YAML in {relative}: {exc}")
+            if item["document_kind"] == "json-data":
+                try:
+                    json.loads(raw.decode("utf-8"))
+                except Exception as exc:
+                    fail(f"{package_id}: invalid JSON in {relative}: {exc}")
+            if item["document_kind"] == "json-schema":
+                try:
+                    Draft202012Validator.check_schema(document)
+                except Exception as exc:
+                    fail(f"{package_id}: invalid JSON Schema in {relative}: {exc}")
             if item["document_kind"] == "openapi":
                 version = document.get("openapi") if isinstance(document, dict) else None
                 if not isinstance(version, str) or not (
@@ -119,33 +129,58 @@ def main() -> int:
             if package_root not in lock_path.parents or not lock_path.is_file():
                 fail(f"{package_id}: missing or unsafe source lock: {source_lock}")
             lock = load_yaml(lock_path)
-            if lock.get("bundle", {}).get("id") != package_id:
-                fail(f"{package_id}: Source Lock package ID mismatch")
-            if lock.get("bundle", {}).get("version") != package["version"]:
-                fail(f"{package_id}: Source Lock package version mismatch")
 
-            if data["contract"]["kind"] == "openapi-bundle":
-                lock_errors = list(source_lock_validator.iter_errors(lock))
-                if lock_errors:
-                    detail = "; ".join(
-                        f"{'/'.join(map(str, error.path)) or '<root>'}: {error.message}"
-                        for error in lock_errors
-                    )
-                    fail(f"{package_id}: Source Bundle Lock schema: {detail}")
+            lock_schema_rel = data["source"].get("lock_schema")
+            if not lock_schema_rel:
+                lock_schema_rel = (
+                    "contracts/source-bundle-lock.schema.yaml"
+                    if data["contract"]["kind"] == "openapi-bundle"
+                    else "contracts/package-artifact-lock.schema.yaml"
+                )
+            if "\\" in lock_schema_rel or lock_schema_rel.startswith("/"):
+                fail(f"{package_id}: invalid Source Lock schema path: {lock_schema_rel}")
+            lock_schema_path = (ROOT / lock_schema_rel).resolve()
+            if ROOT not in lock_schema_path.parents or not lock_schema_path.is_file():
+                fail(f"{package_id}: missing or unsafe Source Lock schema: {lock_schema_rel}")
+            lock_schema = load_yaml(lock_schema_path)
+            Draft202012Validator.check_schema(lock_schema)
+            lock_validator = Draft202012Validator(lock_schema)
+            lock_errors = list(lock_validator.iter_errors(lock))
+            if lock_errors:
+                detail = "; ".join(
+                    f"{'/'.join(map(str, error.path)) or '<root>'}: {error.message}"
+                    for error in lock_errors
+                )
+                fail(f"{package_id}: Source Lock schema: {detail}")
 
+            is_openapi_bundle = data["contract"]["kind"] == "openapi-bundle"
+            if is_openapi_bundle:
+                lock_package = lock.get("bundle", {})
                 lock_files = {item["path"]: item for item in lock["files"]}
-                if set(lock_files) != manifest_paths:
-                    fail(
-                        f"{package_id}: Source Lock / Registry file set mismatch: "
-                        f"lock={sorted(lock_files)}, manifest={sorted(manifest_paths)}"
-                    )
-                for relative, item in lock_files.items():
-                    path = (package_root / relative).resolve()
-                    raw = path.read_bytes()
-                    if len(raw) != item["byte_length"]:
-                        fail(f"{package_id}: byte length mismatch for {relative}")
-                    if git_blob_sha1(raw) != item["git_blob_sha1"]:
-                        fail(f"{package_id}: Git blob identity mismatch for {relative}")
+            else:
+                lock_package = lock.get("package", {})
+                if lock_package.get("kind") != data["contract"]["kind"]:
+                    fail(f"{package_id}: Source Lock package kind mismatch")
+                lock_files = {item["path"]: item for item in lock["files"]}
+
+            if lock_package.get("id") != package_id:
+                fail(f"{package_id}: Source Lock package ID mismatch")
+            if lock_package.get("version") != package["version"]:
+                fail(f"{package_id}: Source Lock package version mismatch")
+            if set(lock_files) != manifest_paths:
+                fail(
+                    f"{package_id}: Source Lock / Registry file set mismatch: "
+                    f"lock={sorted(lock_files)}, manifest={sorted(manifest_paths)}"
+                )
+            for relative, item in lock_files.items():
+                path = (package_root / relative).resolve()
+                raw = path.read_bytes()
+                if len(raw) != item["byte_length"]:
+                    fail(f"{package_id}: byte length mismatch for {relative}")
+                if git_blob_sha1(raw) != item["git_blob_sha1"]:
+                    fail(f"{package_id}: Git blob identity mismatch for {relative}")
+
+            if is_openapi_bundle:
                 lock_paths = set(lock_files)
                 if set(lock["closure"]["files"]) != lock_paths:
                     fail(f"{package_id}: Source Bundle union closure does not match its file set")
@@ -156,6 +191,22 @@ def main() -> int:
                         fail(f"{package_id}: selected closure references an undeclared file")
                 if lock["closure"]["file_count"] != len(lock_paths):
                     fail(f"{package_id}: Source Bundle file_count mismatch")
+
+                overlay = lock["overlay"]
+                if overlay["kind"] == "none":
+                    for relative, item in lock_files.items():
+                        if item.get("relation") != "byte-identical-to-pinned-base":
+                            fail(f"{package_id}: unmodified source has non-original relation: {relative}")
+                        if item.get("base_git_blob_sha1", item["git_blob_sha1"]) != item["git_blob_sha1"]:
+                            fail(f"{package_id}: unmodified source differs from pinned base: {relative}")
+                    if lock["validation"]["rat_type_profile"] != "not_applicable":
+                        fail(f"{package_id}: no-overlay bundle must mark RATTYPE profile not_applicable")
+                elif overlay["kind"] == "applied":
+                    if lock["validation"]["rat_type_profile"] == "not_applicable":
+                        fail(f"{package_id}: derived overlay cannot mark RATTYPE profile not_applicable")
+
+        elif data["contract"]["kind"] in ("openapi-bundle", "owner-contract-bundle", "capability-inventory"):
+            fail(f"{package_id}: package kind requires a Source Lock")
 
         publication = data["publication"]
         for notice in publication.get("notices", []):

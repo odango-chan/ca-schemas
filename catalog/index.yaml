@@ -1,11 +1,10 @@
 catalog_version: 1
 name: CA Schemas
-description: Unified catalog of CA-managed YAML Schema packages.
+description: Unified catalog of CA-managed YAML Schema packages and consumer artifact types.
 packages:
   - id: 3gpp.5gc.sm-lifecycle.r19
     manifest: packages/3gpp/5gc/r19/sm-lifecycle/manifest.yaml
     version: 0.1.0
     status: candidate
-    audience: external
-    portal_visible: true
+    audience: both
     public_release_enabled: false

@@ -149,9 +149,9 @@ closure:
     - standard/TS29510_Nnrf_NFManagement.yaml
     - standard/TS29518_Namf_Communication.yaml
 validation:
-  source_integrity: pending
-  selected_ref_closure: pending
-  rat_type_profile: pending
+  source_integrity: passed
+  selected_ref_closure: passed
+  rat_type_profile: passed
   oas3_dialect_link_validate: not_run
   compiler_consumption: not_run
   studio_import: not_run

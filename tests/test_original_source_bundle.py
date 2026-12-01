@@ -39,7 +39,7 @@ class Original3GPPBundleTests(unittest.TestCase):
         for item in self.lock["files"]:
             raw = (PACKAGE_ROOT / item["path"]).read_bytes()
             self.assertEqual(len(raw), item["byte_length"], item["path"])
-            blob = b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw
+            blob = b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw
             self.assertEqual(hashlib.sha1(blob).hexdigest(), item["git_blob_sha1"])
             self.assertEqual(item["git_blob_sha1"], item["base_git_blob_sha1"])
             self.assertEqual(item["relation"], "byte-identical-to-pinned-base")

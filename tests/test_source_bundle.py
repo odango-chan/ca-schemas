@@ -11,7 +11,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = ROOT / "packages/3gpp/5gc/r19/sm-lifecycle"
+PACKAGE_ROOT = ROOT / "packages/ca/3gpp/5gc/r19/sm-lifecycle"
 STANDARD = PACKAGE_ROOT / "standard"
 LOCK_PATH = PACKAGE_ROOT / "source.lock.yaml"
 LOCK_SCHEMA_PATH = ROOT / "contracts/source-bundle-lock.schema.yaml"

@@ -1,57 +1,38 @@
 # CA Schemas
 
-**CA's unified Schema registry** — one YAML-first source of truth for API contracts, data schemas, codec contracts, provenance, validation, versioning, and distribution.
+The canonical YAML-first Schema registry and publisher for ConnectionAgent.
 
-CA Schemas is broader than a 3GPP repository. It hosts CA-owned contracts and carefully curated third-party standards. OpenAPI 3 is the primary format for HTTP APIs; other schema forms remain explicit rather than being disguised as HTTP APIs.
+CA Schemas manages CA-internal and externally consumable contracts across OpenAPI 3, JSON Schema, Codec result contracts, and other YAML-based Schema assets. It provides versioned source packages, provenance locks, validation profiles, immutable consumer artifacts, GitHub Actions automation, and a standalone catalog portal.
 
-## What this repository provides
+## Important: two different consumer artifacts
 
-- **Registry:** package manifests and a machine-readable catalog.
-- **Source of truth:** versioned YAML Schema documents and dependency closures.
-- **Provenance:** source locks, upstream identities, overlays, notices, and checksums.
-- **Validation:** repeatable YAML, package, reference-closure, and profile-specific gates.
-- **Distribution:** immutable, allowlisted GitHub Releases and downloadable bundles.
-- **Portal:** a standalone searchable CA Schemas website deployed with GitHub Actions.
+- **OpenAPI Source Bundle v1 (SR-031):** original OpenAPI YAML plus a Source Lock. Used as a pinned, read-only source dependency by Compiler and Skill Studio. It does not export Capability or Callable and is not an Interface Package.
+- **Schema-only Interface Package (SR-030):** a Compiler 3.0.0 / API `/2` package with explicit Schema exports and zero Capability / Callable exports. It can only be built from the formal Compiler Package Schema and Golden; that publisher remains blocked until the Compiler Owner publishes them.
 
-## Important repository visibility rule
+The repository `manifest.yaml` is Registry metadata only and is not included in consumer ZIPs. See [Consumer Contracts](docs/consumer-contracts.md).
 
-This repository is public. Every committed file, including a package marked `audience: internal`, is publicly readable. “Internal” describes the intended CA consumer audience; it is **not** an access-control boundary. Do not commit secrets, credentials, private customer data, or material that must remain confidential.
+## First candidate
 
-GitHub Actions publishes only packages whose manifests explicitly enable public release and whose rights, validation, and release gates pass.
+`3gpp.5gc.sm-lifecycle.r19@0.1.0` is a CA-maintained derived OpenAPI Source Bundle candidate for SM Context Create, Modify, and Release. It pins the source commit/blob identities and the RATTYPE-001 overlay based on 3GPP CR-0722 Rev.1. It is not claimed to be an official OpenAMSM V19.7/V19.8 export.
+
+The source files are committed in this public repository and are publicly readable. The downloadable Release remains disabled pending the redistribution-rights decision. OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance are independent gates.
 
 ## Repository map
 
-```text
-catalog/       Registry index and package manifest schemas
-packages/      Versioned Schema packages and source locks
-docs/          Registry architecture, package, validation and release rules
-scripts/       Deterministic validation, portal and release tooling
-portal/        Standalone CA Schemas Portal
-.github/       GitHub Actions workflows
-```
+- `catalog/` — Registry catalog and Registry Manifest schemas.
+- `contracts/` — consumer-facing machine contracts, including Source Bundle Lock v1.
+- `packages/` — versioned YAML Schema source packages.
+- `scripts/` — validation, candidate packaging, release packaging, and portal build.
+- `portal/` — standalone searchable registry website.
+- `docs/` — architecture, consumer contracts, validation, provenance, and publication rules.
 
-## First package candidate
+## Local checks
 
-The first candidate is **3GPP 5GC R19 SM Lifecycle** (Create / Modify / Release). Its source metadata and provenance are recorded under `packages/3gpp/5gc/r19/sm-lifecycle/`.
-
-The package is not yet a released dependency. The upstream YAML files carry 3GPP copyright notices; public redistribution eligibility must be established before those files or a derivative bundle are committed and released. This does not prevent the registry itself, CA-owned schemas, validation tools, or portal from being developed.
-
-## Quick start
-
-```bash
-python -m pip install -r requirements.txt
+```sh
+python -m unittest discover -s tests -v
 python scripts/validate_registry.py
+python scripts/build_source_bundle.py --package-id 3gpp.5gc.sm-lifecycle.r19
 python scripts/build_portal.py --output dist/site
 ```
 
-See [Architecture](docs/architecture.md), [Package Format](docs/package-format.md), [Versioning and Provenance](docs/versioning-and-provenance.md), and [Publication and Rights](docs/publication-and-rights.md).
-
-## Portal
-
-The portal source is in `portal/`. After GitHub Pages is enabled with **GitHub Actions** as its build source, the deployment workflow publishes it at:
-
-`https://odango-chan.github.io/ca-schemas/`
-
-## Status
-
-The registry foundation is being introduced through a reviewed pull request. The R19 candidate is metadata-only until its source and redistribution gates are resolved. No package is currently released.
+A successful Registry/Source Bundle CI run does not claim Compiler, Studio, Runtime, or product acceptance.

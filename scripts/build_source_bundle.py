@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local candidate Source Bundle without publishing a GitHub Release."""
+"""Build a local candidate consumer archive without publishing a GitHub Release."""
 
 from __future__ import annotations
 
@@ -35,9 +35,9 @@ def main() -> int:
     output_dir = (ROOT / args.output).resolve()
     if ROOT not in output_dir.parents:
         raise SystemExit("Output must be a child of the repository root")
-    output = output_dir / f"source-bundle-{name}-v{package['version']}.zip"
+    output = output_dir / f"ca-package-{name}-v{package['version']}.zip"
     build_source_bundle(manifest_path.parent, manifest, output)
-    print(f"Created candidate Source Bundle: {output}")
+    print(f"Created candidate consumer package: {output}")
     print("This is a local candidate build, not a qualified release or product PASS.")
     return 0
 

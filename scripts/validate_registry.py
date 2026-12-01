@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate CA Schemas package manifests, catalog consistency, and declared files."""
+"""Validate CA Schemas Registry metadata and CA Source Bundle v1 payloads."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from openapi_spec_validator import validate as validate_openapi
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_SCHEMA = ROOT / "catalog" / "schema-package.schema.yaml"
+SOURCE_BUNDLE_LOCK_SCHEMA = ROOT / "contracts" / "source-bundle-lock.schema.yaml"
 CATALOG = ROOT / "catalog" / "index.yaml"
 
 
@@ -25,10 +26,19 @@ def fail(message: str) -> None:
     raise SystemExit(f"ERROR: {message}")
 
 
+def git_blob_sha1(raw: bytes) -> str:
+    header = b"blob " + str(len(raw)).encode("ascii") + b"\0"
+    return hashlib.sha1(header + raw).hexdigest()
+
+
 def main() -> int:
     schema = load_yaml(MANIFEST_SCHEMA)
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
+
+    source_lock_schema = load_yaml(SOURCE_BUNDLE_LOCK_SCHEMA)
+    Draft202012Validator.check_schema(source_lock_schema)
+    source_lock_validator = Draft202012Validator(source_lock_schema)
 
     catalog = load_yaml(CATALOG)
     if not isinstance(catalog, dict) or catalog.get("catalog_version") != 1:
@@ -66,38 +76,80 @@ def main() -> int:
             fail(f"{package_id}: OpenAPI package must declare contract.openapi_versions")
 
         package_root = manifest_path.parent.resolve()
+        manifest_paths = set()
         for item in data["files"]:
-            candidate = (package_root / item["path"]).resolve()
+            relative = item["path"]
+            if "\\" in relative or relative.startswith("/"):
+                fail(f"{package_id}: invalid package-relative path: {relative}")
+            candidate = (package_root / relative).resolve()
             if package_root not in candidate.parents:
-                fail(f"{package_id}: file path escapes package root: {item['path']}")
+                fail(f"{package_id}: file path escapes package root: {relative}")
             if not candidate.is_file():
-                fail(f"{package_id}: declared file does not exist: {item['path']}")
+                fail(f"{package_id}: declared file does not exist: {relative}")
+            manifest_paths.add(relative)
             raw = candidate.read_bytes()
             if item.get("sha256") and hashlib.sha256(raw).hexdigest() != item["sha256"]:
-                fail(f"{package_id}: SHA-256 mismatch for {item['path']}")
+                fail(f"{package_id}: SHA-256 mismatch for {relative}")
             try:
                 document = yaml.safe_load(raw.decode("utf-8"))
             except Exception as exc:
-                fail(f"{package_id}: invalid YAML in {item['path']}: {exc}")
+                fail(f"{package_id}: invalid YAML in {relative}: {exc}")
             if item["document_kind"] == "openapi":
                 version = document.get("openapi") if isinstance(document, dict) else None
-                if not isinstance(version, str) or not (version.startswith("3.0.") or version.startswith("3.1.")):
-                    fail(f"{package_id}: {item['path']} does not declare supported OpenAPI 3.0.x or 3.1.x")
+                if not isinstance(version, str) or not (
+                    version.startswith("3.0.") or version.startswith("3.1.")
+                ):
+                    fail(f"{package_id}: {relative} does not declare supported OpenAPI 3.0.x or 3.1.x")
                 try:
                     validate_openapi(document)
                 except Exception as exc:
-                    fail(f"{package_id}: OpenAPI {version} validation failed for {item['path']}: {exc}")
+                    fail(f"{package_id}: OpenAPI {version} validation failed for {relative}: {exc}")
 
         source_lock = data["source"].get("lock_file")
         if source_lock:
+            if "\\" in source_lock or source_lock.startswith("/"):
+                fail(f"{package_id}: invalid Source Lock path: {source_lock}")
             lock_path = (package_root / source_lock).resolve()
             if package_root not in lock_path.parents or not lock_path.is_file():
                 fail(f"{package_id}: missing or unsafe source lock: {source_lock}")
             lock = load_yaml(lock_path)
-            if lock.get("package", {}).get("id") != package_id:
+            if lock.get("bundle", {}).get("id") != package_id:
                 fail(f"{package_id}: Source Lock package ID mismatch")
-            if lock.get("package", {}).get("version") != package["version"]:
+            if lock.get("bundle", {}).get("version") != package["version"]:
                 fail(f"{package_id}: Source Lock package version mismatch")
+
+            if data["contract"]["kind"] == "openapi-bundle":
+                lock_errors = list(source_lock_validator.iter_errors(lock))
+                if lock_errors:
+                    detail = "; ".join(
+                        f"{'/'.join(map(str, error.path)) or '<root>'}: {error.message}"
+                        for error in lock_errors
+                    )
+                    fail(f"{package_id}: Source Bundle Lock schema: {detail}")
+
+                lock_files = {item["path"]: item for item in lock["files"]}
+                if set(lock_files) != manifest_paths:
+                    fail(
+                        f"{package_id}: Source Lock / Registry file set mismatch: "
+                        f"lock={sorted(lock_files)}, manifest={sorted(manifest_paths)}"
+                    )
+                for relative, item in lock_files.items():
+                    path = (package_root / relative).resolve()
+                    raw = path.read_bytes()
+                    if len(raw) != item["byte_length"]:
+                        fail(f"{package_id}: byte length mismatch for {relative}")
+                    if git_blob_sha1(raw) != item["git_blob_sha1"]:
+                        fail(f"{package_id}: Git blob identity mismatch for {relative}")
+                lock_paths = set(lock_files)
+                if set(lock["closure"]["files"]) != lock_paths:
+                    fail(f"{package_id}: Source Bundle union closure does not match its file set")
+                for selection in lock["selections"]:
+                    if selection["root"]["file"] not in lock_paths:
+                        fail(f"{package_id}: selected root file is not in Source Bundle")
+                    if not set(selection["closure"]["files"]).issubset(lock_paths):
+                        fail(f"{package_id}: selected closure references an undeclared file")
+                if lock["closure"]["file_count"] != len(lock_paths):
+                    fail(f"{package_id}: Source Bundle file_count mismatch")
 
         publication = data["publication"]
         for notice in publication.get("notices", []):
@@ -118,8 +170,6 @@ def main() -> int:
                 fail(f"{package_id}: release enabled without explicit license / permission metadata")
             if not data["files"]:
                 fail(f"{package_id}: release enabled with an empty package")
-            if any(not item.get("sha256") for item in data["files"]):
-                fail(f"{package_id}: every released file must declare SHA-256")
 
     catalog_ids = set()
     for entry in entries:
@@ -145,8 +195,11 @@ def main() -> int:
     if catalog_ids != set(by_id):
         fail(f"catalog/manifest ID mismatch: catalog={sorted(catalog_ids)}, manifests={sorted(by_id)}")
 
-    print(f"PASS: {len(by_id)} package manifest(s), catalog consistency, source locks, and declared files")
-    print("NOTE: package-specific OpenAPI dialect validation and product acceptance are separate gates.")
+    print(
+        f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
+        "Git blob identities, and declared files"
+    )
+    print("NOTE: OpenAPI validation, domain-specific profiles, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
 
 

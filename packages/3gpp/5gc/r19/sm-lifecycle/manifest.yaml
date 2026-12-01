@@ -8,8 +8,10 @@ package:
   status: candidate
   maintainer: ConnectionAgent
   summary: >-
-    OpenAPI 3 bundle for SM Context Create, Modify, and Release, with pinned
-    3GPP TS versions and explicit source provenance.
+    CA-maintained OpenAPI 3.0 Source Bundle for the selected SM Context Create,
+    Modify, and Release request Schema closures. The bundle includes the
+    normative RATTYPE-001 correction and is not claimed as an official
+    OpenAMSM V19.7/V19.8 export.
 contract:
   kind: openapi-bundle
   serialization: yaml
@@ -24,15 +26,28 @@ contract:
       version: V19.6.0
     - id: 3GPP TS 29.518
       version: V19.6.0
-files: []
+files:
+  - path: standard/TS29502_Nsmf_PDUSession.yaml
+    document_kind: openapi
+    specification: 3GPP TS 29.502 V19.5.0
+  - path: standard/TS29571_CommonData.yaml
+    document_kind: openapi
+    specification: 3GPP TS 29.571 V19.6.0 base with V19.7.0+ RATTYPE-001 overlay
+  - path: standard/TS29510_Nnrf_NFManagement.yaml
+    document_kind: openapi
+    specification: 3GPP TS 29.510 V19.6.0
+  - path: standard/TS29518_Namf_Communication.yaml
+    document_kind: openapi
+    specification: 3GPP TS 29.518 V19.6.0
 source:
-  status: rights-review-required
+  status: derived
   lock_file: source.lock.yaml
   notes: >-
-    Source identities and file hashes are recorded. The YAML payloads are not
-    included pending a documented redistribution basis for the 3GPP notices.
+    CA-maintained derived source. The three API documents are byte-identical
+    to the pinned base snapshot. CommonData contains only the explicit
+    RATTYPE-001 overlay recorded in source.lock.yaml.
 publication:
-  audience: external
+  audience: both
   portal_visible: true
   release_enabled: false
   rights_status: review-required
@@ -41,10 +56,15 @@ publication:
 validation:
   status: not-run
   required_profiles:
+    - source-bundle-lock-v1
     - yaml-syntax
-    - openapi-3.0-dialect-link-validate
-    - local-reference-closure
+    - openapi-3.0-document-validation
+    - selected-reference-closure
     - rat-type-r19-profile
+    - source-byte-immutability
+    - deterministic-source-bundle
+    - compiler-source-dependency
+    - studio-source-dependency
 release:
   tag: schema-3gpp-5gc-sm-lifecycle-r19-v0.1.0
   status: not-released

@@ -100,10 +100,16 @@ def main() -> int:
                     version.startswith("3.0.") or version.startswith("3.1.")
                 ):
                     fail(f"{package_id}: {relative} does not declare supported OpenAPI 3.0.x or 3.1.x")
-                try:
-                    validate_openapi(document)
-                except Exception as exc:
-                    fail(f"{package_id}: OpenAPI {version} validation failed for {relative}: {exc}")
+                # A Source Bundle retains complete original documents but locks only
+                # selected roots. Full-document validation here would eagerly resolve
+                # unselected operations' external refs, contrary to SR-031. Its
+                # selected-root closure is checked by the package-specific auditor;
+                # OAS3 dialect Link/Validate remains a separate acceptance gate.
+                if data["contract"]["kind"] != "openapi-bundle":
+                    try:
+                        validate_openapi(document, base_uri=candidate.as_uri())
+                    except Exception as exc:
+                        fail(f"{package_id}: OpenAPI {version} validation failed for {relative}: {exc}")
 
         source_lock = data["source"].get("lock_file")
         if source_lock:
@@ -189,6 +195,8 @@ def main() -> int:
             fail(f"{package_id}: catalog status mismatch")
         if entry.get("audience") != manifest["publication"]["audience"]:
             fail(f"{package_id}: catalog audience mismatch")
+        if entry.get("portal_visible") != manifest["publication"]["portal_visible"]:
+            fail(f"{package_id}: catalog portal visibility mismatch")
         if entry.get("public_release_enabled") != manifest["publication"]["release_enabled"]:
             fail(f"{package_id}: catalog release eligibility mismatch")
 
@@ -199,7 +207,7 @@ def main() -> int:
         f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
         "Git blob identities, and declared files"
     )
-    print("NOTE: OpenAPI validation, domain-specific profiles, Compiler/Studio integration, and product acceptance are separate gates.")
+    print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
 
 

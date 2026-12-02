@@ -254,15 +254,27 @@ def main() -> int:
     if catalog_ids != set(by_id):
         fail(f"catalog/manifest ID mismatch: catalog={sorted(catalog_ids)}, manifests={sorted(by_id)}")
 
-    # Item 6 requires a standard operation to be claimed once. Two inventories claiming the
-    # same standardRef would silently double-count the catalog while every per-package count
-    # still looked right, so uniqueness is enforced across packages. Payloads are selected by
-    # their declared document kind, never by filename: keying on a name let a renamed payload
-    # be skipped while the PASS line still claimed uniqueness. Within one package the same
-    # standardRef may legitimately repeat (one path can carry several operations).
+    # Item 6 requires a standard operation to be claimed once, under the document and version
+    # its inventory declares. Two failure modes are guarded here: the same operation claimed by
+    # two packages (silent double counting), and an inventory filing another document's
+    # operations under its own name (silent mislabelling).
+    #
+    # Packages are identified as inventories by their MANIFEST contract kind, never by payload
+    # self-declaration: a payload that renames apiVersion, changes its kind or becomes a list
+    # would otherwise drop out of both checks while the PASS line still claimed them.
+    import posixpath as _posixpath
+    import re as _re
+
     claimed: dict[str, str] = {}
     inventoried = 0
+    inventory_packages = [
+        package_id
+        for package_id, _entry in by_id.items()
+        if str((_entry[1].get("contract") or {}).get("kind") or "") == "capability-inventory"
+    ]
     for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+        is_inventory_package = package_id in inventory_packages
+        payloads_declaring_inventory = 0
         for item in manifest.get("files", []):
             relative = str(item.get("path") or "")
             if not relative:
@@ -273,24 +285,94 @@ def main() -> int:
                 continue
             try:
                 document = load_yaml(payload)
-            except Exception:  # noqa: BLE001 - non-YAML payloads are simply not inventories
+            except Exception:  # noqa: BLE001 - non-YAML payloads are not inventory claims
                 continue
-            if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+            ref_keys = list(standard_ref_keys(document))
+            declares_inventory = isinstance(document, dict) and (
+                document.get("kind") == "CapabilityInventory"
+            )
+            if is_inventory_package and declares_inventory:
+                payloads_declaring_inventory += 1
+            elif ref_keys and is_inventory_package:
+                # An inventory package must not ship a payload that carries claims without
+                # declaring them: it would be invisible to both checks.
+                fail(
+                    f"{package_id}: {relative} carries standardRef claims but does not declare "
+                    "kind: CapabilityInventory, so both inventory gates would skip it"
+                )
+            elif ref_keys and not is_inventory_package:
+                # Non-inventory packages may name standardRef in a schema definition or a
+                # conformance fixture; only an actual claim document would be suspicious.
+                if not isinstance(document, dict):
+                    continue
+                declares_schema = "$schema" in document or "$id" in document
+                carries_metadata = isinstance(document.get("metadata"), dict)
+                if not declares_schema and carries_metadata:
+                    fail(
+                        f"{package_id}: {relative} carries standardRef claims outside an "
+                        "inventory package"
+                    )
+            if not declares_inventory:
                 continue
             inventoried += 1
+            # A renamed claim key would be skipped by the collector above.
+            for key in ref_keys:
+                if key != "standardRef":
+                    fail(
+                        f"{package_id}: {relative} uses {key!r} instead of standardRef, "
+                        "so the claim would not be collected"
+                    )
+            standard = (document.get("metadata") or {}).get("standard")
+            if not isinstance(standard, dict):
+                fail(f"{package_id}: {relative} has no metadata.standard mapping")
+                continue
+            openapi_file = str(standard.get("openapiFile") or "")
+            declared_version = str(standard.get("version") or "")
+            if not openapi_file or not declared_version:
+                fail(
+                    f"{package_id}: {relative} does not declare "
+                    "metadata.standard.openapiFile/version"
+                )
+                continue
+            expected_document = _posixpath.basename(openapi_file).rsplit(".", 1)[0]
+            expected_version = (
+                declared_version[1:] if declared_version[:1] in {"V", "v"} else declared_version
+            )
             for ref in iter_standard_refs(document):
+                match = _re.match(r"^3gpp:([A-Za-z0-9_]+)@V([0-9]+(?:\.[0-9]+)*)#", ref)
+                if match is None:
+                    fail(f"{package_id}: standardRef is not a versioned 3GPP identity: {ref}")
+                    continue
+                if match.group(1) != expected_document:
+                    fail(
+                        f"{package_id}: standardRef names {match.group(1)} but the inventory "
+                        f"declares {expected_document}"
+                    )
+                if match.group(2) != expected_version:
+                    fail(
+                        f"{package_id}: standardRef is version V{match.group(2)} but the "
+                        f"inventory declares V{expected_version}"
+                    )
                 key = canonical_standard_ref(ref)
                 owner = claimed.get(key)
                 if owner is not None and owner != package_id:
                     fail(f"standardRef claimed by two packages: {ref} ({owner} and {package_id})")
                 claimed[key] = package_id
+        if is_inventory_package and payloads_declaring_inventory == 0:
+            fail(
+                f"{package_id}: manifest declares a capability inventory but no payload declares "
+                "kind: CapabilityInventory, so both inventory gates would be blind"
+            )
+    if noted_inventory := [p for p in inventory_packages if p not in by_id]:
+        fail(f"inventory packages missing from catalog: {noted_inventory}")
     if inventoried == 0:
         fail("no capability inventory payloads were found; the uniqueness gate would be blind")
 
     print(
-        f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
-        "Git blob identities, declared files, and cross-package standardRef uniqueness over "
-        "declared capability inventories"
+        f"PASS: {len(by_id)} package manifest(s), {inventoried} capability inventory payload(s), "
+        "catalog consistency, Source Bundle Locks, "
+        "Git blob identities, declared files, cross-package standardRef uniqueness, and "
+        "inventory document/version agreement"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
@@ -313,6 +395,26 @@ def iter_standard_refs(node):
     elif isinstance(node, list):
         for item in node:
             yield from iter_standard_refs(item)
+
+
+def standard_ref_keys(node):
+    """Yield every key that looks like a standardRef claim, however it is spelled.
+
+    A renamed key (``standard_ref``) or a mistyped ``kind`` would otherwise remove a payload
+    from both the uniqueness and agreement checks while the PASS line still claimed them.
+    """
+    import re as _re
+
+    pattern = _re.compile(r"^standard[_-]?ref$", _re.IGNORECASE)
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if isinstance(key, str) and pattern.match(key):
+                yield key
+            else:
+                yield from standard_ref_keys(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from standard_ref_keys(item)
 
 
 def canonical_standard_ref(ref):

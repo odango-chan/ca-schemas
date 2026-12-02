@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "scripts" / "validate_registry.py"
 
@@ -60,58 +62,24 @@ class StandardRefUniquenessTests(unittest.TestCase):
         self.assertIn("standardRef uniqueness", result.stdout)
 
     def test_duplicate_standard_ref_across_packages_is_rejected(self):
+        # Realistic mistake: one inventory is replaced by a copy of another package's claims
+        # AND its declaration, so the document agreement holds and only the cross-package
+        # uniqueness rule can catch the double count.
         with tempfile.TemporaryDirectory() as tmp:
-            probe = Path(tmp) / "repo"
-            shutil.copytree(
-                ROOT,
-                probe,
-                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
-            )
+            probe = _copy_repo(tmp)
             inventories = sorted(probe.glob("packages/**/capability-inventory.yaml"))
-            self.assertGreaterEqual(len(inventories), 2, "need two inventories to cross the gate")
             donor, victim = inventories[0], inventories[1]
 
-            donor_text = donor.read_text(encoding="utf-8")
-            marker = "standardRef: "
-            start = donor_text.find(marker)
-            self.assertGreater(start, 0)
-            end = donor_text.find("\n", start)
-            donor_ref = donor_text[start + len(marker):end].strip().strip("'\"")
-            self.assertTrue(donor_ref, "donor inventory must carry a standardRef")
-
-            victim_text = victim.read_text(encoding="utf-8")
-            self.assertNotIn(donor_ref, victim_text, "fixture must start without the duplicate")
-            newline = "\r\n" if "\r\n" in victim_text else "\n"
-            # Append the donor's identity to the victim inventory under a fresh list entry,
-            # quoting it the same way the payloads already do.
-            victim.write_bytes(
-                (
-                    victim_text.rstrip("\r\n")
-                    + newline
-                    + "duplicateProbe:"
-                    + newline
-                    + "  - standardRef: '"
-                    + donor_ref
-                    + "'"
-                    + newline
-                ).encode("utf-8")
-            )
-            # Keep the byte identity honest, otherwise the identity check fails first and the
-            # uniqueness gate is never reached: recompute the lock's entry for this file.
+            # Realistic mistake: the victim payload is replaced by a copy of the donor's, so
+            # its declaration and every claim agree with each other and only the cross-package
+            # uniqueness rule can catch the double count.
+            victim.write_bytes(donor.read_bytes())
             refresh_lock_identity(victim)
 
             result = run_validator(probe)
             self.assertNotEqual(result.returncode, 0, "duplicate standardRef must fail the registry")
             combined = result.stdout + result.stderr
             self.assertIn("standardRef claimed by two packages", combined)
-            self.assertIn(donor_ref, combined)
-
-    def test_single_claim_is_accepted(self):
-        # Guard against a gate that rejects everything: the untouched repository passes,
-        # and every inventory that owns refs still contributes them.
-        result = run_validator(ROOT)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn("standardRef claimed by two packages", result.stdout + result.stderr)
 
     def test_non_string_standard_ref_is_rejected(self):
         # A malformed claim must fail rather than be skipped silently, otherwise the gate
@@ -140,24 +108,121 @@ class StandardRefUniquenessTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("standardRef must be a string", result.stdout + result.stderr)
 
-    def test_gate_fails_when_no_inventory_is_found(self):
-        # Selection is by declared kind, so a payload that stops declaring the kind must make
-        # the gate complain instead of silently checking nothing and still printing PASS.
+    def test_inventory_missing_its_declared_document_is_rejected(self):
+        # Without a declared document there is nothing to compare the refs against, so the
+        # agreement gate must fail rather than silently check nothing.
         with tempfile.TemporaryDirectory() as tmp:
-            probe = Path(tmp) / "repo"
-            shutil.copytree(
-                ROOT,
-                probe,
-                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
-            )
-            for payload in sorted(probe.glob("packages/**/capability-inventory.yaml")):
-                text = payload.read_text(encoding="utf-8")
-                self.assertIn("kind: CapabilityInventory", text)
-                payload.write_bytes(text.replace("kind: CapabilityInventory", "kind: Other").encode("utf-8"))
-                refresh_lock_identity(payload)
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = payload.read_text(encoding="utf-8")
+            self.assertIn("openapiFile:", text)
+            line = next(ln for ln in text.splitlines() if "openapiFile:" in ln)
+            _rewrite_payload(payload, line + "\n", "")
             result = run_validator(probe)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("no capability inventory payloads were found", result.stdout + result.stderr)
+            self.assertIn("does not declare metadata.standard", result.stdout + result.stderr)
+
+    def test_mistyped_kind_cannot_hide_a_payload(self):
+        # Changing the kind used to remove the payload from both gates while PASS still
+        # claimed they ran. A contract document that carries claims must be an inventory.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            _rewrite_payload(payload, "kind: CapabilityInventory", "kind: CapabilityInventoryX")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both inventory gates would skip it", result.stdout + result.stderr)
+
+    def test_renamed_claim_key_is_rejected(self):
+        # A renamed key would be skipped by the collector, so the claim would go unchecked.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            _rewrite_payload(payload, "standardRef:", "standard_ref:")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("instead of standardRef", result.stdout + result.stderr)
+
+    def test_gate_fails_when_no_inventory_is_found(self):
+        # Selection is by declared kind and the PASS line counts what it checked, so a tree
+        # with no inventories must fail rather than print PASS having checked nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            for payload in sorted(probe.glob("packages/**/capability-inventory.yaml")):
+                _rewrite_payload(payload, "kind: CapabilityInventory", "kind: Other")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both inventory gates would skip it", result.stdout + result.stderr)
+
+
+def _copy_repo(tmp: str) -> Path:
+    probe = Path(tmp) / "repo"
+    shutil.copytree(
+        ROOT,
+        probe,
+        ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
+    )
+    return probe
+
+
+def _rewrite_payload(payload: Path, old: str, new: str) -> None:
+    text = payload.read_text(encoding="utf-8")
+    assert old in text, f"{payload.name} does not contain {old!r}"
+    payload.write_bytes(text.replace(old, new, 1).encode("utf-8"))
+    refresh_lock_identity(payload)
+
+
+class InventoryDocumentAgreementTests(unittest.TestCase):
+    """An inventory must not file another document's (or version's) operations under its name."""
+
+    def test_every_standard_ref_names_the_declared_document_and_version(self):
+        result = run_validator(ROOT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("inventory document/version agreement", result.stdout)
+
+    def test_wrong_document_in_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = victim.read_text(encoding="utf-8")
+            marker = "3gpp:TS29510_Nnrf_NFManagement@"
+            self.assertIn(marker, text)
+            # File the Nnrf operation under the Nsmf document's identity.
+            _rewrite_payload(victim, marker, "3gpp:TS29502_Nsmf_PDUSession@")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("standardRef names", result.stdout + result.stderr)
+
+    def test_wrong_version_in_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = victim.read_text(encoding="utf-8")
+            self.assertIn("@V19.6.0#", text)
+            _rewrite_payload(victim, "@V19.6.0#", "@V19.5.0#")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("is version V19.5.0", result.stdout + result.stderr)
+
+    def test_unparseable_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            newline = "\r\n" if "\r\n" in victim.read_text(encoding="utf-8") else "\n"
+            victim.write_bytes(
+                (
+                    victim.read_text(encoding="utf-8").rstrip("\r\n")
+                    + newline
+                    + "probe:"
+                    + newline
+                    + "  - standardRef: 'not-a-versioned-identity'"
+                    + newline
+                ).encode("utf-8")
+            )
+            refresh_lock_identity(victim)
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not a versioned 3GPP identity", result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

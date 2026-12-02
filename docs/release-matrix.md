@@ -309,10 +309,11 @@ payload out of reach of both checks while the validator still reported them as r
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 14 tests in the gate's own module, 34 tests overall. Three skip with
-`requires independently acquired pinned 3GPP files` (five without them), and those three are the
-resolution tests, so a run without the pinned documents reports `RESOLUTION: NOT_RUN` rather than
-passing silently.
+Evidence: 16 tests in the gate's own module, 36 tests overall. In that module none skip when a pinned
+source root is supplied and three skip without one - the resolution tests, which need the pinned 3GPP
+documents. Across the whole suite the counts are 3 skipped with a source root and 6 without. A run with
+no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are
+rejected so a misspelled flag cannot silently downgrade the check.
 
 **What these gates do not prove**, stated so the PASS line is not over-read:
 

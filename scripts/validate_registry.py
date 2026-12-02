@@ -38,6 +38,14 @@ def main(argv: list[str] | None = None) -> int:
     import sys as _sys
 
     _argv = list(_sys.argv[1:] if argv is None else argv)
+    # Unknown options are rejected: a typo such as --require-resoluton would otherwise be
+    # ignored and the run would fall back to string-only checking while still exiting 0.
+    _known = {"--source-root", "--require-resolution"}
+    _unknown = [a for a in _argv if a.startswith("--") and a not in _known]
+    if _unknown:
+        raise SystemExit(
+            "unknown option(s): " + ", ".join(_unknown) + "; known: " + ", ".join(sorted(_known))
+        )
     source_root = None
     if "--source-root" in _argv:
         _index = _argv.index("--source-root")

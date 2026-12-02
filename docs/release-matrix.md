@@ -141,19 +141,40 @@ Surface inventory as declared by the owner package:
 | Operation input/output Schemas | `schemas/*.json`, 24 files |
 | Publication Schemas | `publication/*.schema.json`, 4 files |
 
-## E. NAS / NGAP — Provider trusted decode result
+## E. NAS / NGAP — Provider typed Codec READ contracts
+
+The family is defined by a Provider decode **contract**, not by an inferred OpenAPI Schema.
 
 | Field | Value |
 | --- | --- |
 | Package ID | not assigned |
-| Source version / locked snapshot | not pinned |
-| Producer | expected `odango-chan/ca-client-tools` (Provider /2) and/or the 5GC Provider |
+| Contract identity | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` (“NAS 5GSM PDU Session Release Request Codec READ Output”) |
+| Normative location | `ca-agent-next` `docs/设计说明书/F03-Plugin平台/schemas/codec/nas-pdu-session-release-request-output.schema.json` (24 692 B, sha256 `3ae2265…`), exported byte-identically by `ca-client-tools` `contracts/provider-bindings/v3/schemas/codec/…` |
+| Source version / locked snapshot | not pinned as a registry source |
+| Producer | `odango-chan/ca-client-tools`, Provider `/2`; candidate package `urn:wtlab:ca-client-tools:openamsm-sbi-interface`, marked `TEST_FIXTURE_ONLY` |
 | Channel | none |
-| Rights | not assessed |
-| Consumers | CA Runtime / Agent codec path |
-| Verification | `NOT_RUN` |
-| State | **not registered**, not buildable, not verified, not published, not consumed |
-| Blocker / next step | Establish the Provider trusted-decode-result contract as the pinned source of truth, then register NAS and NGAP as separate packages with their own coverage and gap lists. See the campaign notes for the 0xD1 READ candidate status |
+| Rights | not assessed; the identity uses CA's private projection namespace (`urn:wtlab:`), deliberately disjoint from `urn:openamsm:` |
+| Consumers | CA Provider codec path (`invokeNASCodecRead`), CA Runtime |
+| Verification | `NOT_RUN` as a registry package |
+| State | **not registered**, not buildable as a package, not verified, not published, not consumed |
+| Blocker / next step | Pin the Provider `/2` contract as the package source, then register **separate** `codec-contract` / `schema-set` packages for NAS and NGAP with their own coverage and gap lists |
+
+Decode-result shape (closed object): `protocol`, `status` ∈ {SUCCESS, PARTIAL, UNSUPPORTED_MESSAGE, UNSUPPORTED_IE, DUPLICATE_IE, INVALID, NOT_QUALIFIED}, `messageType`, `messageTypeCode`, `rawLength`, `qualification{complete, qualified, rawPreserved, structuralParse, projectionValid, reencodeEligible, reencodeVerified, consumedBits, totalBits, ieToDo[]}`, `diagnostics[]`, optional `header` and `message`. Golden vector `2e 05 01 d1` with `consumedBits = 32`.
+
+Actual coverage as of this revision, per surface:
+
+| Surface | Message types qualified | IE coverage | Evidence |
+| --- | --- | --- | --- |
+| NAS (N1 5GSM) | exactly 1 — `0xD1` PDU Session Release Request (`code 209`); `0xC9` Modify Request and `0xCB`/`0xCC`/`0xD3` have codec functions but no Codec READ | 2 IEIs scanned, not projected (`0x59`, `0x7b`) | 32/32 output-conformance, 15/15 artifact-slot tests |
+| NGAP | **0** CA-qualified PDUs; only `NGReset` exercised | none | `ca-client-tools` main has **no** `ngap` path at all; the NGAP codec exists only in unmerged PR #39, whose manifest claims 20 NAS / 120 NGAP PDUs with 0 CA-qualified |
+
+Candidate status: `0xD1` READ is an **implemented candidate, not released** (`ca-client-tools` issue #47 closed, PR #48 merged, `docs/WORK.md` marks `TEST_FIXTURE_ONLY`). Binding identity: `backendOperationId protocol.nas.5gsm.release-request.decode`, `callableId ca-client-tools.codec.nas.5gsm.release-request.decode`. The `0xC9` Modify READ is design only ([ca-agent-next#191](https://github.com/odango-chan/ca-agent-next/issues/191), PR #192, schema + conformance JSON only).
+
+`0xD1` and `0xC9` are different messages, not a typo: `0xD1` is PDU Session Release Request (209), `0xC9` is PDU Session Modification Request (201).
+
+Evidence base for this section: `ca-client-tools` main `99541d9` and `ca-agent-next` origin/main
+`e8c8dcb` as resolved for this revision. Local review clones were stale (one was a PR head, not main),
+so no fact here relies on a stale checkout.
 
 NAS and NGAP are never inferred from binary request parts of an OpenAPI document; they are a separate
 Provider/Codec publication (see `docs/package-format.md`).
@@ -186,6 +207,25 @@ Standard definition, OpenAMSM implementation and Agent-callable status are three
 must not be collapsed: a standard operation existing in the catalog says nothing about whether
 OpenAMSM implements it or whether an Agent may call it.
 
+Skill → standard identity: the versioned standard identity lives in the inventory itself
+(`standardRef`, plus `metadata.standard.sourcePackageId: 3gpp.5gc.sm-lifecycle.r19`). Skills do **not**
+embed a 3GPP reference; they reference capabilities by CA namespace (for example
+`ca.pdu_session.context.create` in the `establish-pdu-session-mas` assurance contract), so the binding
+from Skill to standard is indirect and goes Skill → CA Capability → catalog entry → `standardRef`.
+
+Capability ↔ Callable is **not** structurally one-to-one in the older contract view: the `v1alpha4`
+capability-contracts carry 24 capabilities for 25 callables, with one capability
+(`mas.se.events.emit`) mapping to two callables. The one-to-one rule is a property of the 1.6.0 owner
+publication (22 public pairs + 1 runtime-internal-only Reconcile + 7 unpublished legacy operations).
+The two counts must never be mixed in one figure. Whether a synonymous `openamsm.*` Capability ID may
+duplicate a versioned 3GPP standard reference is still open design work (`ca-agent-next` PR #184,
+unmerged).
+
+MAS extension namespace: the `mas.` prefix under owner `openamsm.smf.mas`, package
+`urn:openamsm:mas:tool-contracts`, language target `connectionagent.io/v1.6.0`. The owner publication
+must never emit `fixture-*`, `urn:example:` or `urn:wtlab:` identities; `urn:wtlab:` is CA's private
+projection space and stays disjoint from `urn:openamsm:`.
+
 ## G. Compiler and Studio consumption
 
 | Gate | State | Detail |
@@ -205,6 +245,10 @@ OpenAMSM implements it or whether an Agent may call it.
 | R-04 | P2 | Capability `direction` is not a reliable discriminator for callbacks; classification must be derived from the JSON pointer |
 | R-05 | P2 | Historical PR #2 commits and Actions artifacts may still expose previously removed OpenAPI, overlay and private MAS files; the public candidate avoids them but their removal needs a repository-owner decision |
 | R-06 | P1 | Commit aliasing: the SR-031 bundle binds `dc83ccb…` (fetched source HEAD) while the registry locks pin `989e064c…`. All four packaged files and the whole snapshot directory are byte-identical across both commits, so no content is in dispute, but two identities over one content set must be reconciled to a single declared commit before any release |
+| R-07 | P1 | Capability ↔ Callable is one-to-many in the `v1alpha4` contract view (24 capabilities → 25 callables) while the registry claims one-to-one for 1.6.0; the enforcement point and the permitted mapping must be stated explicitly, not inferred |
+| R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
+| R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
+| R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
 
 ## Evidence index
 

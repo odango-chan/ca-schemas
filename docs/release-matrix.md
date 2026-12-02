@@ -293,27 +293,41 @@ contract. Neither is a release candidate.
 
 ## Consumption evidence
 
-"Consumed" is the strictest state in this document, so it needs a test rather than an impression. The
-registry counts a package as **consumed** only when a downstream repository **pins this package's
-identity and version** (its `id` at this `version`, or the release asset digest) and reads the artefact
-through that pin. Same bytes appearing elsewhere is **not** consumption.
+"Consumed" is the strictest state in this document, so it needs a test rather than an impression. This
+test governs the five registered packages; other `Consumers` rows elsewhere in this document are
+recorded under a looser bar and are not reclassified by it.
 
-Applied to all five registered packages:
+A package counts as **consumed** only when a downstream repository pins this package's `id` at this
+`version` (or its release-asset digest) and reads the artefact through that pin. Identical bytes
+appearing elsewhere is **not** consumption.
 
 | Package | Consumed? | Evidence |
 | --- | --- | --- |
-| `ca.3gpp.{nsmf-pdusession,nnrf-nfmanagement,namf-communication}.capabilities.r19` | **no** | No downstream reference to these package ids was found; they are discovery metadata with no consumer by design |
-| `ca.codec.nas-5gsm.release-request-read` | **no** | `ca-client-tools` `99541d9c` exports the **same bytes** at `contracts/provider-bindings/v3/schemas/codec/…` (verified: 24 692 B and 34 991 B, byte-identical), but that repository is the pinned **producer** this package was built from, and it references neither the package id nor this version |
-| `ca.shared.artifact-slots` | **no** | Same relationship: `ca-client-tools` `99541d9c` exports identical bytes at `…/schemas/catalog/` (2 006 B and 7 378 B, byte-identical). Searching that repository for the contract identity finds no citation either — its 15 `artifactSlots` hits are the field name in Go code and docs, not the registered contract |
+| `ca.3gpp.{nsmf-pdusession,nnrf-nfmanagement,namf-communication}.capabilities.r19` | **no** | No downstream reference to these package ids was found in the checkouts named below. Boundary: absence of a reference is not proof that no out-of-tree consumer exists |
+| `ca.codec.nas-5gsm.release-request-read` | **no** | The producer exports the same bytes (see the identity block below) but names neither this package id nor its version |
+| `ca.shared.artifact-slots` | **no** | Same: identical bytes are exported by the producer, no citation of the package id exists |
 
-What the near-miss does establish: the four packaged files are byte-for-byte identical to what the
-pinned producer exports, so the registry and the producer agree exactly. That is a provenance and
-identity result, not a consumption result, and the two must not be conflated.
+### How the near-miss was checked, and what it does not prove
 
-What would move a package to **consumed**: a downstream commit that names the package id or version
-(for example a lock file entry, a `dependencies` entry, or a release-asset digest) and reads the
-artefact through it. None exists today, so every package stays `not consumed` and the matrix keeps
-reporting it that way.
+The four packaged files were compared against `ca-client-tools` **`main` `99541d9c987ca867f289b98b6ba009eafe3c23af`** by fetching them through the GitHub contents API at that exact commit and comparing bytes. The comparison is reproducible from the blob identities already recorded in this repository's locks, so it does not require the producer checkout:
+
+| Packaged file | Bytes | Git blob SHA-1 |
+| --- | --- | --- |
+| `artifact-slots.schema.json` | 2 006 | `ff78e05725f2e6b5…` |
+| `artifact-slots.conformance.json` | 7 378 | `0e254a141659a637…` |
+| `nas-pdu-session-release-request-output.schema.json` | 24 692 | `049dda975713085f…` |
+| `nas-pdu-session-release-request-output.conformance.json` | 34 991 | `9da9f8e78f5935d363…` |
+
+All four were byte-identical at that commit. **What that establishes** is that the registry and the pinned producer agree exactly on the bytes - a provenance and identity result. **What it does not establish** is consumption: `ca-client-tools` is the producer both packages were built from (the locks pin its commit), and searching it finds no citation of either package id or of the registered contract identities (`artifact-slots:v1`, `codec-nas-pdu-session-release-request-output:v1`).
+
+Two bounds on that search, stated so the claim is not read as stronger than it is:
+
+- The local producer checkout available for grepping is at **PR #39 head**, not `99541d9c`; the pinned commit is absent locally and that tree does not contain the `contracts/provider-bindings/` paths. The id/identity searches therefore prove absence **at PR #39 head**, and the byte comparison above is what covers `99541d9c`.
+- Its `artifactSlots` references are **15 files / 43 occurrences**, and they are the field name in Go code and docs (including the Host ArtifactStore descriptor), not the registered contract.
+
+### What would move a package to consumed
+
+A downstream commit that names the package id or version - a lock-file entry, a `dependencies` entry, or a release-asset digest - and reads the artefact through it. None exists today, so every package keeps `not consumed`. Family E's `Consumers` row is not an exception: that codec path consumes the contract identity from the producer repository, which this test classifies as provenance, not consumption.
 
 ## Known defects and risks
 

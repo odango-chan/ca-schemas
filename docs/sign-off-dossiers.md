@@ -208,7 +208,9 @@ purely mechanical, and an earlier unconditional recommendation here was too stro
   third-party *bytes*, but they enumerate normative operation identifiers from TS 29.502 / 29.510 / 29.518
   and record OpenAMSM implementation status, and their package ids carry `3gpp`. `ca-authored` describes who
   wrote the YAML, not whether describing a foreign specification creates a rights position. That ruling is
-  the real content of this decision.
+  the real content of this decision. (That the packaged files contain no third-party bytes is checkable from
+  the package contents and their locks; it is stated here as an observation about the artefacts, not as a
+  finding about rights.)
 - **The check is a declaration check, not a proof.** Both fields are hand-written YAML edited by the same
   author in the same commit. PR #26 binds the lock to the manifest (`package.id` and `version`) so a lock
   copied from another package cannot corroborate, and it refuses malformed input with a reason instead of a
@@ -225,8 +227,13 @@ which is the same authorization the other dossiers ask for.
 
 ### What is needed to close this
 
-Either the decision to amend the gates under the narrow rule in (a), or the decision to apply (b) to the
-three inventories. Until then, `not-applicable` stays recorded on those packages and is reported as
+Two things are needed, and the first is the substance: a ruling that the three `3gpp/*` inventories are
+`not-applicable` **in the rights sense** (not merely `ca-authored` in the authorship sense), and then the
+decision to amend the gates under the narrow rule in (a) so that ruling can take effect in code. If that
+rights ruling cannot be given confidently, take (b) instead and set `approved` explicitly on those three
+inventories - that records the judgement where it belongs and leaves the gate strict.
+
+Until one of those happens, `not-applicable` stays recorded on those packages and is reported as
 **structurally unreleasable**, not as an outstanding rights review.
 
 ## Registry behaviour in the meantime

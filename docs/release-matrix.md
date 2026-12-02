@@ -274,6 +274,7 @@ because the artefact that exists is on the legacy contract and lives in a privat
 | Consumers | none established in the registry; the ZIP is a local publication |
 | Verification | `NOT_RUN` as a registry package |
 | State | **inventoried only** — not registered, not buildable from this repository, not verified, not published, not consumed |
+| Tracker | [#7 [TRACK][item 3] Re-publish Host Context against CA-SL 1.6.0 / Compiler /2](https://github.com/odango-chan/ca-schemas/issues/7) owns this gap and is assigned to the repository owner: re-publish against `/2`, record the owner rights decision, register with a Source Lock, then run the real Compiler Check-Build-Verify before H.1 may move past `inventoried only`. The rights decision is the critical path and is pending that owner |
 | Blocker / next step | Two distinct gaps. (1) **Contract level**: the package is pinned to CA-SL `v1alpha5` / Compiler v2.1.0, not to CA-SL 1.6.0 / Compiler `/2`, so it cannot be registered as a `/2` package until it is re-published against the `/2` contract. (2) **Rights**: the Schema bytes live in the private `ca-agent-demo` repository, so publishing them here needs an owner decision; until then only this inventory row is public |
 
 ### H.2 CA-owned shared Schema

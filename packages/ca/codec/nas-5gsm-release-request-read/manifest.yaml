@@ -10,10 +10,11 @@ package:
   summary: >-
     The Provider /2 typed Codec READ output contract for the NAS 5GSM PDU Session Release Request
     (message type 0xD1, code 209), re-exported verbatim together with its 32 normative conformance
-    fixtures. Declared coverage is batch 1 header-only, exactly one qualified message type; the two
-    scanned IEIs (0x59, 0x7b) are retained in full_buffer_bytes_hex but not projected into structured
-    fields. This is a Provider decode-result contract, not an OpenAPI Schema and not a Schema inferred
-    from binary request parts.
+    fixtures. Declared coverage is batch 1 header-only, exactly one qualified message type. The
+    Observation never returns raw N1 bytes (they stay in the Host ArtifactStore) and its `message`
+    object is empty by contract, so no IE is projected into structured fields; IEI-level coverage is
+    upstream-declared and is not evidenced by the packaged bytes. This is a Provider decode-result
+    contract, not an OpenAPI Schema and not a Schema inferred from binary request parts.
 contract:
   kind: codec-contract
   serialization: json

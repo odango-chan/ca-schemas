@@ -181,8 +181,12 @@ identity mechanism as the capability inventories instead of inventing a parallel
     identity;
   - `$id` and dialect: the schema declares the expected `$id` and Draft 2020-12, and passes
     `Draft202012Validator.check_schema`;
-  - coverage bounds: exactly 1 qualified message type (`0xD1`, code 209), 32 fixtures, 0 NGAP
-    qualified PDUs, non-executable, `product_acceptance: NOT_RUN`, `release_enabled: false`;
+  - coverage bounds: exactly 1 qualified message type (`0xD1`, code 209) — enforced by `allOf`,
+    32 fixtures, 0 NGAP qualified PDUs, non-executable, `product_acceptance: NOT_RUN`,
+    `release_enabled: false`;
+  - IE projection: the schema's `message` object is empty by contract and raw N1 bytes are retained
+    by the Host ArtifactStore and never returned, so no IE is projected. IEI-level coverage is
+    upstream-declared only and is **not** claimed as verified here;
   - **32/32 conformance fixtures** agree with the schema's own `expectSchemaValid`.
 - `python scripts/validate_registry.py` → `PASS: 4 package manifest(s), …`.
 - `python scripts/build_portal.py` → `Built portal at … with 4 visible package(s)`, so the codec
@@ -192,7 +196,7 @@ identity mechanism as the capability inventories instead of inventing a parallel
 
 | Item | State | Reason |
 | --- | --- | --- |
-| Invariant-level conformance | `NOT_RUN` | The schema declares 21 invariants in `x-ca-normative-invariants`; the fixture set declares a shorter, differently worded 8. They are not string-equal and no mapping is published, so only the schema-level expectations are executed. Recorded as R-12 |
+| Invariant-level conformance | `NOT_RUN` | The schema declares **25** invariants in `x-ca-normative-invariants`; the fixture set declares a shorter, differently worded **12** (both sets fully unique). They are not string-equal and no mapping is published, so only the schema-level expectations are executed. Recorded as R-12 |
 | NGAP package | `NOT_RUN` | There is no NGAP contract to pin: `ca-client-tools` main has no `ngap` path, unmerged PR #39 has 0 CA-qualified NGAP PDUs |
 | Provider-side execution of this contract | `NOT_RUN` | The registry records identity and bytes; it does not run the Provider. Provider candidate status is `TEST_FIXTURE_ONLY` |
 | Release | `NOT_RUN` | `release_enabled: false`, rights `review-required` |

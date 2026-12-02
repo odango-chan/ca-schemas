@@ -171,16 +171,16 @@ registered; NGAP has nothing to register yet.
 | Channel | candidate only; `release_enabled: false` |
 | Rights | `review-required`; the schema is CA-authored, already public in `ca-client-tools`, and uses CA's private projection namespace `urn:wtlab:` |
 | Consumers | CA Provider codec path (`invokeNASCodecRead`), CA Runtime; Provider candidate status `TEST_FIXTURE_ONLY` |
-| Verification | schema valid Draft 2020-12; both files exported verbatim (declared sha256 **and** lock byte-length/blob identity); **32/32 conformance cases** agree with the schema; coverage bounded to exactly 1 qualified message type (`0xD1`, code 209) |
+| Verification | schema valid Draft 2020-12; both files exported verbatim (declared sha256 **and** lock byte-length/blob identity); **32/32 conformance cases** agree with the schema; coverage bounded to exactly 1 qualified message type (`0xD1`, code 209), enforced by `allOf` (`SUCCESS` requires `PDU_SESSION_RELEASE_REQUEST` and `messageTypeCode == 209`) |
 | State | **registered**, buildable (the portal renders it), **verified** for the executed profiles, not published, not consumed from this registry |
-| Blocker / next step | Invariant-level conformance is `NOT_RUN`: the schema records 21 invariants in `x-ca-normative-invariants` while the fixture set declares a shorter, differently worded 8, so no mapping is published. Rights stay `review-required` |
+| Blocker / next step | Invariant-level conformance is `NOT_RUN`: the schema records 25 invariants in `x-ca-normative-invariants` while the fixture set declares a shorter, differently worded 12, so no mapping is published. IEI-level coverage is upstream-declared only. Rights stay `review-required` |
 
 Declared coverage and gap:
 
 | Surface | Status |
 | --- | --- |
 | NAS qualified message types | **1** — `0xD1` PDU Session Release Request (code 209) |
-| NAS IE projection | 2 IEIs scanned (`0x59`, `0x7b`), retained as raw bytes, **not projected** |
+| NAS IE projection | none by contract: the Observation never returns raw N1 bytes (they stay in the Host ArtifactStore) and `message` is empty, so no IE is projected into structured fields. IEI-level coverage is upstream-declared and not evidenced by the packaged bytes |
 | NAS conformance fixtures | 32, schema-level expectations executed |
 | NAS invariant-level conformance | `NOT_RUN` (declaration wording differs; no published mapping) |
 | NAS other message types (`0xC9` Modify, `0xCB`, `0xCC`, `0xD3`) | codec functions exist, **no Codec READ contract**; `0xC9` is design only (ca-agent-next #191 / PR #192) |
@@ -271,7 +271,7 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
 | R-11 | P1 | GitHub Pages is not enabled, so `Deploy CA Schemas Portal` fails on `main` while validate and build succeed; the portal has no public web surface until an owner enables Pages with Source = GitHub Actions |
-| R-12 | P2 | The NAS codec contract declares its invariants twice with different wording and cardinality (schema `x-ca-normative-invariants`: 21 statements; conformance fixtures `normativeInvariants`: 8), so invariant-level conformance cannot be executed and stays `NOT_RUN` |
+| R-12 | P2 | The NAS codec contract declares its invariants twice with different wording and cardinality (schema `x-ca-normative-invariants`: 25 statements; conformance fixtures `normativeInvariants`: 12; both sets fully unique), so invariant-level conformance cannot be executed and stays `NOT_RUN` |
 
 ## Review round 1 — findings and resolution
 

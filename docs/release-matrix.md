@@ -292,6 +292,46 @@ registered, and the Host Context family cannot be registered at all until it is 
 contract. Neither is a release candidate.
 
 
+## Catalog integrity gates
+
+Two invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift
+silently. Both were added this revision and neither existed before:
+
+| Gate | Fails when | Added in |
+| --- | --- | --- |
+| Cross-package `standardRef` uniqueness | two packages claim the same standard operation, which would double-count the catalog while every per-package count still looked right | #17 |
+| Inventory document/version agreement | a `standardRef` names a document or version other than the inventory's own `metadata.standard.openapiFile` / `metadata.standard.version`, which would file one document's operations under another's name | #19 |
+
+Both gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`, not
+from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
+trusted the payload, deleting `apiVersion`, renaming it, changing `kind`, or making the root a list put a
+payload out of reach of both checks while the validator still reported them as run. The PASS line now
+reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
+visible rather than assumed absent.
+
+Evidence: 11 tests in the gate's own module (wrong document, wrong version, unparseable ref, missing
+declaration, cross-package duplicate, non-string ref, mistyped kind, renamed key, no inventory found, and
+two positive cases), 31 tests overall, 3 of which skip with `requires independently acquired pinned 3GPP
+files`.
+
+**What these gates do not prove**, stated so the PASS line is not over-read:
+
+- **Not completeness.** Nothing asserts that every operation of the selected documents is present.
+- **Not operation existence.** A `standardRef` is compared as an identity **string**: nothing resolves it
+  to a real operation in the source document, so a correctly-prefixed but nonexistent path passes both
+  gates and would be counted. The test that would resolve refs to declared operations
+  (`test_standard_refs_resolve_to_the_declared_operations`) is one of the skips above, because it needs
+  the pinned 3GPP files. Phantom entries are therefore **not** currently excluded.
+- **Not artefact existence.** `metadata.standard.openapiFile` is compared as a string; it is not proved
+  that the file ships with the package.
+- **Not a schema guarantee.** Ref-key detection is a spelling check for `standard[_-]?ref` variants.
+- **Not a ban on empty inventories.** A legitimately empty inventory is not rejected.
+- **Not within-package duplicates.** Uniqueness is enforced across packages only; the same `standardRef`
+  appearing twice in one inventory is not rejected, because one path can legitimately carry several
+  operations.
+- **Not the Capability to Callable rule.** That remains open in #11, as does the `openamsm.*` naming
+  convention and the `v1alpha4` one-to-many mapping.
+
 ## Consumption evidence
 
 "Consumed" is the strictest state in this document, so it needs a test rather than an impression. This

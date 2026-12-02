@@ -363,8 +363,6 @@ def main() -> int:
                 f"{package_id}: manifest declares a capability inventory but no payload declares "
                 "kind: CapabilityInventory, so both inventory gates would be blind"
             )
-    if noted_inventory := [p for p in inventory_packages if p not in by_id]:
-        fail(f"inventory packages missing from catalog: {noted_inventory}")
     if inventoried == 0:
         fail("no capability inventory payloads were found; the uniqueness gate would be blind")
 

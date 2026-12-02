@@ -8,9 +8,10 @@ exists, the decision requested with its options, and every step still required a
 stays `false` for all three, and the release gate keeps refusing them until an approval is recorded and
 the gate re-run.
 
-**Accountable decider for all three: the repository owner** (`odango-chan`), as already recorded in
-`docs/release-matrix.md` (family A blocker: "Rights decision and sign-off by the repository owner";
-family D blocker: "Owner authorization for public re-publication").
+**Accountable decider:** the **repository owner** (`odango-chan`) for dossiers 1 and 2, and the
+**OpenAMSM owner** for dossier 3, with the repository owner recording that outcome - as already recorded
+in `docs/release-matrix.md` (family A/C blockers: "Rights decision and sign-off by the repository
+owner"; family D blocker: "Owner authorization for public re-publication").
 
 **Completeness caveat.** This document covers only the three packages blocked on *redistribution
 rights*. It does not clear the registry for publication: the NAS codec package (`rights_status:
@@ -48,12 +49,15 @@ question.
 - **(c) Approve internal distribution only, outside this repository.** There is no mechanism for this in
   the current gate: the only authorized publication channel is a `schema-*` annotated tag in this
   repository. Choosing (c) therefore means *not* enabling release here, with `rights_status` staying
-  `review-required` and the package remaining candidate-only, plus an explicit note that internal
+  `blocked` (which is what the matrix already records for this family; `review-required` is the NAS package's value) and the package remaining candidate-only, plus an explicit note that internal
   distribution is handled elsewhere. This document does not create such a channel.
 
 **Steps after each answer.**
 
-- After **(a)**: re-add `standard/` bytes and `source.lock.yaml`; set `publication.rights_status:
+- After **(a)**: re-add `standard/` bytes and `source.lock.yaml` **and the manifest**; update the
+  matching `catalog/index.yaml` entry (the validator enforces catalog-to-manifest parity on `status`,
+  `audience`, `portal_visible` and `public_release_enabled`, so a stale entry fails the gate); set
+  `publication.rights_status:
   approved`, `publication.license`, **`publication.release_enabled: true`**, **`validation.status:
   passed`**, `package.status: released` and `release.status: released`; re-run
   `scripts/validate_registry.py` (it must pass with release enabled); push the `schema-*` tag; then

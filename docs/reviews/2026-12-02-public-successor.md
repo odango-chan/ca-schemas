@@ -200,3 +200,36 @@ identity mechanism as the capability inventories instead of inventing a parallel
 | NGAP package | `NOT_RUN` | There is no NGAP contract to pin: `ca-client-tools` main has no `ngap` path, unmerged PR #39 has 0 CA-qualified NGAP PDUs |
 | Provider-side execution of this contract | `NOT_RUN` | The registry records identity and bytes; it does not run the Provider. Provider candidate status is `TEST_FIXTURE_ONLY` |
 | Release | `NOT_RUN` | `release_enabled: false`, rights `review-required` |
+
+## I. Host Context and shared Schema inventory
+
+Objective item 3 also asks for an inventory of CA's own Host Context and shared Schema under CA-SL
+1.6.0 / Compiler `/2`. Executed as an inventory, not as a package registration, for the reasons below.
+
+- **Host Context**: the artefact that exists is `urn:connectionagent:ca:host-context` `1.0.0` carrying
+  `urn:connectionagent:ca:context:subject:v1`, published from the **private** `ca-agent-demo`
+  repository at revision `57e277ff…` by `scripts/publish_host_context_interface_package.py`. Its bytes
+  are pinned by git blob `4faee666…`. Two independent gaps stop registration: it targets the **legacy**
+  `connectionagent.io/interface-package/v1alpha1` / `languageTarget connectionagent.io/v1alpha5` /
+  Compiler v2.1.0 contract rather than CA-SL 1.6.0 / Compiler `/2`, and its Schema bytes live in a
+  private repository, so publishing them needs an owner decision. Recorded as `NOT_RUN` for package
+  acceptance; only the inventory row is public.
+- **Shared Schema**: the Provider Backend Binding Catalog v3 `artifactSlots` contract
+  (`urn:wtlab:ca-client-tools:provider:artifact-slots:v1`, 2 006 B, sha256 `532611e2…`, blob
+  `ff78e057…`, 15 conformance cases) is CA-owned and its source is **public** in `ca-agent-next` main
+  `e8c8dcbe…`, so it can be registered in a later batch without a new disclosure. The NAS codec
+  contract is already registered (family E). The `examples/echo` Schemas are example fixtures and are
+  deliberately out of scope.
+
+Neither the Host Context package nor `artifactSlots` is a release candidate today, and no acceptance
+is claimed for either.
+
+## J. Portal deployment unblocked
+
+`Deploy CA Schemas Portal` failed on `main` because GitHub Pages was not enabled (the Pages API
+returned 404). GitHub Pages was then enabled with `build_type: workflow`, `portal.yml` was dispatched
+on `main` `8ef61fb`, and the deployment **succeeded**. The live catalogue was verified by fetching
+`https://odango-chan.github.io/ca-schemas/catalog.json`: HTTP 200 with **4 packages**
+(`ca.3gpp.{nsmf-pdusession,nnrf-nfmanagement,namf-communication}.capabilities.r19` and
+`ca.codec.nas-5gsm.release-request-read`). This is the first public web surface for the registry; it
+publishes package metadata only, and still no package is released.

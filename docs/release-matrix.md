@@ -256,6 +256,40 @@ projection space and stays disjoint from `urn:openamsm:`.
 | Studio import / reload | `NOT_RUN` (blocked) | Studio `main` `9505e9f9bc4359be4438f2c5c39c49f93f9f785a` still projects CA-SL v1alpha5 — `language/core/source.ts` names `ca-skills@0abfd0e1` (v1alpha5 release) as its normative source — so a `connectionagent.io/interface-package/2` package cannot be admitted. The block is structural, not a runtime failure. Migration tracked by [ca-skill-studio-demo#308](https://github.com/odango-chan/ca-skill-studio-demo/issues/308), which waits on a formal Compiler `/2` release, not a merged candidate |
 | SR-031 publisher release readiness | `BLOCKED` | Lock status is hard-coded `PROPOSED_PENDING_SOURCE_SIGN_OFF`; no code path writes `SIGNED_OFF`/`RELEASE_READY`; release also needs the source sign-off, the token and the repository variable. Known defect: signing the committed lock makes the audited gate report `LOCK_DRIFT`, so the release job cannot go green after sign-off without a publisher fix |
 
+## H. CA-owned Host Context and shared Schema
+
+Item 3 also requires inventorying CA's own Host Context and shared Schema under CA-SL 1.6.0 /
+Compiler `/2`. This section is the inventory; it does **not** register a package for Host Context,
+because the artefact that exists is on the legacy contract and lives in a private repository.
+
+### H.1 Host Context subject Schema
+
+| Field | Value |
+| --- | --- |
+| Owner package identity | `urn:connectionagent:ca:host-context` `1.0.0` |
+| Subject Schema identity | `urn:connectionagent:ca:context:subject:v1` |
+| Source | `odango-chan/ca-agent-demo` (private) revision `57e277ff9094dad93543df46910a12a1dbbaf560`, path `tests/fixtures/compiler/mas-v1alpha5-scheme-c/trusted/snapshots/ca-context/subject.schema.json`, git blob `4faee66642b8bc5eb2e45c131be4688b982037d8` |
+| Publisher | `urn:connectionagent:owner:ca-context`, `scripts/publish_host_context_interface_package.py`, deterministic two-entry ZIP |
+| Declared package contract | `connectionagent.io/interface-package/v1alpha1`, `languageTarget connectionagent.io/v1alpha5`, Compiler v2.1.0 Interface Package Schema (blob `f4cd831d…`) |
+| Consumers | none established in the registry; the ZIP is a local publication |
+| Verification | `NOT_RUN` as a registry package |
+| State | **inventoried only** — not registered, not buildable from this repository, not verified, not published, not consumed |
+| Blocker / next step | Two distinct gaps. (1) **Contract level**: the package is pinned to CA-SL `v1alpha5` / Compiler v2.1.0, not to CA-SL 1.6.0 / Compiler `/2`, so it cannot be registered as a `/2` package until it is re-published against the `/2` contract. (2) **Rights**: the Schema bytes live in the private `ca-agent-demo` repository, so publishing them here needs an owner decision; until then only this inventory row is public |
+
+### H.2 CA-owned shared Schema
+
+| Artefact | Identity | Bytes | State |
+| --- | --- | --- | --- |
+| Provider Backend Binding Catalog v3 `artifactSlots` | `urn:wtlab:ca-client-tools:provider:artifact-slots:v1`, Draft 2020-12 | 2 006 B, sha256 `532611e2a06c7974…`, git blob `ff78e05725f2e6b5…`, plus 15 conformance cases (7 378 B, sha256 `4d82b21d965c8a1c…`) | **inventoried**, registerable next batch: the source is public (`ca-agent-next` main `e8c8dcbe…`, `docs/设计说明书/F03-Plugin平台/schemas/catalog/`), so registering it here adds no disclosure |
+| NAS 5GSM Codec READ output | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` | see family E | **registered + verified** (`ca.codec.nas-5gsm.release-request-read`) |
+| Echo example Schemas | `examples/echo/plugin/schemas/echo-{request,response}.json` | 271 B / 273 B | out of scope: example fixtures, not a shared contract |
+| Host Context subject Schema | `urn:connectionagent:ca:context:subject:v1` | see H.1 | inventoried; private source and legacy contract |
+
+The shared-Schema surface is therefore **not** complete: `artifactSlots` is inventoried but not yet
+registered, and the Host Context family cannot be registered at all until it is migrated to the `/2`
+contract. Neither is a release candidate.
+
+
 ## Known defects and risks
 
 | ID | Sev | Item |
@@ -270,7 +304,7 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
-| R-11 | P1 | GitHub Pages is not enabled, so `Deploy CA Schemas Portal` fails on `main` while validate and build succeed; the portal has no public web surface until an owner enables Pages with Source = GitHub Actions |
+| R-11 | resolved | GitHub Pages was not enabled, so `Deploy CA Schemas Portal` failed on `main`. Pages was then enabled with `build_type: workflow`, a dispatch of `portal.yml` on `main` `8ef61fb` succeeded, and the live `https://odango-chan.github.io/ca-schemas/catalog.json` returns HTTP 200 with 4 packages. Kept in the table as the record of the blocker and its resolution |
 | R-12 | P2 | The NAS codec contract declares its invariants twice with different wording and cardinality (schema `x-ca-normative-invariants`: 25 statements; conformance fixtures `normativeInvariants`: 12; both sets fully unique), so invariant-level conformance cannot be executed and stays `NOT_RUN` |
 
 ## Review round 1 — findings and resolution

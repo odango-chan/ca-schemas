@@ -40,7 +40,7 @@ Use this for a non-executable, versioned catalog of 3GPP API Operations and thei
 - Callback operations are not ordinary outbound Skill actions; the CA Client Tools outbound client dimension is `not_applicable` for them. A callback receiver, if needed, belongs to a separately owned Host/Ingress component.
 - Runtime exposure is a third independent dimension. Inventory records remain non-executable and cannot create a Callable or Agent permission.
 
-Current fixed snapshot: 53 operations = 40 service operations + 13 callbacks; OpenAMSM source-side static classification is 19 implemented / 34 not implemented. CA Client Tools has **0/40** operation-specific production bindings in Provider Catalog v3; its shared transport and generic executor are implemented. Product acceptance remains NOT_RUN.
+Current fixed snapshot: 55 operations = 40 service operations + 15 callbacks; OpenAMSM source-side static classification is 19 implemented / 34 not implemented / 2 not verified. The two not-verified entries are callbacks the 3GPP YAML declares without an `operationId`; they are catalogued under their callback key so the operation set is complete, and no audit claim is made about them. CA Client Tools has **0/40** operation-specific production bindings in Provider Catalog v3; its shared transport and generic executor are implemented. Product acceptance remains NOT_RUN.
 
 ### 3. Schema-only Interface Package — SR-030
 

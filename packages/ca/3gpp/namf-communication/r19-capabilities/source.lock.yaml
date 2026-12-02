@@ -21,6 +21,7 @@ metadata:
   capability_count: 23
   openamsm_implemented_count: 3
   openamsm_not_implemented_count: 20
+  openamsm_not_verified_count: 0
   ca_client_sbi_binding_count: 0
   ca_client_sbi_not_implemented_count: 16
   ca_client_callback_not_applicable_count: 7

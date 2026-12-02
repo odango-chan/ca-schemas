@@ -27,4 +27,4 @@ The public PR previously contained both the original 3GPP OpenAPI source and the
 
 Acquire the exact pinned OpenAPI source through an authorized channel and run the ca-skills SR-031 publisher and interim bridge locally for Compiler verification. Do not upload the resulting byte-preserving Bundle or Interface Package to public CI. Acquire MAS Owner artifacts through the private owner channel. A public payload release for either family requires separate, recorded permission.
 
-Public registry checks cover the inventory schema, locks and archives. Set CA_R19_STANDARD_DIR to an independently acquired pinned standard directory to additionally check all 53 operation identifiers and pointers. Those checks do not require publishing the source files.
+Public registry checks cover the inventory schema, locks and archives. Set CA_R19_STANDARD_DIR to an independently acquired pinned standard directory to additionally check all 55 operation identifiers and pointers. Those checks do not require publishing the source files.

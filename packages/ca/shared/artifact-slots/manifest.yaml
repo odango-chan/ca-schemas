@@ -12,7 +12,8 @@ package:
     surface, re-exported verbatim with its 15 normative conformance fixtures. This is a shared data
     contract consumed across Provider bindings, not an OpenAPI document and not an Interface Package.
     Only the schema-level expectations of the fixtures are executed; invariant-level conformance is
-    NOT_RUN because the fixture set declares a shorter, differently worded subset.
+    NOT_RUN because no invariant evaluator runs in this registry. The schema's invariant list and the
+    fixture list cover the same four topics with different wording, so they cannot be string-compared.
 contract:
   kind: schema-set
   serialization: json

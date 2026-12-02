@@ -64,9 +64,11 @@ class SharedSchemaTests(unittest.TestCase):
         self.assertFalse(meta["executable"])
         self.assertEqual(meta["product_acceptance"], "NOT_RUN")
         self.assertFalse(MANIFEST["publication"]["release_enabled"])
-        # invariant declarations differ in wording/cardinality, so they cannot be string-compared
-        self.assertNotEqual(self.conformance["normativeInvariants"],
-                            self.schema.get("x-ca-normative-invariants"))
+        # Both invariant lists are non-empty, but no evaluator runs and their wording differs, so
+        # nothing here asserts semantic equivalence - only that the declarations exist and that
+        # invariant-level conformance is honestly recorded as NOT_RUN.
+        self.assertTrue(self.conformance["normativeInvariants"])
+        self.assertTrue(self.schema.get("x-ca-normative-invariants"))
 
 
 if __name__ == "__main__":

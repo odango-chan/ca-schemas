@@ -18,7 +18,7 @@ from rights import rights_clearance  # noqa: E402
 
 def manifest(rights_status, source_status="ca-authored", release_enabled=True):
     return {
-        "package": {"id": "ca.test.sample", "status": "released"},
+        "package": {"id": "ca.test.sample", "version": "0.1.0", "status": "released"},
         "publication": {
             "release_enabled": release_enabled,
             "rights_status": rights_status,
@@ -28,8 +28,11 @@ def manifest(rights_status, source_status="ca-authored", release_enabled=True):
     }
 
 
-def lock(kind="ca-authored"):
-    return {"source": {"kind": kind}}
+def lock(kind="ca-authored", package_id="ca.test.sample", version="0.1.0"):
+    return {
+        "package": {"id": package_id, "version": version, "snapshot_id": "ca-test-sample-20261203"},
+        "source": {"kind": kind},
+    }
 
 
 class RightsClearanceTests(unittest.TestCase):
@@ -69,7 +72,35 @@ class RightsClearanceTests(unittest.TestCase):
     def test_not_applicable_without_a_lock_is_refused(self):
         allowed, reason = rights_clearance(manifest("not-applicable"), None)
         self.assertFalse(allowed)
-        self.assertIn("no source lock", reason)
+        self.assertIn("no usable source lock", reason)
+
+    def test_lock_from_another_package_is_refused(self):
+        # The cheapest way to fake corroboration: copy a ca-authored lock from elsewhere.
+        allowed, reason = rights_clearance(
+            manifest("not-applicable"), lock(package_id="ca.shared.artifact-slots")
+        )
+        self.assertFalse(allowed)
+        self.assertIn("another package cannot corroborate", reason)
+
+    def test_lock_version_mismatch_is_refused(self):
+        allowed, reason = rights_clearance(manifest("not-applicable"), lock(version="9.9.9"))
+        self.assertFalse(allowed)
+        self.assertIn("version", reason)
+
+    def test_malformed_inputs_refuse_instead_of_raising(self):
+        # Fail closed with a reason, not a traceback.
+        cases = [
+            None,
+            {},
+            {"publication": "not-a-mapping"},
+            {"publication": {"rights_status": "not-applicable"}, "source": "not-a-mapping"},
+            {"publication": {"rights_status": "not-applicable"}, "package": "nope"},
+        ]
+        for case in cases:
+            for bad_lock in (None, [], "", {"source": "nope"}, {"package": []}):
+                with self.subTest(manifest=case, lock=bad_lock):
+                    allowed, reason = rights_clearance(case, bad_lock)
+                    self.assertFalse(allowed)
 
     def test_unknown_status_is_refused(self):
         allowed, _ = rights_clearance(manifest("something-else"), lock())

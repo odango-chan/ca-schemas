@@ -2,14 +2,21 @@
 
 The manifest schema allows ``publication.rights_status`` to be ``approved``,
 ``review-required``, ``blocked`` or ``not-applicable``. Both gates historically required the
-literal string ``approved``, which made ``not-applicable`` - the honest value for content with
-no third-party rights position - structurally unable to pass. See
-``docs/sign-off-dossiers.md`` item 4 for the decision this implements.
+literal string ``approved``, which made ``not-applicable`` - the schema's value for content with
+no third-party rights position - unable to pass. See ``docs/sign-off-dossiers.md`` item 4.
 
-``not-applicable`` is accepted only when the package really has no third-party rights class,
-read from the two places that record it: ``manifest.source.status`` and ``lock.source.kind``.
-Reading both matters because they can disagree: ``ca.shared.artifact-slots`` declares
-``provenance-recorded`` in its manifest while its lock says ``ca-authored``.
+What this module does and does not establish
+--------------------------------------------
+``not-applicable`` is accepted only when the package declares a ``ca-authored`` rights class in
+both ``manifest.source.status`` and ``lock.source.kind``, and the lock is bound to this package
+(same ``package.id`` and ``version``).
+
+That is a **provenance declaration check, not a proof**. Both fields are hand-written YAML in
+this repository, edited by the same author in the same commit; neither is derived from the
+content, hashed, or signed. Binding the lock to the manifest closes the cheapest way to satisfy
+the check (copying an unrelated package's lock), but an author who writes ``ca-authored`` in both
+places will still pass. The gate can enforce consistency of a declaration; it cannot certify that
+the declaration is true. That judgement stays with the owner decision recorded in the dossier.
 """
 
 from __future__ import annotations
@@ -20,13 +27,15 @@ from typing import Any
 CA_AUTHORED = "ca-authored"
 
 
-def rights_clearance(manifest: dict[str, Any], lock: dict[str, Any] | None) -> tuple[bool, str]:
-    """Return ``(allowed, reason)`` for releasing this package.
+def _mapping(value: Any) -> dict[str, Any]:
+    """Return ``value`` if it is a mapping, else an empty mapping, so bad input refuses cleanly."""
+    return value if isinstance(value, dict) else {}
 
-    ``allowed`` is True only for an explicit ``approved`` status, or for ``not-applicable``
-    backed by a ``ca-authored`` class in **both** the manifest and the lock.
-    """
-    publication = manifest.get("publication") or {}
+
+def rights_clearance(manifest: Any, lock: Any) -> tuple[bool, str]:
+    """Return ``(allowed, reason)`` for releasing this package."""
+    manifest = _mapping(manifest)
+    publication = _mapping(manifest.get("publication"))
     status = publication.get("rights_status")
 
     if status == "approved":
@@ -36,10 +45,10 @@ def rights_clearance(manifest: dict[str, Any], lock: dict[str, Any] | None) -> t
         return False, (
             "rights_status is "
             + repr(status)
-            + "; release requires 'approved', or 'not-applicable' for a purely CA-authored package"
+            + "; release requires 'approved', or 'not-applicable' for a declared ca-authored package"
         )
 
-    manifest_class = str((manifest.get("source") or {}).get("status") or "")
+    manifest_class = _mapping(manifest.get("source")).get("status")
     if manifest_class != CA_AUTHORED:
         return False, (
             "rights_status is 'not-applicable' but the manifest source class is "
@@ -47,13 +56,33 @@ def rights_clearance(manifest: dict[str, Any], lock: dict[str, Any] | None) -> t
             + ", not 'ca-authored'"
         )
 
-    # A missing lock is a refusal, not a pass: the lock is the second witness.
-    if not lock:
+    if not isinstance(lock, dict) or not lock:
         return False, (
             "rights_status is 'not-applicable' and the manifest says 'ca-authored', but no "
-            "source lock was available to corroborate it"
+            "usable source lock was available to corroborate it"
         )
-    lock_kind = str((lock.get("source") or {}).get("kind") or "")
+
+    # The lock must belong to this package. Without this a lock copied from any other
+    # ca-authored package would satisfy the corroboration.
+    package = _mapping(manifest.get("package"))
+    lock_package = _mapping(lock.get("package"))
+    if not lock_package.get("id") or lock_package.get("id") != package.get("id"):
+        return False, (
+            "source lock belongs to "
+            + repr(lock_package.get("id"))
+            + ", not to "
+            + repr(package.get("id"))
+            + "; a lock from another package cannot corroborate this one"
+        )
+    if lock_package.get("version") != package.get("version"):
+        return False, (
+            "source lock records version "
+            + repr(lock_package.get("version"))
+            + " but the manifest is "
+            + repr(package.get("version"))
+        )
+
+    lock_kind = _mapping(lock.get("source")).get("kind")
     if lock_kind != CA_AUTHORED:
         return False, (
             "rights_status is 'not-applicable' but the source lock records kind "
@@ -61,4 +90,7 @@ def rights_clearance(manifest: dict[str, Any], lock: dict[str, Any] | None) -> t
             + ", not 'ca-authored'"
         )
 
-    return True, "rights_status is not-applicable and both the manifest and the lock say ca-authored"
+    return True, (
+        "rights_status is not-applicable; the manifest and the package's own lock both declare "
+        "ca-authored (a declaration check, not a proof of rights)"
+    )

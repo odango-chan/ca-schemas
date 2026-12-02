@@ -275,9 +275,28 @@ def main() -> int:
                 document = load_yaml(payload)
             except Exception:  # noqa: BLE001 - non-YAML payloads are simply not inventories
                 continue
-            if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+            if not isinstance(document, dict):
+                continue
+            looks_like_inventory = bool(standard_ref_keys(document))
+            # Only contract documents (apiVersion + kind) can be inventories. JSON Schemas
+            # and conformance fixtures legitimately mention standardRef without claiming one.
+            is_contract = "apiVersion" in document and "kind" in document
+            if document.get("kind") != "CapabilityInventory":
+                if is_contract and looks_like_inventory:
+                    fail(
+                        f"{package_id}: {relative} carries standardRef claims but its kind is "
+                        f"{document.get('kind')!r}, so both inventory gates would skip it"
+                    )
                 continue
             inventoried += 1
+            # A renamed claim key would be skipped by the walker above: every ref-shaped key
+            # in a real inventory must be spelled canonically.
+            for key in standard_ref_keys(document):
+                if key != "standardRef":
+                    fail(
+                        f"{package_id}: {relative} uses {key!r} instead of standardRef, "
+                        "so the claim would not be collected"
+                    )
             for ref in iter_standard_refs(document):
                 key = canonical_standard_ref(ref)
                 owner = claimed.get(key)
@@ -287,10 +306,58 @@ def main() -> int:
     if inventoried == 0:
         fail("no capability inventory payloads were found; the uniqueness gate would be blind")
 
+    # Each inventory declares which document and version it covers. A standardRef naming a
+    # different document (or a different version) would file A's operations under B's name:
+    # the counts would still add up, the reference would still resolve, and nothing else in
+    # the registry compares the two. Checked per payload, before the catalog is trusted.
+    import re as _re
+    import posixpath as _posixpath
+
+    for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+        for item in manifest.get("files", []):
+            relative = str(item.get("path") or "")
+            if not relative:
+                continue
+            payload = manifest_path.parent / relative
+            if not payload.is_file():
+                continue
+            try:
+                document = load_yaml(payload)
+            except Exception:  # noqa: BLE001
+                continue
+            if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+                continue
+            standard = (document.get("metadata") or {}).get("standard") or {}
+            openapi_file = str(standard.get("openapiFile") or "")
+            declared_version = str(standard.get("version") or "")
+            if not openapi_file or not declared_version:
+                fail(f"{package_id}: inventory does not declare metadata.standard.openapiFile/version")
+                continue
+            expected_document = _posixpath.basename(openapi_file).rsplit(".", 1)[0]
+            expected_version = (
+                declared_version[1:] if declared_version[:1] in {"V", "v"} else declared_version
+            )
+            for ref in iter_standard_refs(document):
+                match = _re.match(r"^3gpp:([A-Za-z0-9_]+)@V([0-9]+(?:\.[0-9]+)*)#", ref)
+                if match is None:
+                    fail(f"{package_id}: standardRef is not a versioned 3GPP identity: {ref}")
+                    continue
+                if match.group(1) != expected_document:
+                    fail(
+                        f"{package_id}: standardRef names {match.group(1)} but the inventory "
+                        f"declares {expected_document}"
+                    )
+                if match.group(2) != expected_version:
+                    fail(
+                        f"{package_id}: standardRef is version V{match.group(2)} but the inventory "
+                        f"declares V{expected_version}"
+                    )
+
     print(
-        f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
-        "Git blob identities, declared files, and cross-package standardRef uniqueness over "
-        "declared capability inventories"
+        f"PASS: {len(by_id)} package manifest(s), {inventoried} capability inventory payload(s), "
+        "catalog consistency, Source Bundle Locks, "
+        "Git blob identities, declared files, cross-package standardRef uniqueness, and "
+        "inventory document/version agreement"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
@@ -313,6 +380,26 @@ def iter_standard_refs(node):
     elif isinstance(node, list):
         for item in node:
             yield from iter_standard_refs(item)
+
+
+def standard_ref_keys(node):
+    """Yield every key that looks like a standardRef claim, however it is spelled.
+
+    A renamed key (``standard_ref``) or a mistyped ``kind`` would otherwise remove a payload
+    from both the uniqueness and agreement checks while the PASS line still claimed them.
+    """
+    import re as _re
+
+    pattern = _re.compile(r"^standard[_-]?ref$", _re.IGNORECASE)
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if isinstance(key, str) and pattern.match(key):
+                yield key
+            else:
+                yield from standard_ref_keys(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from standard_ref_keys(item)
 
 
 def canonical_standard_ref(ref):

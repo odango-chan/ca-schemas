@@ -1,0 +1,867 @@
+apiVersion: connectionagent.io/3gpp-capability-inventory/2
+kind: CapabilityInventory
+metadata:
+  name: CA 3GPP TS 29.518 R19 Namf Communication Capability Inventory
+  authority: ConnectionAgent
+  standard:
+    specification: 3GPP TS 29.518
+    version: V19.6.0
+    sourcePackageId: 3gpp.5gc.sm-lifecycle.r19
+    sourcePackageVersion: 0.1.0
+    openapiFile: standard/TS29518_Namf_Communication.yaml
+  implementationTarget:
+    product: OpenAMSM
+    version: 2.8.0
+    repository: odango-chan/env-openamsm
+    commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+    upstreamArchiveCommit: c27e1761ae09957a474cc2b0208d227cde64aabf
+  clientImplementationTarget:
+    product: CA Client Tools
+    version: 2.0.0-rc.1
+    repository: odango-chan/ca-client-tools
+    commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+    providerCatalogVersion: "3"
+    providerCatalogPath: contracts/provider-bindings/v3/provider-bindings.yaml
+    providerCatalogGitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+    sharedSbiTransport: implemented
+    genericSbiExecutor: implemented
+    productionGenericSbiBindingCount: 0
+    packageQualification: TEST_FIXTURE_ONLY
+  capabilityCount: 23
+  productAcceptance: NOT_RUN
+  executable: false
+spec:
+  openamsmImplementationStatuses:
+    - implemented
+    - not_implemented
+  caClientToolsImplementationStatuses:
+    - not_implemented
+    - not_applicable
+  capabilities:
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D/put'
+      displayName: CreateUEContext
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: CreateUEContext
+        method: PUT
+        path: '/ue-contexts/{ueContextId}'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D/put/callbacks/onN2MessageNotify/%7B%24request.body%23~1n2NotifyUri%7D/post'
+      displayName: N2InfoNotifyHandoverComplete
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N2InfoNotifyHandoverComplete
+        method: POST
+        path: '{$request.body#/n2NotifyUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1release/post'
+      displayName: ReleaseUEContext
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: ReleaseUEContext
+        method: POST
+        path: '/ue-contexts/{ueContextId}/release'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1assign-ebi/post'
+      displayName: EBIAssignment
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: EBIAssignment
+        method: POST
+        path: '/ue-contexts/{ueContextId}/assign-ebi'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1transfer/post'
+      displayName: UEContextTransfer
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: UEContextTransfer
+        method: POST
+        path: '/ue-contexts/{ueContextId}/transfer'
+        direction: bidirectional
+        operationKind: service_operation
+      openamsmImplementation:
+        status: implemented
+        verificationStatus: static_candidate
+        role: bidirectional
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            symbol: amf_namf_comm_handle_ue_context_transfer_request
+          - type: builder
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-build.c
+            gitBlobSha1: d0cd8af1eaf2831d61fb76e04ad97299b4e04520
+            symbol: amf_namf_comm_build_ue_context_transfer
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1transfer-update/post'
+      displayName: RegistrationStatusUpdate
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: RegistrationStatusUpdate
+        method: POST
+        path: '/ue-contexts/{ueContextId}/transfer-update'
+        direction: bidirectional
+        operationKind: service_operation
+      openamsmImplementation:
+        status: implemented
+        verificationStatus: static_candidate
+        role: bidirectional
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            symbol: amf_namf_comm_handle_registration_status_update_request
+          - type: builder
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-build.c
+            gitBlobSha1: d0cd8af1eaf2831d61fb76e04ad97299b4e04520
+            symbol: amf_namf_comm_build_registration_status_update
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1relocate/post'
+      displayName: RelocateUEContext
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: RelocateUEContext
+        method: POST
+        path: '/ue-contexts/{ueContextId}/relocate'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1cancel-relocate/post'
+      displayName: CancelRelocateUEContext
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: CancelRelocateUEContext
+        method: POST
+        path: '/ue-contexts/{ueContextId}/cancel-relocate'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages/post'
+      displayName: N1N2MessageTransfer
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N1N2MessageTransfer
+        method: POST
+        path: '/ue-contexts/{ueContextId}/n1-n2-messages'
+        direction: bidirectional
+        operationKind: service_operation
+      openamsmImplementation:
+        status: implemented
+        verificationStatus: static_candidate
+        role: bidirectional
+        evidence:
+          - type: handler
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            symbol: amf_namf_comm_handle_n1_n2_message_transfer
+          - type: builder
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/smf/namf-build.c
+            gitBlobSha1: cb3f19e2617a9ffc6752be79af9f14883003d1e0
+            symbol: smf_namf_comm_build_n1_n2_message_transfer
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages/post/callbacks/onN1N2TransferFailure/%7B%24request.body%23~1n1n2FailureTxfNotifURI%7D/post'
+      displayName: N1N2TransferFailureNotification
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N1N2TransferFailureNotification
+        method: POST
+        path: '{$request.body#/n1n2FailureTxfNotifURI}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages~1subscriptions/post'
+      displayName: N1N2MessageSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N1N2MessageSubscribe
+        method: POST
+        path: '/ue-contexts/{ueContextId}/n1-n2-messages/subscriptions'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages~1subscriptions/post/callbacks/onN1N2MessageNotify/%7B%24request.body%23~1n1NotifyCallbackUri%7D/post'
+      displayName: N1MessageNotify
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N1MessageNotify
+        method: POST
+        path: '{$request.body#/n1NotifyCallbackUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages~1subscriptions/post/callbacks/onN1N2MessageNotify/%7B%24request.body%23~1n2NotifyCallbackUri%7D/post'
+      displayName: N2InfoNotify
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N2InfoNotify
+        method: POST
+        path: '{$request.body#/n2NotifyCallbackUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1ue-contexts~1%7BueContextId%7D~1n1-n2-messages~1subscriptions~1%7BsubscriptionId%7D/delete'
+      displayName: N1N2MessageUnSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: N1N2MessageUnSubscribe
+        method: DELETE
+        path: '/ue-contexts/{ueContextId}/n1-n2-messages/subscriptions/{subscriptionId}'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1non-ue-n2-messages~1transfer/post'
+      displayName: NonUeN2MessageTransfer
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: NonUeN2MessageTransfer
+        method: POST
+        path: '/non-ue-n2-messages/transfer'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1non-ue-n2-messages~1subscriptions/post'
+      displayName: NonUeN2InfoSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: NonUeN2InfoSubscribe
+        method: POST
+        path: '/non-ue-n2-messages/subscriptions'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1non-ue-n2-messages~1subscriptions/post/callbacks/onN2InfoNotify/%7B%24request.body%23~1n2NotifyCallbackUri%7D/post'
+      displayName: NonUeN2InfoNotify
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: NonUeN2InfoNotify
+        method: POST
+        path: '{$request.body#/n2NotifyCallbackUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1non-ue-n2-messages~1subscriptions~1%7Bn2NotifySubscriptionId%7D/delete'
+      displayName: NonUeN2InfoUnSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: NonUeN2InfoUnSubscribe
+        method: DELETE
+        path: '/non-ue-n2-messages/subscriptions/{n2NotifySubscriptionId}'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1subscriptions/post'
+      displayName: AMFStatusChangeSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: AMFStatusChangeSubscribe
+        method: POST
+        path: '/subscriptions'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1subscriptions/post/callbacks/onAmfStatusChange/%7B%24request.body%23~1amfStatusUri%7D/post'
+      displayName: AmfStatusChangeNotify
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: AmfStatusChangeNotify
+        method: POST
+        path: '{$request.body#/amfStatusUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1subscriptions~1%7BsubscriptionId%7D/delete'
+      displayName: AMFStatusChangeUnSubscribe
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: AMFStatusChangeUnSubscribe
+        method: DELETE
+        path: '/subscriptions/{subscriptionId}'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1subscriptions~1%7BsubscriptionId%7D/put'
+      displayName: AMFStatusChangeSubscribeModfy
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: AMFStatusChangeSubscribeModfy
+        method: PUT
+        path: '/subscriptions/{subscriptionId}'
+        direction: inbound
+        operationKind: service_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_implemented
+        mode: none
+        verificationStatus: catalog_audit_passed
+        evidence:
+          - type: catalog_audit
+            repository: odango-chan/ca-client-tools
+            commit: 950067baee55e32ef7f57c92518ee6163bd8f333
+            path: contracts/provider-bindings/v3/provider-bindings.yaml
+            gitBlobSha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
+            note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
+      runtime:
+        agentExposure: BLOCKED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29518_Namf_Communication@V19.6.0#/paths/~1subscriptions~1%7BsubscriptionId%7D/put/callbacks/OnAmfStatusChange/%7B%24request.body%23~1amfStatusUri%7D/post'
+      displayName: AmfStatusChangeNOtify
+      source:
+        specification: 3GPP TS 29.518
+        version: V19.6.0
+        openapiFile: standard/TS29518_Namf_Communication.yaml
+        operationId: AmfStatusChangeNOtify
+        method: POST
+        path: '{$request.body#/amfStatusUri}'
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_implemented
+        verificationStatus: static_candidate
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/src/amf/namf-handler.c
+            gitBlobSha1: 67a393cf6f726b82061c41615589500bb3eb3ac0
+            note: SR-038 static inventory found no corresponding operation handler in the audited surface.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
+        runtimeEligible: false
+        callable: null

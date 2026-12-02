@@ -1,0 +1,37 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://schemas.connection-agent.dev/registry/catalog.schema.yaml
+title: CA Schemas Catalog
+type: object
+additionalProperties: false
+required: [catalog_version, name, description, packages]
+properties:
+  catalog_version:
+    const: 1
+  name:
+    const: CA Schemas
+  description:
+    type: string
+  packages:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, manifest, version, status, audience, portal_visible, public_release_enabled]
+      properties:
+        id:
+          type: string
+        manifest:
+          type: string
+        family:
+          enum: [3gpp-original, ca-derived, openamsm-owner, ca-capability-inventory, codec, other]
+        version:
+          type: string
+          pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+        status:
+          enum: [draft, candidate, released]
+        audience:
+          enum: [internal, external, both]
+        portal_visible:
+          type: boolean
+        public_release_enabled:
+          type: boolean

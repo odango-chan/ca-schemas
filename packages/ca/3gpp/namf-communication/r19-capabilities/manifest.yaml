@@ -1,0 +1,52 @@
+schema_package_version: 1
+package:
+  id: ca.3gpp.namf-communication.capabilities.r19
+  name: CA 3GPP TS 29.518 R19 Namf Communication Capability Inventory
+  namespace: ca.3gpp
+  domain: 5gc.namf-communication
+  version: 0.1.0
+  status: candidate
+  maintainer: ConnectionAgent
+  summary: >-
+    CA-owned inventory of all 23 TS 29.518 R19 Namf Communication operations,
+    with initial OpenAMSM 2.8.0 implementation candidates (not a completed source audit). This is metadata for
+    discovery and planning, not an executable CapabilityContracts package.
+contract:
+  kind: capability-inventory
+  serialization: yaml
+  specifications:
+    - id: 3GPP TS 29.518
+      version: V19.6.0
+files:
+  - path: capability-inventory.yaml
+    document_kind: yaml-data
+    specification: CA 3GPP TS 29.518 R19 Namf Communication Capability Inventory v2
+source:
+  status: ca-authored
+  lock_file: source.lock.yaml
+  lock_schema: contracts/package-artifact-lock.schema.yaml
+  notes: >-
+    Each standardRef identifies an operation in the pinned 3GPP document.
+    openamsmImplementation records OpenAMSM source-side implementation and role;
+    caClientToolsImplementation records per-operation SBI client binding status.
+    Shared transport/executor foundation does not count as a production operation binding.
+publication:
+  audience: both
+  portal_visible: true
+  release_enabled: false
+  rights_status: not-applicable
+validation:
+  status: passed
+  required_profiles:
+    - package-artifact-lock-v1
+    - capability-inventory-schema-v2
+    - operation-kind-pointer-classification-53
+    - ca-client-tools-operation-binding-catalog-audit
+    - operation-id-coverage-23-of-23
+    - implementation-evidence-static-candidate
+    - standard-ref-operation-resolution
+    - runtime-non-executable
+    - product-acceptance-not-run
+release:
+  tag: schema-ca-3gpp-namf-communication-capabilities-r19-v0.1.0
+  status: not-released

@@ -1,0 +1,194 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://schemas.connection-agent.dev/contracts/3gpp-capability-inventory/v2
+title: CA 3GPP Standard Operation Implementation Inventory v2
+type: object
+additionalProperties: false
+required: [apiVersion, kind, metadata, spec]
+properties:
+  apiVersion:
+    const: connectionagent.io/3gpp-capability-inventory/2
+  kind:
+    const: CapabilityInventory
+  metadata:
+    type: object
+    additionalProperties: false
+    required: [name, authority, standard, implementationTarget, clientImplementationTarget, capabilityCount, productAcceptance, executable]
+    properties:
+      name: {type: string, minLength: 1}
+      authority:
+        const: ConnectionAgent
+      standard:
+        type: object
+        additionalProperties: false
+        required: [specification, version, sourcePackageId, sourcePackageVersion, openapiFile]
+        properties:
+          specification: {type: string}
+          version: {type: string}
+          sourcePackageId: {type: string}
+          sourcePackageVersion: {type: string}
+          openapiFile: {type: string}
+      implementationTarget:
+        type: object
+        additionalProperties: false
+        required: [product, version, repository, commit, upstreamArchiveCommit]
+        properties:
+          product: {type: string}
+          version: {type: string}
+          repository: {type: string}
+          commit:
+            type: string
+            pattern: '^[a-f0-9]{40}$'
+          upstreamArchiveCommit:
+            type: string
+            pattern: '^[a-f0-9]{40}$'
+      clientImplementationTarget:
+        type: object
+        additionalProperties: false
+        required: [product, version, repository, commit, providerCatalogVersion, providerCatalogPath, providerCatalogGitBlobSha1, sharedSbiTransport, genericSbiExecutor, productionGenericSbiBindingCount, packageQualification]
+        properties:
+          product:
+            const: CA Client Tools
+          version: {type: string}
+          repository: {const: odango-chan/ca-client-tools}
+          commit:
+            type: string
+            pattern: '^[a-f0-9]{40}$'
+          providerCatalogVersion: {type: string, minLength: 1}
+          providerCatalogPath: {type: string, minLength: 1}
+          providerCatalogGitBlobSha1:
+            type: string
+            pattern: '^[a-f0-9]{40}$'
+          sharedSbiTransport:
+            enum: [implemented, partial, not_implemented, not_verified]
+          genericSbiExecutor:
+            enum: [implemented, partial, not_implemented, not_verified]
+          productionGenericSbiBindingCount:
+            type: integer
+            minimum: 0
+          packageQualification:
+            type: string
+            minLength: 1
+      capabilityCount: {type: integer, minimum: 1}
+      productAcceptance:
+        enum: [NOT_RUN, PASS, PARTIAL, BLOCKED, FAILED]
+      executable:
+        const: false
+  spec:
+    type: object
+    additionalProperties: false
+    required: [openamsmImplementationStatuses, caClientToolsImplementationStatuses, capabilities]
+    properties:
+      openamsmImplementationStatuses:
+        type: array
+        uniqueItems: true
+        items:
+          enum: [implemented, partial, not_implemented, not_verified]
+      caClientToolsImplementationStatuses:
+        type: array
+        uniqueItems: true
+        items:
+          enum: [implemented, partial, not_implemented, not_verified, not_applicable]
+      capabilities:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [standardRef, displayName, source, openamsmImplementation, caClientToolsImplementation, runtime]
+          properties:
+            standardRef:
+              type: string
+              pattern: '^3gpp:[A-Za-z0-9_]+@V[0-9]+\.[0-9]+\.[0-9]+#/paths/[^#\s]+$'
+            displayName: {type: string, minLength: 1}
+            source:
+              type: object
+              additionalProperties: false
+              required: [specification, version, openapiFile, operationId, method, path, direction, operationKind]
+              properties:
+                specification: {type: string}
+                version: {type: string}
+                openapiFile: {type: string}
+                operationId: {type: string}
+                method: {enum: [OPTIONS, GET, POST, PUT, PATCH, DELETE]}
+                path: {type: string}
+                direction: {enum: [inbound, outbound, callback, bidirectional]}
+                operationKind: {enum: [service_operation, callback_operation]}
+            openamsmImplementation:
+              type: object
+              additionalProperties: false
+              required: [status, role, verificationStatus, evidence]
+              properties:
+                status: {enum: [implemented, partial, not_implemented, not_verified]}
+                role: {enum: [server_endpoint, client_operation, client_callback, bidirectional, none]}
+                verificationStatus: {enum: [static_candidate, static_audit_passed, not_run, failed]}
+                evidence:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [type, repository, commit, path, gitBlobSha1]
+                    properties:
+                      type: {enum: [handler, builder, callback_builder, absence_audit]}
+                      repository: {type: string}
+                      commit:
+                        type: string
+                        pattern: '^[a-f0-9]{40}$'
+                      path: {type: string}
+                      gitBlobSha1:
+                        type: string
+                        pattern: '^[a-f0-9]{40}$'
+                      symbol: {type: string}
+                      note: {type: string}
+            caClientToolsImplementation:
+              type: object
+              additionalProperties: false
+              required: [status, mode, verificationStatus, evidence]
+              properties:
+                status: {enum: [implemented, partial, not_implemented, not_verified, not_applicable]}
+                mode: {enum: [typed, generic_sbi, none, not_applicable]}
+                verificationStatus: {enum: [static_candidate, catalog_audit_passed, implementation_test_passed, integration_test_passed, e2e_passed, not_run, failed, not_applicable]}
+                evidence:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [type, repository, commit, path, gitBlobSha1]
+                    properties:
+                      type: {enum: [catalog_audit, implementation, test, integration_test, e2e]}
+                      repository: {const: odango-chan/ca-client-tools}
+                      commit:
+                        type: string
+                        pattern: '^[a-f0-9]{40}$'
+                      path: {type: string}
+                      gitBlobSha1:
+                        type: string
+                        pattern: '^[a-f0-9]{40}$'
+                      note: {type: string}
+            runtime:
+              type: object
+              additionalProperties: false
+              required: [agentExposure, runtimeEligible, callable]
+              properties:
+                agentExposure: {enum: [AVAILABLE, NOT_EXPOSED, BLOCKED, NOT_APPLICABLE]}
+                runtimeEligible: {type: boolean}
+                callable:
+                  type: [string, "null"]
+                  minLength: 1
+              allOf:
+                - if:
+                    properties:
+                      agentExposure:
+                        const: AVAILABLE
+                    required: [agentExposure]
+                  then:
+                    properties:
+                      runtimeEligible: {const: true}
+                      callable:
+                        type: string
+                        minLength: 1
+                  else:
+                    properties:
+                      runtimeEligible: {const: false}
+                      callable:
+                        type: "null"

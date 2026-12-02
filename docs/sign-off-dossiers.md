@@ -163,18 +163,32 @@ release without anybody having to weigh a third party's rights.
 | `scripts/validate_registry.py` | `if publication["rights_status"] != "approved": fail(...)` |
 | `scripts/package_release.py` | `if not publication["release_enabled"] or publication["rights_status"] != "approved": raise` |
 
-The three capability inventories are **CA-authored metadata only** - no third-party bytes, no
-specification-derived content - and they declare `rights_status: not-applicable`, which is the correct
-value for them. So `not-applicable` is the honest answer and is, by construction, unable to pass the gate.
+The three capability inventories contain **no third-party bytes** and declare only a `ca-authored` rights
+class, and they declare `rights_status: not-applicable`. That is the value the schema reserves for content
+with no third-party rights position to review, and it is, by construction, unable to pass the gate.
+Note what is *not* claimed here: the inventories enumerate normative operation identifiers from 3GPP TS
+29.502 / 29.510 / 29.518, so whether that enumeration is itself "specification-derived content" is a rights
+question, not a fact this repository can settle. The dossier asks only that the owner's own
+`not-applicable` declaration be able to pass the gate the schema says it may.
 `docs/publication-and-rights.md` already calls these inventory ZIPs "the minimal proposed public release",
 which cannot happen while the gate demands a value the schema reserves for a different situation.
 
 ### Options
 
-- **(a) Amend the gates** so `not-applicable` is accepted **only** when the package's `rights` vector
-  contains no third-party class - i.e. only `ca-authored`. Any `owner-supplied`, `upstream-pinned`,
-  `derived` or `provenance-recorded` package would still require `approved`. This is checkable from data
-  already in the manifest, so it is a rule rather than a judgement.
+- **(a) Amend the gates** so `not-applicable` is accepted **only** when no third-party rights class is
+  declared. There is no single `rights` vector, so the concrete rule reads the two places the class is
+  actually recorded: **`manifest.source.status`** and **`lock.source.kind`**. Measured today:
+
+  | Package | `manifest.source.status` | `lock.source.kind` | `rights_status` |
+  | --- | --- | --- | --- |
+  | the three inventories | `ca-authored` | `ca-authored` | `not-applicable` |
+  | `ca.codec.nas-5gsm.release-request-read` | `provenance-recorded` | `upstream-pinned` | `review-required` |
+  | `ca.shared.artifact-slots` | `provenance-recorded` | `ca-authored` | `review-required` |
+
+  The rule would accept `not-applicable` only when **both** readings are `ca-authored`, which is true of the
+  three inventories and of nothing else. Note the last row: `ca.shared.artifact-slots` carries
+  `provenance-recorded` in its manifest while its lock says `ca-authored`, which is exactly the mismatch a
+  single-field rule would wave through - reading both is what makes this mechanical instead of declarative.
 - **(b) Have the owner set `approved`** on the three inventories. Smallest code change, but it records a
   rights approval for content whose correct status is "not applicable", which makes the field less
   meaningful and invites the same shortcut on packages where it does matter.
@@ -184,7 +198,9 @@ which cannot happen while the gate demands a value the schema reserves for a dif
 ### Recommendation
 
 **(a)**, because it removes a contradiction rather than relabelling content, and because the narrower rule
-is mechanically enforceable. It does **not** by itself release anything: the three inventories keep
+is mechanically enforceable once it reads the lock `kind` as well as the manifest. Note the blast radius:
+gate behaviour is covered by `tests/test_release_guard.py`, so the change is a small but real code change
+with its own regression tests, not a wording edit. It does **not** by itself release anything: the three inventories keep
 `release_enabled: false` and `package.status: candidate`, so a release would still need the owner to flip
 those fields and record a license - the same authorization the other dossiers ask for.
 

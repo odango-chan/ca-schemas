@@ -315,6 +315,16 @@ documents. Across the whole suite the counts are 3 skipped with a source root an
 no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are
 rejected so a misspelled flag cannot silently downgrade the check.
 
+**Where resolution is enforced.** `validate_registry.py --source-root <snapshot>` resolves every
+`standardRef` pointer, and `--require-resolution` makes a missing source root a hard failure. CI requires
+the validator to **report** a `RESOLUTION:` status and refuses a `PASS` that resolved zero pointers, so
+resolution can no longer be skipped *silently*; it can still be skipped *visibly*, because without a
+pinned source root the job passes while printing `RESOLUTION: NOT_RUN`. CI performs the resolution itself
+only when the repository variable `CA_PINNED_SOURCE_ROOT` is provisioned — the pinned OpenAMSM checkout is
+private, so no job here can fetch it — and today it therefore records `NOT_RUN`. The resolution evidence
+is a run with `--source-root`, which reported `55 standardRef pointer(s) resolved` with no unresolved
+pointer and no error.
+
 **What these gates do not prove**, stated so the PASS line is not over-read:
 
 - **Not completeness.** Nothing asserts that every operation of the selected documents is present.

@@ -89,11 +89,25 @@ errors**. Per family: Nsmf 16 (10 service / 6 callbacks), Nnrf 14 (14 / 0), Namf
 
 ## C. MAS Owner contract 1.6.0
 
-Recovered `openamsm.mas.owner-contracts` `1.6.0` and verified the published identity is preserved:
-59/59 declared files match `byte_length` and `git_blob_sha1`; the owner surfaces present are
-Capability, Callable, Evidence, Receipt, Proof, Deployment Binding, Reconcile and the operation
-Schema set; declared counts are 22 public Capability/Callable pairs, 1 runtime-internal-only
-Callable, 7 legacy operations explicitly not published, 23 operations in the owner source.
+`openamsm.mas.owner-contracts` `1.6.0` is **published in the owner's authorized private channel**:
+`env-openamsm` release `owner-mas-1.6.0`, published 2026-11-30, source commit `989e064c…`.
+
+Verified by download rather than by assertion:
+
+1. Downloaded the release assets through the API: `openamsm-mas-owner-1.6.0.zip` (35 872 B) and
+   `SHA256SUMS`.
+2. Computed sha256 of the archive: `a4d5272b8a71ca673293eb837834d588465cb5b6a7e8279da5f4f2a68a99d027`,
+   equal to the published `SHA256SUMS` line and to the API asset digest.
+3. Opened the archive and compared it to the registered package: 59 entries, exactly the 59 registered
+   files, all matching `byte_length` + `git_blob_sha1`, **zero** extra entries.
+4. Compared identity fields: the release's `buildIdentity` `sha256:5837a9a0…` and `publicationDigest`
+   `sha256:630e8206…` equal the values recorded in the registered `source.lock.yaml`.
+
+Declared owner surfaces: 22 public Capability/Callable pairs (strict bidirectional 1:1), 1
+runtime-internal-only Callable (`MAS.RECONCILE`), 7 legacy operations not published, 59 files / 58
+artifacts, Capability, Callable, Evidence, Receipt, Proof, Deployment Binding, Reconcile and the
+operation Schema set. Public re-publication from this repository still needs owner authorization; the
+identity and content themselves are preserved and verified.
 
 ## D. Additional registered dependency: H-SMF `/pdu-sessions` closure
 
@@ -108,10 +122,18 @@ components); union 6 files / 720 085 B / 0 unresolved references. Note that `Mod
 
 | Item | State | Reason |
 | --- | --- | --- |
-| Studio import / reload | `NOT_RUN` | `ca-skill-studio-demo#308` is open: Studio still implements the legacy v1alpha5 / Compiler 2.0.2 admission gate and waits for a formal Compiler `/2` release |
-| Release (`schema-*` tag + assets) | `NOT_RUN` | No package in this revision has `release_enabled: true`; three rights decisions are outstanding |
+| Studio import / reload | `NOT_RUN` | Structural block, not a runtime failure: Studio `main` `9505e9f9…` still projects CA-SL v1alpha5 (`language/core/source.ts` cites `ca-skills@0abfd0e1`, the v1alpha5 release), so a `/2` package cannot be admitted. `ca-skill-studio-demo#308` is open and waits on a formal Compiler `/2` release |
+| Release (`schema-*` tag + assets) | `NOT_RUN` | Executed refusal: `scripts/package_release.py --tag schema-ca-3gpp-nsmf-pdusession-capabilities-r19-v0.1.0` → `Refusing release: package.status is not released`, exit 1, zero files. No package has `release_enabled: true` |
 | SR-031 signed release | `BLOCKED` | Publisher hard-codes `PROPOSED_PENDING_SOURCE_SIGN_OFF`; external sign-off, token and repository variable missing; `LOCK_DRIFT` defect prevents a green post-sign-off run |
 | OAS3 dialect Link/Validate on the selected root | `NOT_RUN` | Not part of this revision's executed gate set |
+
+## G. Channel reproducibility
+
+The CI-built candidate artifacts were downloaded from the PR-head run and compared with local builds:
+run `46884136122` on `5d661b1` succeeded, its artifact `ca-inventory-candidates` (9 914 B) contains the
+three ZIPs, and all three are byte-identical to the local deterministic builds
+(`f8134aae…`, `c2b0aa91…`, `5cab9a22…`). This closes the "really downloadable" question for the
+candidate channel; the release channel stays closed because no package is eligible.
 
 ## F. Defects raised in this round
 

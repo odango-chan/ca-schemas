@@ -49,7 +49,19 @@ non-empty `files`. The rule is enforced in `scripts/validate_registry.py`, re-en
 `scripts/package_release.py`, and regression-tested by `tests/test_release_guard.py`.
 
 As of this revision **no tag and no release exists** in `odango-chan/ca-schemas`; every package below
-has `release_enabled: false`. Nothing in this matrix is published.
+has `release_enabled: false`. Nothing in this matrix is published from this repository.
+
+## Channel verification (executed this revision)
+
+The gates were executed, not assumed:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Release refuses an ineligible package | `python scripts/package_release.py --tag schema-ca-3gpp-nsmf-pdusession-capabilities-r19-v0.1.0 --output dist/release-attempt` | `Refusing release: package.status is not released`, exit 1, **zero** files written |
+| Release-guard regression | `python -m unittest tests.test_release_guard` | PASS — non-zero exit and zero ZIP for all six candidate/excluded tags |
+| PR-head CI | `.github/workflows/validate.yml` on `5d661b1` (run `46884136122`) | `success` |
+| CI artifact matches a local build | downloaded artifact `ca-inventory-candidates` (9 914 B) from that run and compared | all three ZIPs byte-identical to the local builds (`f8134aae…`, `c2b0aa91…`, `5cab9a22…`), so the CI build is reproducible and the artifact is really downloadable |
+| Owner-channel release | downloaded `env-openamsm` release asset `owner-mas-1.6.0` and compared with `SHA256SUMS` | sha256 `a4d5272b…` matches; see family D |
 
 ---
 
@@ -119,12 +131,12 @@ the same bytes would violate the one-identity-per-content rule.
 | Owner identity | `urn:openamsm:mas:tool-contracts`, `connectionagent.io/v1.6.0` |
 | Source version / locked snapshot | `env-openamsm` `989e064c…`, product 2.8.0, snapshot `openamsm-mas-owner-contract-v1.6.0-20261201`, upstream archive `c27e1761…` |
 | Producer | OpenAMSM owner (`openamsm.smf.mas`) via `contracts/mas/publish_v1_6_0.py`; registered in `odango-chan/ca-schemas` |
-| Channel | none — `release_enabled: false`, `rights_status: review-required` |
-| Rights | **blocked**: owner publication authorization for redistribution not recorded |
-| Consumers | none established |
-| Verification | 59/59 files match declared `byte_length` and `git_blob_sha1`; contract surfaces present: Capability, Callable, Evidence, Receipt, Proof, Deployment Binding, Reconcile, Schema set |
-| State | registered (historical tree only), buildable, **verified** (file identity + surface inventory), not published, not consumed |
-| Blocker / next step | Owner authorization for public redistribution; until then the content stays in the controlled build area with identity preserved |
+| Channel | **published** in the owner's authorized private channel: `env-openamsm` release `owner-mas-1.6.0` (published 2026-11-30) with assets `openamsm-mas-owner-1.6.0.zip` and `SHA256SUMS` |
+| Rights | the owner publication exists; **re-publication in this public repository is pending owner authorization**, so only the public re-publication is blocked |
+| Consumers | authorized consumers of the owner channel; nothing is registered as consuming the `ca-schemas` identity yet |
+| Verification | published asset downloaded and checksum-verified: 35 872 B, sha256 `a4d5272b8a71ca673293eb837834d588465cb5b6a7e8279da5f4f2a68a99d027`, equal to both the release `SHA256SUMS` and the API asset digest; the archive holds exactly the 59 registered files, all 59 byte-identical by `byte_length` + `git_blob_sha1`, zero extra files; `buildIdentity sha256:5837a9a0…` and `publicationDigest sha256:630e8206…` equal the registered lock metadata |
+| State | **published** (owner channel), registered, buildable, **verified**; not published in this repository; not consumed here |
+| Blocker / next step | Owner authorization for public re-publication. Identity and content are already preserved and verified, so no re-derivation is needed |
 
 Surface inventory as declared by the owner package:
 
@@ -232,7 +244,7 @@ projection space and stays disjoint from `urn:openamsm:`.
 | --- | --- | --- |
 | Compiler `/2` Check → Build → Verify | `PASS` | Real Compiler (`ca-skill-compiler` `15935d3`, Go 1.26.1) over the SR-031-produced Schema-only package: `TestRealSR031SchemaOnlyPackage` PASS in 0.18 s. Immutable identity reported by the Compiler: `urn:connectionagent:openamsm:openapi-3gpp:dc83ccbf5be54dcc7112dd43ba95ea6fa5975550:postsmcontexts-requestbody-jsondata@0.1.0-proposed`, owner `urn:3gpp:ts:29.502`, root `openapi-source/standard/TS29502_Nsmf_PDUSession.yaml#/components/schemas/SmContextCreateData`, 4 files |
 | Schema-only export shape | `PASS` | One `schema` export rooted at `SmContextCreateData`; `capability` = 0, `callable` = 0 exactly as the Schema-only contract requires |
-| Studio import / reload | `BLOCKED` (NOT_RUN for acceptance) | Studio is pinned to the legacy v1alpha5 / Compiler 2.0.2 admission gate; migration tracked by [ca-skill-studio-demo#308](https://github.com/odango-chan/ca-skill-studio-demo/issues/308), which waits on a formal Compiler `/2` release, not a merged candidate |
+| Studio import / reload | `NOT_RUN` (blocked) | Studio `main` `9505e9f9bc4359be4438f2c5c39c49f93f9f785a` still projects CA-SL v1alpha5 — `language/core/source.ts` names `ca-skills@0abfd0e1` (v1alpha5 release) as its normative source — so a `connectionagent.io/interface-package/2` package cannot be admitted. The block is structural, not a runtime failure. Migration tracked by [ca-skill-studio-demo#308](https://github.com/odango-chan/ca-skill-studio-demo/issues/308), which waits on a formal Compiler `/2` release, not a merged candidate |
 | SR-031 publisher release readiness | `BLOCKED` | Lock status is hard-coded `PROPOSED_PENDING_SOURCE_SIGN_OFF`; no code path writes `SIGNED_OFF`/`RELEASE_READY`; release also needs the source sign-off, the token and the repository variable. Known defect: signing the committed lock makes the audited gate report `LOCK_DRIFT`, so the release job cannot go green after sign-off without a publisher fix |
 
 ## Known defects and risks
@@ -244,7 +256,7 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-03 | P2 | The `modified` OpenAMSM codegen view has no declared consumer, so its package identity is proposed but not registered |
 | R-04 | P2 | Capability `direction` is not a reliable discriminator for callbacks; classification must be derived from the JSON pointer |
 | R-05 | P2 | Historical PR #2 commits and Actions artifacts may still expose previously removed OpenAPI, overlay and private MAS files; the public candidate avoids them but their removal needs a repository-owner decision |
-| R-06 | P1 | Commit aliasing: the SR-031 bundle binds `dc83ccb…` (fetched source HEAD) while the registry locks pin `989e064c…`. All four packaged files and the whole snapshot directory are byte-identical across both commits, so no content is in dispute, but two identities over one content set must be reconciled to a single declared commit before any release |
+| R-06 | P1 | Commit aliasing: the SR-031 bundle binds `dc83ccb…` (fetched source HEAD) while the registry locks pin `989e064c…`. All four packaged files and the whole snapshot directory are byte-identical across both commits, and the MAS owner release independently names `989e064c…` as its source commit, so no content is in dispute; the SR-031 bundle identity is the one that must be re-pointed to the registry pin before any release |
 | R-07 | P1 | Capability ↔ Callable is one-to-many in the `v1alpha4` contract view (24 capabilities → 25 callables) while the registry claims one-to-one for 1.6.0; the enforcement point and the permitted mapping must be stated explicitly, not inferred |
 | R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |

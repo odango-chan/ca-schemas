@@ -1,0 +1,58 @@
+schema_package_version: 1
+package:
+  id: ca.codec.nas-5gsm.release-request-read
+  name: CA NAS 5GSM PDU Session Release Request Codec READ contract
+  namespace: ca.codec
+  domain: nas.n1-5gsm
+  version: 0.1.0
+  status: candidate
+  maintainer: ConnectionAgent
+  summary: >-
+    The Provider /2 typed Codec READ output contract for the NAS 5GSM PDU Session Release Request
+    (message type 0xD1, code 209), re-exported verbatim together with its 32 normative conformance
+    fixtures. Declared coverage is batch 1 header-only, exactly one qualified message type; the two
+    scanned IEIs (0x59, 0x7b) are retained in full_buffer_bytes_hex but not projected into structured
+    fields. This is a Provider decode-result contract, not an OpenAPI Schema and not a Schema inferred
+    from binary request parts.
+contract:
+  kind: codec-contract
+  serialization: json
+files:
+  - path: schemas/codec/nas-pdu-session-release-request-output.schema.json
+    document_kind: codec-contract
+    specification: urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1
+    sha256: 3ae226587514205d1c303aeff747e1375a666030da87955fed8bd69320ae5e80
+  - path: schemas/codec/nas-pdu-session-release-request-output.conformance.json
+    document_kind: json-data
+    specification: 32 normative conformance cases for the same $id
+    sha256: 17a243ee6e513a5ffc45712cea18f5a98b3185895439b5ad797ba19469c7b513
+source:
+  status: provenance-recorded
+  lock_file: source.lock.yaml
+  lock_schema: contracts/package-artifact-lock.schema.yaml
+  notes: >-
+    Normative source lives in ca-agent-next; the exact bytes packaged here are the bytes exported by
+    ca-client-tools main 99541d9c at contracts/provider-bindings/v3/schemas/codec/. The schema carries
+    its own $id and requires this file to be exported verbatim, which the sha256 and lock identity
+    enforce. The registry records identity and bytes only; it does not re-declare the Provider's
+    decode semantics.
+publication:
+  audience: both
+  portal_visible: true
+  release_enabled: false
+  rights_status: review-required
+  notices:
+    - THIRD_PARTY_NOTICES.md
+validation:
+  status: passed
+  required_profiles:
+    - package-artifact-lock-v1
+    - codec-contract-exported-verbatim
+    - codec-schema-draft-2020-12
+    - codec-conformance-cases-32-of-32
+    - nas-coverage-declared-and-bounded
+    - runtime-non-executable
+    - product-acceptance-not-run
+release:
+  tag: schema-ca-codec-nas-5gsm-release-request-read-v0.1.0
+  status: not-released

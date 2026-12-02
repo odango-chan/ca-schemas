@@ -154,3 +154,45 @@ content. Details and severity are in `docs/release-matrix.md`.
 The revision is sent to an independent reviewer with the base SHA, head SHA, artifact digests and the
 verification logs above. The reviewer's verdict is recorded as a separate review comment; this
 document is not the verdict.
+
+## H. NAS codec contract batch
+
+Family E previously had no registered package. This batch registers the one Provider contract that
+exists and can be pinned, and records NGAP as a gap instead of pretending it is covered.
+
+### Registered
+
+| Item | Value |
+| --- | --- |
+| Package | `ca.codec.nas-5gsm.release-request-read` `0.1.0`, `contract.kind: codec-contract` |
+| Contract identity | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` |
+| Pinned source | `ca-client-tools` main `99541d9c987ca867f289b98b6ba009eafe3c23af`, path `contracts/provider-bindings/v3/schemas/codec/` |
+| Packaged bytes | schema 24 692 B sha256 `3ae226587514205d1c…`; conformance fixtures 34 991 B sha256 `17a243ee6e513a5f…` |
+| Lock | `source.lock.yaml` (package-artifact-lock v1, `kind: codec-contract`), byte length + git blob identity per file |
+
+The lock schema's package-kind enum was extended with `codec-contract` so this family reuses the same
+identity mechanism as the capability inventories instead of inventing a parallel one.
+
+### Executed gates
+
+- `python -m unittest discover -s tests` → `Ran 16 tests`, `OK` (the 11 existing plus 5 new codec gates).
+- New `tests/test_codec_contract.py` executes:
+  - verbatim export: the packaged files match both the manifest `sha256` and the lock byte-length/blob
+    identity;
+  - `$id` and dialect: the schema declares the expected `$id` and Draft 2020-12, and passes
+    `Draft202012Validator.check_schema`;
+  - coverage bounds: exactly 1 qualified message type (`0xD1`, code 209), 32 fixtures, 0 NGAP
+    qualified PDUs, non-executable, `product_acceptance: NOT_RUN`, `release_enabled: false`;
+  - **32/32 conformance fixtures** agree with the schema's own `expectSchemaValid`.
+- `python scripts/validate_registry.py` → `PASS: 4 package manifest(s), …`.
+- `python scripts/build_portal.py` → `Built portal at … with 4 visible package(s)`, so the codec
+  package is reachable from the catalog and the portal.
+
+### Not run, and why
+
+| Item | State | Reason |
+| --- | --- | --- |
+| Invariant-level conformance | `NOT_RUN` | The schema declares 21 invariants in `x-ca-normative-invariants`; the fixture set declares a shorter, differently worded 8. They are not string-equal and no mapping is published, so only the schema-level expectations are executed. Recorded as R-12 |
+| NGAP package | `NOT_RUN` | There is no NGAP contract to pin: `ca-client-tools` main has no `ngap` path, unmerged PR #39 has 0 CA-qualified NGAP PDUs |
+| Provider-side execution of this contract | `NOT_RUN` | The registry records identity and bytes; it does not run the Provider. Provider candidate status is `TEST_FIXTURE_ONLY` |
+| Release | `NOT_RUN` | `release_enabled: false`, rights `review-required` |

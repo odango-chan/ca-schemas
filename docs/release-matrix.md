@@ -3,7 +3,8 @@
 Tracking: [#1](https://github.com/odango-chan/ca-schemas/issues/1) foundation registry.
 This document is the single status surface for every CA-used Schema family. It records what is
 registered, what can be built, what has been verified, what is published, and what is consumed by
-another repository or product.
+another repository or product. It lives on `main`, landed by squash merge `65a007f` from PR #3 after
+independent review returned `APPROVE_FOR_READY`.
 
 `Issues #1 / PR #2` remain the historical record. This matrix is maintained by the public candidate
 branch `feat/public-registry-successor-20261202`, which is a clean successor of `main` and does not
@@ -59,11 +60,11 @@ The gates were executed, not assumed:
 | --- | --- | --- |
 | Release refuses an ineligible package | `python scripts/package_release.py --tag schema-ca-3gpp-nsmf-pdusession-capabilities-r19-v0.1.0 --output dist/release-attempt` | `Refusing release: package.status is not released`, exit 1, **zero** files written |
 | Release-guard regression | `python -m unittest tests.test_release_guard` | PASS — non-zero exit and zero ZIP for all six candidate/excluded tags |
-| PR-head CI | `.github/workflows/validate.yml` on `5d661b1` (run `46884136122`) | `success` |
-| CI artifact matches a local build | downloaded artifact `ca-inventory-candidates` (9 914 B) from that run and compared | all three ZIPs byte-identical to the local builds (`f8134aae…`, `c2b0aa91…`, `5cab9a22…`), so the CI build is reproducible and the artifact is really downloadable |
+| Merged `main` CI | `.github/workflows/validate.yml` on `main` `65a007f` (run `46896815676`) | `success` |
+| CI artifact matches a local build | downloaded artifact `ca-inventory-candidates` (10 573 B) from run `46893557399` and compared | all three inventory ZIPs byte-identical to the local builds (`b23ea61e…`, `ad7464ec…`, `5cab9a22…`), so the CI build is reproducible and the artifact is really downloadable |
 | Owner-channel release | downloaded `env-openamsm` release asset `owner-mas-1.6.0` and compared with `SHA256SUMS` | sha256 `a4d5272b…` matches; see family D |
+| Portal deployment (GitHub Pages) | `deploy.yml` on `main` `65a007f` (run `46896815771`) | **FAILED — external configuration blocker**: validate and build succeeded, `actions/configure-pages@v5` fails because GitHub Pages is not enabled for the repository (Pages API 404). Entry point: repository Settings → Pages → Source = GitHub Actions. The portal itself builds locally (`4 visible package(s)`) |
 
----
 
 ## A. 3GPP original OpenAPI — 5GC SM lifecycle R19
 
@@ -155,41 +156,43 @@ Surface inventory as declared by the owner package:
 
 ## E. NAS / NGAP — Provider typed Codec READ contracts
 
-The family is defined by a Provider decode **contract**, not by an inferred OpenAPI Schema.
+The family is defined by a Provider decode **contract**, not by an inferred OpenAPI Schema. NAS is
+registered; NGAP has nothing to register yet.
+
+### E.1 NAS 5GSM PDU Session Release Request Codec READ
 
 | Field | Value |
 | --- | --- |
-| Package ID | not assigned |
-| Contract identity | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` (“NAS 5GSM PDU Session Release Request Codec READ Output”) |
-| Normative location | `ca-agent-next` `docs/设计说明书/F03-Plugin平台/schemas/codec/nas-pdu-session-release-request-output.schema.json` (24 692 B, sha256 `3ae2265…`), exported byte-identically by `ca-client-tools` `contracts/provider-bindings/v3/schemas/codec/…` |
-| Source version / locked snapshot | not pinned as a registry source |
-| Producer | `odango-chan/ca-client-tools`, Provider `/2`; candidate package `urn:wtlab:ca-client-tools:openamsm-sbi-interface`, marked `TEST_FIXTURE_ONLY` |
-| Channel | none |
-| Rights | not assessed; the identity uses CA's private projection namespace (`urn:wtlab:`), deliberately disjoint from `urn:openamsm:` |
-| Consumers | CA Provider codec path (`invokeNASCodecRead`), CA Runtime |
-| Verification | `NOT_RUN` as a registry package |
-| State | **not registered**, not buildable as a package, not verified, not published, not consumed |
-| Blocker / next step | Pin the Provider `/2` contract as the package source, then register **separate** `codec-contract` / `schema-set` packages for NAS and NGAP with their own coverage and gap lists |
+| Package ID | `ca.codec.nas-5gsm.release-request-read` |
+| Package version | `0.1.0` |
+| Contract identity | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` |
+| Source version / locked snapshot | `ca-client-tools` main `99541d9c987ca867f289b98b6ba009eafe3c23af`, snapshot `ca-codec-nas-5gsm-release-request-read-20261202`; schema 24 692 B sha256 `3ae22658…`, conformance 34 991 B sha256 `17a243ee…` |
+| Producer | `odango-chan/ca-client-tools` (Provider `/2`); normative origin `ca-agent-next` |
+| Channel | candidate only; `release_enabled: false` |
+| Rights | `review-required`; the schema is CA-authored, already public in `ca-client-tools`, and uses CA's private projection namespace `urn:wtlab:` |
+| Consumers | CA Provider codec path (`invokeNASCodecRead`), CA Runtime; Provider candidate status `TEST_FIXTURE_ONLY` |
+| Verification | schema valid Draft 2020-12; both files exported verbatim (declared sha256 **and** lock byte-length/blob identity); **32/32 conformance cases** agree with the schema; coverage bounded to exactly 1 qualified message type (`0xD1`, code 209) |
+| State | **registered**, buildable (the portal renders it), **verified** for the executed profiles, not published, not consumed from this registry |
+| Blocker / next step | Invariant-level conformance is `NOT_RUN`: the schema records 21 invariants in `x-ca-normative-invariants` while the fixture set declares a shorter, differently worded 8, so no mapping is published. Rights stay `review-required` |
 
-Decode-result shape (closed object): `protocol`, `status` ∈ {SUCCESS, PARTIAL, UNSUPPORTED_MESSAGE, UNSUPPORTED_IE, DUPLICATE_IE, INVALID, NOT_QUALIFIED}, `messageType`, `messageTypeCode`, `rawLength`, `qualification{complete, qualified, rawPreserved, structuralParse, projectionValid, reencodeEligible, reencodeVerified, consumedBits, totalBits, ieToDo[]}`, `diagnostics[]`, optional `header` and `message`. Golden vector `2e 05 01 d1` with `consumedBits = 32`.
+Declared coverage and gap:
 
-Actual coverage as of this revision, per surface:
+| Surface | Status |
+| --- | --- |
+| NAS qualified message types | **1** — `0xD1` PDU Session Release Request (code 209) |
+| NAS IE projection | 2 IEIs scanned (`0x59`, `0x7b`), retained as raw bytes, **not projected** |
+| NAS conformance fixtures | 32, schema-level expectations executed |
+| NAS invariant-level conformance | `NOT_RUN` (declaration wording differs; no published mapping) |
+| NAS other message types (`0xC9` Modify, `0xCB`, `0xCC`, `0xD3`) | codec functions exist, **no Codec READ contract**; `0xC9` is design only (ca-agent-next #191 / PR #192) |
+| NGAP qualified PDUs | **0** — no contract, no `ngap` path on `ca-client-tools` main |
 
-| Surface | Message types qualified | IE coverage | Evidence |
-| --- | --- | --- | --- |
-| NAS (N1 5GSM) | exactly 1 — `0xD1` PDU Session Release Request (`code 209`); `0xC9` Modify Request and `0xCB`/`0xCC`/`0xD3` have codec functions but no Codec READ | 2 IEIs scanned, not projected (`0x59`, `0x7b`) | 32/32 output-conformance, 15/15 artifact-slot tests |
-| NGAP | **0** CA-qualified PDUs; only `NGReset` exercised | none | `ca-client-tools` main has **no** `ngap` path at all; the NGAP codec exists only in unmerged PR #39, whose manifest claims 20 NAS / 120 NGAP PDUs with 0 CA-qualified |
+### E.2 NGAP gap (not registrable yet)
 
-Candidate status: `0xD1` READ is an **implemented candidate, not released** (`ca-client-tools` issue #47 closed, PR #48 merged, `docs/WORK.md` marks `TEST_FIXTURE_ONLY`). Binding identity: `backendOperationId protocol.nas.5gsm.release-request.decode`, `callableId ca-client-tools.codec.nas.5gsm.release-request.decode`. The `0xC9` Modify READ is design only ([ca-agent-next#191](https://github.com/odango-chan/ca-agent-next/issues/191), PR #192, schema + conformance JSON only).
+NGAP cannot be registered because there is no contract to pin: `ca-client-tools` main has no `ngap`
+path, unmerged PR #39 claims 20 NAS / 120 NGAP PDUs with **0 CA-qualified** NGAP PDUs, and its only
+NGAP test exercises `NGReset`. Next step: land a reduced NGAP slice with at least one qualified PDU,
+then register it as its own `codec-contract` package with its own coverage table.
 
-`0xD1` and `0xC9` are different messages, not a typo: `0xD1` is PDU Session Release Request (209), `0xC9` is PDU Session Modification Request (201).
-
-Evidence base for this section: `ca-client-tools` main `99541d9` and `ca-agent-next` origin/main
-`e8c8dcb` as resolved for this revision. Local review clones were stale (one was a PR head, not main),
-so no fact here relies on a stale checkout.
-
-NAS and NGAP are never inferred from binary request parts of an OpenAPI document; they are a separate
-Provider/Codec publication (see `docs/package-format.md`).
 
 ## F. 3GPP Operation / Capability catalog
 
@@ -267,6 +270,8 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
+| R-11 | P1 | GitHub Pages is not enabled, so `Deploy CA Schemas Portal` fails on `main` while validate and build succeed; the portal has no public web surface until an owner enables Pages with Source = GitHub Actions |
+| R-12 | P2 | The NAS codec contract declares its invariants twice with different wording and cardinality (schema `x-ca-normative-invariants`: 21 statements; conformance fixtures `normativeInvariants`: 8), so invariant-level conformance cannot be executed and stays `NOT_RUN` |
 
 ## Review round 1 — findings and resolution
 

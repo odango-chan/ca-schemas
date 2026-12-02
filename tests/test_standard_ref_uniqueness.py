@@ -113,6 +113,52 @@ class StandardRefUniquenessTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn("standardRef claimed by two packages", result.stdout + result.stderr)
 
+    def test_non_string_standard_ref_is_rejected(self):
+        # A malformed claim must fail rather than be skipped silently, otherwise the gate
+        # could be walked past with a value it never compares.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                probe,
+                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
+            )
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            newline = "\r\n" if "\r\n" in victim.read_text(encoding="utf-8") else "\n"
+            victim.write_bytes(
+                (
+                    victim.read_text(encoding="utf-8").rstrip("\r\n")
+                    + newline
+                    + "badProbe:"
+                    + newline
+                    + "  - standardRef: 12345"
+                    + newline
+                ).encode("utf-8")
+            )
+            refresh_lock_identity(victim)
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("standardRef must be a string", result.stdout + result.stderr)
+
+    def test_gate_fails_when_no_inventory_is_found(self):
+        # Selection is by declared kind, so a payload that stops declaring the kind must make
+        # the gate complain instead of silently checking nothing and still printing PASS.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "repo"
+            shutil.copytree(
+                ROOT,
+                probe,
+                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
+            )
+            for payload in sorted(probe.glob("packages/**/capability-inventory.yaml")):
+                text = payload.read_text(encoding="utf-8")
+                self.assertIn("kind: CapabilityInventory", text)
+                payload.write_bytes(text.replace("kind: CapabilityInventory", "kind: Other").encode("utf-8"))
+                refresh_lock_identity(payload)
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("no capability inventory payloads were found", result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

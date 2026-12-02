@@ -140,24 +140,51 @@ class StandardRefUniquenessTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("standardRef must be a string", result.stdout + result.stderr)
 
-    def test_gate_fails_when_no_inventory_is_found(self):
-        # Selection is by declared kind, so a payload that stops declaring the kind must make
-        # the gate complain instead of silently checking nothing and still printing PASS.
+    def test_inventory_missing_its_declared_document_is_rejected(self):
+        # Without a declared document there is nothing to compare the refs against, so the
+        # agreement gate must fail rather than silently check nothing.
         with tempfile.TemporaryDirectory() as tmp:
-            probe = Path(tmp) / "repo"
-            shutil.copytree(
-                ROOT,
-                probe,
-                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
-            )
-            for payload in sorted(probe.glob("packages/**/capability-inventory.yaml")):
-                text = payload.read_text(encoding="utf-8")
-                self.assertIn("kind: CapabilityInventory", text)
-                payload.write_bytes(text.replace("kind: CapabilityInventory", "kind: Other").encode("utf-8"))
-                refresh_lock_identity(payload)
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = payload.read_text(encoding="utf-8")
+            self.assertIn("openapiFile:", text)
+            line = next(ln for ln in text.splitlines() if "openapiFile:" in ln)
+            _rewrite_payload(payload, line + "\n", "")
             result = run_validator(probe)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("no capability inventory payloads were found", result.stdout + result.stderr)
+            self.assertIn("does not declare metadata.standard", result.stdout + result.stderr)
+
+    def test_mistyped_kind_cannot_hide_a_payload(self):
+        # Changing the kind used to remove the payload from both gates while PASS still
+        # claimed they ran. A contract document that carries claims must be an inventory.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            _rewrite_payload(payload, "kind: CapabilityInventory", "kind: CapabilityInventoryX")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both inventory gates would skip it", result.stdout + result.stderr)
+
+    def test_renamed_claim_key_is_rejected(self):
+        # A renamed key would be skipped by the collector, so the claim would go unchecked.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            payload = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            _rewrite_payload(payload, "standardRef:", "standard_ref:")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("instead of standardRef", result.stdout + result.stderr)
+
+    def test_gate_fails_when_no_inventory_is_found(self):
+        # Selection is by declared kind and the PASS line counts what it checked, so a tree
+        # with no inventories must fail rather than print PASS having checked nothing.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            for payload in sorted(probe.glob("packages/**/capability-inventory.yaml")):
+                _rewrite_payload(payload, "kind: CapabilityInventory", "kind: Other")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("both inventory gates would skip it", result.stdout + result.stderr)
 
 
 def _copy_repo(tmp: str) -> Path:

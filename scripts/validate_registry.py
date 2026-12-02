@@ -33,7 +33,18 @@ def git_blob_sha1(raw: bytes) -> str:
     return hashlib.sha1(header + raw).hexdigest()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+
+    import sys as _sys
+
+    _argv = list(_sys.argv[1:] if argv is None else argv)
+    source_root = None
+    if "--source-root" in _argv:
+        _index = _argv.index("--source-root")
+        if _index + 1 >= len(_argv):
+            raise SystemExit("--source-root requires a path")
+        source_root = _argv[_index + 1]
+
     schema = load_yaml(MANIFEST_SCHEMA)
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
@@ -366,6 +377,50 @@ def main() -> int:
     if inventoried == 0:
         fail("no capability inventory payloads were found; the uniqueness gate would be blind")
 
+    # A correctly-prefixed but nonexistent operation would pass every string comparison above
+    # and be counted, so the pointers are resolved against the pinned source documents when a
+    # source root is supplied. Without one this is reported NOT_RUN rather than passed silently.
+    resolved = 0
+    if source_root is None:
+        print(
+            "RESOLUTION: NOT_RUN - no --source-root supplied, so standardRef pointers were not "
+            "resolved against the source documents"
+        )
+    else:
+        source_root_path = Path(source_root)
+        if not source_root_path.is_dir():
+            fail(f"--source-root is not a directory: {source_root}")
+        for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+            for item in manifest.get("files", []):
+                relative = str(item.get("path") or "")
+                if not relative:
+                    continue
+                payload = manifest_path.parent / relative
+                if not payload.is_file():
+                    continue
+                try:
+                    document = load_yaml(payload)
+                except Exception:  # noqa: BLE001
+                    continue
+                if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+                    continue
+                standard = (document.get("metadata") or {}).get("standard") or {}
+                declared = str(standard.get("openapiFile") or "")
+                if not declared:
+                    continue
+                source_document_path = source_root_path / declared
+                if not source_document_path.is_file():
+                    fail(f"{package_id}: declared source document is absent: {declared}")
+                    continue
+                source_document = load_yaml(source_document_path)
+                for ref in iter_standard_refs(document):
+                    ok, reason = resolve_standard_ref(source_document, ref)
+                    if not ok:
+                        fail(f"{package_id}: standardRef does not resolve: {ref} ({reason})")
+                    else:
+                        resolved += 1
+        print(f"RESOLUTION: PASS - {resolved} standardRef pointer(s) resolved against {source_root}")
+
     print(
         f"PASS: {len(by_id)} package manifest(s), {inventoried} capability inventory payload(s), "
         "catalog consistency, Source Bundle Locks, "
@@ -393,6 +448,38 @@ def iter_standard_refs(node):
     elif isinstance(node, list):
         for item in node:
             yield from iter_standard_refs(item)
+
+
+def resolve_standard_ref(document, ref):
+    """Resolve a ``3gpp:<doc>@V<ver>#/json/pointer`` reference inside the source document.
+
+    Returns ``(True, "")`` when the pointer walks to an existing node, else ``(False, reason)``.
+    Percent-escapes are decoded, so ``%7B`` may stand for ``{``, and the JSON-pointer escapes
+    ``~1`` / ``~0`` are applied per segment.
+    """
+    from urllib.parse import unquote
+
+    if "#" not in ref:
+        return False, "reference has no JSON pointer fragment"
+    pointer = ref.split("#", 1)[1]
+    if not pointer.startswith("/"):
+        return False, "fragment is not a JSON pointer"
+    node = document
+    walked = []
+    for raw in pointer.split("/")[1:]:
+        segment = unquote(raw).replace("~1", "/").replace("~0", "~")
+        walked.append(segment)
+        if isinstance(node, dict):
+            if segment not in node:
+                return False, "missing key " + "/".join(walked)
+            node = node[segment]
+        elif isinstance(node, list):
+            if not segment.isdigit() or int(segment) >= len(node):
+                return False, "missing index " + "/".join(walked)
+            node = node[int(segment)]
+        else:
+            return False, "cannot descend through scalar at " + "/".join(walked)
+    return True, ""
 
 
 def standard_ref_keys(node):

@@ -6,6 +6,7 @@ per-package count still looked correct, so the check is enforced across packages
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -223,6 +224,56 @@ class InventoryDocumentAgreementTests(unittest.TestCase):
             result = run_validator(probe)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("not a versioned 3GPP identity", result.stdout + result.stderr)
+
+
+STANDARD_ROOT = os.environ.get("CA_OPENAMSM_SOURCE_ROOT")
+
+
+class StandardRefResolutionTests(unittest.TestCase):
+    """A correctly-prefixed but nonexistent operation must not be countable."""
+
+    def test_validator_reports_not_run_without_a_source_root(self):
+        # The gap this closes was invisible: the validator printed PASS while never resolving.
+        result = subprocess.run(
+            [sys.executable, str(VALIDATOR)], cwd=str(ROOT), capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("RESOLUTION: NOT_RUN", result.stdout)
+
+    @unittest.skipUnless(
+        STANDARD_ROOT, "requires separately acquired pinned 3GPP source documents"
+    )
+    def test_every_standard_ref_resolves_against_the_pinned_snapshot(self):
+        result = subprocess.run(
+            [sys.executable, str(VALIDATOR), "--source-root", STANDARD_ROOT],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("RESOLUTION: PASS", result.stdout)
+
+    @unittest.skipUnless(
+        STANDARD_ROOT, "requires separately acquired pinned 3GPP source documents"
+    )
+    def test_phantom_operation_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = victim.read_text(encoding="utf-8")
+            marker = "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/"
+            self.assertIn(marker, text)
+            # Correct document and version, nonexistent operation: only resolution can tell.
+            _rewrite_payload(victim, marker, marker + "paths/~1does-not-exist/")
+            result = subprocess.run(
+                [sys.executable, str(probe / "scripts" / "validate_registry.py"),
+                 "--source-root", STANDARD_ROOT],
+                cwd=str(probe),
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("standardRef does not resolve", result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

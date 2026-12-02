@@ -1,0 +1,42 @@
+name: Validate Registry
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test package and release safety gates
+        run: python -m unittest discover -s tests -v
+      - name: Validate manifests, catalogs, locks and source files
+        run: python scripts/validate_registry.py
+      - name: Build CA 3GPP capability inventory candidate
+        run: python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19 --output dist/candidates
+      - name: Build Nnrf NFManagement inventory candidate
+        run: python scripts/build_source_bundle.py --package-id ca.3gpp.nnrf-nfmanagement.capabilities.r19 --output dist/candidates
+      - name: Build Namf Communication inventory candidate
+        run: python scripts/build_source_bundle.py --package-id ca.3gpp.namf-communication.capabilities.r19 --output dist/candidates
+      - name: Upload CA inventory candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: ca-inventory-candidates
+          path: dist/candidates/*.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build portal
+        run: python scripts/build_portal.py --output dist/site

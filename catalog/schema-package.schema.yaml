@@ -1,0 +1,125 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://schemas.connection-agent.dev/registry/schema-package.schema.yaml
+title: CA Schemas Package Manifest
+type: object
+additionalProperties: false
+required:
+  - schema_package_version
+  - package
+  - contract
+  - files
+  - source
+  - publication
+  - validation
+  - release
+properties:
+  schema_package_version:
+    const: 1
+  package:
+    type: object
+    additionalProperties: false
+    required: [id, name, namespace, domain, version, status, maintainer, summary]
+    properties:
+      id:
+        type: string
+        pattern: '^[a-z0-9]+([.-][a-z0-9]+)*$'
+      name: {type: string, minLength: 1}
+      namespace: {type: string, minLength: 1}
+      domain: {type: string, minLength: 1}
+      version:
+        type: string
+        pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+      status:
+        enum: [draft, candidate, released]
+      maintainer: {type: string, minLength: 1}
+      summary: {type: string, minLength: 1}
+  contract:
+    type: object
+    additionalProperties: false
+    required: [kind, serialization]
+    properties:
+      kind:
+        enum:
+          - openapi
+          - openapi-bundle
+          - json-schema
+          - codec-contract
+          - schema-set
+          - owner-contract-bundle
+          - capability-inventory
+      serialization:
+        enum: [yaml, json, mixed]
+      openapi_versions:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          pattern: '^3\.(0|1)\.[0-9]+$'
+      specifications:
+        type: array
+        items:
+          type: object
+          required: [id, version]
+          properties:
+            id: {type: string}
+            version: {type: string}
+  files:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [path, document_kind]
+      properties:
+        path: {type: string, minLength: 1}
+        document_kind:
+          enum: [openapi, schema-object, json-schema, codec-contract, yaml-data, json-data]
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        specification: {type: string}
+  source:
+    type: object
+    additionalProperties: false
+    required: [status, lock_file]
+    properties:
+      status:
+        enum: [ca-authored, owner-supplied, upstream-pinned, derived, provenance-recorded, rights-review-required]
+      lock_file: {type: string, minLength: 1}
+      lock_schema: {type: string}
+      notes: {type: string}
+  publication:
+    type: object
+    additionalProperties: false
+    required: [audience, portal_visible, release_enabled, rights_status]
+    properties:
+      audience:
+        enum: [internal, external, both]
+      portal_visible: {type: boolean}
+      release_enabled: {type: boolean}
+      rights_status:
+        enum: [approved, review-required, blocked, not-applicable]
+      license: {type: string}
+      notices:
+        type: array
+        items: {type: string}
+  validation:
+    type: object
+    additionalProperties: false
+    required: [status, required_profiles]
+    properties:
+      status:
+        enum: [not-run, passed, failed]
+      required_profiles:
+        type: array
+        items: {type: string}
+      evidence:
+        type: array
+        items: {type: string}
+  release:
+    type: object
+    additionalProperties: false
+    required: [tag, status]
+    properties:
+      tag: {type: string}
+      status:
+        enum: [not-released, released, withdrawn]

@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 from collections import Counter
+import os
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = ROOT / "packages/ca/3gpp/nsmf-pdusession/r19-capabilities"
 INVENTORY_PATH = PACKAGE_ROOT / "capability-inventory.yaml"
 SCHEMA_PATH = ROOT / "contracts/capability-inventory.schema.yaml"
-STANDARD_PATH = ROOT / "packages/3gpp/5gc/r19/sm-lifecycle/standard/TS29502_Nsmf_PDUSession.yaml"
+STANDARD_DIR = os.environ.get("CA_R19_STANDARD_DIR")
 
 EXPECTED_OPERATION_IDS = {
     "PostSmContexts", "RetrieveSmContext", "UpdateSmContext", "ReleaseSmContext",
@@ -22,6 +23,10 @@ EXPECTED_OPERATION_IDS = {
     "TransferMtData-ismf", "UpdatePduSession", "ReleasePduSession",
     "RetrievePduSession", "TransferMoData",
 }
+
+
+def load_standard(stem):
+    return yaml.safe_load((Path(STANDARD_DIR) / f"{stem}.yaml").read_text(encoding="utf-8"))
 
 
 def walk_operation_ids(value):
@@ -42,14 +47,14 @@ class CapabilityInventoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.inventory = yaml.safe_load(INVENTORY_PATH.read_text(encoding="utf-8"))
         cls.schema = yaml.safe_load(SCHEMA_PATH.read_text(encoding="utf-8"))
-        cls.standard = yaml.safe_load(STANDARD_PATH.read_text(encoding="utf-8"))
 
     def test_inventory_matches_its_schema(self):
         Draft202012Validator.check_schema(self.schema)
         Draft202012Validator(self.schema).validate(self.inventory)
 
+    @unittest.skipUnless(STANDARD_DIR, "requires independently acquired pinned 3GPP files")
     def test_every_ts29502_operation_has_exactly_one_inventory_entry(self):
-        source_ids = walk_operation_ids(self.standard)
+        source_ids = walk_operation_ids(load_standard("TS29502_Nsmf_PDUSession"))
         inventory_ids = [item["source"]["operationId"] for item in self.inventory["spec"]["capabilities"]]
         self.assertEqual(len(source_ids), 16)
         self.assertEqual(set(source_ids), EXPECTED_OPERATION_IDS)
@@ -96,7 +101,9 @@ class CapabilityInventoryTests(unittest.TestCase):
                 self.assertEqual(evidence["path"], target["providerCatalogPath"])
                 self.assertEqual(evidence["gitBlobSha1"], target["providerCatalogGitBlobSha1"])
 
+    @unittest.skipUnless(STANDARD_DIR, "requires independently acquired pinned 3GPP files")
     def test_standard_refs_resolve_to_the_declared_operations(self):
+        document = load_standard("TS29502_Nsmf_PDUSession")
         standard = self.inventory["metadata"]["standard"]
         prefix = f"3gpp:{Path(standard['openapiFile']).stem}@{standard['version']}"
         for item in self.inventory["spec"]["capabilities"]:
@@ -106,7 +113,7 @@ class CapabilityInventoryTests(unittest.TestCase):
                 tokens = unquote(fragment).split("/")
                 self.assertEqual(tokens[:2], ["", "paths"])
                 self.assertEqual(tokens[-1], item["source"]["method"].lower())
-                node = self.standard
+                node = document
                 for token in tokens[1:]:
                     node = node[token.replace("~1", "/").replace("~0", "~")]
                 self.assertEqual(node["operationId"], item["source"]["operationId"])
@@ -216,6 +223,7 @@ class R19OperationCatalogTests(unittest.TestCase):
                 self.assertIsNone(item["runtime"]["callable"])
         self.assertEqual(seen, set(expected))
 
+    @unittest.skipUnless(STANDARD_DIR, "requires independently acquired pinned 3GPP files")
     def test_catalog_matches_each_pinned_document(self):
         # Expected total, implementation candidates, callbacks at the SR-038 snapshot.
         expected = {
@@ -237,7 +245,7 @@ class R19OperationCatalogTests(unittest.TestCase):
         validator = Draft202012Validator(yaml.safe_load(SCHEMA_PATH.read_text()))
         for stem, counts in expected.items():
             with self.subTest(document=stem):
-                document = yaml.safe_load(STANDARD_PATH.with_name(stem + ".yaml").read_text(encoding="utf-8"))
+                document = load_standard(stem)
                 source_ids = walk_operation_ids(document)
                 self.assertEqual(len(source_ids), counts[0])
                 if not source_ids:

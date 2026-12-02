@@ -4,7 +4,7 @@
 
 ca-schemas is the canonical registry and source owner. Its repository-side `manifest.yaml` is **Registry metadata only**. It is validated by `catalog/schema-package.schema.yaml`, is used by the portal and release automation, and is never embedded in a consumer ZIP.
 
-The registry currently distinguishes two consumer artifact families. They are not interchangeable.
+The public registry currently builds Standard Operation Inventory archives. Source Bundles and Schema-only Interface Packages have separate consumer contracts and controlled inputs.
 
 ### 1. OpenAPI Source Bundle v1 — SR-031
 
@@ -27,15 +27,7 @@ Rules:
 - The ZIP excludes the Registry `manifest.yaml`; it is not a Compiler Interface Package manifest.
 - A source bundle exports no Capability, Callable, Tool, or runtime binding.
 
-The local candidate builder is:
-
-```sh
-python scripts/build_source_bundle.py \
-  --package-id 3gpp.5gc.sm-lifecycle.r19 \
-  --output dist/candidates
-```
-
-A local candidate build is not a GitHub Release, Compiler acceptance, Studio import acceptance, or product qualification.
+The original and overlay payloads are excluded from this public registry. For authorized local use, acquire the pinned source and follow the [ca-skills SR-031 publisher workflow](https://github.com/odango-chan/ca-skills/blob/e9a5bf9d8fac78f1b14c68a6893b8135233add11/docs/releases/sr-031-openapi-source-bundle.md).
 
 ### 2. 3GPP Standard Operation Inventory v2 — SR-038
 
@@ -56,11 +48,11 @@ Use this for packages such as Host Context Schema exports that participate in th
 
 This ZIP must contain the exact Compiler 3.0.0 / API `/2` root Manifest and the declared original Schema files. It must pass the Compiler Owner's formally published Package Schema and Manifest Golden. It must permit zero Capability exports and zero Callable exports.
 
-**This publisher profile is intentionally not implemented yet.** The Compiler Owner's formal Interface Package Schema, Build DTO Schema, Manifest Golden, consumable Package API, and Release are still pending. ca-schemas must not invent a substitute Manifest or repurpose the Source Bundle Lock as an Interface Package Manifest. Until those assets are published, this artifact type fails closed.
+Compiler's `contracts/2` candidate is available for local verification. Use the ca-skills interim bridge for an authorized SR-031 snapshot. Its root `package.json` declares `connectionagent.io/interface-package/2`, `connectionagent.io/v1.6.0`, one OpenAPI Schema export with its exact pointer, and the original files by path. This registry does not synthesize /2 packages from inventories or MAS Owner snapshots.
 
 ## Skill Studio and Compiler consumption boundary
 
-- Skill Studio imports an OpenAPI Source Bundle as a distinct, read-only source dependency, not through the existing Interface Package ZIP importer. It records the exact bundle identity, selected roots, and installed snapshot in the Studio Project Lock. The current Studio product import/reload acceptance remains a separate gate.
+- The proposed Studio Source Bundle integration would record the exact bundle identity, selected roots and installed snapshot in the project lock. Studio main currently imports v1alpha1/v1alpha5 Interface Packages. /2 import, pinning and reload require the [Studio migration](https://github.com/odango-chan/ca-skill-studio-demo/issues/308) and frozen Compiler inputs.
 - Compiler consumes only an explicitly pinned Source Bundle dependency snapshot. It resolves the exact OAS 3.0 Schema Component pointers and reachable files offline; it never fetches a floating branch, URL, or `latest`.
 - The Compiler BuildRequest / DependencyInspection wire fields remain owned by the Compiler 3.0.0 contract. This repository publishes the source artifact and Source Lock; it does not invent Compiler DTO fields.
 - Local G.4 Schema roots and external OAS 3.0 Schema Objects retain their distinct dialects. No projection, Adapter, or YAML rewrite is performed.
@@ -72,4 +64,4 @@ This ZIP must contain the exact Compiler 3.0.0 / API `/2` root Manifest and the 
 
 `ca.3gpp.5gc.sm-lifecycle.r19@0.1.0` is a **separate CA-maintained derived** Source Bundle candidate: three API YAML files remain byte-identical to the pinned source, while CommonData carries the explicit RATTYPE-001 overlay based on 3GPP CR-0722 Rev.1 and ETSI TS 29.571 V19.7.0/V19.8.0 Annex A.2. Neither package claims to be an official OpenAMSM V19.7/V19.8 export.
 
-The source files are committed in this public repository and are therefore publicly readable. The downloadable GitHub Release remains disabled pending the recorded redistribution-rights decision. OAS3 dialect Link/Validate, Compiler consumption, Studio import/reload, and product acceptance are not inferred from source static tests.
+See [Publication and rights](publication-and-rights.md) for current distribution scope and historical exposure.

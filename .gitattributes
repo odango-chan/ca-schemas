@@ -1,0 +1,2 @@
+# Package locks pin the exact committed bytes.
+packages/** text eol=lf

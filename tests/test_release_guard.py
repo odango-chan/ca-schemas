@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReleaseGuardTests(unittest.TestCase):
-    def test_all_six_candidate_packages_are_not_released(self):
+    def test_candidate_and_excluded_packages_are_not_released(self):
         # A passing Registry CI job and an uploaded candidate artifact are not
         # authorization for an immutable GitHub Release.
         tags = (
@@ -23,7 +23,7 @@ class ReleaseGuardTests(unittest.TestCase):
             "schema-ca-3gpp-nnrf-nfmanagement-capabilities-r19-v0.1.0",
             "schema-ca-3gpp-namf-communication-capabilities-r19-v0.1.0",
         )
-        for tag in tags:
+        for index, tag in enumerate(tags):
             with self.subTest(tag=tag), tempfile.TemporaryDirectory() as tmp:
                 result = subprocess.run(
                     [
@@ -41,21 +41,12 @@ class ReleaseGuardTests(unittest.TestCase):
                 )
                 output = result.stdout + result.stderr
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("Refusing release: package.status is not released", output)
+                expected = (
+                    "found 0" if index < 3 else
+                    "Refusing release: package.status is not released"
+                )
+                self.assertIn(expected, output)
                 self.assertEqual(list(Path(tmp).glob("*.zip")), [])
-
-    def test_unqualified_original_bundle_does_not_claim_validation_passed(self):
-        import yaml
-
-        manifest = yaml.safe_load(
-            (ROOT / "packages/3gpp/5gc/r19/sm-lifecycle/manifest.yaml").read_text(encoding="utf-8")
-        )
-        profiles = set(manifest["validation"]["required_profiles"])
-        self.assertIn("oas3-dialect-link-validate", profiles)
-        self.assertIn("compiler-source-dependency", profiles)
-        self.assertIn("studio-source-dependency", profiles)
-        self.assertEqual(manifest["validation"]["status"], "not-run")
-
 
 if __name__ == "__main__":
     unittest.main()

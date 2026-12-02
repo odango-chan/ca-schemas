@@ -1,6 +1,6 @@
 # CA Schemas
 
-The canonical Schema and contract Registry / Publisher for ConnectionAgent. It manages source-preserving OpenAPI 3 bundles, CA-maintained derived sources, OpenAMSM Owner contracts, Codec result contracts, and CA-owned capability inventories.
+The public ConnectionAgent registry currently packages CA-authored operation inventories. See [Publication and rights](docs/publication-and-rights.md) for the first release scope and the separate controlled route for OpenAPI and Owner payloads.
 
 ## Separate publication families
 
@@ -18,15 +18,12 @@ The OpenAMSM `patched/` / `modified/` directories are a separate code-generation
 - **OpenAPI Source Bundle v1 (SR-031):** a package-specific Source Lock plus exactly the declared original OpenAPI files. It is a read-only source dependency for Compiler / Studio; it does not export Capability or Callable and is not a Compiler Interface Package.
 - **MAS Owner Contract Bundle:** the Owner's exact CA-SL 1.6.0 ToolCatalog, CapabilityContracts, Evidence Guarantees, Receipt / Proof and Schema files. It is distinct from 3GPP API operations.
 - **3GPP Capability Inventory:** all selected 3GPP operations are catalogued, whether OpenAMSM implements them or not. Each `standardRef` identifies the versioned operation in the original OpenAPI document. `openamsmImplementation` records OpenAMSM's source-side behavior; `caClientToolsImplementation` records the per-operation outbound SBI client binding. Shared transport and Generic SBI Executor do not imply a production operation binding. Inventory entries are non-executable. Only actual CA-SL CapabilityContracts with exactly one Callable may be invoked by Skills.
-- **Schema-only Interface Package (SR-030):** a Compiler 3.0.0 / API `/2` package with explicit Schema exports and zero Capability / Callable exports. It can only be built from the formal Compiler Package Schema and Golden; that publisher remains blocked until the Compiler Owner publishes them.
+- **Schema-only Interface Package (SR-030):** a Compiler 3.0.0 / API `/2` package with explicit Schema exports and zero Capability / Callable exports. It can only be built from the formal Compiler Package Schema and Golden; the Compiler /2 candidate and the ca-skills interim bridge support controlled verification, with official publication still pending.
 
 The Registry `manifest.yaml` is metadata only and is excluded from consumer ZIPs. Each package has a package-specific Lock schema. OpenAPI Source Lock v1 is not reused as the MAS Owner Contract lock or the Capability Inventory lock.
 
 ## Current candidates
 
-- `3gpp.5gc.sm-lifecycle.r19@0.1.0` — pinned original 3GPP source set (TS 29.502 V19.5.0, TS 29.571 / 29.510 / 29.518 V19.6.0).
-- `ca.3gpp.5gc.sm-lifecycle.r19@0.1.0` — same source set with the explicitly recorded CA RATTYPE-001 overlay.
-- `openamsm.mas.owner-contracts@1.6.0` — MAS Owner contract version 1.6.0 from OpenAMSM product version 2.8.0.
 - `ca.3gpp.nsmf-pdusession.capabilities.r19@0.1.0` — CA-owned 16-operation capability inventory, with current OpenAMSM implementation coverage.
 - `ca.3gpp.nnrf-nfmanagement.capabilities.r19@0.1.0` — 14 TS 29.510 operations. 8 classified implemented (7 candidates plus the route-audited DeregisterNFInstance) and 6 not implemented at the pinned OpenAMSM snapshot.
 - `ca.3gpp.namf-communication.capabilities.r19@0.1.0` — 23 TS 29.518 operations. SR-038 records 3 implementation candidates at the pinned OpenAMSM snapshot.
@@ -49,9 +46,6 @@ All candidates remain unreleased while redistribution rights or product qualific
 ```sh
 python -m unittest discover -s tests -v
 python scripts/validate_registry.py
-python scripts/build_source_bundle.py --package-id 3gpp.5gc.sm-lifecycle.r19
-python scripts/build_source_bundle.py --package-id ca.3gpp.5gc.sm-lifecycle.r19
-python scripts/build_source_bundle.py --package-id openamsm.mas.owner-contracts
 python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19
 python scripts/build_source_bundle.py --package-id ca.3gpp.nnrf-nfmanagement.capabilities.r19
 python scripts/build_source_bundle.py --package-id ca.3gpp.namf-communication.capabilities.r19

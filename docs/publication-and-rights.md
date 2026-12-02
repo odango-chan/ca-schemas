@@ -21,13 +21,10 @@ A candidate can be present in this public repository and portal while its downlo
 ## Third-party material
 Each package must identify its copyright owner, license or redistribution permission, required attribution, and source. Preserve upstream notices. Do not assume that a source repository's general software license overrides a third-party copyright notice embedded in a specification-derived file.
 
-There are **two distinct** R19 source trees committed to this public repository:
-- `packages/3gpp/5gc/r19/sm-lifecycle/standard/` is the pinned original four-file snapshot, byte-preserved and with **no CA overlay**. Its original CommonData RATTYPE-001 defect is retained and documented.
-- `packages/ca/3gpp/5gc/r19/sm-lifecycle/standard/` is the separately identified CA-derived snapshot. Three API YAML documents are byte-identical to the pinned base; CommonData alone carries the explicitly recorded RATTYPE-001 overlay. It is **not** an official OpenAMSM V19.7/V19.8 export.
+The public registry tree and candidate CI publish only three CA-authored, non-executable inventories (Nsmf, Nnrf, and Namf), each with its artifact lock. The minimal proposed public release is those inventory ZIPs. It requires the CA owner to confirm the metadata and evidence references can be published, record the applicable license, and authorize release. The present manifests remain candidates with public Release disabled.
 
-Both trees are publicly readable and clonable even while their GitHub Releases are disabled. A later file deletion or a disabled Release does not by itself remove copies from already published Git history. Review redistribution rights and attribution for **both** source trees, plus the separately published MAS Owner files, before any formal distribution or status change.
+The public PR previously contained both the original 3GPP OpenAPI source and the CA overlay, plus MAS Owner v1.6.0 files from the private env-openamsm repository. Redistribution permission for these payloads has not been established. They are excluded from the current catalog, repository tree and candidate ZIP workflow. The public history, PR refs, forks, caches and historical CI artifacts may still expose the earlier bytes. The repository owner should assess exposure, remove affected historical Actions artifacts, and coordinate any history remediation with GitHub and the rights holders. Treat copies already obtained as outside the registry's control.
 
-The downloadable R19 GitHub Release remains disabled while redistribution rights are under review. This does not make the repository contents private. If the source files must not be publicly readable, they must not be stored in this public repository.
+Acquire the exact pinned OpenAPI source through an authorized channel and run the ca-skills SR-031 publisher and interim bridge locally for Compiler verification. Do not upload the resulting byte-preserving Bundle or Interface Package to public CI. Acquire MAS Owner artifacts through the private owner channel. A public payload release for either family requires separate, recorded permission.
 
-## CA-owned schemas
-CA-authored schemas should declare an explicit package license before Release. Do not infer a license from the repository's public visibility.
+Public registry checks cover the inventory schema, locks and archives. Set CA_R19_STANDARD_DIR to an independently acquired pinned standard directory to additionally check all 53 operation identifiers and pointers. Those checks do not require publishing the source files.

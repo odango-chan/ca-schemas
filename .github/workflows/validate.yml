@@ -25,22 +25,16 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate manifests, catalogs, locks and source files
         run: python scripts/validate_registry.py
-      - name: Build 3GPP original source candidate
-        run: python scripts/build_source_bundle.py --package-id 3gpp.5gc.sm-lifecycle.r19 --output dist/candidates
-      - name: Build CA-maintained 3GPP overlay candidate
-        run: python scripts/build_source_bundle.py --package-id ca.3gpp.5gc.sm-lifecycle.r19 --output dist/candidates
-      - name: Build OpenAMSM MAS Owner Contract candidate
-        run: python scripts/build_source_bundle.py --package-id openamsm.mas.owner-contracts --output dist/candidates
       - name: Build CA 3GPP capability inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19 --output dist/candidates
       - name: Build Nnrf NFManagement inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.nnrf-nfmanagement.capabilities.r19 --output dist/candidates
       - name: Build Namf Communication inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.namf-communication.capabilities.r19 --output dist/candidates
-      - name: Upload all candidate consumer packages
+      - name: Upload CA inventory candidates
         uses: actions/upload-artifact@v4
         with:
-          name: ca-schema-package-candidates
+          name: ca-inventory-candidates
           path: dist/candidates/*.zip
           if-no-files-found: error
           retention-days: 14

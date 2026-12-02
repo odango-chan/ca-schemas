@@ -1,75 +1,124 @@
 # Sign-off dossiers for the rights-blocked packages
 
 Three registered packages cannot be published from this repository because a redistribution decision
-is missing. Each dossier below states exactly what must be decided, by whom, what evidence already
-exists, and what remains. The goal is that the owner's decision is a review rather than an
-investigation.
+is missing. Each dossier states what must be decided, **who must decide it**, what evidence already
+exists, the decision requested with its options, and every step still required after each answer.
 
-Scope: this document grants nothing. No package changes state because of it, and `release_enabled`
-stays `false` for all three until the decisions below are recorded and the release gate re-run.
+**Scope: this document grants nothing.** No package changes state because of it, `release_enabled`
+stays `false` for all three, and the release gate keeps refusing them until an approval is recorded and
+the gate re-run.
+
+**Accountable decider for all three: the repository owner** (`odango-chan`), as already recorded in
+`docs/release-matrix.md` (family A blocker: "Rights decision and sign-off by the repository owner";
+family D blocker: "Owner authorization for public re-publication").
+
+**Completeness caveat.** This document covers only the three packages blocked on *redistribution
+rights*. It does not clear the registry for publication: the NAS codec package (`rights_status:
+review-required`) and the three capability inventories (family F: the CA owner must confirm publication
+scope, evidence references and record a licence) also need owner decisions before they could be
+released.
 
 ---
 
 ## 1. `3gpp.5gc.sm-lifecycle.r19` (3GPP original R19 SM lifecycle)
 
-**What is being decided.** Whether this public repository may redistribute the byte-exact 3GPP OpenAPI
-YAML for TS 29.502 V19.5.0, TS 29.571 V19.6.0, TS 29.510 V19.6.0 and TS 29.518 V19.6.0, together
-with their 3GPP copyright notices.
+**Decider:** repository owner. **What is being decided:** whether this public repository may
+redistribute the byte-exact 3GPP OpenAPI YAML for TS 29.502 V19.5.0, TS 29.571 V19.6.0, TS 29.510
+V19.6.0 and TS 29.518 V19.6.0 together with their 3GPP copyright notices.
 
-**Why it is blocked.** 3GPP documents carry an all-rights-reserved notice; no permission to
-redistribute the YAML has been recorded. This is a rights question, not a technical one: the payload is
-already fully verified.
+**Why it is blocked.** The 3GPP documents carry an all-rights-reserved notice and no permission to
+redistribute the YAML has been recorded. The payload itself is fully verified; this is purely a rights
+question.
 
 **Evidence already in hand (no re-work needed).**
 
 | Check | Result |
 | --- | --- |
 | Byte identity | 4/4 files match declared `byte_length` and `git_blob_sha1` |
-| `$ref` closure | Opens: 4 files, 119 components; per selection create 102 / modify 97 / release 49 |
-| Request roots | `PostSmContexts` -> `SmContextCreateData`, `UpdateSmContext` -> `SmContextUpdateData`, `ReleaseSmContext` -> `SmContextReleaseData` |
-| Source pin | `env-openamsm` `989e064c…`, directory `…/r19-20260402-openapitools-7.20.0/standard`; byte-identical to `dc83ccb…` |
-| Downstream proof | SR-031 Source Bundle and Schema-only `/2` package built from these bytes passed the real Compiler |
+| `$ref` closure | Union 4 files / 119 components; per selection create 102 / modify 97 / release 49 |
+| Request roots | `PostSmContexts` -> `SmContextCreateData`; `UpdateSmContext` -> `SmContextUpdateData`; `ReleaseSmContext` -> `SmContextReleaseData` |
+| Source pin | `env-openamsm` `989e064c…`, `…/r19-20260402-openapitools-7.20.0/standard`; content identical to `dc83ccb…` |
 
-**Decision requested.** One of: (a) redistribution approved, with the licence and notice text to embed;
-(b) redistribution denied, and the package stays a metadata-only registry entry; (c) approved only for
-a specific channel (for example, internal-only distribution outside this repository).
+**Decision requested - choose one:**
 
-**Remaining work after approval.** Re-add `standard/` bytes and the lock, re-run
-`scripts/validate_registry.py`, set `publication.rights_status: approved` plus `license`, move
-`package.status` and `release.status` to `released`, then tag and verify the release assets.
+- **(a) Approve redistribution here**, with the licence and notice text to embed in `publication.license`
+  and `THIRD_PARTY_NOTICES.md`.
+- **(b) Deny redistribution here.** The package remains a metadata-only registry entry; this is a
+  terminal answer for the public channel.
+- **(c) Approve internal distribution only, outside this repository.** There is no mechanism for this in
+  the current gate: the only authorized publication channel is a `schema-*` annotated tag in this
+  repository. Choosing (c) therefore means *not* enabling release here, with `rights_status` staying
+  `review-required` and the package remaining candidate-only, plus an explicit note that internal
+  distribution is handled elsewhere. This document does not create such a channel.
+
+**Steps after each answer.**
+
+- After **(a)**: re-add `standard/` bytes and `source.lock.yaml`; set `publication.rights_status:
+  approved`, `publication.license`, **`publication.release_enabled: true`**, **`validation.status:
+  passed`**, `package.status: released` and `release.status: released`; re-run
+  `scripts/validate_registry.py` (it must pass with release enabled); push the `schema-*` tag; then
+  verify the release assets by downloading them and checking their digests.
+- After **(a)**, also resolve R-06 first: the SR-031 bundle identity binds `dc83ccb…` while the registry
+  lock pins `989e064c…`. The bytes are identical, but the bundle identity must be re-pointed to the
+  registry pin before any release is claimed.
+- After **(b)** or **(c)**: nothing further is required; the matrix already records the package as
+  candidate-only and the gate refuses it by construction.
+
+**Compiler evidence, scoped.** The same bytes did pass the real Compiler
+(`TestRealSR031SchemaOnlyPackage`), but that result is scoped: it proves library-level admissibility of
+a Schema-only `/2` package, not an end-to-end Compiler service run, not 3GPP authority, and not SR-031
+sign-off. The test also skips unless `SR031_INTERFACE_PACKAGE` is set.
 
 ---
 
 ## 2. `ca.3gpp.5gc.sm-lifecycle.r19` (CA-maintained RATTYPE overlay)
 
-**What is being decided.** The same question as dossier 1 for the three byte-identical 3GPP files, plus
-a separate question for the CA-authored overlay itself.
+**Decider:** repository owner. **What is being decided:** two separable questions, because this bundle
+mixes CA-authored and 3GPP-derived content.
 
-**Overlay-specific facts.** The overlay `RATTYPE-001` is CA-owned and changes exactly one file:
-`TS29571_CommonData.yaml`, 248 010 -> 248 011 bytes, adding a newline that separates a malformed merged
-enum scalar into the `HSPA_EVOLUTION` enum item and an enum-free open string branch. It cites approved
+**What the bundle contains.**
+
+| File | Nature |
+| --- | --- |
+| `TS29571_CommonData.yaml` | 3GPP TS 29.571 V19.6.0 base **plus** the CA overlay: 248 010 -> 248 011 bytes |
+| `TS29502`, `TS29510`, `TS29518` | Byte-identical 3GPP files, no CA change |
+
+The overlay `RATTYPE-001` is CA-owned. It adds one newline that separates a malformed merged enum
+scalar into the `HSPA_EVOLUTION` enum item and an enum-free open-string branch, and cites approved
 CR-0722 rev 1 (C4-262281 / CP-261046, introduced in V19.7.0).
 
-**Two separable decisions.**
+**Decision requested - choose one:**
 
-| Component | Decision |
-| --- | --- |
-| Overlay patch content (CA-authored) | Can be published independently of the base as a patch artifact |
-| Base 3GPP files bundled with it | Needs the same approval as dossier 1 |
+- **(a) Approve publishing the overlay only, as a patch artifact.** The patch text is CA-authored, but
+  note it necessarily carries 3GPP context (the surrounding `RatType` definition and notice), so this
+  still requires the owner's judgement that the derivative is publishable.
+- **(b) Approve both the overlay and the four bundled 3GPP files**, i.e. treat this as equivalent to
+  dossier 1 option (a) plus the overlay.
+- **(c) Approve neither.** The bundle stays candidate-only and metadata-only.
 
-**Remaining work.** If only the overlay is approved, publish it as its own package identity (a patch
-artifact) and keep the derived bundle metadata-only. If both are approved, follow the same steps as
-dossier 1 and additionally record the base-vs-overlay relation in the lock.
+**Steps after each answer.**
+
+- After **(a)**: a **new package identity** is required for the patch artifact (new manifest, its own
+  `source.lock.yaml`, its own version and tag), with `publication.rights_status: approved`,
+  `publication.license`, `publication.release_enabled: true`, `validation.status: passed`,
+  `package.status: released` and `release.status: released`; then run the gate, tag, and verify the
+  downloaded assets. The existing derived bundle stays candidate-only and records that only the patch
+  is public.
+- After **(b)**: the same steps as dossier 1 option (a), plus recording the base-vs-overlay relation in
+  the lock (already implemented as `overlay.kind: applied` with `base_git_blob_sha1`).
+- After **(c)**: nothing further; state stays as recorded.
 
 ---
 
 ## 3. `openamsm.mas.owner-contracts` 1.6.0 (MAS Owner contract)
 
-**What is being decided.** Whether this repository may re-publish the MAS Owner contract package that
-the OpenAMSM owner already published in its own authorized channel.
+**Decider:** the OpenAMSM owner, with the repository owner recording the outcome. **What is being
+decided:** whether this repository may re-publish the owner's contract package as a second publication
+location.
 
-**Important distinction.** This artefact is **already published and consumable** there, so the question
-is only about a second publication location, not about whether the content may exist publicly.
+**Important distinction.** The artefact is **already published and consumable** in the owner's own
+authorized channel, so this question is only about a second location - not about whether the content
+may exist publicly.
 
 **Evidence already in hand.**
 
@@ -78,21 +127,28 @@ is only about a second publication location, not about whether the content may e
 | Published channel | `env-openamsm` release `owner-mas-1.6.0`, assets `openamsm-mas-owner-1.6.0.zip` + `SHA256SUMS` |
 | Download verification | sha256 `a4d5272b…` equals both `SHA256SUMS` and the API asset digest |
 | Content identity | The archive's 59 entries are exactly the 59 registered files, all byte-identical, zero extras |
-| Identity fields | Release `buildIdentity sha256:5837a9a0…` and `publicationDigest sha256:630e8206…` equal the registered lock |
+| Identity fields | `buildIdentity sha256:5837a9a0…` and `publicationDigest sha256:630e8206…` equal the registered lock |
 | Surfaces | 22 public Capability/Callable pairs, 1 runtime-internal-only Callable, 7 legacy operations not published, 24 operation Schemas, 4 publication Schemas |
 
-**Decision requested.** Whether the owner authorises re-publication here. If the answer is "consume
-from the owner channel only", the registry entry stays as identity metadata pointing at that channel,
-which is already what the matrix records.
+**Decision requested - choose one:**
 
-**Remaining work after approval.** Set `rights_status: approved` with the owner's licence terms, then
-follow the same release steps. No re-derivation is needed: identity and content are already preserved
-and verified.
+- **(a) Authorise re-publication here**, with the owner's licence terms to record.
+- **(b) Consume from the owner channel only.** The registry entry stays identity metadata pointing at
+  that channel, which is what the matrix already records.
+
+**Steps after each answer.**
+
+- After **(a)**: set `publication.rights_status: approved`, `publication.license`,
+  `publication.release_enabled: true`, `validation.status: passed`, `package.status: released` and
+  `release.status: released`; re-run the gate; tag; verify downloaded assets. No re-derivation is
+  needed - identity and content are already preserved and verified.
+- After **(b)**: nothing further; the entry remains candidate-only and points at the owner channel.
 
 ---
 
-## What the registry keeps doing in the meantime
+## Registry behaviour in the meantime
 
-Every one of these packages keeps `release_enabled: false`, keeps its verified metadata and lock
-identity, and stays visible in the portal as a candidate. Nothing in this document moves a package to
-`published`, and the release workflow continues to refuse ineligible packages by construction.
+All three packages remain candidate-only with verified metadata and lock identity, and stay visible in
+the portal as candidates. Their current state is not independently re-verifiable from the merged head
+tree, because the payload packages exist only in the historical tree; the manifests actually present in
+the repository all carry `release_enabled: false`. Nothing here moves a package to `published`.

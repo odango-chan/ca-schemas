@@ -309,19 +309,19 @@ payload out of reach of both checks while the validator still reported them as r
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 11 tests in the gate's own module (wrong document, wrong version, unparseable ref, missing
-declaration, cross-package duplicate, non-string ref, mistyped kind, renamed key, no inventory found, and
-two positive cases), 31 tests overall, 3 of which skip with `requires independently acquired pinned 3GPP
-files`.
+Evidence: 14 tests in the gate's own module, 34 tests overall. Three skip with
+`requires independently acquired pinned 3GPP files` (five without them), and those three are the
+resolution tests, so a run without the pinned documents reports `RESOLUTION: NOT_RUN` rather than
+passing silently.
 
 **What these gates do not prove**, stated so the PASS line is not over-read:
 
 - **Not completeness.** Nothing asserts that every operation of the selected documents is present.
-- **Not operation existence.** A `standardRef` is compared as an identity **string**: nothing resolves it
-  to a real operation in the source document, so a correctly-prefixed but nonexistent path passes both
-  gates and would be counted. The test that would resolve refs to declared operations
-  (`test_standard_refs_resolve_to_the_declared_operations`) is one of the skips above, because it needs
-  the pinned 3GPP files. Phantom entries are therefore **not** currently excluded.
+- **Resolution is node-existence plus shape, not semantic operation identity.** With `--source-root` every
+  pointer must address `#/paths/<path>/<method>[/callbacks/...]` and walk to an existing node; without it
+  the run reports `RESOLUTION: NOT_RUN`. That excludes a dropped method segment, `#/paths` itself, a path
+  item, `#/components/...` and `#/info/...`. It still does not prove the node is the operation the
+  inventory *meant* — only that an operation exists at that address and shape.
 - **Not artefact existence.** `metadata.standard.openapiFile` is compared as a string; it is not proved
   that the file ships with the package.
 - **Not a schema guarantee.** Ref-key detection is a spelling check for `standard[_-]?ref` variants.

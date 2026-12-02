@@ -22,6 +22,8 @@ EXPECTED_OPERATION_IDS = {
     "ModifyPduSession", "ModifyPduSession-ismf", "TransferMtData",
     "TransferMtData-ismf", "UpdatePduSession", "ReleasePduSession",
     "RetrievePduSession", "TransferMoData",
+    # Callback declared by TS 29.502 without an operationId; identity is the callback key.
+    "smContextStatusNotification",
 }
 
 
@@ -29,11 +31,33 @@ def load_standard(stem):
     return yaml.safe_load((Path(STANDARD_DIR) / f"{stem}.yaml").read_text(encoding="utf-8"))
 
 
+def _has_operation_id(node):
+    if isinstance(node, dict):
+        if isinstance(node.get("operationId"), str):
+            return True
+        return any(_has_operation_id(child) for child in node.values())
+    if isinstance(node, list):
+        return any(_has_operation_id(child) for child in node)
+    return False
+
+
 def walk_operation_ids(value):
+    """Collect every operation identity in the document.
+
+    3GPP declares some callbacks without an ``operationId``. Those operations are still
+    operations in the selected source, so they are identified by their callback key and
+    must appear in the inventory. Skipping them is what made the earlier catalogue
+    silently incomplete (17 operations in TS 29.502, 15 in TS 29.510).
+    """
     found = []
     if isinstance(value, dict):
         if isinstance(value.get("operationId"), str):
             found.append(value["operationId"])
+        callbacks = value.get("callbacks")
+        if isinstance(callbacks, dict):
+            for name, callback in callbacks.items():
+                if not _has_operation_id(callback):
+                    found.append(name)
         for child in value.values():
             found.extend(walk_operation_ids(child))
     elif isinstance(value, list):
@@ -56,10 +80,10 @@ class CapabilityInventoryTests(unittest.TestCase):
     def test_every_ts29502_operation_has_exactly_one_inventory_entry(self):
         source_ids = walk_operation_ids(load_standard("TS29502_Nsmf_PDUSession"))
         inventory_ids = [item["source"]["operationId"] for item in self.inventory["spec"]["capabilities"]]
-        self.assertEqual(len(source_ids), 16)
+        self.assertEqual(len(source_ids), 17)
         self.assertEqual(set(source_ids), EXPECTED_OPERATION_IDS)
-        self.assertEqual(len(inventory_ids), 16)
-        self.assertEqual(len(set(inventory_ids)), 16)
+        self.assertEqual(len(inventory_ids), 17)
+        self.assertEqual(len(set(inventory_ids)), 17)
         self.assertEqual(set(inventory_ids), set(source_ids))
 
     def test_openamsm_implementation_status_matches_evidence(self):
@@ -116,7 +140,11 @@ class CapabilityInventoryTests(unittest.TestCase):
                 node = document
                 for token in tokens[1:]:
                     node = node[token.replace("~1", "/").replace("~0", "~")]
-                self.assertEqual(node["operationId"], item["source"]["operationId"])
+                if isinstance(node.get("operationId"), str):
+                    self.assertEqual(node["operationId"], item["source"]["operationId"])
+                else:
+                    # Unnamed 3GPP callback: identity is the callback key token.
+                    self.assertIn(item["source"]["operationId"], tokens)
 
     def test_inventory_is_not_a_runtime_capability_contract(self):
         self.assertFalse(self.inventory["metadata"]["executable"])
@@ -205,6 +233,15 @@ class R19OperationCatalogTests(unittest.TestCase):
             self.assertIn(required_profile, manifest["validation"]["required_profiles"])
             self.assertEqual(inventory["metadata"]["productAcceptance"], "NOT_RUN")
             for item in inventory["spec"]["capabilities"]:
+                if item["openamsmImplementation"]["status"] == "not_verified":
+                    # Callbacks that the pinned document declares without an operationId cannot be
+                    # reached by an operationId-keyed source audit, so the manifest's audit-level
+                    # claim deliberately does not cover them. They must still be catalogued.
+                    self.assertIn("/callbacks/", item["standardRef"])
+                    self.assertEqual(item["openamsmImplementation"]["verificationStatus"], "not_run")
+                    self.assertFalse(item["runtime"]["runtimeEligible"])
+                    self.assertIsNone(item["runtime"]["callable"])
+                    continue
                 verified = "static_audit_passed" if (
                     stem == "TS29510_Nnrf_NFManagement"
                     and item["source"]["operationId"] == "DeregisterNFInstance"
@@ -227,8 +264,8 @@ class R19OperationCatalogTests(unittest.TestCase):
     def test_catalog_matches_each_pinned_document(self):
         # Expected total, implementation candidates, callbacks at the SR-038 snapshot.
         expected = {
-            "TS29502_Nsmf_PDUSession": (16, 8, 6),
-            "TS29510_Nnrf_NFManagement": (14, 8, 0),
+            "TS29502_Nsmf_PDUSession": (17, 8, 7),
+            "TS29510_Nnrf_NFManagement": (15, 8, 1),
             "TS29518_Namf_Communication": (23, 3, 7),
             "TS29571_CommonData": (0, 0, 0),
         }
@@ -266,7 +303,12 @@ class R19OperationCatalogTests(unittest.TestCase):
                     node = document
                     for token in tokens:
                         node = node[token]
-                    self.assertEqual(node["operationId"], item["source"]["operationId"])
+                    if isinstance(node.get("operationId"), str):
+                        self.assertEqual(node["operationId"], item["source"]["operationId"])
+                    else:
+                        # Unnamed 3GPP callback: the identity is the callback key, which sits
+                        # three tokens before the end of the pointer (…/callbacks/<key>/<expr>/<method>).
+                        self.assertEqual(tokens[-3], item["source"]["operationId"])
                     callback = "callbacks" in tokens
                     expected_kind = "callback_operation" if callback else "service_operation"
                     self.assertEqual(item["source"]["operationKind"], expected_kind)

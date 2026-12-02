@@ -195,25 +195,31 @@ Provider/Codec publication (see `docs/package-format.md`).
 
 | Field | Value |
 | --- | --- |
-| Package IDs | `ca.3gpp.nsmf-pdusession.capabilities.r19` (16), `ca.3gpp.nnrf-nfmanagement.capabilities.r19` (14), `ca.3gpp.namf-communication.capabilities.r19` (23) |
+| Package IDs | `ca.3gpp.nsmf-pdusession.capabilities.r19` (17), `ca.3gpp.nnrf-nfmanagement.capabilities.r19` (15), `ca.3gpp.namf-communication.capabilities.r19` (23) |
 | Package version | `0.1.0` each |
 | Source version / locked snapshot | TS 29.502 V19.5.0, TS 29.510 V19.6.0, TS 29.518 V19.6.0 over the fixed pin |
 | Producer | `odango-chan/ca-schemas` |
 | Channel | candidate ZIPs via `.github/workflows/validate.yml` only; **not** release channel |
 | Rights | `not-applicable` (CA-authored metadata, no 3GPP bytes) |
 | Consumers | none established |
-| Verification | 53 capabilities = 40 service + 13 callbacks; every `standardRef` resolves in the pinned document, claimed TS version equals the document's own version, `operationId` matches, callback classification derived from the pointer matches, `runtime.callable` is null and `runtimeEligible` false for all 53 |
-| State | registered, buildable (deterministic ZIPs), **verified for the 53 entries that exist**, **incomplete against the pinned source (55 required — see P0-1)**, not published, not consumed |
+| Verification | **55 capabilities = 40 service + 15 callbacks**, equal to the operation set of the three pinned documents (17 / 15 / 23). Every `standardRef` resolves; the claimed TS version equals the document's own version; the document `operationId` matches where one exists; callback classification derived from the pointer matches; `runtime.callable` is null and `runtimeEligible` false for all 55. The two callbacks the 3GPP YAML declares **without** an `operationId` are catalogued under their callback key and carry `openamsmImplementation.status: not_verified` with `verificationStatus: not_run`, so no audit claim is made about them |
+| State | registered, buildable (deterministic ZIPs), **verified and complete against the pinned source (55/55)**, not published, not consumed |
 | Blocker / next step | CA owner approval of publication scope, evidence references and an explicit license. Discovery metadata only: it confers no Runtime exposure and no Interface Package Schema or Callable export |
 
 Per-family split:
 
-| Family | Capabilities | Service ops | Callbacks | OpenAMSM implemented | Not implemented |
-| --- | --- | --- | --- | --- | --- |
-| Nsmf PDUSession | 16 | 10 | 6 | 8 | 8 |
-| Nnrf NFManagement | 14 | 14 | 0 | 8 | 6 |
-| Namf Communication | 23 | 16 | 7 | 3 | 20 |
-| **Total** | **53** | **40** | **13** | **19** | **34** |
+| Family | Capabilities | Service ops | Callbacks | OpenAMSM implemented | Not implemented | Not verified |
+| --- | --- | --- | --- | --- | --- | --- |
+| Nsmf PDUSession | 17 | 10 | 7 | 8 | 8 | 1 |
+| Nnrf NFManagement | 15 | 14 | 1 | 8 | 6 | 1 |
+| Namf Communication | 23 | 16 | 7 | 3 | 20 | 0 |
+| **Total** | **55** | **40** | **15** | **19** | **34** | **2** |
+
+The two `not_verified` entries are the unnamed callbacks (`smContextStatusNotification` under
+`POST /sm-contexts`, `onNFStatusEvent` under `POST /subscriptions`). They are catalogued so the
+operation count is complete, but no implementation claim is made: an `operationId`-keyed source audit
+cannot reach an operation that has no `operationId`, so their status stays `not_verified`/`not_run`
+until a source-level audit covers unnamed callbacks.
 
 Standard definition, OpenAMSM implementation and Agent-callable status are three separate fields and
 must not be collapsed: a standard operation existing in the catalog says nothing about whether
@@ -262,9 +268,13 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
 
-## Open review findings (blocking)
+## Review round 1 — findings and resolution
 
-Independent review of head `5d661b1` returned `NEEDS_REVISION`. The blocking item is **not** fixed in this revision; it is recorded here so the next revision starts from the exact defect.
+Two independent reviewers reviewed head `5d661b1` and both returned `NEEDS_REVISION` with the same
+blocking item. **P0-1 is fixed in this revision** by the commit that carries the 55-entry catalog;
+the gap table below is kept as the record of what was wrong and why the existing gate missed it.
+P1-1 is fixed by the same change; P1-2, P2-1 and P2-3 remain documentation-level items and are
+handled in the rows above.
 
 ### P0-1 — the catalog is not the pinned source's complete operation set
 
@@ -273,11 +283,11 @@ Independent review of head `5d661b1` returned `NEEDS_REVISION`. The blocking ite
 | TS 29.502 Nsmf | 17 (10 service + 7 callbacks) | 16 (10 + 6) | `smContextStatusNotification` under `POST /sm-contexts` |
 | TS 29.510 Nnrf | 15 (14 + 1 callback) | 14 (14 + 0) | `onNFStatusEvent` under `POST /subscriptions` |
 | TS 29.518 Namf | 23 (16 + 7) | 23 (16 + 7) | none |
-| **Total** | **55 (40 + 15)** | **53 (40 + 13)** | **2 callbacks** |
+| **Total** | **55 (40 + 15)** | **53 (40 + 13)** | **2 callbacks — now catalogued** |
 
 Both missing operations are callbacks that the 3GPP YAML declares **without an `operationId`**. That is why the existing gate cannot see them: the catalogue tests enumerate operations by `operationId`, and the `standardRef` pattern cannot express a callback path key that is a runtime expression containing `#`. The gate is blind by construction, so a green CI run does not prove completeness here.
 
-Remediation for the next revision:
+Remediation applied in this revision:
 
 1. Extend the `standardRef` escaping to encode `#` as `%23` (the convention already allows `~1`, `%7B`, `%7D`, `%24`), so a runtime-expression path key can be addressed.
 2. Add both callbacks with `operationKind: callback_operation`, `caClientToolsImplementation.status: not_applicable`, and `runtime.agentExposure: NOT_APPLICABLE`.

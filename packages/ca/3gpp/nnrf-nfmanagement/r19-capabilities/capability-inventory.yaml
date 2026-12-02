@@ -27,7 +27,7 @@ metadata:
     genericSbiExecutor: implemented
     productionGenericSbiBindingCount: 0
     packageQualification: TEST_FIXTURE_ONLY
-  capabilityCount: 14
+  capabilityCount: 15
   productAcceptance: NOT_RUN
   executable: false
 spec:
@@ -562,5 +562,36 @@ spec:
             note: No production genericSBI binding or typed Callable maps to this versioned standardRef in Catalog v3. The shared SBI transport and generic executor exist, but the current three public Callables are custom MAS context read, NF metrics read, and NAS Codec READ.
       runtime:
         agentExposure: NOT_EXPOSED
+        runtimeEligible: false
+        callable: null
+    - standardRef: '3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1subscriptions/post/callbacks/onNFStatusEvent/%7B%24request.body%23~1nfStatusNotificationUri%7D/post'
+      displayName: NF Status Event Notification (unnamed callback)
+      source:
+        specification: 3GPP TS 29.510
+        version: V19.6.0
+        openapiFile: standard/TS29510_Nnrf_NFManagement.yaml
+        operationId: onNFStatusEvent
+        method: POST
+        path: "{$request.body#/nfStatusNotificationUri}"
+        direction: callback
+        operationKind: callback_operation
+      openamsmImplementation:
+        status: not_verified
+        verificationStatus: not_run
+        role: none
+        evidence:
+          - type: absence_audit
+            repository: odango-chan/env-openamsm
+            commit: 989e064cc02d4851d1e334a226bbcfd37524d5a3
+            path: upstream/openamsm/lib/sbi/support/r19-20260402-openapitools-7.20.0/standard/TS29510_Nnrf_NFManagement.yaml
+            gitBlobSha1: 59d115ee6c7f4854aa123ad0c4ff7112fa879d73
+            note: The pinned document declares this callback under the POST /subscriptions operation without an operationId, so the identifier recorded here is the callback key, not a 3GPP operationId. No implementation or Callable binding can be audited by operationId; status is left not_verified until a source-level audit covers unnamed callbacks.
+      caClientToolsImplementation:
+        status: not_applicable
+        mode: not_applicable
+        verificationStatus: not_applicable
+        evidence: []
+      runtime:
+        agentExposure: NOT_APPLICABLE
         runtimeEligible: false
         callable: null

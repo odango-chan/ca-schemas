@@ -17,7 +17,7 @@ deliberately not executed, and the defects found. Acceptance that was not execut
 Line-ending conversion was disabled (`core.autocrlf=false`) before every byte-identity check; see
 defect R-01 in `docs/release-matrix.md`.
 
-## A. Operation / Capability catalog (53 items)
+## A. Operation / Capability catalog (55 items)
 
 Executed the repository's own gates exactly as `.github/workflows/validate.yml` does, then re-ran the
 catalogue tests with the real pinned source present:
@@ -48,11 +48,18 @@ catalogue tests with the real pinned source present:
    artifact is deterministic.
 5. `python scripts/build_portal.py --output dist/site` → `Built portal … with 3 visible package(s)`.
 
-An independent cross-check (not part of the repository) parsed all 53 `standardRef` values, resolved
+An independent cross-check (not part of the repository) parsed all 55 `standardRef` values, resolved
 each JSON pointer in the pinned document, compared the document's own declared TS version with the
 claimed version, compared `operationId`, re-derived callback classification from the pointer, and
-asserted the non-executable runtime fields: **53 entries, 40 service operations, 13 callbacks, 0
-errors**. Per family: Nsmf 16 (10 service / 6 callbacks), Nnrf 14 (14 / 0), Namf 23 (16 / 7).
+asserted the non-executable runtime fields: **55 entries, 40 service operations, 15 callbacks, 0
+errors**. Per family: Nsmf 17 (10 service / 7 callbacks), Nnrf 15 (14 / 1), Namf 23 (16 / 7).
+
+The two callbacks the pinned documents declare **without** an `operationId`
+(`smContextStatusNotification` under `POST /sm-contexts`, `onNFStatusEvent` under `POST /subscriptions`)
+are catalogued under their callback key with `openamsmImplementation.status: not_verified` and
+`verificationStatus: not_run`. They are in the catalog so the operation set is complete, and the test
+helpers were extended so an unnamed callback can no longer be skipped silently — that blindness was
+the original defect.
 
 ## B. 5GC SM lifecycle payload, Source Bundle and Schema-only package
 

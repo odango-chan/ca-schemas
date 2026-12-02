@@ -14,16 +14,17 @@ source:
     transport and generic executor are foundations, not per-operation bindings.
 files:
   - path: capability-inventory.yaml
-    byte_length: 26449
-    git_blob_sha1: ae0d06592d8446582a35e759cababedc0e6388c6
+    byte_length: 28091
+    git_blob_sha1: 364de1c77f4ae8dc463c52392ab7dcd9ec3d877b
     source_path: capability-inventory.yaml
 metadata:
-  capability_count: 14
+  capability_count: 15
   openamsm_implemented_count: 8
   openamsm_not_implemented_count: 6
+  openamsm_not_verified_count: 1
   ca_client_sbi_binding_count: 0
   ca_client_sbi_not_implemented_count: 14
-  ca_client_callback_not_applicable_count: 0
+  ca_client_callback_not_applicable_count: 1
   ca_client_target_commit: 950067baee55e32ef7f57c92518ee6163bd8f333
   ca_client_catalog_git_blob_sha1: 49e5884d6cdef10f3b24eae57ee17ba437e1f17f
   executable: false

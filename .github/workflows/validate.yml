@@ -24,26 +24,46 @@ jobs:
       - name: Test package and release safety gates
         run: python -m unittest discover -s tests -v
       - name: Validate manifests, catalogs, locks and source files
-        run: python scripts/validate_registry.py | tee validate.log
-      - name: Assert the standardRef resolution status is reported
+        shell: bash
         run: |
-          # The validator either resolves every standardRef pointer or says NOT_RUN. What it must
-          # never do is stay silent: silence is how a string-only pass used to look like a pass.
+          set -o pipefail  # without it, `tee` hides the validator's exit code
+          python scripts/validate_registry.py 2>&1 | tee validate.log
+      - name: Assert the standardRef resolution status is reported and honest
+        shell: bash
+        run: |
+          # Silence is how a string-only pass used to look like a pass, and a `PASS - 0` run is
+          # the same failure wearing the right label, so both are excluded here.
           if ! grep -q 'RESOLUTION: ' validate.log; then
             echo '::error::validator did not report a RESOLUTION status'
             exit 1
           fi
           if grep -q 'RESOLUTION: NOT_RUN' validate.log; then
-            echo '::notice::standardRef pointers were NOT resolved in this run: the pinned 3GPP source documents are not provisioned here, so resolution evidence must come from a run with --source-root'
+            echo '::notice::standardRef pointers were NOT resolved in this run: no pinned source root is provisioned, so resolution evidence must come from a run with --source-root'
           else
-            echo 'standardRef pointers resolved in CI'
+            count=$(grep -o 'RESOLUTION: PASS - [0-9]*' validate.log | grep -o '[0-9]*$' | head -1)
+            if [ -z "$count" ] || [ "$count" -lt 1 ]; then
+              echo '::error::resolution reported PASS but with no resolved pointers'
+              exit 1
+            fi
+            echo "standardRef pointers resolved in CI: $count"
           fi
       - name: Resolve standardRef pointers against the pinned source
         if: vars.CA_PINNED_SOURCE_ROOT != ''
-        run: python scripts/validate_registry.py --source-root "${{ vars.CA_PINNED_SOURCE_ROOT }}" --require-resolution
-      - name: Note when pinned source resolution is not configured
+        shell: bash
+        run: |
+          set -o pipefail
+          python scripts/validate_registry.py --source-root "${{ vars.CA_PINNED_SOURCE_ROOT }}" --require-resolution 2>&1 | tee -a validate.log
+      - name: Report whether pinned source resolution is configured
         if: vars.CA_PINNED_SOURCE_ROOT == ''
-        run: echo '::notice::CA_PINNED_SOURCE_ROOT is not set, so this job cannot prove standardRef targets exist; the directory acceptance records resolution as NOT_RUN in CI'
+        run: echo '::notice::CA_PINNED_SOURCE_ROOT is not set, so this job cannot prove standardRef targets exist; the directory acceptance records resolution as NOT_RUN in CI and the 55 resolved pointers as evidence from a run with --source-root'
+      - name: Upload validation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-validation-log
+          path: validate.log
+          if-no-files-found: warn
+          retention-days: 14
       - name: Build CA 3GPP capability inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19 --output dist/candidates
       - name: Build Nnrf NFManagement inventory candidate

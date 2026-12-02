@@ -40,9 +40,9 @@ catalogue tests with the real pinned source present:
 
 | Package | ZIP size | SHA-256 |
 | --- | --- | --- |
-| `ca.3gpp.nsmf-pdusession.capabilities.r19` | 3 264 B | `f8134aae157b3ec167336bad2f04f2704a4d97f510f79dd0681ec84895485519` |
-| `ca.3gpp.nnrf-nfmanagement.capabilities.r19` | 2 893 B | `c2b0aa91c0adaf14e1f0a8379c1dd4f4…` |
-| `ca.3gpp.namf-communication.capabilities.r19` | 3 294 B | `5cab9a22fa47fcf72793eee9c6b38e4d…` |
+| `ca.3gpp.nsmf-pdusession.capabilities.r19` | 3548 B | `b23ea61ece900850e15dc66d41d9cf24140e0bd7b88b78d6d1438f714daddffa` |
+| `ca.3gpp.nnrf-nfmanagement.capabilities.r19` | 3270 B | `ad7464ec51048d485f73339f1022cbb513b86f19676e7c9d7c94c055e74385fd` |
+| `ca.3gpp.namf-communication.capabilities.r19` | 3294 B | `5cab9a22fa47fcf72793eee9c6b38e4ddba7934654e2d8b525f6c25c75f8d1d7` |
 
    Rebuilding the Nsmf package into a second output directory produced the identical SHA-256, so the
    artifact is deterministic.
@@ -137,9 +137,9 @@ components); union 6 files / 720 085 B / 0 unresolved references. Note that `Mod
 ## G. Channel reproducibility
 
 The CI-built candidate artifacts were downloaded from the PR-head run and compared with local builds:
-run `46884136122` on `5d661b1` succeeded, its artifact `ca-inventory-candidates` (9 914 B) contains the
+run `46893557399` on `a1c9e70` succeeded, its artifact `ca-inventory-candidates` (10 573 B) contains the
 three ZIPs, and all three are byte-identical to the local deterministic builds
-(`f8134aae…`, `c2b0aa91…`, `5cab9a22…`). This closes the "really downloadable" question for the
+(`b23ea61e…`, `ad7464ec…`, `5cab9a22…`). This closes the "really downloadable" question for the
 candidate channel; the release channel stays closed because no package is eligible.
 
 ## F. Defects raised in this round

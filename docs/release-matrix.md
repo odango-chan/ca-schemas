@@ -185,14 +185,29 @@ Declared coverage and gap:
 | NAS conformance fixtures | 32, schema-level expectations executed |
 | NAS invariant-level conformance | `NOT_RUN` (declaration wording differs; no published mapping) |
 | NAS other message types (`0xC9` Modify, `0xCB`, `0xCC`, `0xD3`) | codec functions exist, **no Codec READ contract**; `0xC9` is design only (ca-agent-next #191 / PR #192) |
-| NGAP qualified PDUs | **0** — no contract, no `ngap` path on `ca-client-tools` main |
+| NGAP qualified PDUs | **0** — no contract to pin; see E.2 for the measured basis |
 
 ### E.2 NGAP gap (not registrable yet)
 
-NGAP cannot be registered because there is no contract to pin: `ca-client-tools` main has no `ngap`
-path, unmerged PR #39 claims 20 NAS / 120 NGAP PDUs with **0 CA-qualified** NGAP PDUs, and its only
-NGAP test exercises `NGReset`. Next step: land a reduced NGAP slice with at least one qualified PDU,
-then register it as its own `codec-contract` package with its own coverage table.
+NGAP cannot be registered because there is **no contract to pin**, and that is measured rather than
+assumed:
+
+| Check | Result | How it was measured |
+| --- | --- | --- |
+| `ngap` paths on `ca-client-tools` main | **0** | GitHub contents API tree listing at `99541d9c987ca867f289b98b6ba009eafe3c23af` (main's tip on 2026-12-01): 466 entries / **402 blobs**, `truncated: false`. Every path filtered for `ngap` case-insensitively: **0**, and also 0 case-sensitively and 0 including tree entries |
+| `nas` paths in the same tree | **26** total, of which **17** are source / doc / CI files | same listing, path contains `nas` case-insensitively. The 26 includes 6 under `testdata/nas5gsm/` and 3 under `tools/nas5gsm-oracle/`; the 17 counts `protocol/nas5gsm/{decode,encode,classify}.go` and the two exported contract files. The count is stated with its scope because the bare number is only true under that exclusion |
+| CA-qualified NGAP PDUs | **0** | unmerged PR #39 (`open`, head `eb1169fe1d0e2e691d101908aad08ee8801da754`) describes 20 NAS / 120 NGAP PDUs with none CA-qualified; its only CA-exercised NGAP entry is `NGReset` |
+
+So the family's NAS coverage is one qualified message type (E.1) and its NGAP coverage is **zero for a
+stated reason** — no contract exists to pin — rather than zero because the family was skipped.
+
+**Re-evaluation trigger:** any `ngap` path appearing on `ca-client-tools` main, or PR #39 (or a successor)
+merging with at least one **CA-qualified** NGAP PDU. At that point the check above is re-run at the new
+pinned commit and the slice is registered as its own `codec-contract` package with its own coverage table;
+until then NGAP stays `not registrable` and no NGAP package or coverage claim exists.
+
+**How long this holds:** the counts above describe one measurement at one commit. `main` moves, so the
+`0` is a measurement dated **2026-12-01 at `99541d9c`**, not a standing property of the repository.
 
 
 ## F. 3GPP Operation / Capability catalog

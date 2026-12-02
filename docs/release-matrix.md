@@ -99,10 +99,10 @@ Selection roots (all `POST`, JSON part `jsonData`):
 | Producer | `odango-chan/env-openamsm` |
 | Channel | none |
 | Rights | **blocked**, same 3GPP basis as family A |
-| Consumers | none established — the codegen view has no declared consumer yet |
+| Consumers | **none found**. Checked the pinned `env-openamsm` checkout (`dc83ccb…`) with `git grep` for any tracked reference to the `patched/` or `modified/` directories by path: **zero hits**, and the rebase tooling only touches `openapi-generator/templates/model-body.mustache` and generated C, not the YAML views. Boundary: absence of a reference is not proof that no out-of-tree consumer exists |
 | Verification | `patched` is byte-identical to `standard` for TS 29.502 (no diff); `modified` differs (+579 / −546 lines) and its request closure still closes: 6 files / 750 271 bytes / 0 unresolved |
 | State | not registered, buildable from the pin, **partially verified** (`$ref` closure only), not published, not consumed |
-| Blocker / next step | Confirm whether any consumer needs the `modified` codegen view. If yes, register it as its own identity with `kind: ca-maintained-derived` and prove the patched/modified delta line by line; if no, record the family as intentionally unpublished |
+| Blocker / next step | Rights are blocked as for family A. The identity question is now **evidenced rather than assumed**: no tracked consumer of the `patched/` or `modified/` view was found, so no separate package identity is created. Re-open this if a consumer appears; `modified` is known to differ from `standard` (+579 / -546 lines on TS 29.502) and closes with 6 files / 750 271 bytes / 0 unresolved refs, so the evidence needed to register it is already recorded |
 
 `patched` is not given its own identity while it is byte-identical to `standard`; two identities over
 the same bytes would violate the one-identity-per-content rule.

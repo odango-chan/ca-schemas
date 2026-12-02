@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate as validate_openapi
+from rights import rights_clearance
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_SCHEMA = ROOT / "catalog" / "schema-package.schema.yaml"
@@ -242,8 +243,13 @@ def main(argv: list[str] | None = None) -> int:
         if publication["release_enabled"]:
             if package["status"] != "released":
                 fail(f"{package_id}: release enabled but package status is not released")
-            if publication["rights_status"] != "approved":
-                fail(f"{package_id}: release enabled without approved rights")
+            lock_path_for_rights = manifest_path.parent / "source.lock.yaml"
+            lock_for_rights = (
+                load_yaml(lock_path_for_rights) if lock_path_for_rights.is_file() else None
+            )
+            cleared, rights_reason = rights_clearance(data, lock_for_rights)
+            if not cleared:
+                fail(f"{package_id}: release enabled without rights clearance: {rights_reason}")
             if data["validation"]["status"] != "passed":
                 fail(f"{package_id}: release enabled without passing validation")
             if data["release"]["status"] != "released":

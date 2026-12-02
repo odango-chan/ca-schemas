@@ -195,14 +195,33 @@ which cannot happen while the gate demands a value the schema reserves for a dif
 - **(c) Do nothing.** The inventories stay `not-applicable` and remain structurally unreleasable while the
   matrix says a release is only blocked by the three rights dossiers above.
 
-### Recommendation
+### Recommendation, with a condition attached
 
-**(a)**, because it removes a contradiction rather than relabelling content, and because the narrower rule
-is mechanically enforceable once it reads the lock `kind` as well as the manifest. Note the blast radius:
-gate behaviour is covered by `tests/test_release_guard.py`, so the change is a small but real code change
-with its own regression tests, not a wording edit. It does **not** by itself release anything: the three inventories keep
-`release_enabled: false` and `package.status: candidate`, so a release would still need the owner to flip
-those fields and record a license - the same authorization the other dossiers ask for.
+(a) removes a contradiction rather than relabelling content, and [draft PR
+#26](https://github.com/odango-chan/ca-schemas/pull/26) implements it. But review showed the choice is not
+purely mechanical, and an earlier unconditional recommendation here was too strong:
+
+- **The relief opens exactly the three `3gpp/*` inventories.** They are the only packages whose two readings
+  are `ca-authored`, and `main` hard-refused all of them. So (a) does not relax a corner case; it relaxes
+  the gate precisely where it was load-bearing.
+- **Whether those inventories qualify is itself a rights judgement, not a code question.** They contain no
+  third-party *bytes*, but they enumerate normative operation identifiers from TS 29.502 / 29.510 / 29.518
+  and record OpenAMSM implementation status, and their package ids carry `3gpp`. `ca-authored` describes who
+  wrote the YAML, not whether describing a foreign specification creates a rights position. That ruling is
+  the real content of this decision.
+- **The check is a declaration check, not a proof.** Both fields are hand-written YAML edited by the same
+  author in the same commit. PR #26 binds the lock to the manifest (`package.id` and `version`) so a lock
+  copied from another package cannot corroborate, and it refuses malformed input with a reason instead of a
+  traceback - but it cannot certify that a declaration is true, and it no longer claims to.
+
+So adopt (a) **only if** the owner also rules that the three inventories are `not-applicable` in the rights
+sense, not merely `ca-authored` in the authorship sense. If that ruling is uncertain, (b) - the owner sets
+`approved` explicitly, accepting that they are signing off on a rights position - records the judgement where
+it belongs and lets this gate stay strict.
+
+Either way nothing releases by itself: the three inventories keep `release_enabled: false` and
+`package.status: candidate`, so a release still needs the owner to flip those fields and record a license,
+which is the same authorization the other dossiers ask for.
 
 ### What is needed to close this
 

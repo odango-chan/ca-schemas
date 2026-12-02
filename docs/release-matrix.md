@@ -291,6 +291,30 @@ registered, and the Host Context family cannot be registered at all until it is 
 contract. Neither is a release candidate.
 
 
+## Consumption evidence
+
+"Consumed" is the strictest state in this document, so it needs a test rather than an impression. The
+registry counts a package as **consumed** only when a downstream repository **pins this package's
+identity and version** (its `id` at this `version`, or the release asset digest) and reads the artefact
+through that pin. Same bytes appearing elsewhere is **not** consumption.
+
+Applied to all five registered packages:
+
+| Package | Consumed? | Evidence |
+| --- | --- | --- |
+| `ca.3gpp.{nsmf-pdusession,nnrf-nfmanagement,namf-communication}.capabilities.r19` | **no** | No downstream reference to these package ids was found; they are discovery metadata with no consumer by design |
+| `ca.codec.nas-5gsm.release-request-read` | **no** | `ca-client-tools` `99541d9c` exports the **same bytes** at `contracts/provider-bindings/v3/schemas/codec/…` (verified: 24 692 B and 34 991 B, byte-identical), but that repository is the pinned **producer** this package was built from, and it references neither the package id nor this version |
+| `ca.shared.artifact-slots` | **no** | Same relationship: `ca-client-tools` `99541d9c` exports identical bytes at `…/schemas/catalog/` (2 006 B and 7 378 B, byte-identical). Searching that repository for the contract identity finds no citation either — its 15 `artifactSlots` hits are the field name in Go code and docs, not the registered contract |
+
+What the near-miss does establish: the four packaged files are byte-for-byte identical to what the
+pinned producer exports, so the registry and the producer agree exactly. That is a provenance and
+identity result, not a consumption result, and the two must not be conflated.
+
+What would move a package to **consumed**: a downstream commit that names the package id or version
+(for example a lock file entry, a `dependencies` entry, or a release-asset digest) and reads the
+artefact through it. None exists today, so every package stays `not consumed` and the matrix keeps
+reporting it that way.
+
 ## Known defects and risks
 
 | ID | Sev | Item |

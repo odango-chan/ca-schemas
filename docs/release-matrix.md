@@ -296,7 +296,7 @@ contract. Neither is a release candidate.
 | ID | Sev | Item |
 | --- | --- | --- |
 | R-01 | P1 | Window: a Windows checkout with `core.autocrlf=true` materializes the payload with CRLF, so packaged bytes no longer match the lock's `byte_length` (e.g. 209 141 vs 203 425). Byte-identity evidence must be produced with line-ending conversion disabled. CI runs on Linux and is unaffected |
-| R-02 | P1 | SR-031 `LOCK_DRIFT` contradiction blocks the release path even after an external sign-off Tracker: [ca-skills#100](https://github.com/odango-chan/ca-skills/issues/100) (filed this round, owns the constant-status / `LOCK_DRIFT` defect) |
+| R-02 | P1 | SR-031 `LOCK_DRIFT` contradiction blocks the release path even after an external sign-off — Tracker: [ca-skills#100](https://github.com/odango-chan/ca-skills/issues/100), filed 2026-12-02, owns the constant-status / `LOCK_DRIFT` defect |
 | R-03 | P2 | The `modified` OpenAMSM codegen view has no declared consumer, so its package identity is proposed but not registered |
 | R-04 | P2 | Capability `direction` is not a reliable discriminator for callbacks; classification must be derived from the JSON pointer |
 | R-05 | P2 | Historical PR #2 commits and Actions artifacts may still expose previously removed OpenAPI, overlay and private MAS files; the public candidate avoids them but their removal needs a repository-owner decision |

@@ -229,7 +229,7 @@ is claimed for either.
 `Deploy CA Schemas Portal` failed on `main` because GitHub Pages was not enabled (the Pages API
 returned 404). GitHub Pages was then enabled with `build_type: workflow`, `portal.yml` was dispatched
 on `main` `8ef61fb`, and the deployment **succeeded**. The live catalogue was verified by fetching
-`https://odango-chan.github.io/ca-schemas/catalog.json`: HTTP 200, 3 777 bytes, **4 packages**
+`https://odango-chan.github.io/ca-schemas/catalog.json`: HTTP 200 with **4 packages**
 (`ca.3gpp.{nsmf-pdusession,nnrf-nfmanagement,namf-communication}.capabilities.r19` and
 `ca.codec.nas-5gsm.release-request-read`). This is the first public web surface for the registry; it
 publishes package metadata only, and still no package is released.

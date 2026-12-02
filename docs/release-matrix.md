@@ -203,7 +203,7 @@ Provider/Codec publication (see `docs/package-format.md`).
 | Rights | `not-applicable` (CA-authored metadata, no 3GPP bytes) |
 | Consumers | none established |
 | Verification | 53 capabilities = 40 service + 13 callbacks; every `standardRef` resolves in the pinned document, claimed TS version equals the document's own version, `operationId` matches, callback classification derived from the pointer matches, `runtime.callable` is null and `runtimeEligible` false for all 53 |
-| State | registered, buildable (deterministic ZIPs), **verified**, not published, not consumed |
+| State | registered, buildable (deterministic ZIPs), **verified for the 53 entries that exist**, **incomplete against the pinned source (55 required — see P0-1)**, not published, not consumed |
 | Blocker / next step | CA owner approval of publication scope, evidence references and an explicit license. Discovery metadata only: it confers no Runtime exposure and no Interface Package Schema or Callable export |
 
 Per-family split:
@@ -261,6 +261,39 @@ projection space and stays disjoint from `urn:openamsm:`.
 | R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |
+
+## Open review findings (blocking)
+
+Independent review of head `5d661b1` returned `NEEDS_REVISION`. The blocking item is **not** fixed in this revision; it is recorded here so the next revision starts from the exact defect.
+
+### P0-1 — the catalog is not the pinned source's complete operation set
+
+| Source | Operations in the pinned document | In the catalog | Gap |
+| --- | --- | --- | --- |
+| TS 29.502 Nsmf | 17 (10 service + 7 callbacks) | 16 (10 + 6) | `smContextStatusNotification` under `POST /sm-contexts` |
+| TS 29.510 Nnrf | 15 (14 + 1 callback) | 14 (14 + 0) | `onNFStatusEvent` under `POST /subscriptions` |
+| TS 29.518 Namf | 23 (16 + 7) | 23 (16 + 7) | none |
+| **Total** | **55 (40 + 15)** | **53 (40 + 13)** | **2 callbacks** |
+
+Both missing operations are callbacks that the 3GPP YAML declares **without an `operationId`**. That is why the existing gate cannot see them: the catalogue tests enumerate operations by `operationId`, and the `standardRef` pattern cannot express a callback path key that is a runtime expression containing `#`. The gate is blind by construction, so a green CI run does not prove completeness here.
+
+Remediation for the next revision:
+
+1. Extend the `standardRef` escaping to encode `#` as `%23` (the convention already allows `~1`, `%7B`, `%7D`, `%24`), so a runtime-expression path key can be addressed.
+2. Add both callbacks with `operationKind: callback_operation`, `caClientToolsImplementation.status: not_applicable`, and `runtime.agentExposure: NOT_APPLICABLE`.
+3. Re-derive every count: 55 total = 40 service + 15 callbacks; per family 17 / 15 / 23; and the per-family OpenAMSM implemented/not split.
+4. Update the manifests' validation profiles, both locks' `metadata` counters **and** their `byte_length` / `git_blob_sha1` (the inventory bytes change), and the test expectations.
+5. Re-run the gates with `CA_R19_STANDARD_DIR` set, then re-review.
+
+### P1 / P2 from the same review
+
+| ID | Item |
+| --- | --- |
+| P1-1 | The per-family callback counts in family F (`0`, `6`) can be read as coverage; the sources have `1` and `7`. Fixed by P0-1's re-derivation |
+| P1-2 | `buildable` is over-scoped for families A/C/D: their inputs are not in the public head tree, so they are buildable only from the controlled build area, not from this repository |
+| P2-1 | Family E discloses a private-repo design-document path and the `urn:wtlab:` namespace in a public repository; review whether that stays |
+| P2-2 | The R-01 line-ending hazard is live on the review host (`core.autocrlf=true` in the system git config); the repository overrides it to `false` |
+| P2-3 | Some family B and family D numbers in this document were not reproduced by the reviewer before its budget ran out (see the coverage boundary in the review comment) |
 
 ## Evidence index
 

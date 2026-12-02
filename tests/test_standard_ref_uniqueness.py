@@ -160,5 +160,75 @@ class StandardRefUniquenessTests(unittest.TestCase):
             self.assertIn("no capability inventory payloads were found", result.stdout + result.stderr)
 
 
+def _copy_repo(tmp: str) -> Path:
+    probe = Path(tmp) / "repo"
+    shutil.copytree(
+        ROOT,
+        probe,
+        ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
+    )
+    return probe
+
+
+def _rewrite_payload(payload: Path, old: str, new: str) -> None:
+    text = payload.read_text(encoding="utf-8")
+    assert old in text, f"{payload.name} does not contain {old!r}"
+    payload.write_bytes(text.replace(old, new, 1).encode("utf-8"))
+    refresh_lock_identity(payload)
+
+
+class InventoryDocumentAgreementTests(unittest.TestCase):
+    """An inventory must not file another document's (or version's) operations under its name."""
+
+    def test_every_standard_ref_names_the_declared_document_and_version(self):
+        result = run_validator(ROOT)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("inventory document/version agreement", result.stdout)
+
+    def test_wrong_document_in_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = victim.read_text(encoding="utf-8")
+            marker = "3gpp:TS29510_Nnrf_NFManagement@"
+            self.assertIn(marker, text)
+            # File the Nnrf operation under the Nsmf document's identity.
+            _rewrite_payload(victim, marker, "3gpp:TS29502_Nsmf_PDUSession@")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("standardRef names", result.stdout + result.stderr)
+
+    def test_wrong_version_in_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+            text = victim.read_text(encoding="utf-8")
+            self.assertIn("@V19.6.0#", text)
+            _rewrite_payload(victim, "@V19.6.0#", "@V19.5.0#")
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("is version V19.5.0", result.stdout + result.stderr)
+
+    def test_unparseable_standard_ref_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = _copy_repo(tmp)
+            victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[0]
+            newline = "\r\n" if "\r\n" in victim.read_text(encoding="utf-8") else "\n"
+            victim.write_bytes(
+                (
+                    victim.read_text(encoding="utf-8").rstrip("\r\n")
+                    + newline
+                    + "probe:"
+                    + newline
+                    + "  - standardRef: 'not-a-versioned-identity'"
+                    + newline
+                ).encode("utf-8")
+            )
+            refresh_lock_identity(victim)
+            result = run_validator(probe)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not a versioned 3GPP identity", result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -287,10 +287,55 @@ def main() -> int:
     if inventoried == 0:
         fail("no capability inventory payloads were found; the uniqueness gate would be blind")
 
+    # Each inventory declares which document and version it covers. A standardRef naming a
+    # different document (or a different version) would file A's operations under B's name:
+    # the counts would still add up, the reference would still resolve, and nothing else in
+    # the registry compares the two. Checked per payload, before the catalog is trusted.
+    import re as _re
+    import posixpath as _posixpath
+
+    for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+        for item in manifest.get("files", []):
+            relative = str(item.get("path") or "")
+            if not relative:
+                continue
+            payload = manifest_path.parent / relative
+            if not payload.is_file():
+                continue
+            try:
+                document = load_yaml(payload)
+            except Exception:  # noqa: BLE001
+                continue
+            if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+                continue
+            standard = (document.get("metadata") or {}).get("standard") or {}
+            openapi_file = str(standard.get("openapiFile") or "")
+            declared_version = str(standard.get("version") or "")
+            if not openapi_file or not declared_version:
+                fail(f"{package_id}: inventory does not declare metadata.standard.openapiFile/version")
+                continue
+            expected_document = _posixpath.basename(openapi_file).rsplit(".", 1)[0]
+            expected_version = declared_version[1:] if declared_version.startswith("V") else declared_version
+            for ref in iter_standard_refs(document):
+                match = _re.match(r"^3gpp:([A-Za-z0-9_]+)@V([0-9]+(?:\.[0-9]+)*)#", ref)
+                if match is None:
+                    fail(f"{package_id}: standardRef is not a versioned 3GPP identity: {ref}")
+                    continue
+                if match.group(1) != expected_document:
+                    fail(
+                        f"{package_id}: standardRef names {match.group(1)} but the inventory "
+                        f"declares {expected_document}"
+                    )
+                if match.group(2) != expected_version:
+                    fail(
+                        f"{package_id}: standardRef is version V{match.group(2)} but the inventory "
+                        f"declares V{expected_version}"
+                    )
+
     print(
         f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
-        "Git blob identities, declared files, and cross-package standardRef uniqueness over "
-        "declared capability inventories"
+        "Git blob identities, declared files, cross-package standardRef uniqueness, and "
+        "inventory document/version agreement"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0

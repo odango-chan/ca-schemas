@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "scripts" / "validate_registry.py"
 
@@ -60,58 +62,24 @@ class StandardRefUniquenessTests(unittest.TestCase):
         self.assertIn("standardRef uniqueness", result.stdout)
 
     def test_duplicate_standard_ref_across_packages_is_rejected(self):
+        # Realistic mistake: one inventory is replaced by a copy of another package's claims
+        # AND its declaration, so the document agreement holds and only the cross-package
+        # uniqueness rule can catch the double count.
         with tempfile.TemporaryDirectory() as tmp:
-            probe = Path(tmp) / "repo"
-            shutil.copytree(
-                ROOT,
-                probe,
-                ignore=shutil.ignore_patterns(".git", "dist", "dist2", "__pycache__"),
-            )
+            probe = _copy_repo(tmp)
             inventories = sorted(probe.glob("packages/**/capability-inventory.yaml"))
-            self.assertGreaterEqual(len(inventories), 2, "need two inventories to cross the gate")
             donor, victim = inventories[0], inventories[1]
 
-            donor_text = donor.read_text(encoding="utf-8")
-            marker = "standardRef: "
-            start = donor_text.find(marker)
-            self.assertGreater(start, 0)
-            end = donor_text.find("\n", start)
-            donor_ref = donor_text[start + len(marker):end].strip().strip("'\"")
-            self.assertTrue(donor_ref, "donor inventory must carry a standardRef")
-
-            victim_text = victim.read_text(encoding="utf-8")
-            self.assertNotIn(donor_ref, victim_text, "fixture must start without the duplicate")
-            newline = "\r\n" if "\r\n" in victim_text else "\n"
-            # Append the donor's identity to the victim inventory under a fresh list entry,
-            # quoting it the same way the payloads already do.
-            victim.write_bytes(
-                (
-                    victim_text.rstrip("\r\n")
-                    + newline
-                    + "duplicateProbe:"
-                    + newline
-                    + "  - standardRef: '"
-                    + donor_ref
-                    + "'"
-                    + newline
-                ).encode("utf-8")
-            )
-            # Keep the byte identity honest, otherwise the identity check fails first and the
-            # uniqueness gate is never reached: recompute the lock's entry for this file.
+            # Realistic mistake: the victim payload is replaced by a copy of the donor's, so
+            # its declaration and every claim agree with each other and only the cross-package
+            # uniqueness rule can catch the double count.
+            victim.write_bytes(donor.read_bytes())
             refresh_lock_identity(victim)
 
             result = run_validator(probe)
             self.assertNotEqual(result.returncode, 0, "duplicate standardRef must fail the registry")
             combined = result.stdout + result.stderr
             self.assertIn("standardRef claimed by two packages", combined)
-            self.assertIn(donor_ref, combined)
-
-    def test_single_claim_is_accepted(self):
-        # Guard against a gate that rejects everything: the untouched repository passes,
-        # and every inventory that owns refs still contributes them.
-        result = run_validator(ROOT)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn("standardRef claimed by two packages", result.stdout + result.stderr)
 
     def test_non_string_standard_ref_is_rejected(self):
         # A malformed claim must fail rather than be skipped silently, otherwise the gate

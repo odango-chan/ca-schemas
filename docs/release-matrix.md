@@ -99,10 +99,10 @@ Selection roots (all `POST`, JSON part `jsonData`):
 | Producer | `odango-chan/env-openamsm` |
 | Channel | none |
 | Rights | **blocked**, same 3GPP basis as family A |
-| Consumers | none established — the codegen view has no declared consumer yet |
+| Consumers | **no consumer found outside the producer's own tree.** `git grep -E '(patched|modified)/'` in the pinned `env-openamsm` checkout (`dc83ccb…`) returns **6 tracked files / ~106 lines** — all of them the producer's own in-tree `lib/sbi/support/*/generator.sh` and one `README.md` that build the C from those YAML views, i.e. self-references; excluding `lib/sbi/support` yields **zero** hits, and no `patched/` directory exists at that commit. Boundary: absence of a reference is not proof that no out-of-tree consumer exists |
 | Verification | `patched` is byte-identical to `standard` for TS 29.502 (no diff); `modified` differs (+579 / −546 lines) and its request closure still closes: 6 files / 750 271 bytes / 0 unresolved |
 | State | not registered, buildable from the pin, **partially verified** (`$ref` closure only), not published, not consumed |
-| Blocker / next step | Confirm whether any consumer needs the `modified` codegen view. If yes, register it as its own identity with `kind: ca-maintained-derived` and prove the patched/modified delta line by line; if no, record the family as intentionally unpublished |
+| Blocker / next step | Rights are blocked as for family A. The identity question is **evidenced rather than assumed**: the only references to the `patched`/`modified` views are the producer's own in-tree generator scripts, so **no separate package identity is created and the family is recorded as intentionally unpublished** pending a real consumer. Re-open if one appears: the `modified` view is known to differ from `standard` (+579 / -546 lines on TS 29.502) and closes with 6 files / 750 271 bytes / 0 unresolved refs, so registration would need no re-derivation |
 
 `patched` is not given its own identity while it is byte-identical to `standard`; two identities over
 the same bytes would violate the one-identity-per-content rule.

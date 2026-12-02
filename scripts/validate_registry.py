@@ -254,12 +254,72 @@ def main() -> int:
     if catalog_ids != set(by_id):
         fail(f"catalog/manifest ID mismatch: catalog={sorted(catalog_ids)}, manifests={sorted(by_id)}")
 
+    # Item 6 requires a standard operation to be claimed once. Two inventories claiming the
+    # same standardRef would silently double-count the catalog while every per-package count
+    # still looked right, so uniqueness is enforced across packages. Payloads are selected by
+    # their declared document kind, never by filename: keying on a name let a renamed payload
+    # be skipped while the PASS line still claimed uniqueness. Within one package the same
+    # standardRef may legitimately repeat (one path can carry several operations).
+    claimed: dict[str, str] = {}
+    inventoried = 0
+    for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+        for item in manifest.get("files", []):
+            relative = str(item.get("path") or "")
+            if not relative:
+                continue
+            payload = manifest_path.parent / relative
+            if not payload.is_file():
+                fail(f"{package_id}: declared file is missing: {relative}")
+                continue
+            try:
+                document = load_yaml(payload)
+            except Exception:  # noqa: BLE001 - non-YAML payloads are simply not inventories
+                continue
+            if not isinstance(document, dict) or document.get("kind") != "CapabilityInventory":
+                continue
+            inventoried += 1
+            for ref in iter_standard_refs(document):
+                key = canonical_standard_ref(ref)
+                owner = claimed.get(key)
+                if owner is not None and owner != package_id:
+                    fail(f"standardRef claimed by two packages: {ref} ({owner} and {package_id})")
+                claimed[key] = package_id
+    if inventoried == 0:
+        fail("no capability inventory payloads were found; the uniqueness gate would be blind")
+
     print(
         f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
-        "Git blob identities, and declared files"
+        "Git blob identities, declared files, and cross-package standardRef uniqueness over "
+        "declared capability inventories"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
+
+
+def iter_standard_refs(node):
+    """Yield every ``standardRef`` value found in a parsed inventory document.
+
+    A ``standardRef`` whose value is not a string is rejected rather than skipped: silently
+    ignoring it would let a malformed claim pass the uniqueness gate.
+    """
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "standardRef":
+                if not isinstance(value, str):
+                    fail(f"standardRef must be a string, found {type(value).__name__}")
+                yield value
+            else:
+                yield from iter_standard_refs(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from iter_standard_refs(item)
+
+
+def canonical_standard_ref(ref):
+    """Percent-decode so two encodings of the same JSON pointer cannot both be claimed."""
+    from urllib.parse import unquote
+
+    return unquote(ref)
 
 
 if __name__ == "__main__":

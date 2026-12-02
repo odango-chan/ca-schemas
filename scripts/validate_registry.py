@@ -254,13 +254,45 @@ def main() -> int:
     if catalog_ids != set(by_id):
         fail(f"catalog/manifest ID mismatch: catalog={sorted(catalog_ids)}, manifests={sorted(by_id)}")
 
+    # Item 6 requires a standard operation to be claimed once. Two inventories claiming the
+    # same standardRef would silently double-count the catalog while every per-package
+    # count still looked right, so uniqueness is enforced across packages, not within one.
+    claimed: dict[str, str] = {}
+    for package_id, (manifest_path, manifest) in sorted(by_id.items()):
+        for item in manifest.get("files", []):
+            relative = str(item.get("path") or "")
+            if not relative.endswith("capability-inventory.yaml"):
+                continue
+            payload = manifest_path.parent / relative
+            if not payload.is_file():
+                continue
+            for ref in iter_standard_refs(load_yaml(payload)):
+                owner = claimed.get(ref)
+                if owner is not None and owner != package_id:
+                    fail(
+                        f"standardRef claimed by two packages: {ref} "
+                        f"({owner} and {package_id})"
+                    )
+                claimed[ref] = package_id
     print(
         f"PASS: {len(by_id)} package manifest(s), catalog consistency, Source Bundle Locks, "
-        "Git blob identities, and declared files"
+        "Git blob identities, declared files, and standardRef uniqueness"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0
 
+
+def iter_standard_refs(node):
+    """Yield every ``standardRef`` value found in a parsed inventory document."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "standardRef" and isinstance(value, str):
+                yield value
+            else:
+                yield from iter_standard_refs(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from iter_standard_refs(item)
 
 if __name__ == "__main__":
     sys.exit(main())

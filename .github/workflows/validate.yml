@@ -24,7 +24,26 @@ jobs:
       - name: Test package and release safety gates
         run: python -m unittest discover -s tests -v
       - name: Validate manifests, catalogs, locks and source files
-        run: python scripts/validate_registry.py
+        run: python scripts/validate_registry.py | tee validate.log
+      - name: Assert the standardRef resolution status is reported
+        run: |
+          # The validator either resolves every standardRef pointer or says NOT_RUN. What it must
+          # never do is stay silent: silence is how a string-only pass used to look like a pass.
+          if ! grep -q 'RESOLUTION: ' validate.log; then
+            echo '::error::validator did not report a RESOLUTION status'
+            exit 1
+          fi
+          if grep -q 'RESOLUTION: NOT_RUN' validate.log; then
+            echo '::notice::standardRef pointers were NOT resolved in this run: the pinned 3GPP source documents are not provisioned here, so resolution evidence must come from a run with --source-root'
+          else
+            echo 'standardRef pointers resolved in CI'
+          fi
+      - name: Resolve standardRef pointers against the pinned source
+        if: vars.CA_PINNED_SOURCE_ROOT != ''
+        run: python scripts/validate_registry.py --source-root "${{ vars.CA_PINNED_SOURCE_ROOT }}" --require-resolution
+      - name: Note when pinned source resolution is not configured
+        if: vars.CA_PINNED_SOURCE_ROOT == ''
+        run: echo '::notice::CA_PINNED_SOURCE_ROOT is not set, so this job cannot prove standardRef targets exist; the directory acceptance records resolution as NOT_RUN in CI'
       - name: Build CA 3GPP capability inventory candidate
         run: python scripts/build_source_bundle.py --package-id ca.3gpp.nsmf-pdusession.capabilities.r19 --output dist/candidates
       - name: Build Nnrf NFManagement inventory candidate

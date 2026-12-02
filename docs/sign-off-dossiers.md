@@ -150,6 +150,50 @@ may exist publicly.
 
 ---
 
+## 4. Decision needed: `rights_status: not-applicable` cannot satisfy the release gate
+
+This one is a **contract contradiction, not a rights question**, and it blocks the smallest possible first
+release without anybody having to weigh a third party's rights.
+
+`publication.rights_status` has four values: `approved`, `review-required`, `blocked`, `not-applicable`
+(`catalog/schema-package.schema.yaml`). Both gates require the literal string `approved`:
+
+| Gate | Condition |
+| --- | --- |
+| `scripts/validate_registry.py` | `if publication["rights_status"] != "approved": fail(...)` |
+| `scripts/package_release.py` | `if not publication["release_enabled"] or publication["rights_status"] != "approved": raise` |
+
+The three capability inventories are **CA-authored metadata only** - no third-party bytes, no
+specification-derived content - and they declare `rights_status: not-applicable`, which is the correct
+value for them. So `not-applicable` is the honest answer and is, by construction, unable to pass the gate.
+`docs/publication-and-rights.md` already calls these inventory ZIPs "the minimal proposed public release",
+which cannot happen while the gate demands a value the schema reserves for a different situation.
+
+### Options
+
+- **(a) Amend the gates** so `not-applicable` is accepted **only** when the package's `rights` vector
+  contains no third-party class - i.e. only `ca-authored`. Any `owner-supplied`, `upstream-pinned`,
+  `derived` or `provenance-recorded` package would still require `approved`. This is checkable from data
+  already in the manifest, so it is a rule rather than a judgement.
+- **(b) Have the owner set `approved`** on the three inventories. Smallest code change, but it records a
+  rights approval for content whose correct status is "not applicable", which makes the field less
+  meaningful and invites the same shortcut on packages where it does matter.
+- **(c) Do nothing.** The inventories stay `not-applicable` and remain structurally unreleasable while the
+  matrix says a release is only blocked by the three rights dossiers above.
+
+### Recommendation
+
+**(a)**, because it removes a contradiction rather than relabelling content, and because the narrower rule
+is mechanically enforceable. It does **not** by itself release anything: the three inventories keep
+`release_enabled: false` and `package.status: candidate`, so a release would still need the owner to flip
+those fields and record a license - the same authorization the other dossiers ask for.
+
+### What is needed to close this
+
+Either the decision to amend the gates under the narrow rule in (a), or the decision to apply (b) to the
+three inventories. Until then, `not-applicable` stays recorded on those packages and is reported as
+**structurally unreleasable**, not as an outstanding rights review.
+
 ## Registry behaviour in the meantime
 
 All three packages remain candidate-only with verified metadata and lock identity, and stay visible in

@@ -276,5 +276,56 @@ class StandardRefResolutionTests(unittest.TestCase):
             self.assertIn("standardRef does not resolve", result.stdout + result.stderr)
 
 
+    @unittest.skipUnless(
+        STANDARD_ROOT, "requires separately acquired pinned 3GPP source documents"
+    )
+    def test_pointers_that_exist_but_are_not_operations_are_rejected(self):
+        # The hole this closes: landing on *any* existing node used to count as an operation,
+        # so a dropped method segment (the likeliest typo) was silently accepted.
+        cases = {
+            "#/paths is not an operation": "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths",
+            "#/paths/<path> drops the method": (
+                "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/paths/~1nf-instances"
+            ),
+            "a component schema is not an operation": (
+                "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/components/schemas/NFProfile"
+            ),
+            "a scalar leaf is not an operation": (
+                "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/info/title"
+            ),
+        }
+        for label, replacement in cases.items():
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                probe = _copy_repo(tmp)
+                victim = sorted(probe.glob("packages/**/capability-inventory.yaml"))[1]
+                text = victim.read_text(encoding="utf-8")
+                marker = "3gpp:TS29510_Nnrf_NFManagement@V19.6.0#/"
+                start = text.find(marker)
+                self.assertGreater(start, 0)
+                end = text.find("\n", start)
+                real = text[start:end].rstrip("'").strip()
+                _rewrite_payload(victim, real, replacement)
+                result = subprocess.run(
+                    [sys.executable, str(probe / "scripts" / "validate_registry.py"),
+                     "--source-root", STANDARD_ROOT],
+                    cwd=str(probe),
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(result.returncode, 0, label)
+                self.assertIn("standardRef does not resolve", result.stdout + result.stderr)
+
+    def test_require_resolution_without_a_source_root_fails_closed(self):
+        # CI must not be able to drop to string-only checking without anyone noticing.
+        result = subprocess.run(
+            [sys.executable, str(VALIDATOR), "--require-resolution"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--require-resolution needs --source-root", result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

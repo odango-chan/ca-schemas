@@ -44,6 +44,12 @@ def main(argv: list[str] | None = None) -> int:
         if _index + 1 >= len(_argv):
             raise SystemExit("--source-root requires a path")
         source_root = _argv[_index + 1]
+    require_resolution = "--require-resolution" in _argv
+    if require_resolution and source_root is None:
+        raise SystemExit(
+            "--require-resolution needs --source-root: refusing to report a pass without "
+            "resolving standardRef pointers"
+        )
 
     schema = load_yaml(MANIFEST_SCHEMA)
     Draft202012Validator.check_schema(schema)
@@ -412,7 +418,11 @@ def main(argv: list[str] | None = None) -> int:
                 if not source_document_path.is_file():
                     fail(f"{package_id}: declared source document is absent: {declared}")
                     continue
-                source_document = load_yaml(source_document_path)
+                try:
+                    source_document = load_yaml(source_document_path)
+                except Exception as exc:  # noqa: BLE001
+                    fail(f"{package_id}: source document is not parseable: {declared}: {exc}")
+                    continue
                 for ref in iter_standard_refs(document):
                     ok, reason = resolve_standard_ref(source_document, ref)
                     if not ok:
@@ -459,15 +469,23 @@ def resolve_standard_ref(document, ref):
     """
     from urllib.parse import unquote
 
+    http_methods = {"get", "put", "post", "delete", "patch", "head", "options", "trace"}
     if "#" not in ref:
         return False, "reference has no JSON pointer fragment"
     pointer = ref.split("#", 1)[1]
     if not pointer.startswith("/"):
         return False, "fragment is not a JSON pointer"
+    segments = [unquote(raw).replace("~1", "/").replace("~0", "~") for raw in pointer.split("/")[1:]]
+    # Landing on *some* existing node is not enough: a dropped method segment would resolve to
+    # the path item and be counted as a claimed operation, which is the likeliest copy error.
+    if len(segments) < 3 or segments[0] != "paths" or segments[2].lower() not in http_methods:
+        return False, (
+            "pointer does not address a method-level operation "
+            "(expected #/paths/<path>/<method>[/callbacks/...]): " + pointer
+        )
     node = document
     walked = []
-    for raw in pointer.split("/")[1:]:
-        segment = unquote(raw).replace("~1", "/").replace("~0", "~")
+    for segment in segments:
         walked.append(segment)
         if isinstance(node, dict):
             if segment not in node:

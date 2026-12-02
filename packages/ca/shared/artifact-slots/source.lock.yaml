@@ -1,0 +1,29 @@
+lock_version: 1
+package:
+  id: ca.shared.artifact-slots
+  version: 0.1.0
+  snapshot_id: ca-shared-artifact-slots-20261202
+  kind: schema-set
+source:
+  kind: ca-authored
+  repository: odango-chan/ca-agent-next
+  commit: e8c8dcbe0c5df2e8f3b3f24bf545e8a84c9cf79f
+  notes: >-
+    Re-exported verbatim from docs/设计说明书/F03-Plugin平台/schemas/catalog/ at the pinned public main
+    commit. The same bytes are exported by ca-client-tools Provider bindings v3.
+files:
+  - path: schemas/catalog/artifact-slots.schema.json
+    byte_length: 2006
+    git_blob_sha1: ff78e05725f2e6b537b3e7869e9c146ded841a37
+    source_path: docs/设计说明书/F03-Plugin平台/schemas/catalog/artifact-slots.schema.json
+  - path: schemas/catalog/artifact-slots.conformance.json
+    byte_length: 7378
+    git_blob_sha1: 0e254a141659a6371d2425c21cadbe056704f9cf
+    source_path: docs/设计说明书/F03-Plugin平台/schemas/catalog/artifact-slots.conformance.json
+metadata:
+  contract_schema_id: urn:wtlab:ca-client-tools:provider:artifact-slots:v1
+  contract_title: Provider Backend Binding Catalog v3 artifactSlots
+  conformance_case_count: 15
+  invariant_level_conformance: NOT_RUN
+  executable: false
+  product_acceptance: NOT_RUN

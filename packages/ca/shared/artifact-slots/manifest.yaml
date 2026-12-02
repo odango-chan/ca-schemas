@@ -1,0 +1,54 @@
+schema_package_version: 1
+package:
+  id: ca.shared.artifact-slots
+  name: CA Provider Backend Binding Catalog v3 artifactSlots contract
+  namespace: ca.shared
+  domain: provider.binding-catalog
+  version: 0.1.0
+  status: candidate
+  maintainer: ConnectionAgent
+  summary: >-
+    The CA-owned shared Schema that describes the Provider Backend Binding Catalog v3 artifactSlots
+    surface, re-exported verbatim with its 15 normative conformance fixtures. This is a shared data
+    contract consumed across Provider bindings, not an OpenAPI document and not an Interface Package.
+    Only the schema-level expectations of the fixtures are executed; invariant-level conformance is
+    NOT_RUN because the fixture set declares a shorter, differently worded subset.
+contract:
+  kind: schema-set
+  serialization: json
+files:
+  - path: schemas/catalog/artifact-slots.schema.json
+    document_kind: json-schema
+    specification: urn:wtlab:ca-client-tools:provider:artifact-slots:v1
+    sha256: 532611e2a06c79740b2accb86520e2dde15e6d7fbcd108751553bf5164bb6344
+  - path: schemas/catalog/artifact-slots.conformance.json
+    document_kind: json-data
+    specification: 15 normative conformance cases for the same $id
+    sha256: 4d82b21d965c8a1ca678b8c7b36422f167f80dd763627ec7065e6e386bea0e53
+source:
+  status: provenance-recorded
+  lock_file: source.lock.yaml
+  lock_schema: contracts/package-artifact-lock.schema.yaml
+  notes: >-
+    Source is public in ca-agent-next main e8c8dcbe0c5df2e8f3b3f24bf545e8a84c9cf79f under
+    docs/设计说明书/F03-Plugin平台/schemas/catalog/. The bytes are re-exported verbatim; the registry
+    records identity and layout only and does not re-declare the artifactSlots semantics.
+publication:
+  audience: both
+  portal_visible: true
+  release_enabled: false
+  rights_status: review-required
+  notices:
+    - THIRD_PARTY_NOTICES.md
+validation:
+  status: passed
+  required_profiles:
+    - package-artifact-lock-v1
+    - shared-schema-exported-verbatim
+    - shared-schema-draft-2020-12
+    - shared-schema-conformance-15-of-15
+    - runtime-non-executable
+    - product-acceptance-not-run
+release:
+  tag: schema-ca-shared-artifact-slots-v0.1.0
+  status: not-released

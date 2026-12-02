@@ -280,7 +280,7 @@ because the artefact that exists is on the legacy contract and lives in a privat
 
 | Artefact | Identity | Bytes | State |
 | --- | --- | --- | --- |
-| Provider Backend Binding Catalog v3 `artifactSlots` | `urn:wtlab:ca-client-tools:provider:artifact-slots:v1`, Draft 2020-12 | 2 006 B, sha256 `532611e2a06c7974…`, git blob `ff78e05725f2e6b5…`, plus 15 conformance cases (7 378 B, sha256 `4d82b21d965c8a1c…`) | **inventoried**, registerable next batch: the source is public (`ca-agent-next` main `e8c8dcbe…`, `docs/设计说明书/F03-Plugin平台/schemas/catalog/`), so registering it here adds no disclosure |
+| Provider Backend Binding Catalog v3 `artifactSlots` | `urn:wtlab:ca-client-tools:provider:artifact-slots:v1`, Draft 2020-12 | 2 006 B, sha256 `532611e2a06c7974…`, git blob `ff78e05725f2e6b5…`, plus 15 conformance cases (7 378 B, sha256 `4d82b21d965c8a1c…`) | **registered** as `ca.shared.artifact-slots` `0.1.0` (`contract.kind: schema-set`) from the public `ca-agent-next` main `e8c8dcbe…`; 15/15 conformance cases executed, invariant-level conformance `NOT_RUN` |
 | NAS 5GSM Codec READ output | `urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1` | see family E | **registered + verified** (`ca.codec.nas-5gsm.release-request-read`) |
 | Echo example Schemas | `examples/echo/plugin/schemas/echo-{request,response}.json` | 271 B / 273 B | out of scope: example fixtures, not a shared contract |
 | Host Context subject Schema | `urn:connectionagent:ca:context:subject:v1` | see H.1 | inventoried; private source and legacy contract |

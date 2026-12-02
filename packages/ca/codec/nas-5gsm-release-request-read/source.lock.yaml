@@ -1,0 +1,36 @@
+lock_version: 1
+package:
+  id: ca.codec.nas-5gsm.release-request-read
+  version: 0.1.0
+  snapshot_id: ca-codec-nas-5gsm-release-request-read-20261202
+  kind: codec-contract
+source:
+  kind: upstream-pinned
+  repository: odango-chan/ca-client-tools
+  commit: 99541d9c987ca867f289b98b6ba009eafe3c23af
+  notes: >-
+    Re-exported verbatim from contracts/provider-bindings/v3/schemas/codec/ at the pinned main commit.
+    The normative origin is ca-agent-next; this lock pins the bytes actually packaged.
+files:
+  - path: schemas/codec/nas-pdu-session-release-request-output.schema.json
+    byte_length: 24692
+    git_blob_sha1: 049dda975713085f2055e43fe3efb9d2a3f3df89
+    source_path: contracts/provider-bindings/v3/schemas/codec/nas-pdu-session-release-request-output.schema.json
+  - path: schemas/codec/nas-pdu-session-release-request-output.conformance.json
+    byte_length: 34991
+    git_blob_sha1: 9da9f8e78f5935d3636a06b1c8774afc0ea19beb
+    source_path: contracts/provider-bindings/v3/schemas/codec/nas-pdu-session-release-request-output.conformance.json
+metadata:
+  contract_schema_id: urn:wtlab:ca-client-tools:openamsm:codec-nas-pdu-session-release-request-output:v1
+  protocol: NAS
+  surface: N1 5GSM
+  qualified_message_types: 1
+  qualified_message_type_codes: [209]
+  qualified_message_type_names: [PDU_SESSION_RELEASE_REQUEST]
+  conformance_case_count: 32
+  provider_backend_operation_id: protocol.nas.5gsm.release-request.decode
+  provider_callable_id: ca-client-tools.codec.nas.5gsm.release-request.decode
+  provider_candidate_status: TEST_FIXTURE_ONLY
+  ngap_qualified_message_count: 0
+  executable: false
+  product_acceptance: NOT_RUN

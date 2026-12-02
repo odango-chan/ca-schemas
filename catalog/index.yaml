@@ -26,3 +26,11 @@ packages:
     audience: both
     portal_visible: true
     public_release_enabled: false
+  - id: ca.codec.nas-5gsm.release-request-read
+    family: codec
+    manifest: packages/ca/codec/nas-5gsm-release-request-read/manifest.yaml
+    version: 0.1.0
+    status: candidate
+    audience: both
+    portal_visible: true
+    public_release_enabled: false

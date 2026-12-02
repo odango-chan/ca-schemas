@@ -18,7 +18,7 @@ properties:
         pattern: '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
       snapshot_id: {type: string, minLength: 1}
       kind:
-        enum: [owner-contract-bundle, capability-inventory]
+        enum: [owner-contract-bundle, capability-inventory, codec-contract]
   source:
     type: object
     additionalProperties: false

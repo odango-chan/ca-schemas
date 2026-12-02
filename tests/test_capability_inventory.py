@@ -41,6 +41,23 @@ def _has_operation_id(node):
     return False
 
 
+def count_unnamed_callbacks(value):
+    """Count callbacks declared without an operationId anywhere in the document."""
+    found = 0
+    if isinstance(value, dict):
+        callbacks = value.get("callbacks")
+        if isinstance(callbacks, dict):
+            for callback in callbacks.values():
+                if not _has_operation_id(callback):
+                    found += 1
+        for child in value.values():
+            found += count_unnamed_callbacks(child)
+    elif isinstance(value, list):
+        for child in value:
+            found += count_unnamed_callbacks(child)
+    return found
+
+
 def walk_operation_ids(value):
     """Collect every operation identity in the document.
 
@@ -331,6 +348,16 @@ class R19OperationCatalogTests(unittest.TestCase):
                     callbacks += callback
                     implemented += candidate
                 self.assertEqual((len(items), implemented, callbacks), counts)
+                # A not_verified entry is only legitimate for an unnamed callback, and every
+                # unnamed callback in the document must have exactly one such entry. This stops
+                # the exemption from becoming a way to dodge the audit-level claim.
+                self.assertEqual(
+                    sum(
+                        item["openamsmImplementation"]["status"] == "not_verified"
+                        for item in items
+                    ),
+                    count_unnamed_callbacks(document),
+                )
                 service_count = len(items) - callbacks
                 client_not_implemented = sum(
                     item["caClientToolsImplementation"]["status"] == "not_implemented"

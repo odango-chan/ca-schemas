@@ -347,6 +347,49 @@ provisioned there. Nothing guards this going forward, so the figure will go stal
 `standardRef` changes and no one re-runs the gate — which is the same weakness the matrix records for the
 Capability/Callable gate.
 
+### Release readiness — the mechanism, not the release
+
+No release has been executed (0 tags, 0 releases), so the release acceptance criterion is `NOT_RUN`.
+What *can* be verified without authorization is whether the mechanism would work, and it was:
+
+| Component | Verified |
+| --- | --- |
+| `scripts/package_release.py` gate | **fail-closed**, five explicit refusals: `package.status` not released; `release_enabled` false or `rights_status` not approved; `validation`/`release` status not passed/released; **no `license`**; no consumer `files`. Tag→package resolution maps a real `schema-*` tag to exactly one candidate and the gate then refuses on status; it reaches *"found 0"* only for a tag that appears in no manifest |
+| Tag→package resolution | for a real `schema-*` tag it resolves to **exactly one** candidate and refuses with *"Refusing release: package.status is not released"* (exit 1, no files written); the *"found 0"* message is reachable only for a tag that appears in no manifest, which an earlier draft of this row mistakenly reported after trying a malformed tag name |
+| Publish workflow | publishes `dist/*.zip` **and** `dist/SHA256SUMS` |
+| Post-publish verification | a second job re-downloads the published assets with `gh release download` and compares them byte-for-byte with the built ones, plus `sha256sum -c` against the published checksums |
+
+The post-publish comparison is new. Previously the workflow published assets and stopped, which meant
+*"checksums and the actual download result"* had no mechanism behind it — the release would have been
+recorded as verified on the strength of having uploaded something. The comparison was executed as the **shipped shell**, against real `.zip` archives. An earlier draft
+of this section claimed it could not be, because *"neither `sha256sum` nor a POSIX shell is
+available on the Windows host"* — **that was false**: Git Bash (`C:\Program Files\Git\bin\bash.exe`,
+bash 5.2.37) provides `sha256sum`, `cmp` and `sha256sum -c`, and the block runs there. The claim was
+made after a failed attempt that had actually failed on a missing `zip` utility, and I generalised
+from it. The results below come from executing the workflow's own lines, not a mirror of them:
+
+| Case | Result |
+| --- | --- |
+| published bytes identical to built | pass |
+| published bytes differ (tampered) | **fail** |
+| published release missing an asset | **fail** |
+| `SHA256SUMS` missing | **fail** |
+| identical bytes but **stale `SHA256SUMS`** | **fail** — the case the previous harness could not fail |
+
+**One blind spot, stated rather than left implicit.** The loop enumerates `built/*.zip`, so it proves
+every built asset was published unchanged — it does **not** enumerate assets that exist in the release
+but not in `built/`. An asset added to the release *after* publication would go unnoticed. Nothing in
+this workflow can create one, so it is a limit of the check rather than a live hole.
+
+An earlier revision of this section called the harness *"unmodified workflow text"*. That was not
+accurate in a way that mattered: the harness ran without `set -e` and never folded a `sha256sum -c`
+failure into its accumulator, so **identical zips with a stale `SHA256SUMS`** passed the harness while
+the shipped step fails. The checksum half of the acceptance criterion was therefore not demonstrated.
+The harness now keeps the shipped `set -euo pipefail` and runs the block in a subshell, capturing its
+real exit status. The trap that caused the suppression is worth recording: bash disables `set -e`
+for a command that is part of an `&&`/`||` list, so `( shipped_step ... ) && status=0` silently
+suppressed the abort the harness existed to reproduce.
+
 ## Catalog integrity gates
 
 Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added in earlier revisions; the third is new this revision. None of them existed before the registry enforced them:

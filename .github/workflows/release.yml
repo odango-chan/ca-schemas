@@ -27,8 +27,79 @@ jobs:
         run: python scripts/validate_registry.py
       - name: Build eligible consumer artifact
         run: python scripts/package_release.py --tag "${GITHUB_REF_NAME}" --output dist
+      - name: Generate asset checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Checksums are published beside the assets so a consumer can verify what they downloaded.
+          (cd dist && sha256sum ./*.zip | tee SHA256SUMS)
+
+      - name: Upload the built assets for the verification job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Publish immutable GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
           generate_release_notes: true
+
+  verify-release:
+    # Read-only: this job only downloads and compares, so it must not inherit write.
+    permissions:
+      contents: read
+    # A published release is not evidence that the published bytes are the built bytes. This job
+    # re-downloads what a consumer would get and compares it to what was built, which is the
+    # 'checksums and actual download result' half of the release acceptance criterion.
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the built assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: built
+
+      - name: Re-download the published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloaded
+          gh release download "${GITHUB_REF_NAME}" --dir downloaded --repo "${GITHUB_REPOSITORY}"
+          ls -l downloaded
+
+      - name: Compare published bytes to built bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          for asset in built/*.zip; do
+            name=$(basename "$asset")
+            if [[ ! -f "downloaded/$name" ]]; then
+              echo "::error::published release is missing $name"
+              status=1
+              continue
+            fi
+            if ! cmp -s "$asset" "downloaded/$name"; then
+              echo "::error::$name: published bytes differ from the built bytes"
+              status=1
+            else
+              echo "$name: published bytes are identical to the built bytes"
+            fi
+          done
+          # The published checksum list must describe the published assets.
+          if [[ ! -f downloaded/SHA256SUMS ]]; then
+            echo '::error::published release is missing SHA256SUMS'
+            status=1
+          else
+            (cd downloaded && sha256sum -c SHA256SUMS)
+          fi
+          exit $status

@@ -354,7 +354,7 @@ What *can* be verified without authorization is whether the mechanism would work
 
 | Component | Verified |
 | --- | --- |
-| `scripts/package_release.py` gate | **fail-closed**, five explicit refusals: `package.status` not released; `release_enabled` false or `rights_status` not approved; `validation`/`release` status not passed/released; **no `license`**; no consumer `files`. Plus tag→package resolution, which today finds **0** packages because all five are `candidate` |
+| `scripts/package_release.py` gate | **fail-closed**, five explicit refusals: `package.status` not released; `release_enabled` false or `rights_status` not approved; `validation`/`release` status not passed/released; **no `license`**; no consumer `files`. Tag→package resolution maps a real `schema-*` tag to exactly one candidate and the gate then refuses on status; it reaches *"found 0"* only for a tag that appears in no manifest |
 | Tag→package resolution | for a real `schema-*` tag it resolves to **exactly one** candidate and refuses with *"Refusing release: package.status is not released"* (exit 1, no files written); the *"found 0"* message is reachable only for a tag that appears in no manifest, which an earlier draft of this row mistakenly reported after trying a malformed tag name |
 | Publish workflow | publishes `dist/*.zip` **and** `dist/SHA256SUMS` |
 | Post-publish verification | a second job re-downloads the published assets with `gh release download` and compares them byte-for-byte with the built ones, plus `sha256sum -c` against the published checksums |
@@ -374,16 +374,21 @@ from it. The results below come from executing the workflow's own lines, not a m
 | published bytes differ (tampered) | **fail** |
 | published release missing an asset | **fail** |
 | `SHA256SUMS` missing | **fail** |
+| identical bytes but **stale `SHA256SUMS`** | **fail** — the case the previous harness could not fail |
 
 **One blind spot, stated rather than left implicit.** The loop enumerates `built/*.zip`, so it proves
 every built asset was published unchanged — it does **not** enumerate assets that exist in the release
 but not in `built/`. An asset added to the release *after* publication would go unnoticed. Nothing in
 this workflow can create one, so it is a limit of the check rather than a live hole.
 
-Two notes that survive: the fixtures' `.zip` files were built with Python because `zip` is absent
-from this host, and the checksum lists were generated with Git Bash's `sha256sum`. The block itself
-is unmodified workflow text. In CI it runs on `ubuntu-latest`, where the same utilities exist, and
-the step is guarded by `set -euo pipefail`.
+An earlier revision of this section called the harness *"unmodified workflow text"*. That was not
+accurate in a way that mattered: the harness ran without `set -e` and never folded a `sha256sum -c`
+failure into its accumulator, so **identical zips with a stale `SHA256SUMS`** passed the harness while
+the shipped step fails. The checksum half of the acceptance criterion was therefore not demonstrated.
+The harness now keeps the shipped `set -euo pipefail` and runs the block in a subshell, capturing its
+real exit status. The trap that caused the suppression is worth recording: bash disables `set -e`
+for a command that is part of an `&&`/`||` list, so `( shipped_step ... ) && status=0` silently
+suppressed the abort the harness existed to reproduce.
 
 ## Catalog integrity gates
 

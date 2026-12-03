@@ -357,6 +357,12 @@ Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's
 | Inventory document/version agreement | a `standardRef` names a document or version other than the inventory's own `metadata.standard.openapiFile` / `metadata.standard.version`, which would file one document's operations under another's name | #19 |
 | Capability ↔ Callable one-to-one | the canonical contract view maps one capability to several callables, one callable to several capabilities, leaves a capability with no callable, or repeats a capability id. Takes `--capability-contracts <path>`; reports **NOT_RUN** when no set is supplied, so partial blindness is visible instead of assumed absent | this revision (#11) |
 
+**Two of these three gates are `NOT_RUN` in CI** because their inputs are not in the repository. Both
+are wired so that **one repository variable turns each on**, and both keep reporting `NOT_RUN`
+honestly while off — including an assertion that fails the job if the gate status is missing from the
+log, so silence cannot pass. See [`docs/ci-gate-provisioning.md`](ci-gate-provisioning.md) for the two
+variable names and what each enables.
+
 The first two gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`,
 not from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
 trusted the payload, deleting `apiVersion`, renaming it, changing `kind`, or making the root a list put a

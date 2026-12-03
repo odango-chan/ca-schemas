@@ -45,8 +45,14 @@ def main(argv: list[str]) -> int:
         if not path.exists():
             failures.append(f"{path}: missing")
             continue
-        for problem in duplicate_keys(path):
-            failures.append(f"{path}: {problem}")
+        try:
+            for problem in duplicate_keys(path):
+                failures.append(f"{path}: {problem}")
+        except yaml.YAMLError as exc:
+            # A syntax error surfaces here rather than in the safe_load below, because duplicate
+            # detection parses first. Report it as a failure instead of a traceback.
+            failures.append(f"{path}: does not parse: {exc}")
+            continue
         try:
             doc = yaml.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:

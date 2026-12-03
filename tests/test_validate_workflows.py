@@ -139,6 +139,33 @@ class WorkflowValidatorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no step that asserts the gate status", result.stdout)
 
+    def test_the_ordering_rule_finds_the_real_provisioning_and_assertion_steps(self):
+        """The ordering rule only engages if the provisioning steps are recognised.
+
+        Its predicate is a literal flag token, so a reworded invocation (renamed flag, wrapper script,
+        composite action) would quietly disable both ordering checks with exit 0 and no test failing.
+        This asserts the positive match instead of trusting it: the shipped workflow must be seen to
+        contain at least one provisioning step and at least one assertion step.
+        """
+        steps = _steps(self.original)
+        provisioning = [
+            s for s in steps
+            if "--require-resolution" in _body(s) or "--capability-contracts" in _body(s)
+        ]
+        assertions = [
+            s
+            for s in steps
+            if "validate.log" in _body(s)
+            and "::error::" in _body(s)
+            and any(g in _body(s) for g in ("RESOLUTION", "CAPABILITY_CALLABLE"))
+        ]
+        self.assertGreaterEqual(
+            len(provisioning), 2, "expected both provisioning steps to be recognised by the checker"
+        )
+        self.assertGreaterEqual(
+            len(assertions), 1, "expected the assertion step to be recognised by the checker"
+        )
+
     # ---------------------------------------------------------------- guard against false positives
     def test_the_unmutated_workflow_still_passes(self):
         result = self._run(SUBJECT)

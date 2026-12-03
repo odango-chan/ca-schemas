@@ -63,9 +63,11 @@ reports `RESOLUTION: NOT_RUN`, because the pinned documents are not in this repo
 | Each inventory describes the document it declares | Inventory document/version agreement gate |
 | Nothing third-party is packaged | The three payloads are metadata YAML; the 3GPP source documents are referenced by pointer and are **not** included |
 
-Gate status at the base commit: `validate_registry.py` PASS; `python -m unittest discover -s tests`
-runs 50 tests — 3 skipped when the pinned 3GPP source is supplied, 6 skipped without it, the extra
-three being the pointer-resolution tests.
+Gate status at the base commit: `validate_registry.py` PASS.
+`python -m unittest discover -s tests` runs **36 tests**. It reports **6 skipped** without a pinned
+source root and **3 skipped** with one, the extra three being the pointer-resolution tests. The three
+that still skip with a source root need a *different* variable, `CA_R19_STANDARD_DIR`, which supplies
+the documents used to check the 55 operation identifiers; they are not run by this approval either.
 
 ## 4. What approval must also decide: the license
 

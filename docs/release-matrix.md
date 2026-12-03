@@ -320,11 +320,15 @@ acceptance item asserted rather than exercised. It has now been run against the 
 | `patched/` (OpenAMSM codegen input) | **55/55**, exit 0 | the same pointers resolve against the **OpenAMSM patched implementation view** |
 | `modified/` (OpenAMSM modified view) | **55/55**, exit 0 | and against the **modified view** |
 
-So the catalog's `standardRef` values are **view-independent**: they name operations that exist in all
-three document views, which is what lets one catalog entry describe both the standard definition and
-the OpenAMSM implementation without a second identity. Recorded because it is the distinction item 6
-asks for — standard definition, OpenAMSM implementation, and Agent-callable status kept separate —
-and only the first two are now measured at the same 55 pointers.
+So the catalog's `standardRef` values are **view-independent at pointer granularity**: they name
+`#/paths/<path>/<method>` nodes that exist in all three document views. The resolver walks the document
+content for those nodes and binds the ref's document name and version to the inventory's declared
+`openapiFile` / `version`, so a pass evidences that the operation exists in that view — **not** that the
+operation *definitions* inside those nodes are byte- or schema-identical across views. That distinction
+matters: the RATTYPE overlay alone changes bytes between the original and the CA view.
+Recorded because it is the distinction item 6 asks for — standard definition, OpenAMSM implementation,
+and Agent-callable status kept separate — and only the first two are now measured at the same 55
+pointers; the third is not measured by this gate at all.
 
 Two properties of the gate were also exercised, not assumed:
 
@@ -336,6 +340,12 @@ Two properties of the gate were also exercised, not assumed:
   concludes the patched view fails.
 
 Reproduce: `python scripts/validate_registry.py --source-root <dir containing standard/>`.
+
+**This is evidence closure, not enforcement closure.** The measurement was run from outside the
+repository against a local pinned snapshot; CI still skips its resolution step because no source root is
+provisioned there. Nothing guards this going forward, so the figure will go stale silently if a catalog
+`standardRef` changes and no one re-runs the gate — which is the same weakness the matrix records for the
+Capability/Callable gate.
 
 ## Catalog integrity gates
 

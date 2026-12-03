@@ -66,21 +66,34 @@ def main(argv: list[str]) -> int:
                         f"{path}: {job_name}[{index}] {step.get('name')!r} has neither run nor uses, "
                         "which makes the whole workflow invalid"
                     )
-            # assertion steps must not precede a step they police
+            # A gate assertion must not precede the step it polices.
+            #
+            # Everything here is decided from the step *body*, not its name. An earlier revision matched
+            # on `startswith("Assert the")` while the shipped step is named "Assert both gate statuses
+            # are reported and honest", so the rule silently matched nothing and the check never ran on
+            # the one workflow that mattered. Names are prose; the script is the contract.
+            def body(step) -> str:
+                return str(step.get("run", "")) + str(step.get("uses", ""))
+
             def index_of(predicate, default=-1):
                 return next((k for k, s in enumerate(steps) if predicate(s)), default)
 
-            resolve_step = index_of(
-                lambda s: "Resolve standardRef pointers" in str(s.get("name"))
-            )
-            capability_step = index_of(
-                lambda s: "Capability to Callable one-to-one rule against a supplied" in str(s.get("name"))
-            )
+            resolve_step = index_of(lambda s: "--require-resolution" in body(s))
+            capability_step = index_of(lambda s: "--capability-contracts" in body(s))
+
             assertion_steps = [
                 k
                 for k, s in enumerate(steps)
-                if str(s.get("name", "")).startswith("Assert the")
+                if "validate.log" in body(s)
+                and any(gate in body(s) for gate in ("RESOLUTION", "CAPABILITY_CALLABLE"))
+                and "::error::" in body(s)
             ]
+            if resolve_step != -1 or capability_step != -1:
+                if not assertion_steps:
+                    failures.append(
+                        f"{path}: {job_name} provisions a gate but has no step that asserts the gate "
+                        "status, so nothing checks what the provisioning produced"
+                    )
             for assertion in assertion_steps:
                 for label, provisioned in (
                     ("standardRef resolution", resolve_step),
@@ -88,7 +101,7 @@ def main(argv: list[str]) -> int:
                 ):
                     if provisioned == -1:
                         continue
-                    assertion_text = str(steps[assertion].get("run", ""))
+                    assertion_text = body(steps[assertion])
                     relevant = (
                         "RESOLUTION" in assertion_text
                         if label == "standardRef resolution"
@@ -96,9 +109,8 @@ def main(argv: list[str]) -> int:
                     )
                     if relevant and assertion < provisioned:
                         failures.append(
-                            f"{path}: {job_name}[{assertion}] {steps[assertion].get('name')!r} runs "
-                            f"before the provisioned {label} step [{provisioned}], so it can never "
-                            "observe that step's log lines"
+                            f"{path}: {job_name}[{assertion}] assertion runs before the provisioned "
+                            f"{label} step [{provisioned}], so it can never observe that step's log lines"
                         )
     if failures:
         for failure in failures:

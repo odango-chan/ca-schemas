@@ -40,6 +40,11 @@ The workflow asserts the **honesty** of both gates, not just their result:
 | validator prints no gate status at all | **fails** |
 | `RESOLUTION: PASS - 0` | **fails** |
 
+There is **no equivalent minimum-measurement guard for `CAPABILITY_CALLABLE`**: the assertion does not
+fail a `PASS` that measured zero pairs. The checker itself refuses an empty capability list as
+`MalformedContract`, so the reachable surface is believed closed, but the guard is absent at the
+workflow level and this page says so rather than implying symmetry it does not have.
+
 **The assertion runs after every provisioning step**, in one combined step. That ordering is the point: an
 assertion placed before the run it polices can only ever see the base `NOT_RUN` line, which is how a
 provisioned gate could go green while measuring nothing. This was a real defect in the first version of
@@ -67,8 +72,22 @@ test.
 | every step has `run` or `uses` | a step with only `name` invalidates the whole workflow |
 | no duplicate mapping keys | duplicate keys are silently last-wins, so an insertion can destroy a step |
 | a gate assertion does not precede the step it polices | otherwise it can only observe the base run |
+| provisioning without any assertion step | otherwise nothing checks what the provisioning produced |
 
 Run it as `python scripts/validate_workflows.py .github/workflows/*.yml`.
+
+**Decided from step bodies, not names.** The first version of this checker matched assertion steps with
+`startswith("Assert the")` while the shipped step is named *"Assert both gate statuses are reported and
+honest"* — so the rule matched nothing and the ordering check **never ran on the one workflow it was
+written for**. That is the third time in this work that a check written for a failure class was itself
+inert, so the predicate now reads the `run` script and the check has tests:
+`tests/test_validate_workflows.py` mutates the real workflow and asserts each defect class is caught,
+including the assertion moved early **and renamed** — the exact shape that regressed.
+
+**One limit worth stating.** If `validate.yml` itself is structurally invalid, GitHub rejects the file
+and the validating step never executes, so this check cannot protect its own host file. It is effective
+for the other workflows and for local runs; for `validate.yml` the protection is only that a local run
+catches it before commit.
 
 ## Why this is a mechanism rather than a proposal
 

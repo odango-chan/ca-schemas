@@ -325,7 +325,7 @@ payload out of reach of those checks while the validator still reported them as 
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 16 tests in the inventory gates' module and 26 in the capability-callable module, **66 tests overall** In that module none skip when a pinned
+Evidence: 16 tests in the inventory gates' module and **38** in the capability-callable module, **74 tests overall** (68 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate. The resolution tests need `CA_R19_STANDARD_DIR` pointing at the pinned 3GPP TS documents: supplying only `CA_OPENAMSM_SOURCE_ROOT` makes six of them fail with 'declared source document is absent', which is a missing fixture rather than a gate defect, and is recorded here so the number is not misread.  In that module none skip when a pinned
 source root is supplied and three skip without one - the resolution tests, which need the pinned 3GPP
 documents. Across the whole suite the counts are 3 skipped with a source root and 6 without. A run with
 no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are

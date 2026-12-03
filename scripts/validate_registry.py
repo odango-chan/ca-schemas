@@ -53,12 +53,16 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--source-root requires a path")
         source_root = _argv[_index + 1]
     require_resolution = "--require-resolution" in _argv
-    capability_contracts = (
-        _argv[_argv.index("--capability-contracts") + 1]
-        if "--capability-contracts" in _argv
-        and _argv.index("--capability-contracts") + 1 < len(_argv)
-        else None
-    )
+    # A flag named without a value must not degrade to `None`, because `None` means "not supplied"
+    # and would leave the gate green on what is really a truncated invocation.
+    capability_contracts = None
+    capability_contracts_error = None
+    if "--capability-contracts" in _argv:
+        _cc_index = _argv.index("--capability-contracts")
+        if _cc_index + 1 < len(_argv):
+            capability_contracts = _argv[_cc_index + 1]
+        else:
+            capability_contracts_error = "--capability-contracts was named without a path"
     if require_resolution and source_root is None:
         raise SystemExit(
             "--require-resolution needs --source-root: refusing to report a pass without "
@@ -449,6 +453,9 @@ def main(argv: list[str] | None = None) -> int:
     # canonical contract view. The check takes a path and never embeds contract bytes, so pointing
     # it at a private contract set does not copy anything into this repository.
     import capability_callable_consistency as capcall
+
+    if capability_contracts_error is not None:
+        fail(capability_contracts_error)
 
     if capability_contracts is None:
         print(

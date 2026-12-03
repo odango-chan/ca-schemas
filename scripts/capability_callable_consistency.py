@@ -15,8 +15,10 @@ contract set it is given:
 * `openamsm.*` capability ids that synonymously duplicate a versioned standard reference, which is the
   open naming question the tracker names.
 
-It is fail-closed: with no input it reports `NOT_RUN`; a named-but-unreadable path or a malformed
-document reports `ERROR`; and nothing it cannot parse is silently skipped. None of those is PASS.
+Exit contract, precisely: no argument at all is `NOT_RUN` (exit 0, explicitly unmeasured). Naming a
+path that cannot be read or parsed, naming a flag with no path, an unidentifiable `apiVersion`, an
+ambiguous document, or any malformed id is `ERROR` (exit non-zero). A measurable set is `PASS`
+(exit 0) or `FAIL` (exit non-zero), and a historical view is `HISTORICAL` (exit 0) by design.
 It never embeds contract bytes, so pointing it at a private contract set does not copy anything into
 this repository.
 
@@ -66,6 +68,17 @@ def _capabilities(document: Any) -> list[dict[str, Any]]:
     """
     if not isinstance(document, dict):
         raise MalformedContract("contract document must be a mapping")
+    # Two different capability lists in one document is ambiguous, and silently preferring `spec`
+    # would let a violating list hide behind a clean one (or the reverse).
+    found = [
+        label
+        for label, candidate in (("spec", document.get("spec")), ("root", document))
+        if isinstance(candidate, dict) and "capabilities" in candidate
+    ]
+    if len(found) > 1:
+        raise MalformedContract(
+            "`capabilities` appears at both " + " and ".join(found) + "; the document is ambiguous"
+        )
     entries = None
     located = None
     for label, candidate in (("spec", document.get("spec")), ("root", document)):
@@ -89,10 +102,20 @@ def _capabilities(document: Any) -> list[dict[str, Any]]:
     return resolved
 
 
-def _require_id(value: Any, what: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise MalformedContract(f"{what} must be a non-empty string, got {value!r}")
-    return value
+# Zero-width and control characters make two ids that look identical to a reader compare unequal, so
+# they would smuggle a duplicate past the duplicate check.
+_INVISIBLE = "\u200b\u200c\u200d\u2060\ufeff\u00a0"
+
+
+def _normalise_id(value: Any, what: str) -> str:
+    if not isinstance(value, str):
+        raise MalformedContract(f"{what} must be a string, got {type(value).__name__}")
+    stripped = value.strip().strip(_INVISIBLE).strip()
+    if not stripped:
+        raise MalformedContract(f"{what} is empty or invisible: {value!r}")
+    if any(character in _INVISIBLE for character in value):
+        raise MalformedContract(f"{what} contains an invisible character: {value!r}")
+    return stripped
 
 
 def _callable_id(entry: Any) -> str | None:
@@ -127,7 +150,7 @@ def analyse(document: Any) -> dict[str, Any]:
     all_callable_ids: list[str] = []
 
     for capability in capabilities:
-        cap_id = _require_id(capability.get("id"), "every capability `id`")
+        cap_id = _normalise_id(capability.get("id"), "every capability `id`")
         capability_ids.append(cap_id)
         entries = capability.get("callables")
         if entries is None:
@@ -141,7 +164,7 @@ def analyse(document: Any) -> dict[str, Any]:
             callable_id = _callable_id(entry)
             if callable_id is None:
                 raise MalformedContract(f"capability {cap_id} has a callable entry without an id")
-            _require_id(callable_id, f"callable id under {cap_id}")
+            callable_id = _normalise_id(callable_id, f"callable id under {cap_id}")
             ids.append(callable_id)
             all_callable_ids.append(callable_id)
             callable_to_caps[callable_id].append(cap_id)
@@ -171,16 +194,11 @@ def analyse(document: Any) -> dict[str, Any]:
     capabilities_without_callables = sorted(
         cap_id for cap_id, ids in cap_to_callables.items() if not ids
     )
-    callables_without_capability = sorted(
-        callable_id for callable_id in set(all_callable_ids) if not callable_to_caps[callable_id]
-    )
-
     violating = bool(
         capability_fans_out
         or callable_fans_in
         or duplicate_capabilities
         or capabilities_without_callables
-        or callables_without_capability
     )
 
     # The naming question: an `openamsm.*` id that sits in the same set as a versioned standard
@@ -204,7 +222,6 @@ def analyse(document: Any) -> dict[str, Any]:
         "callablesFanningIn": callable_fans_in,
         "duplicateCapabilityIds": duplicate_capabilities,
         "capabilitiesWithoutCallables": capabilities_without_callables,
-        "callablesWithoutCapability": callables_without_capability,
         "synonymCapabilityIds": synonym_ids,
         "standardStyleCapabilityIds": standard_style_ids,
         "synonymNamingOpen": bool(synonym_ids),
@@ -222,9 +239,12 @@ def verdict(report: dict[str, Any]) -> tuple[str, str]:
             "recorded, not enforced",
         )
     if view == "unknown":
+        # A document that was named, read and parsed but whose view cannot be identified must not go
+        # green: `apiVersion` would otherwise be an unauthenticated opt-out from the whole rule.
         return (
-            "NOT_RUN",
-            "the contract view could not be identified, so no rule was applied to it",
+            "ERROR",
+            "the contract view could not be identified, so no rule could be applied; a named contract "
+            "set must declare a recognised apiVersion or the run is unmeasured",
         )
     if report["oneToOneHolds"]:
         return ("PASS", "every capability maps to exactly one callable and back")
@@ -239,8 +259,6 @@ def verdict(report: dict[str, Any]) -> tuple[str, str]:
         details.append(
             f"{len(report['capabilitiesWithoutCallables'])} capability/-ies have no callable"
         )
-    if report["callablesWithoutCapability"]:
-        details.append(f"{len(report['callablesWithoutCapability'])} callable(s) with no capability")
     return ("FAIL", "; ".join(details) if details else "the one-to-one rule does not hold")
 
 
@@ -258,7 +276,17 @@ def check_path(path: str | Path) -> dict[str, Any]:
             "path": str(resolved),
         }
     try:
-        report = analyse(_load(resolved))
+        document = _load(resolved)
+    except MalformedContract:
+        raise
+    except Exception as exc:  # noqa: BLE001 - an unreadable or unparseable file must not be skipped
+        return {
+            "status": "ERROR",
+            "reason": f"cannot read {resolved.name} as a contract set: {type(exc).__name__}: {exc}",
+            "path": str(resolved),
+        }
+    try:
+        report = analyse(document)
     except MalformedContract as exc:
         return {
             "status": "ERROR",

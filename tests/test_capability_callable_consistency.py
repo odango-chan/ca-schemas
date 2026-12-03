@@ -123,10 +123,95 @@ class FailClosedTests(unittest.TestCase):
         # ErrorVersusNotRunTests), so a typo cannot turn the gate green.
         self.assertEqual(check.main([]), 0)
 
-    def test_unknown_view_is_not_run_rather_than_passed(self):
-        report = contract("connectionagent.io/something-else/9", [cap("a.one", ["A.ONE"])])
-        result = check.analyse(report)
-        self.assertEqual(check.verdict(result)[0], "NOT_RUN")
+    def test_unknown_view_is_an_error_not_run(self):
+        # `apiVersion` must not be an unauthenticated opt-out: a named, readable document whose view
+        # cannot be identified is unmeasured, which is an error rather than a quiet green.
+        doc = contract("connectionagent.io/something-else/9", [cap("a.one", ["A.ONE"])])
+        self.assertEqual(check.verdict(check.analyse(doc))[0], "ERROR")
+
+    def test_absent_apiversion_is_an_error(self):
+        doc = {"kind": "CapabilityContracts", "spec": {"capabilities": [cap("a.one", ["A.ONE"])]}}
+        self.assertEqual(check.verdict(check.analyse(doc))[0], "ERROR")
+
+    def test_a_list_apiversion_is_an_error(self):
+        doc = contract(["connectionagent.io/v1.6.0"], [cap("a.one", ["A.ONE"])])
+        self.assertEqual(check.verdict(check.analyse(doc))[0], "ERROR")
+
+
+class AmbiguityTests(unittest.TestCase):
+    """Two capability lists in one document must be refused, not silently resolved."""
+
+    def _doc_with_both(self, spec_caps, root_caps):
+        return {
+            "apiVersion": CANONICAL,
+            "kind": "CapabilityContracts",
+            "spec": {"capabilities": spec_caps},
+            "capabilities": root_caps,
+        }
+
+    def test_both_lists_present_is_malformed(self):
+        doc = self._doc_with_both([cap("a.one", ["A.ONE"])], [cap("a.one", ["A.ONE"])])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+    def test_a_clean_spec_cannot_mask_a_violating_root(self):
+        # The escape this test pins: spec clean, root fanning out, previously PASS.
+        doc = self._doc_with_both([cap("a.one", ["A.ONE"])], [cap("b", ["B.ONE", "B.TWO"])])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+    def test_a_violating_spec_cannot_be_masked_by_a_clean_root(self):
+        doc = self._doc_with_both([cap("b", ["B.ONE", "B.TWO"])], [cap("a.one", ["A.ONE"])])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+
+class IdAliasingTests(unittest.TestCase):
+    """Ids that look identical must not smuggle a duplicate past the duplicate check."""
+
+    def test_zero_width_space_in_an_id_is_malformed(self):
+        doc = contract(CANONICAL, [{"id": "a\u200bone", "callables": [{"id": "A.ONE"}]}])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+    def test_a_zero_width_only_id_is_malformed(self):
+        doc = contract(CANONICAL, [{"id": "\u200b", "callables": [{"id": "A.ONE"}]}])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+    def test_trailing_whitespace_does_not_create_a_second_capability(self):
+        # "a" and "a " normalise to the same id, so this is a duplicate, which must fail rather than
+        # pass as two capabilities.
+        doc = contract(CANONICAL, [cap("a", ["A.ONE"]), cap("a ", ["A.TWO"])])
+        report = check.analyse(doc)
+        self.assertEqual(check.verdict(report)[0], "FAIL")
+        self.assertEqual(report["duplicateCapabilityIds"], ["a"])
+
+    def test_trailing_whitespace_does_not_create_a_second_callable(self):
+        doc = contract(CANONICAL, [{"id": "a", "callables": [{"id": "A.ONE"}, {"id": "A.ONE "}]}])
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(doc)
+
+
+class UnreadableInputTests(unittest.TestCase):
+    def test_unparseable_yaml_is_an_error_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "broken.yaml"
+            path.write_text("capabilities: [unclosed\n  - : :\n", encoding="utf-8")
+            self.assertEqual(check.check_path(path)["status"], "ERROR")
+
+    def test_unparseable_json_is_an_error_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "broken.json"
+            path.write_text("{not json", encoding="utf-8")
+            self.assertEqual(check.check_path(path)["status"], "ERROR")
+
+    def test_a_directory_path_is_an_error_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(check.check_path(Path(tmp))["status"], "ERROR")
+
+
+
 
     def test_a_failing_set_exits_one(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,10 +11,16 @@ why [draft PR #26](https://github.com/odango-chan/ca-schemas/pull/26) stays a dr
 prerequisite for this release.
 
 - **Base commit:** `eeef5454af52fbbcba067106f46580978774d9e4`
-- **Packages:** 3, all version `0.1.0`, all tagged but not yet released
+- **Packages:** 3, all version `0.1.0`. **No tag exists yet** — `release.tag` in each manifest is a
+  reserved *name* only and `.git` currently holds zero tags; the tags listed in section 1 are created
+  after approval, not before it
 - **Payload:** one YAML file per package plus its Source Lock. **No 3GPP original YAML, no overlay,
   no MAS, no codec, no Host Context bytes are included** (see "Out of scope" below)
 - **Size check at generation time:** all three payloads match the byte length recorded in their own Source Lock
+- **Revision note:** this page also corrects two manifest `summary` strings that disagreed with their own
+  payloads (`nsmf` said 16 operations, `nnrf` said 14; the payloads, locks and `required_profiles` say
+  **17** and **15**). Those strings are metadata prose, are not covered by any Source Lock, and are not
+  included in the published archive, so every digest in section 1 is unchanged by the correction
 
 ## 1. What goes into each archive
 
@@ -50,23 +56,35 @@ Total **55 operations = 40 service + 15 callback** across the three documents.
 | Claim | How it was established |
 | --- | --- |
 | Original bytes untouched | Each file's length and Git blob SHA-1 match its Source Lock; the lock is rebuilt and compared by `validate_registry.py` |
-| Operation identities are real, not phantom | All **55** `standardRef` pointers resolve to an existing **method-level operation** in the pinned snapshot `env-openamsm` `989e064c…` (`r19-20260402-openapitools-7.20.0`): `RESOLUTION: PASS - 55 standardRef pointer(s) resolved` |
+| Operation identities are real, not phantom | All **55** `standardRef` pointers resolve to an existing **method-level operation** in the pinned snapshot: `RESOLUTION: PASS - 55 standardRef pointer(s) resolved`. That figure comes from
+an explicit run with `--source-root <…/r19-20260402-openapitools-7.20.0>`; the plain validator run
+reports `RESOLUTION: NOT_RUN`, because the pinned documents are not in this repository |
 | No operation is claimed twice | Cross-package `standardRef` uniqueness gate |
 | Each inventory describes the document it declares | Inventory document/version agreement gate |
 | Nothing third-party is packaged | The three payloads are metadata YAML; the 3GPP source documents are referenced by pointer and are **not** included |
 
-Gate status at the base commit: `validate_registry.py` PASS; 50 tests OK; CI green.
+Gate status at the base commit: `validate_registry.py` PASS; `python -m unittest discover -s tests`
+runs 50 tests — 3 skipped when the pinned 3GPP source is supplied, 6 skipped without it, the extra
+three being the pointer-resolution tests.
 
 ## 4. What approval must also decide: the license
 
 `publication.license` is **currently empty on all three packages**, and the release builder refuses
 a package without it. So the license is part of this approval, not an afterthought:
 
-- 
-ca.3gpp.nsmf-pdusession.capabilities.r19- ca.3gpp.nnrf-nfmanagement.capabilities.r19- ca.3gpp.namf-communication.capabilities.r19
+- `ca.3gpp.nsmf-pdusession.capabilities.r19`
+- `ca.3gpp.nnrf-nfmanagement.capabilities.r19`
+- `ca.3gpp.namf-communication.capabilities.r19`
 
-Proposed: **Apache-2.0** for these three metadata packages. Confirm, replace, or supply different
-terms — the builder only checks that the field is non-empty and records it in the manifest.
+Proposed: **Apache-2.0** for these three metadata packages. Confirm, replace, or supply different terms.
+
+Two gates refuse a release without this field, and neither writes it for you:
+
+- `scripts/package_release.py` — *"Refusing release: explicit license / permission metadata is missing"*
+- `scripts/validate_registry.py` — fails the registry when `release_enabled` is true without a license
+
+The license is recorded by the field edit in section 5. The release builder never modifies a manifest,
+and the registry manifest is deliberately excluded from the published archive.
 
 ## 5. Exact changes a signature authorises
 
@@ -95,7 +113,21 @@ Plus the matching two fields in `catalog/index.yaml` per package (`status: relea
    the matrix move that package from "not published" to "published".
 5. A CI artifact and the asset digest are recorded in the matrix and on #1.
 
-## 7. Out of scope — this approval does not cover
+## 7. An open risk that borders this approval: R-06
+
+`docs/release-matrix.md` records **R-06** (P1): the SR-031 Source Bundle binds `dc83ccb…` (the fetched
+source HEAD) while the registry locks pin `989e064c…`. Every packaged file and the whole snapshot
+directory are byte-identical across both commits, and the MAS owner release independently names
+`989e064c…`, so no content is in dispute — the bundle identity is what must be re-pointed.
+
+**Why it is disclosed but not inside this approval:** R-06 concerns the SR-031 bundle, which belongs to
+the 3GPP-original and overlay families. The three packages this page authorises contain no 3GPP payload,
+no bundle and no overlay — they are metadata YAML whose only relation to the pinned documents is the
+`standardRef` pointers resolved in section 3. So R-06 does not gate these three archives, and this
+approval must not be read as closing it. Any release of the 3GPP-original or overlay family still needs
+R-06 re-pointed first.
+
+## 8. Out of scope — this approval does not cover
 
 - **3GPP original OpenAPI** and the **CA RATTYPE overlay** — separate redistribution permission.
 - **`openamsm.mas.owner-contracts` 1.6.0** — already delivered through the private Owner channel;
@@ -104,7 +136,7 @@ Plus the matching two fields in `catalog/index.yaml` per package (`status: relea
   `rights_status: review-required`.
 - **Host Context `/2`**, **NGAP**, **Studio import**.
 
-## 8. Signature
+## 9. Signature
 
 Signing means: the three payloads listed in section 1 may be published publicly with the license in
 section 4, and the metadata and evidence references in section 3 may be published with them.

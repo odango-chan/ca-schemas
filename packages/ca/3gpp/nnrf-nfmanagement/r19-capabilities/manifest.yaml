@@ -8,7 +8,7 @@ package:
   status: candidate
   maintainer: ConnectionAgent
   summary: >-
-    CA-owned inventory of all 14 TS 29.510 R19 Nnrf NFManagement operations,
+    CA-owned inventory of all 15 TS 29.510 R19 Nnrf NFManagement operations,
     with initial OpenAMSM 2.8.0 implementation candidates and a separately
     route-audited NF deregistration; full service audit remains pending. This is metadata for
     discovery and planning, not an executable CapabilityContracts package.

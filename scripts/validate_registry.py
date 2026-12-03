@@ -40,7 +40,18 @@ def main(argv: list[str] | None = None) -> int:
     _argv = list(_sys.argv[1:] if argv is None else argv)
     # Unknown options are rejected: a typo such as --require-resoluton would otherwise be
     # ignored and the run would fall back to string-only checking while still exiting 0.
-    _known = {"--source-root", "--require-resolution"}
+    _known = {
+        "--source-root",
+        "--require-resolution",
+        "--capability-contracts",
+        "--allow-historical-contracts",
+    }
+
+    # A single-dash typo (`-capability-contracts`) is not a known option and must not be ignored:
+    # ignoring it would leave the gate unmeasured while the run went green.
+    for _token in _argv:
+        if _token.startswith("-") and not _token.startswith("--"):
+            fail(f"unknown option {_token!r}: long options use two dashes")
     _unknown = [a for a in _argv if a.startswith("--") and a not in _known]
     if _unknown:
         raise SystemExit(
@@ -53,6 +64,17 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--source-root requires a path")
         source_root = _argv[_index + 1]
     require_resolution = "--require-resolution" in _argv
+    # A flag named without a value must not degrade to `None`, because `None` means "not supplied"
+    # and would leave the gate green on what is really a truncated invocation.
+    capability_contracts = None
+    capability_contracts_error = None
+    allow_historical_contracts = "--allow-historical-contracts" in _argv
+    if "--capability-contracts" in _argv:
+        _cc_index = _argv.index("--capability-contracts")
+        if _cc_index + 1 < len(_argv):
+            capability_contracts = _argv[_cc_index + 1]
+        else:
+            capability_contracts_error = "--capability-contracts was named without a path"
     if require_resolution and source_root is None:
         raise SystemExit(
             "--require-resolution needs --source-root: refusing to report a pass without "
@@ -439,11 +461,60 @@ def main(argv: list[str] | None = None) -> int:
                         resolved += 1
         print(f"RESOLUTION: PASS - {resolved} standardRef pointer(s) resolved against {source_root}")
 
+    # Third catalog integrity gate: Capability to Callable must be bidirectional one-to-one on the
+    # canonical contract view. The check takes a path and never embeds contract bytes, so pointing
+    # it at a private contract set does not copy anything into this repository.
+    import capability_callable_consistency as capcall
+
+    if capability_contracts_error is not None:
+        fail(capability_contracts_error)
+
+    if capability_contracts is None:
+        print(
+            "CAPABILITY_CALLABLE: NOT_RUN - no --capability-contracts supplied, so the "
+            "one-to-one rule was not measured"
+        )
+    else:
+        capcall_report = capcall.check_path(
+            capability_contracts, allow_historical=allow_historical_contracts
+        )
+        print(f"CAPABILITY_CALLABLE: {capcall_report['status']} - {capcall_report['reason']}")
+        if capcall_report.get("capabilitiesFanningOut"):
+            for cap_id, ids in sorted(capcall_report["capabilitiesFanningOut"].items()):
+                print(f"  (not enforced) FAN-OUT {cap_id} -> {', '.join(ids)}")
+        if capcall_report.get("capabilityCount") is not None:
+            print(
+                f"  view={capcall_report['contractView']} "
+                f"capabilities={capcall_report['capabilityCount']} "
+                f"callables={capcall_report['callableCount']}"
+            )
+        if capcall_report["status"] == "ERROR":
+            # A named-but-unreadable or malformed set is a configuration error, not an
+            # unmeasured gate: it must not leave the run green.
+            fail(
+                "Capability to Callable gate could not be measured: "
+                + capcall_report["reason"]
+            )
+
+        if capcall_report["status"] == "FAIL":
+            for cap_id, ids in sorted(capcall_report["capabilitiesFanningOut"].items()):
+                print(f"  FAN-OUT {cap_id} -> {', '.join(ids)}")
+            for callable_id, caps in sorted(capcall_report["callablesFanningIn"].items()):
+                print(f"  FAN-IN {callable_id} <- {', '.join(caps)}")
+            fail(
+                "Capability to Callable is not one-to-one on the canonical contract view: "
+                + capcall_report["reason"]
+            )
+
     print(
         f"PASS: {len(by_id)} package manifest(s), {inventoried} capability inventory payload(s), "
         "catalog consistency, Source Bundle Locks, "
         "Git blob identities, declared files, cross-package standardRef uniqueness, and "
         "inventory document/version agreement"
+    )
+    print(
+        "  (the Capability/Callable one-to-one gate reports its own status above; "
+        "NOT_RUN means it was not measured, not that it passed)"
     )
     print("NOTE: selected-root OAS3 dialect Link/Validate, Compiler/Studio integration, and product acceptance are separate gates.")
     return 0

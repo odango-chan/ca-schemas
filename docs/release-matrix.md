@@ -310,26 +310,63 @@ contract. Neither is a release candidate.
 
 ## Catalog integrity gates
 
-Two invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift
-silently. Both were added this revision and neither existed before:
+Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added in earlier revisions; the third is new this revision. None of them existed before the registry enforced them:
 
 | Gate | Fails when | Added in |
 | --- | --- | --- |
 | Cross-package `standardRef` uniqueness | two packages claim the same standard operation, which would double-count the catalog while every per-package count still looked right | #17 |
 | Inventory document/version agreement | a `standardRef` names a document or version other than the inventory's own `metadata.standard.openapiFile` / `metadata.standard.version`, which would file one document's operations under another's name | #19 |
+| Capability ↔ Callable one-to-one | the canonical contract view maps one capability to several callables, one callable to several capabilities, leaves a capability with no callable, or repeats a capability id. Takes `--capability-contracts <path>`; reports **NOT_RUN** when no set is supplied, so partial blindness is visible instead of assumed absent | this revision (#11) |
 
-Both gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`, not
-from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
+The first two gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`,
+not from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
 trusted the payload, deleting `apiVersion`, renaming it, changing `kind`, or making the root a list put a
-payload out of reach of both checks while the validator still reported them as run. The PASS line now
+payload out of reach of those checks while the validator still reported them as run. The PASS line now
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 16 tests in the gate's own module, 36 tests overall. In that module none skip when a pinned
+Evidence: 16 tests in the inventory gates' module and **38** in the capability-callable module, **74 tests overall** (68 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate. The two skip groups differ: the 3 `test_capability_inventory` skips gate on **`CA_R19_STANDARD_DIR`**, while the resolution tests gate on **`CA_OPENAMSM_SOURCE_ROOT`**. Supplying only `CA_OPENAMSM_SOURCE_ROOT` gives `FAILED (failures=6, skipped=3)`, but those are six failure **records** from **3** tests - four are subTest cases of `test_pointers_that_exist_but_are_not_operations_are_rejected` - not six separate tests, and they fail with 'declared source document is absent' because the pinned 3GPP documents are missing, not because a gate is wrong.
 source root is supplied and three skip without one - the resolution tests, which need the pinned 3GPP
 documents. Across the whole suite the counts are 3 skipped with a source root and 6 without. A run with
 no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are
 rejected so a misspelled flag cannot silently downgrade the check.
+
+### The Capability to Callable rule, and its alignment with SR-038
+
+The agreed rule, stated once so it is not re-derived:
+
+- **1.6.0 is bidirectional one-to-one.** Every capability maps to exactly one callable and every
+  callable back to exactly one capability. That figure (22 public pairs) comes from the **MAS Owner
+  1.6.0 publication**, not from a measurement in this repository — no 1.6.0 contract set is present
+  in this checkout, so running the gate against one is **NOT_RUN** here until a path is supplied. `scripts/capability_callable_consistency.py` enforces this
+  and reports the exact violating pairings.
+- **Older mappings are historical record only.** The `v1alpha4` view is preserved for traceability and
+  is never mixed with the 1.6.0 count in one figure. **The exemption belongs to the operator, not to
+  the document:** a document declaring itself historical is refused (`ERROR`) unless the caller passes
+  `--allow-historical-contracts` / `--allow-historical`, and when allowed it still prints every
+  violation it found, marked not-enforced. A self-declared exemption would be unauditable - any
+  violating document could write the historical `apiVersion` and go green, which is the unauthorised
+  opt-out this gate exists to prevent.
+- **An equivalent implementation joins through a separate Binding** when a versioned 3GPP standard
+  identity already exists, rather than cloning a second capability for it.
+- **MAS extensions keep their own namespace.** `openamsm.*` ids are reported by the checker
+  (`synonymNamingOpen`) but **not decided** here; that question is the tracker's, not the gate's.
+
+**Alignment.** The rule is aligned with **SR-038** in `ca-agent-next` — extraction PR **#188**, tracker
+**#177** — which was extracted verbatim from the unmerged #184. **SR-038 remains DRAFT**, so this gate
+measures conformance to the agreed rule and does **not** declare SR-038 canonical, and does not treat
+either the versioned-3GPP-reference shape or the synonymous `openamsm.*` shape as decided. When SR-038
+reaches a decision the check needs no change unless the rule itself changes.
+
+**Why the check lives here and not in prose.** Defect R-07 previously asserted the 24/25 violation by
+hand. The checker reproduces it from the contract set itself — measured against
+`env-openamsm` `dc83ccbf5be54dcc7112dd43ba95ea6fa5975550`, it prints `24 capabilities / 25 callables`
+and `FAN-OUT mas.se.events.emit -> SE.EMIT_EVENTS, SE.EMIT_RELEASE_EVENT_C`, which is the exact pairing
+the row claimed.
+
+**It takes a path, never embedded bytes.** That is deliberate: R-05 records real contract bytes
+reaching this repository through CI artefacts, so the check accepts `--capability-contracts <path>`,
+ships no contract fixture, and its tests use synthetic data only.
 
 **Where resolution is enforced.** `validate_registry.py --source-root <snapshot>` resolves every
 `standardRef` pointer, and `--require-resolution` makes a missing source root a hard failure. CI requires
@@ -407,7 +444,7 @@ A downstream commit that names the package id or version - a lock-file entry, a 
 | R-04 | P2 | Capability `direction` is not a reliable discriminator for callbacks; classification must be derived from the JSON pointer |
 | R-05 | **P1** | Historical exposure, measured and partly remediated - see [`docs/r05-exposure-inventory.md`](r05-exposure-inventory.md). **Fixed:** the 11 CI artifacts that carried the payloads inside nested archives (`ca-schema-package-candidates` x10, `ca-r19-source-bundle-candidate` x1 - the four `standard/TS29*.yaml` originals AND overlay, plus a 60-entry MAS Owner contract zip) were deleted by id via the API; 0 payload-bearing artifacts remain. **Still served by SHA:** 12 3GPP/overlay files at `a082b18` AND **59 private MAS Owner contract files (123 998 B) at `ac08c83`** - the MAS set is the most sensitive category and was missing from the first draft of this measurement. Deleting the only ref that reached them removed the convenient path, not the objects; purging needs GitHub Support. **Owner decision:** whether SHA-reachable history is acceptable per family, and the OpenAMSM owner should be told about the MAS set |
 | R-06 | P1 | Commit aliasing: the SR-031 bundle binds `dc83ccb…` (fetched source HEAD) while the registry locks pin `989e064c…`. All four packaged files and the whole snapshot directory are byte-identical across both commits, and the MAS owner release independently names `989e064c…` as its source commit, so no content is in dispute; the SR-031 bundle identity is the one that must be re-pointed to the registry pin before any release |
-| R-07 | P1 | Capability ↔ Callable is one-to-many in the `v1alpha4` contract view (24 capabilities → 25 callables) while the registry claims one-to-one for 1.6.0; the enforcement point and the permitted mapping must be stated explicitly, not inferred — Tracker: [#11](https://github.com/odango-chan/ca-schemas/issues/11), filed 2026-12-02 and assigned; verified against `contracts/mas/v1alpha4/capability-contracts.yaml` at `env-openamsm` `dc83ccbf5be54dcc7112dd43ba95ea6fa5975550` (24 capabilities, 25 callables; one one-to-many case, `mas.se.events.emit` mapping to `SE.EMIT_EVENTS` and `SE.EMIT_RELEASE_EVENT_C`) |
+| R-07 | **P1 → enforced** | Capability ↔ Callable is one-to-many in the `v1alpha4` contract view (24 capabilities → 25 callables) while the registry claims one-to-one for 1.6.0. **Now enforced, not inferred:** `scripts/capability_callable_consistency.py` checks bidirectional one-to-one and is wired into `validate_registry.py` as the third catalog gate (`--capability-contracts <path>`), failing closed on a violation and reporting `NOT_RUN` when no set is supplied. Measured against `contracts/mas/v1alpha4/capability-contracts.yaml` at `env-openamsm` `dc83ccbf5be54dcc7112dd43ba95ea6fa5975550`: `24 capabilities / 25 callables`, `FAN-OUT mas.se.events.emit -> SE.EMIT_EVENTS, SE.EMIT_RELEASE_EVENT_C` — the exact pairing this row previously asserted by hand, now reproduced by the checker, which reports that set as `HISTORICAL` (recorded, not enforced, because the older view is history only). The rule is aligned with **SR-038** (`ca-agent-next`, extraction PR #188, tracker #177), which remains **DRAFT**: this gate measures conformance to the agreed rule and does not declare SR-038 canonical. The `openamsm.*` synonymous-id question is reported by the checker as `synonymNamingOpen` and **not decided** here. Tracker: [#11](https://github.com/odango-chan/ca-schemas/issues/11) |
 | R-08 | P1 | NGAP has no registry contract and no main-line implementation (only unmerged `ca-client-tools` PR #39, 0 CA-qualified NGAP PDUs); a NGAP package cannot be registered until that slice lands |
 | R-09 | P2 | Coverage boundary on family D: the 1.6.0 artifacts were verified file-by-file from the registered bundle, but the generator (`contracts/mas/publish_v1_6_0.py`) and the `^mas.` restriction are absent from the local `env-openamsm` checkout (which carries `v1alpha4`), so the derivation is asserted rather than re-derived |
 | R-10 | P2 | Local checkouts used for evidence can be stale relative to `origin/main`; every accepted fact must cite a resolved commit, and stale clones must not be used as evidence |

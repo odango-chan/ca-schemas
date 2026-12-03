@@ -8,7 +8,7 @@ package:
   status: candidate
   maintainer: ConnectionAgent
   summary: >-
-    CA-owned inventory of all 16 TS 29.502 R19 Nsmf PDUSession operations,
+    CA-owned inventory of all 17 TS 29.502 R19 Nsmf PDUSession operations,
     including OpenAMSM 2.8.0 source evidence and CA Client Tools per-operation client binding audit. This is metadata for
     discovery and planning, not an executable CapabilityContracts package.
 contract:

@@ -357,6 +357,12 @@ Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's
 | Inventory document/version agreement | a `standardRef` names a document or version other than the inventory's own `metadata.standard.openapiFile` / `metadata.standard.version`, which would file one document's operations under another's name | #19 |
 | Capability ↔ Callable one-to-one | the canonical contract view maps one capability to several callables, one callable to several capabilities, leaves a capability with no callable, or repeats a capability id. Takes `--capability-contracts <path>`; reports **NOT_RUN** when no set is supplied, so partial blindness is visible instead of assumed absent | this revision (#11) |
 
+**Two of these three gates are `NOT_RUN` in CI** because their inputs are not in the repository. Both
+are wired so that **one repository variable turns each on**, and both keep reporting `NOT_RUN`
+honestly while off — including an assertion that fails the job if the gate status is missing from the
+log, so silence cannot pass. See [`docs/ci-gate-provisioning.md`](ci-gate-provisioning.md) for the two
+variable names and what each enables.
+
 The first two gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`,
 not from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
 trusted the payload, deleting `apiVersion`, renaming it, changing `kind`, or making the root a list put a
@@ -364,7 +370,7 @@ payload out of reach of those checks while the validator still reported them as 
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 16 tests in the inventory gates' module and **55** in the capability-callable module, **91 tests overall** (85 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate, and the per-module sum is exact (55 + 10 + 5 + 1 + 4 + 16 = 91).
+Evidence: 16 tests in the inventory gates' module and **55** in the capability-callable module, **99 tests overall** (93 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate, and the per-module sum is exact (55 + 16 + 10 + 8 + 5 + 4 + 1 = 99). This figure has gone stale three times, most recently because the workflow-validator tests were added without updating it, so it is re-derived from the tree rather than edited by hand.
 
 The two skip groups differ: the 3 `test_capability_inventory` skips gate on **`CA_R19_STANDARD_DIR`**, while the resolution tests gate on **`CA_OPENAMSM_SOURCE_ROOT`**. Supplying only `CA_OPENAMSM_SOURCE_ROOT` gives `FAILED (failures=6, skipped=3)`, but those are six failure **records** from **3** tests - four are `subTest` cases of `test_pointers_that_exist_but_are_not_operations_are_rejected` - not six separate tests, and they fail with "declared source document is absent" because the pinned 3GPP documents are missing, not because a gate is wrong. A run with no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are rejected so a misspelled flag cannot silently downgrade the check.
 

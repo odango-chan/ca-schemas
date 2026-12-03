@@ -64,7 +64,7 @@ The gates were executed, not assumed:
 | Merged `main` CI | `.github/workflows/validate.yml` on `main` `65a007f` (run `46896815676`) | `success` |
 | CI artifact matches a local build | downloaded artifact `ca-inventory-candidates` (10 573 B) from run `46893557399` and compared | all three inventory ZIPs byte-identical to the local builds (`b23ea61e…`, `ad7464ec…`, `5cab9a22…`), so the CI build is reproducible and the artifact is really downloadable |
 | Owner-channel release | downloaded `env-openamsm` release asset `owner-mas-1.6.0` and compared with `SHA256SUMS` | sha256 `a4d5272b…` matches; see family D |
-| Portal deployment (GitHub Pages) | `deploy.yml` on `main` `65a007f` (run `46896815771`) | **FAILED — external configuration blocker**: validate and build succeeded, `actions/configure-pages@v5` fails because GitHub Pages is not enabled for the repository (Pages API 404). Entry point: repository Settings → Pages → Source = GitHub Actions. The portal itself builds locally (`4 visible package(s)`) |
+| Portal deployment (GitHub Pages) | `deploy.yml` on `main` `65a007f` (run `46896815771`) | **FAILED — external configuration blocker**: validate and build succeeded, `actions/configure-pages@v5` fails because GitHub Pages is not enabled for the repository (Pages API 404). Entry point: repository Settings → Pages → Source = GitHub Actions. The portal itself builds locally (`4 visible package(s)` **as of that run `65a007f` - a snapshot, not the current count, which is 5 registered packages**) |
 
 
 ## A. 3GPP original OpenAPI — 5GC SM lifecycle R19
@@ -303,9 +303,7 @@ because the artefact that exists is on the legacy contract and lives in a privat
 | Echo example Schemas | `examples/echo/plugin/schemas/echo-{request,response}.json` | 271 B / 273 B | out of scope: example fixtures, not a shared contract |
 | Host Context subject Schema | `urn:connectionagent:ca:context:subject:v1` | see H.1 | inventoried; private source and legacy contract |
 
-The shared-Schema surface is therefore **not** complete: `artifactSlots` is inventoried but not yet
-registered, and the Host Context family cannot be registered at all until it is migrated to the `/2`
-contract. Neither is a release candidate.
+The shared-Schema surface is **incomplete but no longer unregistered**. `artifactSlots` **is** registered as `ca.shared.artifact-slots` `0.1.0` (row above) and is a `main`-reachable package; what it lacks is a consumer. The Host Context family is the one that stays unregistered, and the reason is narrower than "cannot be migrated": a schema-only `/2` package carrying the subject Schema was built and passed real Compiler Check -> Build -> Verify with `capabilityBindings: []`, pinning `schemaExports: [{id: urn:connectionagent:ca:context:subject:v1, dialect: g4}]` - see [`docs/host-context-compiler2-evidence.md`](host-context-compiler2-evidence.md). What blocks it is the owner decision on publishing bytes that live only in the private `ca-agent-demo` repository, not the contract. Neither package is a release candidate.
 
 
 ## Catalog integrity gates
@@ -325,9 +323,9 @@ payload out of reach of those checks while the validator still reported them as 
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 16 tests in the inventory gates' module and **55** in the capability-callable module, **91 tests overall** (85 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate. The two skip groups differ: the 3 `test_capability_inventory` skips gate on **`CA_R19_STANDARD_DIR`**, while the resolution tests gate on **`CA_OPENAMSM_SOURCE_ROOT`**. Supplying only `CA_OPENAMSM_SOURCE_ROOT` gives `FAILED (failures=6, skipped=3)`, but those are six failure **records** from **3** tests - four are subTest cases of `test_pointers_that_exist_but_are_not_operations_are_rejected` - not six separate tests, and they fail with 'declared source document is absent' because the pinned 3GPP documents are missing, not because a gate is wrong.
-source root is supplied and three skip without one - the resolution tests, which need the pinned 3GPP
-documents. Across the whole suite the counts are 3 skipped with a source root and 6 without. A run with
+Evidence: 16 tests in the inventory gates' module and **55** in the capability-callable module, **91 tests overall** (85 pass, 6 skip in a checkout with no pinned 3GPP source). The counts are the measured `unittest discover` totals, not an estimate, and the per-module sum is exact (55 + 10 + 5 + 1 + 4 + 16 = 91).
+
+The two skip groups differ: the 3 `test_capability_inventory` skips gate on **`CA_R19_STANDARD_DIR`**, while the resolution tests gate on **`CA_OPENAMSM_SOURCE_ROOT`**. Supplying only `CA_OPENAMSM_SOURCE_ROOT` gives `FAILED (failures=6, skipped=3)`, but those are six failure **records** from **3** tests - four are `subTest` cases of `test_pointers_that_exist_but_are_not_operations_are_rejected` - not six separate tests, and they fail with "declared source document is absent" because the pinned 3GPP documents are missing, not because a gate is wrong. A run with no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are rejected so a misspelled flag cannot silently downgrade the check.
 no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are
 rejected so a misspelled flag cannot silently downgrade the check.
 

@@ -9,7 +9,7 @@ repository:
 | Capability ↔ Callable one-to-one | a capability contract set | the contract bytes live in the private tree; publication is a rights decision |
 
 Both are wired so that **supplying one repository variable turns them on**, and both keep reporting
-`NOT_RUN` honestly while they are off. Nothing needs to change in the code to enable them.
+`NOT_RUN` honestly while they are off. Supplying the variable is all that is needed at run time; the wiring itself is in this change.
 
 ## Configuration
 
@@ -34,15 +34,41 @@ The workflow asserts the **honesty** of both gates, not just their result:
 | --- | --- |
 | variable unset | **passes**, with a `::notice::` saying the gate was not measured |
 | variable set, gate passes | passes, reporting the measured figure |
-| variable set, gate **fails** | **fails** |
+| variable set, gate **reports FAIL** | **fails** |
 | variable set, gate cannot measure (`ERROR`) | **fails** |
+| variable set, gate still reports `NOT_RUN` | **fails** — the input was supplied but not used |
 | validator prints no gate status at all | **fails** |
+| `RESOLUTION: PASS - 0` | **fails** |
+
+**The assertion runs after every provisioning step**, in one combined step. That ordering is the point: an
+assertion placed before the run it polices can only ever see the base `NOT_RUN` line, which is how a
+provisioned gate could go green while measuring nothing. This was a real defect in the first version of
+this change and in the pre-existing resolution assertion, and both are fixed by moving the check to the
+end.
 
 That last row is the point. A gate that reports success while checking nothing is the defect recorded
 in #17/#19, so silence is treated as failure rather than as absence of a problem.
 
-Both assertion blocks were exercised locally against the real validator, including the simulated
-silent-log case, before being committed.
+Every assertion path was exercised against the real validator before being committed: unset, clean set,
+violating set, unreadable set, and a log with no status at all. The workflow file itself is now checked
+for structural validity too — see below.
+
+## The workflow file is validated, not just parsed
+
+The first version of this change produced a workflow that YAML parsed but GitHub Actions would have
+rejected: a step with a `name` and neither `run` nor `uses`, plus duplicate `if`/`run` keys from an
+insertion that split a step. A `yaml.safe_load` check passes in both cases, so it is not a sufficient
+test.
+
+`scripts/validate_workflows.py` now checks what actually matters:
+
+| Check | Why |
+| --- | --- |
+| every step has `run` or `uses` | a step with only `name` invalidates the whole workflow |
+| no duplicate mapping keys | duplicate keys are silently last-wins, so an insertion can destroy a step |
+| a gate assertion does not precede the step it polices | otherwise it can only observe the base run |
+
+Run it as `python scripts/validate_workflows.py .github/workflows/*.yml`.
 
 ## Why this is a mechanism rather than a proposal
 

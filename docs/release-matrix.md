@@ -361,8 +361,11 @@ What *can* be verified without authorization is whether the mechanism would work
 
 The post-publish comparison is new. Previously the workflow published assets and stopped, which meant
 *"checksums and the actual download result"* had no mechanism behind it — the release would have been
-recorded as verified on the strength of having uploaded something. The comparison was exercised with
-real archives before being committed:
+recorded as verified on the strength of having uploaded something. The comparison logic was exercised before being committed, but **not as the shipped shell**. A
+checkout-local Python mirror of the shell comparison was run against real `.zip` archives, because
+neither `sha256sum` nor a POSIX shell is available on the Windows host this work runs on. The mirror
+and the shell implement the same four cases; that is a reason to expect the shell behaves the same,
+not proof that it does. The shell itself is `NOT_RUN` until it executes on a Linux runner.
 
 | Case | Result |
 | --- | --- |

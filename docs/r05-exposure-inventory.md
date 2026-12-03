@@ -1,24 +1,25 @@
 # R-05 — historical exposure inventory, and the part of it that is fixed
 
 Defect **R-05** in `docs/release-matrix.md` warned that the public history, PR refs, forks, caches
-and historical CI artifacts may still expose the OpenAPI, overlay and private MAS files removed
-from the tree. This page replaces the warning with measurements, records the remediation executed,
-and states plainly what is still exposed.
+and historical CI artifacts may still expose the OpenAPI, overlay and private MAS files removed from
+the tree. This page replaces the warning with measurements, records the remediation executed, and
+states plainly what is still exposed.
 
-Every figure was produced by querying the GitHub API from this repository.
+Every figure was produced by querying the GitHub API from this repository. Correction log, because
+measuring has now overruled this page twice:
 
-Two corrections to earlier assumptions in this work, both found by measuring:
+1. An earlier draft asserted the CI artifacts were clean, inferred from artifact **names**. Downloading
+   them disproved it (section 3).
+2. An earlier draft measured only the 3GPP and overlay files, because those live at `a082b18`. The
+   **private MAS Owner contract lives on different commits** and was left out of the exposure report —
+   the most sensitive category, unmeasured. It is measured now (section 2).
 
-1. The branch cleanup does **not** remove the exposure (section 2).
-2. The CI artifacts **did** carry the payloads. An earlier draft of this page asserted the
-   opposite from artifact names alone; downloading them proved that wrong (section 3).
-
-## 1. The commit history still serves the payloads
+## 1. The 3GPP originals and the CA overlay are still served
 
 `main`'s own history never contained them: across the 24 commits reachable from `origin/main`,
 **zero** touch a payload path. They were added and removed on a side branch. That chain remains
-reachable **by commit SHA**, and the files are still downloadable from the public API. Verified at
-commit **`a082b18`**:
+reachable **by commit SHA**, and the files are still downloadable from the public API. At commit
+**`a082b18`**:
 
 | Path | Bytes | SHA-256 |
 | --- | --- | --- |
@@ -35,70 +36,97 @@ commit **`a082b18`**:
 | `packages/ca/3gpp/5gc/r19/sm-lifecycle/standard/TS29518_Namf_Communication.yaml` | 171,163 | `2e17d99be053e649d5c88988…` |
 | `packages/ca/3gpp/5gc/r19/sm-lifecycle/standard/TS29571_CommonData.yaml` | 248,011 | `3874d90d361e465c3654b922…` |
 
-`12` files. Note the overlay's `TS29571_CommonData.yaml` is **248 011** bytes against the
-original's **248 010** — the RATTYPE revision, one byte apart, both retrievable.
+`12` files. The overlay differs from the original in exactly one place: at byte 59477 of
+`TS29571_CommonData.yaml` the overlay has an extra newline before `- type: string` inside the
+`RatType` / `HSPA_EVOLUTION` enum block, which is the RATTYPE revision — 248 011 bytes against
+248 010. The other three overlay files are the same Git blobs as the originals.
 
-## 2. What I did, and its measured limit
+## 2. The private MAS Owner contract is also still served — the gap in the previous draft
 
-| Action | Effect |
-| --- | --- |
-| Deleted the live remote branch `feat/registry-foundation-20261201` (tip `bfb47ac`), the only ref reaching that chain | A `git clone` no longer surfaces the files |
-| Re-queried the commits afterwards | **Still reachable by SHA; payload files still return HTTP 200** |
+This is the category with the most restrictive provenance, and it is **not** at `a082b18`. At commit
+**`ac08c83`** — also still resolvable by SHA — the tree carries **59** blobs under
+`packages/openamsm/mas/v1_6_0/` totalling **123,998 bytes**, and they download:
 
-Deleting the ref removed the convenient path, not the exposure. The objects remain in GitHub's
-storage and are served by the API. Only GitHub Support can purge them.
+| Path | Bytes | SHA-256 |
+| --- | --- | --- |
+| `packages/openamsm/mas/v1_6_0/capability-contracts.yaml` | 5,552 | `41c5d085a4983670d07ee90f…` |
+| `packages/openamsm/mas/v1_6_0/deployment-binding.schema.json` | 1,808 | `b3c808240f195c00d3b51688…` |
+| `packages/openamsm/mas/v1_6_0/deployment-binding.yaml` | 1,214 | `ec80f3e95dc0d13a7ed9d527…` |
+| `packages/openamsm/mas/v1_6_0/evidence-guarantees.yaml` | 18,637 | `a8c98616a6ef8edf409a1f98…` |
+| `packages/openamsm/mas/v1_6_0/manifest.json` | 19,569 | `8fa47d2b9b0e8ac67540ff7c…` |
+| `packages/openamsm/mas/v1_6_0/proof.schema.json` | 494 | `60bf46c63b569bbc5d96bf18…` |
+| `packages/openamsm/mas/v1_6_0/publication/capability-contracts.schema.json` | 2,699 | `b23d3515175054e1ed74dc0d…` |
+| `packages/openamsm/mas/v1_6_0/publication/evidence-guarantees.schema.json` | 1,722 | `040e6d510fdc43b2d4e0625b…` |
 
-## 3. CI artifacts **did** contain the payloads — now deleted
+| … | | 51 further files not individually listed |
 
-Downloading, rather than trusting names, changed the picture. The retained artifacts were of five
-kinds:
+Sample fetch verified: `packages/openamsm/mas/v1_6_0/capability-contracts.yaml` returns HTTP 200 at
+5 552 bytes. So the private Owner contract is retrievable from this public repository by anyone who
+knows the commit SHA — the same mechanism as section 1, and the reason the previous draft's
+"12 files" understated the open set.
 
-| Artifact | Count | Largest | Expires |
+## 3. CI artifacts **did** carry the payloads — now deleted
+
+Downloading, rather than trusting names, changed the picture. At the time of the measurement there
+were **five** artifact kinds and **97** artifacts in total. Three kinds remain (below); the other two
+are the payload-bearing ones described after the table and are now deleted.
+
+| Artifact (remaining) | Count | Largest | Expires |
 | --- | --- | --- | --- |
-| `ca-inventory-candidates` | 70 | 10,581 B | 2026-12-17
+| `ca-inventory-candidates` | 71 | 10,581 B | 2026-12-17
 | `github-pages` | 3 | 4,772 B | 2026-12-04
-| `registry-validation-log` | 13 | 441 B | 2026-12-17
+| `registry-validation-log` | 14 | 441 B | 2026-12-17
 
-Two of those kinds carried the payloads inside nested archives:
+The two kinds that carried the payloads inside nested archives — now deleted:
 
 - `ca-schema-package-candidates` (10 artifacts, ~215–223 KB each) contained
   `ca-package-3gpp-5gc-sm-lifecycle-r19-v0.1.0.zip` and
-  `ca-package-ca-3gpp-5gc-sm-lifecycle-r19-v0.1.0.zip`, each holding the four original/overlay
-  `standard/TS29*.yaml` files, **plus** `ca-package-openamsm-mas-owner-contracts-v1.6.0.zip` with
-  **60 entries** of the private Owner contract.
-- `ca-r19-source-bundle-candidate` (1 artifact, 90 457 B) contained the same `standard/TS29*.yaml`
-  set.
+  `ca-package-ca-3gpp-5gc-sm-lifecycle-r19-v0.1.0.zip` — each holding the four
+  `standard/TS29*.yaml` originals/overlay — **and** `ca-package-openamsm-mas-owner-contracts-v1.6.0.zip`
+  with **60 entries** of the private Owner contract.
+- `ca-r19-source-bundle-candidate` (1 artifact, 90 457 B) contained the same `standard/TS29*.yaml` set.
 
-**Remediation executed:** all 11 payload-bearing artifacts were deleted through the API. Verified
-afterwards: **0 remaining**, artifact total 97 → **86**. The survivors are
-`ca-inventory-candidates` (CA-authored inventories only), `registry-validation-log` (441 B logs) and
-`github-pages` (the built portal), none of which carries a payload.
+**Remediation executed** — all 11 deleted through the API, by id:
 
-The `ca-inventory-candidates` archives were downloaded and inspected during this work and contain
-only the three CA capability inventories and their locks — the same content registered on `main`.
+`15485625370` · `15466717696` · `15465870971` · `15465077686` · `15464410781` · `15464327055` ·
+`15463550405` · `15462959293` · `15450775255` · `15449637335` · `15448515309`
+
+Verified afterwards: **0 payload-bearing artifacts remain**. As of this writing the total is
+**88**, of which `ca-inventory-candidates` 71,
+`registry-validation-log` 14 and `github-pages`
+3. That number grows by one inventory archive and one log on
+**every** validate run, so treat it as a snapshot of the moment this page was written, not a fixed
+count; the meaningful statement is that the two payload-bearing kinds are absent.
+
+`ca-inventory-candidates` was downloaded and inspected during this work: it contains only the three
+CA capability inventories and their locks.
 
 ## 4. What is still exposed
 
 | Exposure | Status | Who can fix it |
 | --- | --- | --- |
-| Payload commits reachable by SHA (`a082b18` and the chain around it) | **open** — files return HTTP 200 | GitHub Support must purge the unreachable objects |
-| Artifacts | **fixed** — 11 deleted, 0 payload-bearing remaining | done |
-| Forks and clones already taken | cannot be recalled | nobody; the matrix states this |
-| Residual decision: is the SHA-reachable history acceptable per family? | **owner decision** | repository owner, per rights holder |
+| 3GPP originals + CA overlay at `a082b18` (12 files) | **open** — HTTP 200 | GitHub Support must purge the unreachable objects |
+| **Private MAS Owner contract at `ac08c83` (59 files, 123,998 B)** | **open** — HTTP 200 | GitHub Support; and the OpenAMSM owner should be told |
+| Payload-bearing CI artifacts | **fixed** — 11 deleted, 0 remain | done |
+| Forks and clones already taken | cannot be recalled | nobody; the matrix already says so |
+| Is SHA-reachable history acceptable, per family? | **owner decision** | repository owner, per rights holder |
+
+The MAS row is the one the previous draft omitted, and it is the one with the strictest provenance.
 
 ## 5. What does not help
 
-- Deleting branches alone (measured above as insufficient).
-- Deleting CI artifacts alone (they were one of two vectors; the commit chain is the other).
-- Rewriting `main`'s history (it never contained the payloads).
-- Release gates (they stop future publication, not historical retrieval).
+- Deleting branches alone — measured: the objects survive and are still served.
+- Deleting CI artifacts alone — they were one of two vectors.
+- Rewriting `main`'s history — it never contained the payloads.
+- Release gates — they stop future publication, not historical retrieval.
 
 ## 6. How this was measured
 
 ```
 GET /repos/odango-chan/ca-schemas/git/trees/a082b18?recursive=1   # 12 payload blobs
-GET /repos/odango-chan/ca-schemas/contents/<path>?ref=a082b18     # served, HTTP 200
-GET /repos/odango-chan/ca-schemas/actions/artifacts?per_page=100   # kinds and sizes
-GET .../actions/artifacts/<id>/zip                                 # signed redirect, no auth header
-DELETE .../actions/artifacts/<id>                                  # 11 deleted
+GET /repos/odango-chan/ca-schemas/git/trees/ac08c83?recursive=1      # 59 MAS blobs
+GET /repos/odango-chan/ca-schemas/contents/<path>?ref=<sha>         # served, HTTP 200
+GET /repos/odango-chan/ca-schemas/actions/artifacts?per_page=100    # kinds and sizes
+GET .../actions/artifacts/<id>/zip                                  # signed redirect, no auth header
+DELETE .../actions/artifacts/<id>                                   # 11 deleted, ids listed in section 3
 ```

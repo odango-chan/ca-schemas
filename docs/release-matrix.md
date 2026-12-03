@@ -306,6 +306,47 @@ because the artefact that exists is on the legacy contract and lives in a privat
 The shared-Schema surface is **incomplete, though not because anything is unregistered**. `artifactSlots` **is** registered as `ca.shared.artifact-slots` `0.1.0` (row above) and is a `main`-reachable package; what it lacks is a consumer. The Host Context family is the one that stays unregistered, and the reason is narrower than "cannot be migrated": a schema-only `/2` package carrying the subject Schema was built and passed real Compiler Check → Build → Verify with `capabilityBindings: []`, pinning `schemaExports: [{id: urn:connectionagent:ca:context:subject:v1, dialect: g4}]` - see [`docs/host-context-compiler2-evidence.md`](host-context-compiler2-evidence.md). What blocks it is the owner decision on publishing bytes that live only in the private `ca-agent-demo` repository, not the contract. Neither package is a release candidate.
 
 
+### Standard-reference resolution, measured across the three document views
+
+The resolution gate was previously reported as `NOT_RUN` in this repository because no pinned source
+root is provisioned here, and CI skips its resolution step for the same reason. That left an
+acceptance item asserted rather than exercised. It has now been run against the pinned snapshot
+(`env-openamsm` `dc83ccbf5be54dcc7112dd43ba95ea6fa5975550`,
+`r19-20260402-openapitools-7.20.0`), separately for each view:
+
+| Documents used | Result | Meaning |
+| --- | --- | --- |
+| `standard/` (3GPP originals) | **`RESOLUTION: PASS - 55 standardRef pointer(s)`**, exit 0 | every catalog `standardRef` resolves against the **standard definition** |
+| `patched/` (OpenAMSM codegen input) | **55/55**, exit 0 | the same pointers resolve against the **OpenAMSM patched implementation view** |
+| `modified/` (OpenAMSM modified view) | **55/55**, exit 0 | and against the **modified view** |
+
+So the catalog's `standardRef` values are **view-independent at pointer granularity**: they name
+`#/paths/<path>/<method>` nodes that exist in all three document views. The resolver walks the document
+content for those nodes and binds the ref's document name and version to the inventory's declared
+`openapiFile` / `version`, so a pass evidences that the operation exists in that view — **not** that the
+operation *definitions* inside those nodes are byte- or schema-identical across views. That distinction
+matters: the RATTYPE overlay alone changes bytes between the original and the CA view.
+Recorded because it is the distinction item 6 asks for — standard definition, OpenAMSM implementation,
+and Agent-callable status kept separate — and only the first two are now measured at the same 55
+pointers; the third is not measured by this gate at all.
+
+Two properties of the gate were also exercised, not assumed:
+
+- `--require-resolution` **without** `--source-root` exits 1 with *"refusing to report a pass without
+  resolving standardRef pointers"*, so the gate cannot report a pass it did not earn.
+- The gate resolves against `<source-root>/standard/`. Passing a view directory as the root does not
+  work (it looks for `patched/standard/`), so the per-view runs above were done by laying each view's
+  documents out under a `standard/` directory. That is a usage detail worth knowing before someone
+  concludes the patched view fails.
+
+Reproduce: `python scripts/validate_registry.py --source-root <dir containing standard/>`.
+
+**This is evidence closure, not enforcement closure.** The measurement was run from outside the
+repository against a local pinned snapshot; CI still skips its resolution step because no source root is
+provisioned there. Nothing guards this going forward, so the figure will go stale silently if a catalog
+`standardRef` changes and no one re-runs the gate — which is the same weakness the matrix records for the
+Capability/Callable gate.
+
 ## Catalog integrity gates
 
 Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added in earlier revisions; the third is new this revision. None of them existed before the registry enforced them:

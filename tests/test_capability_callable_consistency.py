@@ -439,5 +439,73 @@ class ValidatorWiringTests(unittest.TestCase):
             self.assertEqual(allowed.returncode, 0)
 
 
+class AlternateKeyAmbiguityTests(unittest.TestCase):
+    """A capability-like key anywhere else must not mask a violating list.
+
+    Earlier rounds fixed ambiguity only for the exact `spec` vs root paths, which left the same defect
+    reachable under any renamed or nested key. The check now locates capability-like keys
+    document-wide, so the class is closed rather than one instance.
+    """
+
+    def _refused(self, document):
+        with self.assertRaises(check.MalformedContract):
+            check.analyse(document)
+
+    def test_singular_key_beside_the_plural_is_refused(self):
+        self._refused(
+            {
+                "apiVersion": CANONICAL,
+                "spec": {
+                    "capabilities": [cap("a", ["A"])],
+                    "capability": [cap("b", ["X", "Y"])],
+                },
+            }
+        )
+
+    def test_a_nested_key_is_refused(self):
+        self._refused(
+            {
+                "apiVersion": CANONICAL,
+                "spec": {
+                    "capabilities": [cap("a", ["A"])],
+                    "contracts": {"capabilities": [cap("b", ["X", "Y"])]},
+                },
+            }
+        )
+
+    def test_a_capitalised_root_key_is_refused(self):
+        self._refused(
+            {
+                "apiVersion": CANONICAL,
+                "spec": {"capabilities": [cap("a", ["A"])]},
+                "Capabilities": [cap("b", ["X", "Y"])],
+            }
+        )
+
+    def test_a_metadata_key_is_refused(self):
+        self._refused(
+            {
+                "apiVersion": CANONICAL,
+                "spec": {"capabilities": [cap("a", ["A"])]},
+                "metadata": {"capabilities": [cap("b", ["X", "Y"])]},
+            }
+        )
+
+    def test_a_deeply_nested_key_is_refused(self):
+        self._refused(
+            {
+                "apiVersion": CANONICAL,
+                "spec": {
+                    "capabilities": [cap("a", ["A"])],
+                    "x": {"y": {"capabilities": [cap("b", ["X", "Y"])]}},
+                },
+            }
+        )
+
+    def test_a_single_location_still_passes(self):
+        report = check.analyse(contract(CANONICAL, [cap("a", ["A"])]))
+        self.assertEqual(check.verdict(report)[0], "PASS")
+
+
 if __name__ == "__main__":
     unittest.main()

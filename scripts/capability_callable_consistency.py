@@ -116,16 +116,34 @@ def _capabilities(document: Any) -> list[dict[str, Any]]:
     """
     if not isinstance(document, dict):
         raise MalformedContract("contract document must be a mapping")
-    # Two different capability lists in one document is ambiguous, and silently preferring `spec`
-    # would let a violating list hide behind a clean one (or the reverse).
-    found = [
-        label
-        for label, candidate in (("spec", document.get("spec")), ("root", document))
-        if isinstance(candidate, dict) and "capabilities" in candidate
-    ]
-    if len(found) > 1:
+    # Close the class rather than named paths: walk the whole document for any key that means
+    # "capabilities" (any casing, singular or plural). More than one such location is ambiguous, and
+    # silently reading only one lets a clean list mask a violating one - which is how the earlier
+    # spec-vs-root fix left an escape under any renamed key.
+    locations: list[str] = []
+
+    def walk(node, path: str) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                where = f"{path}.{key}" if path else str(key)
+                if isinstance(key, str) and key.strip().lower() in (
+                    "capabilities",
+                    "capability",
+                    "capabilitiy",
+                    "capabilites",
+                ):
+                    locations.append(where)
+                walk(value, where)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                walk(value, f"{path}[{index}]")
+
+    walk(document, "")
+    if len(locations) > 1:
         raise MalformedContract(
-            "`capabilities` appears at both " + " and ".join(found) + "; the document is ambiguous"
+            "capability list appears in more than one place ("
+            + ", ".join(locations)
+            + "); the document is ambiguous, so which list is authoritative cannot be decided"
         )
     entries = None
     located = None

@@ -347,6 +347,37 @@ provisioned there. Nothing guards this going forward, so the figure will go stal
 `standardRef` changes and no one re-runs the gate — which is the same weakness the matrix records for the
 Capability/Callable gate.
 
+### Release readiness — the mechanism, not the release
+
+No release has been executed (0 tags, 0 releases), so the release acceptance criterion is `NOT_RUN`.
+What *can* be verified without authorization is whether the mechanism would work, and it was:
+
+| Component | Verified |
+| --- | --- |
+| `scripts/package_release.py` gate | **fail-closed**, five explicit refusals: `package.status` not released; `release_enabled` false or `rights_status` not approved; `validation`/`release` status not passed/released; **no `license`**; no consumer `files`. Plus tag→package resolution, which today finds **0** packages because all five are `candidate` |
+| Tag→package resolution | refuses with *"Expected exactly one package for tag …; found 0"* — a release cannot be cut for a package that is not releasable |
+| Publish workflow | publishes `dist/*.zip` **and** `dist/SHA256SUMS` |
+| Post-publish verification | a second job re-downloads the published assets with `gh release download` and compares them byte-for-byte with the built ones, plus `sha256sum -c` against the published checksums |
+
+The post-publish comparison is new. Previously the workflow published assets and stopped, which meant
+*"checksums and the actual download result"* had no mechanism behind it — the release would have been
+recorded as verified on the strength of having uploaded something. The comparison was exercised with
+real archives before being committed:
+
+| Case | Result |
+| --- | --- |
+| published bytes identical to built | pass |
+| published bytes differ (tampered) | **fail** |
+| published release missing an asset | **fail** |
+| `SHA256SUMS` missing | **fail** |
+
+One environmental note: `sha256sum` is coreutils and is **not** present on the Windows host this work
+runs on, so the checksum step could only be reasoned about locally, not executed. CI runs
+`ubuntu-latest`, where it exists, and the step is guarded by `set -euo pipefail`.
+
+**Still `NOT_RUN` in the strict sense**: no tag, no release, no downloaded asset from a real release.
+This section records mechanism correctness, which is the part that does not need a signature.
+
 ## Catalog integrity gates
 
 Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added in earlier revisions; the third is new this revision. None of them existed before the registry enforced them:

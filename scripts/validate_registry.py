@@ -464,6 +464,14 @@ def main(argv: list[str] | None = None) -> int:
                 f"capabilities={capcall_report['capabilityCount']} "
                 f"callables={capcall_report['callableCount']}"
             )
+        if capcall_report["status"] == "ERROR":
+            # A named-but-unreadable or malformed set is a configuration error, not an
+            # unmeasured gate: it must not leave the run green.
+            fail(
+                "Capability to Callable gate could not be measured: "
+                + capcall_report["reason"]
+            )
+
         if capcall_report["status"] == "FAIL":
             for cap_id, ids in sorted(capcall_report["capabilitiesFanningOut"].items()):
                 print(f"  FAN-OUT {cap_id} -> {', '.join(ids)}")

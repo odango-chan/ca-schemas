@@ -310,9 +310,7 @@ contract. Neither is a release candidate.
 
 ## Catalog integrity gates
 
-Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added earlier; the third is new this revision and none of the three existed before:
-silently. The first two were added in earlier revisions; the third is new. None of them existed
-before the registry enforced them:
+Three invariants are now enforced by `scripts/validate_registry.py`, so item 6's catalog cannot drift silently. The first two were added in earlier revisions; the third is new this revision. None of them existed before the registry enforced them:
 
 | Gate | Fails when | Added in |
 | --- | --- | --- |
@@ -320,14 +318,14 @@ before the registry enforced them:
 | Inventory document/version agreement | a `standardRef` names a document or version other than the inventory's own `metadata.standard.openapiFile` / `metadata.standard.version`, which would file one document's operations under another's name | #19 |
 | Capability ↔ Callable one-to-one | the canonical contract view maps one capability to several callables, one callable to several capabilities, leaves a capability with no callable, or repeats a capability id. Takes `--capability-contracts <path>`; reports **NOT_RUN** when no set is supplied, so partial blindness is visible instead of assumed absent | this revision (#11) |
 
-Both gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`, not
-from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
+The first two gates identify inventory packages from the **manifest** `contract.kind: capability-inventory`,
+not from payload self-declaration. That distinction was forced by review on #17 and #19: while the gates
 trusted the payload, deleting `apiVersion`, renaming it, changing `kind`, or making the root a list put a
-payload out of reach of both checks while the validator still reported them as run. The PASS line now
+payload out of reach of those checks while the validator still reported them as run. The PASS line now
 reports how many inventory payloads were actually checked (currently `3`), so partial blindness is
 visible rather than assumed absent.
 
-Evidence: 16 tests in the gate's own module, 36 tests overall. In that module none skip when a pinned
+Evidence: 16 tests in the inventory gates' module and 26 in the capability-callable module, **66 tests overall** In that module none skip when a pinned
 source root is supplied and three skip without one - the resolution tests, which need the pinned 3GPP
 documents. Across the whole suite the counts are 3 skipped with a source root and 6 without. A run with
 no `--source-root` reports `RESOLUTION: NOT_RUN` rather than passing silently, and unknown options are
@@ -338,7 +336,9 @@ rejected so a misspelled flag cannot silently downgrade the check.
 The agreed rule, stated once so it is not re-derived:
 
 - **1.6.0 is bidirectional one-to-one.** Every capability maps to exactly one callable and every
-  callable back to exactly one capability. `scripts/capability_callable_consistency.py` enforces this
+  callable back to exactly one capability. That figure (22 public pairs) comes from the **MAS Owner
+  1.6.0 publication**, not from a measurement in this repository — no 1.6.0 contract set is present
+  in this checkout, so running the gate against one is **NOT_RUN** here until a path is supplied. `scripts/capability_callable_consistency.py` enforces this
   and reports the exact violating pairings.
 - **Older mappings are historical record only.** The `v1alpha4` view is preserved for traceability; its
   one-to-many shape is *recorded* (the checker reports it as `HISTORICAL`, exit 0) and never silently

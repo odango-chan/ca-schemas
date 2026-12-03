@@ -15,13 +15,14 @@ contract set it is given:
 * `openamsm.*` capability ids that synonymously duplicate a versioned standard reference, which is the
   open naming question the tracker names.
 
-It is deliberately fail-closed and takes no defaults: with no input it reports `NOT_RUN`, never PASS.
+It is fail-closed: with no input it reports `NOT_RUN`; a named-but-unreadable path or a malformed
+document reports `ERROR`; and nothing it cannot parse is silently skipped. None of those is PASS.
 It never embeds contract bytes, so pointing it at a private contract set does not copy anything into
 this repository.
 
-Authority for the rule: `ca-agent-next` SR-038 and its extraction PR #188 (tracks #177). SR-038 is
-still DRAFT, so this module records the rule and measures conformance; it does not declare the
-contract canonical.
+Aligned with (not authorised by): `ca-agent-next` SR-038 and its extraction PR #188 (tracks #177).
+SR-038 is still DRAFT, so this module measures conformance to the rule as agreed and does not declare
+SR-038 canonical.
 """
 
 from __future__ import annotations
@@ -49,14 +50,49 @@ def _load(path: Path) -> Any:
     return json.loads(text)
 
 
+class MalformedContract(ValueError):
+    """The input cannot be measured, so the gate must fail rather than report PASS.
+
+    This exists because silently skipping what it cannot read is precisely how a gate reports success
+    while checking nothing - the failure mode recorded for the inventory gates in #17/#19.
+    """
+
+
 def _capabilities(document: Any) -> list[dict[str, Any]]:
-    """Return the capability list, whether the document puts it at the root or under `spec`."""
+    """Return the capability list, strictly.
+
+    Every malformed shape raises `MalformedContract` instead of being filtered out: a skipped entry is
+    an unchecked entry, and an empty result would make the one-to-one rule vacuously true.
+    """
     if not isinstance(document, dict):
-        raise ValueError("contract document must be a mapping")
-    for candidate in (document.get("spec"), document):
-        if isinstance(candidate, dict) and isinstance(candidate.get("capabilities"), list):
-            return [entry for entry in candidate["capabilities"] if isinstance(entry, dict)]
-    raise ValueError("contract document has no capabilities list under `spec` or at the root")
+        raise MalformedContract("contract document must be a mapping")
+    entries = None
+    located = None
+    for label, candidate in (("spec", document.get("spec")), ("root", document)):
+        if isinstance(candidate, dict) and "capabilities" in candidate:
+            entries = candidate["capabilities"]
+            located = label
+            break
+    if located is None:
+        raise MalformedContract("contract document has no `capabilities` key under `spec` or at the root")
+    if not isinstance(entries, list):
+        raise MalformedContract(f"`capabilities` under {located} must be a list, got {type(entries).__name__}")
+    if not entries:
+        raise MalformedContract("`capabilities` is empty, so the one-to-one rule cannot be measured")
+    resolved: list[dict[str, Any]] = []
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise MalformedContract(
+                f"capability entry {index} under {located} is {type(entry).__name__}, not a mapping"
+            )
+        resolved.append(entry)
+    return resolved
+
+
+def _require_id(value: Any, what: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise MalformedContract(f"{what} must be a non-empty string, got {value!r}")
+    return value
 
 
 def _callable_id(entry: Any) -> str | None:
@@ -91,20 +127,29 @@ def analyse(document: Any) -> dict[str, Any]:
     all_callable_ids: list[str] = []
 
     for capability in capabilities:
-        cap_id = capability.get("id")
-        if not isinstance(cap_id, str) or not cap_id:
-            raise ValueError("every capability must carry a string `id`")
+        cap_id = _require_id(capability.get("id"), "every capability `id`")
         capability_ids.append(cap_id)
         entries = capability.get("callables")
+        if entries is None:
+            raise MalformedContract(f"capability {cap_id} has no `callables` key")
+        if not isinstance(entries, list):
+            raise MalformedContract(
+                f"capability {cap_id} `callables` must be a list, got {type(entries).__name__}"
+            )
         ids: list[str] = []
-        if isinstance(entries, list):
-            for entry in entries:
-                callable_id = _callable_id(entry)
-                if callable_id is None:
-                    raise ValueError(f"capability {cap_id} has a callable entry without an id")
-                ids.append(callable_id)
-                all_callable_ids.append(callable_id)
-                callable_to_caps[callable_id].append(cap_id)
+        for entry in entries:
+            callable_id = _callable_id(entry)
+            if callable_id is None:
+                raise MalformedContract(f"capability {cap_id} has a callable entry without an id")
+            _require_id(callable_id, f"callable id under {cap_id}")
+            ids.append(callable_id)
+            all_callable_ids.append(callable_id)
+            callable_to_caps[callable_id].append(cap_id)
+        if len(ids) != len(set(ids)):
+            duplicates = sorted({i for i in ids if ids.count(i) > 1})
+            raise MalformedContract(
+                f"capability {cap_id} lists the same callable twice: {', '.join(duplicates)}"
+            )
         cap_to_callables[cap_id] = ids
 
     duplicate_capabilities = sorted(
@@ -190,20 +235,36 @@ def verdict(report: dict[str, Any]) -> tuple[str, str]:
         details.append(f"{len(report['callablesFanningIn'])} callable(s) fan in")
     if report["duplicateCapabilityIds"]:
         details.append(f"{len(report['duplicateCapabilityIds'])} duplicate capability id(s)")
+    if report["capabilitiesWithoutCallables"]:
+        details.append(
+            f"{len(report['capabilitiesWithoutCallables'])} capability/-ies have no callable"
+        )
     if report["callablesWithoutCapability"]:
         details.append(f"{len(report['callablesWithoutCapability'])} callable(s) with no capability")
-    return ("FAIL", "; ".join(details))
+    return ("FAIL", "; ".join(details) if details else "the one-to-one rule does not hold")
 
 
 def check_path(path: str | Path) -> dict[str, Any]:
+    """Measure a contract set.
+
+    A path that was *named* but cannot be read is an ERROR, not `NOT_RUN`: a typo in CI must not turn
+    the gate green, so only the absence of the argument produces `NOT_RUN`.
+    """
     resolved = Path(path)
     if not resolved.exists():
         return {
-            "status": "NOT_RUN",
-            "reason": f"no contract set supplied at {resolved}",
+            "status": "ERROR",
+            "reason": f"contract set named but not found at {resolved}",
             "path": str(resolved),
         }
-    report = analyse(_load(resolved))
+    try:
+        report = analyse(_load(resolved))
+    except MalformedContract as exc:
+        return {
+            "status": "ERROR",
+            "reason": f"cannot measure {resolved.name}: {exc}",
+            "path": str(resolved),
+        }
     status, reason = verdict(report)
     report.update({"status": status, "reason": reason, "path": str(resolved)})
     return report
@@ -213,16 +274,24 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--contracts",
-        help="capability contract set to check; omit to report NOT_RUN rather than a false PASS",
+        nargs="?",
+        const="",
+        default=None,
+        help=(
+            "capability contract set to check; omit it entirely to report NOT_RUN. Naming the flag "
+            "without a readable path is an error, so a truncated CI invocation cannot go green"
+        ),
     )
     parser.add_argument("--json", action="store_true", help="emit the full report as JSON")
     args = parser.parse_args(argv)
 
-    if not args.contracts:
+    if args.contracts is None:
         report: dict[str, Any] = {
             "status": "NOT_RUN",
             "reason": "no --contracts supplied, so the one-to-one rule was not measured",
         }
+    elif args.contracts == "":
+        report = {"status": "ERROR", "reason": "--contracts was named without a path"}
     else:
         report = check_path(args.contracts)
 
@@ -245,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # A FAIL is the only measured failure. HISTORICAL and NOT_RUN are not failures, but neither is
     # PASS, so the exit code distinguishes them for callers that gate on it.
-    return 1 if report["status"] == "FAIL" else 0
+    return 1 if report["status"] in ("FAIL", "ERROR") else 0
 
 
 if __name__ == "__main__":

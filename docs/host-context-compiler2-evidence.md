@@ -2,7 +2,7 @@
 
 Tracker: [#7](https://github.com/odango-chan/ca-schemas/issues/7). Matrix section **H.1**.
 
-This page records a real Compiler run that re-published CA's Host Context as a **schema-only `/2`
+This page records a real Compiler run that **built** CA's Host Context as a **schema-only `/2`
 package** and pinned the subject Schema's identity. It is evidence, not an acceptance record: nothing
 here registers a package or publishes bytes.
 
@@ -73,20 +73,27 @@ to demonstrate.
 
 ## 4. The author-surface rules, as measured
 
-Each of these was a rejection first; they are recorded because they are the contract's actual rules:
+Each of these was a rejection first, and each now carries the `file:line` of the check that emitted
+it, so the table can be audited rather than taken on trust. All paths are relative to the
+`ca-skill-compiler` tree at `15935d3`. My first draft of this section named `codec.go` for every rule;
+that was wrong for two of them, and the anchors below are the corrected ones.
 
-| Attempt | Diagnostic | The rule |
-| --- | --- | --- |
-| `publisher.kind: ca-context` | `DEPENDENCY_IDENTITY_INVALID` | kinds are `owner`, `provider`, **`host-context`**, `3gpp-common` |
-| an explicit `targets` entry | `TARGET_MISSING` | `targets` selects Assurance Skills, not build outputs; omit it |
-| `export.dialect: json-schema-2020-12` | `EXPORT_INVALID` | dialects are exactly **`g4`** and **`openapi-3.0`** |
-| `requestSchema` → external dependency export | `SCHEMA_INVALID` | an external root must be `openapi-3.0` with `#/components/schemas/…`; a `g4` root must be local |
-| `contextBindings:` as a contract key | `UNKNOWN_FIELD` | the key is **`contexts`** (`when`, `precondition`, `requestSchema`, `contexts`, `dependencies`, `capabilities`, `limits`) |
-| `contexts: {subject: {…}}` mapping | `CONTEXT_SCHEMA_UNDECLARED` | the value is a string `<alias>::<schemaId>` |
-| export id `…:subject:v1:root` | `CONTEXT_SCHEMA_MISMATCH` | the export id must **equal the Schema's `$id`** |
+| Attempt | Diagnostic | The rule | Anchor |
+| --- | --- | --- | --- |
+| `publisher.kind: ca-context` | `DEPENDENCY_IDENTITY_INVALID` · "publisher id/kind is invalid" | kinds are `owner`, `provider`, **`host-context`**, `3gpp-common` | `internal/api2/codec.go:352` |
+| an explicit `targets` entry | `TARGET_MISSING` · "selected no Assurance Skill" | `targets` selects Assurance Skills, not build outputs; omit it | `internal/sl16/build.go:55` |
+| `export.dialect: json-schema-2020-12` | `EXPORT_INVALID` · "schema dialect is invalid" | dialects are exactly **`g4`** and **`openapi-3.0`** | `internal/api2/codec.go:520` |
+| `requestSchema` → external dependency export | `SCHEMA_INVALID` · "must target an openapi-3.0 Schema export" | an external root must be `openapi-3.0` with `#/components/schemas/…`; a `g4` root must be local | `internal/sl16/external_schema.go:136`; local-`g4` rule at `codec.go:921-935` |
+| `contextBindings:` as a contract key | `UNKNOWN_FIELD` · "Unsupported CA-SL 1.6.0 Contract field" | the key is **`contexts`**; the allowed set is `when`, `precondition`, `requestSchema`, `contexts`, `dependencies`, `capabilities`, `limits` | `internal/sl16/contract.go:243` (message) + the `contractKeys` map above it |
+| `contexts: {subject: {…}}` mapping | `CONTEXT_SCHEMA_UNDECLARED` · "Context must reference `<alias>::<schemaId>`" | the value is a string `<alias>::<schemaId>` | `internal/sl16/contract.go:298` |
+| export id `…:subject:v1:root` | `CONTEXT_SCHEMA_MISMATCH` · "does not match the selected Schema root `$id`" | the export id must **equal the Schema's `$id`** | `internal/sl16/contexts.go:102` (`annotation(root, "$id") != context.SchemaID`) |
 
 So the working shape is: one `schema` export whose `id` is the document's `$id` and whose `dialect` is
 `g4`, plus `contexts:` naming `<alias>::<schemaId>`; the Skill's own `requestSchema` stays local.
+
+Two of those anchors are corrections: the export-id/`$id` equality lives in `contexts.go`, not
+`codec.go`, and `CONTEXT_SCHEMA_UNDECLARED` is emitted from `sl16/contract.go`. Independent review
+caught that the first draft cited one file for all seven rules.
 
 ## 5. Status
 

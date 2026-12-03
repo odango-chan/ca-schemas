@@ -91,7 +91,8 @@ The two kinds that carried the payloads inside nested archives — now deleted:
 `15485625370` · `15466717696` · `15465870971` · `15465077686` · `15464410781` · `15464327055` ·
 `15463550405` · `15462959293` · `15450775255` · `15449637335` · `15448515309`
 
-Verified afterwards: **0 payload-bearing artifacts remain**. As of this writing the total is
+Verified afterwards: **0 payload-bearing artifacts remain**. The arithmetic is explicit because it
+otherwise looks wrong: **97 − 11 deleted + 2 created by one further validate run = 88**. As of this writing the total is
 **88**, of which `ca-inventory-candidates` 71,
 `registry-validation-log` 14 and `github-pages`
 3. That number grows by one inventory archive and one log on
@@ -113,14 +114,41 @@ CA capability inventories and their locks.
 
 The MAS row is the one the previous draft omitted, and it is the one with the strictest provenance.
 
-## 5. What does not help
+**PR refs, which the defect statement names, were measured too — and they are not closed.** Across the
+26 pull requests, **no PR head tree contains a payload file**: the closest, PR #2's head `bfb47ac`, is
+the very commit that removed them and its tree has **0**. But `refs/pull/2/head` **still exists** and
+still points at `bfb47ac`, whose ancestry is the payload chain from section 5. So the PR-ref vector
+keeps that chain reachable, and a purge has to account for it rather than assume closing the PR was
+enough. Of the 30 current repository refs, none points at a payload-bearing commit.
+
+## 5. The purge target is the whole branch chain, not one commit per family
+
+Sections 1 and 2 cite one representative commit per family, which is enough to prove the files are
+served but **badly understates what a purge request has to name**. Walking the deleted branch from
+its tip (`bfb47ac`) along first parents, **72 of the 74 commits inspected still contain
+`packages/3gpp/5gc/r19/sm-lifecycle/`**, and the MAS files appear across an overlapping run of
+commits as the Owner contract was copied in parts (`589d2d8`, `2451ef0`, `424b3e5`, `3f073da`,
+`5aaba6e`, `ac08c83` and their descendants).
+
+So the target set for GitHub Support is a **commit range**, not a handful of SHAs: essentially the
+entire deleted branch history between its first payload commit and `bfb47ac`, which removed the
+payloads at the tip. A purge request naming only `a082b18` and `ac08c83` would leave most of the
+exposure in place.
+
+Two things this page does **not** claim:
+
+- That the walk above is exhaustive. It followed first parents from `bfb47ac` for 74 commits and
+  stopped at `c1ec45f`; side branches and merge parents were not walked.
+- That a cached blob is out of scope. GitHub also caches objects, which the commit walk cannot see.
+
+## 6. What does not help
 
 - Deleting branches alone — measured: the objects survive and are still served.
 - Deleting CI artifacts alone — they were one of two vectors.
 - Rewriting `main`'s history — it never contained the payloads.
 - Release gates — they stop future publication, not historical retrieval.
 
-## 6. How this was measured
+## 7. How this was measured
 
 ```
 GET /repos/odango-chan/ca-schemas/git/trees/a082b18?recursive=1   # 12 payload blobs

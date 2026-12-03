@@ -26,13 +26,15 @@ rather than implying success.
 
 ## 2. Per-package state
 
-| Package | Version | Status | Rights | License | Validation | Release | Files |
+| Package | Version | Status | Rights | License | Validation | Release | Declared `files` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ca.3gpp.namf-communication.capabilities.r19` | 1 | candidate | not-applicable | **no** | passed | not-released | 1 |
-| `ca.3gpp.nnrf-nfmanagement.capabilities.r19` | 1 | candidate | not-applicable | **no** | passed | not-released | 1 |
-| `ca.3gpp.nsmf-pdusession.capabilities.r19` | 1 | candidate | not-applicable | **no** | passed | not-released | 1 |
-| `ca.codec.nas-5gsm.release-request-read` | 1 | candidate | review-required | **no** | passed | not-released | 2 |
-| `ca.shared.artifact-slots` | 1 | candidate | review-required | **no** | passed | not-released | 2 |
+| `ca.3gpp.namf-communication.capabilities.r19` | 0.1.0 | candidate | not-applicable | **no** | passed | not-released | 1 |
+| `ca.3gpp.nnrf-nfmanagement.capabilities.r19` | 0.1.0 | candidate | not-applicable | **no** | passed | not-released | 1 |
+| `ca.3gpp.nsmf-pdusession.capabilities.r19` | 0.1.0 | candidate | not-applicable | **no** | passed | not-released | 1 |
+| `ca.codec.nas-5gsm.release-request-read` | 0.1.0 | candidate | review-required | **no** | passed | not-released | 2 |
+| `ca.shared.artifact-slots` | 0.1.0 | candidate | review-required | **no** | passed | not-released | 2 |
+
+*`Declared files` counts the consumer files listed in each manifest's `files[]`. A package directory also carries `manifest.yaml` and `source.lock.yaml`, which are not consumer payload.*
 
 Every package is `candidate` with `release_enabled: false`. **0 tags, 0 releases.** The `license` column
 is the immediate blocker: `package_release.py` refuses a release without it, and it is empty on all five.
@@ -87,7 +89,7 @@ Reserved release tags, none of which exist:
 
 ## 6. What this work did not establish
 
-- **No release was executed.** 0 tags, 0 releases, 0 assets downloaded from a real release.
+- **No *ca-schemas* release was executed.** 0 tags, 0 releases, 0 assets downloaded from a real release of this repository. (One package *is* published — MAS 1.6.0 from `env-openamsm` — which is stated in §1 and is the only exception.)
 - **No package is consumed.** One is published (MAS 1.6.0) and three are fetchable, but no downstream consumer is recorded pinning any of them.
 - **Studio import was never demonstrated**, only a measured refusal.
 - **Two CI gates remain unmeasured** because their inputs are not in this repository.

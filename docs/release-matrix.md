@@ -355,17 +355,18 @@ What *can* be verified without authorization is whether the mechanism would work
 | Component | Verified |
 | --- | --- |
 | `scripts/package_release.py` gate | **fail-closed**, five explicit refusals: `package.status` not released; `release_enabled` false or `rights_status` not approved; `validation`/`release` status not passed/released; **no `license`**; no consumer `files`. Plus tag→package resolution, which today finds **0** packages because all five are `candidate` |
-| Tag→package resolution | refuses with *"Expected exactly one package for tag …; found 0"* — a release cannot be cut for a package that is not releasable |
+| Tag→package resolution | for a real `schema-*` tag it resolves to **exactly one** candidate and refuses with *"Refusing release: package.status is not released"* (exit 1, no files written); the *"found 0"* message is reachable only for a tag that appears in no manifest, which an earlier draft of this row mistakenly reported after trying a malformed tag name |
 | Publish workflow | publishes `dist/*.zip` **and** `dist/SHA256SUMS` |
 | Post-publish verification | a second job re-downloads the published assets with `gh release download` and compares them byte-for-byte with the built ones, plus `sha256sum -c` against the published checksums |
 
 The post-publish comparison is new. Previously the workflow published assets and stopped, which meant
 *"checksums and the actual download result"* had no mechanism behind it — the release would have been
-recorded as verified on the strength of having uploaded something. The comparison logic was exercised before being committed, but **not as the shipped shell**. A
-checkout-local Python mirror of the shell comparison was run against real `.zip` archives, because
-neither `sha256sum` nor a POSIX shell is available on the Windows host this work runs on. The mirror
-and the shell implement the same four cases; that is a reason to expect the shell behaves the same,
-not proof that it does. The shell itself is `NOT_RUN` until it executes on a Linux runner.
+recorded as verified on the strength of having uploaded something. The comparison was executed as the **shipped shell**, against real `.zip` archives. An earlier draft
+of this section claimed it could not be, because *"neither `sha256sum` nor a POSIX shell is
+available on the Windows host"* — **that was false**: Git Bash (`C:\Program Files\Git\bin\bash.exe`,
+bash 5.2.37) provides `sha256sum`, `cmp` and `sha256sum -c`, and the block runs there. The claim was
+made after a failed attempt that had actually failed on a missing `zip` utility, and I generalised
+from it. The results below come from executing the workflow's own lines, not a mirror of them:
 
 | Case | Result |
 | --- | --- |
@@ -374,12 +375,15 @@ not proof that it does. The shell itself is `NOT_RUN` until it executes on a Lin
 | published release missing an asset | **fail** |
 | `SHA256SUMS` missing | **fail** |
 
-One environmental note: `sha256sum` is coreutils and is **not** present on the Windows host this work
-runs on, so the checksum step could only be reasoned about locally, not executed. CI runs
-`ubuntu-latest`, where it exists, and the step is guarded by `set -euo pipefail`.
+**One blind spot, stated rather than left implicit.** The loop enumerates `built/*.zip`, so it proves
+every built asset was published unchanged — it does **not** enumerate assets that exist in the release
+but not in `built/`. An asset added to the release *after* publication would go unnoticed. Nothing in
+this workflow can create one, so it is a limit of the check rather than a live hole.
 
-**Still `NOT_RUN` in the strict sense**: no tag, no release, no downloaded asset from a real release.
-This section records mechanism correctness, which is the part that does not need a signature.
+Two notes that survive: the fixtures' `.zip` files were built with Python because `zip` is absent
+from this host, and the checksum lists were generated with Git Bash's `sha256sum`. The block itself
+is unmodified workflow text. In CI it runs on `ubuntu-latest`, where the same utilities exist, and
+the step is guarded by `set -euo pipefail`.
 
 ## Catalog integrity gates
 

@@ -51,6 +51,9 @@ jobs:
           generate_release_notes: true
 
   verify-release:
+    # Read-only: this job only downloads and compares, so it must not inherit write.
+    permissions:
+      contents: read
     # A published release is not evidence that the published bytes are the built bytes. This job
     # re-downloads what a consumer would get and compares it to what was built, which is the
     # 'checksums and actual download result' half of the release acceptance criterion.

@@ -9,6 +9,7 @@ over contract bytes reaching this repository through CI artefacts.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -68,15 +69,19 @@ class OneToOneTests(unittest.TestCase):
         )
         self.assertIn("fan out", reason)
 
-    def test_the_same_shape_is_historical_not_a_failure_on_the_old_view(self):
+    def test_the_same_shape_is_historical_only_when_the_operator_allows_it(self):
         caps = [cap("mas.se.events.emit", ["SE.EMIT_EVENTS", "SE.EMIT_RELEASE_EVENT_C"])]
         report = check.analyse(contract(HISTORICAL, caps))
-        status, reason = check.verdict(report)
-        # The mapping is still measured and still reported as not one-to-one...
+        # The mapping is measured either way, and reported as not one-to-one...
         self.assertFalse(report["oneToOneHolds"])
-        # ...but it is not an enforcement failure, because that view is historical record only.
+        # ...but by default a self-declared historical document is refused, because a document must
+        # not be able to exempt itself from the rule.
+        self.assertEqual(check.verdict(report)[0], "ERROR")
+        # With the operator's explicit permission it is HISTORICAL, and the violation is still named.
+        status, reason = check.verdict(report, allow_historical=True)
         self.assertEqual(status, "HISTORICAL")
-        self.assertIn("historical record only", reason)
+        self.assertIn("NOT enforced", reason)
+        self.assertIn("fan out", reason)
 
     def test_a_callable_reached_from_two_capabilities_fails(self):
         doc = contract(CANONICAL, [cap("a.one", ["SHARED"]), cap("a.two", ["SHARED"])])
@@ -318,6 +323,120 @@ class ErrorVersusNotRunTests(unittest.TestCase):
         status, reason = check.verdict(report)
         self.assertEqual(status, "FAIL")
         self.assertIn("no callable", reason)
+
+
+class SelfDeclaredExemptionTests(unittest.TestCase):
+    """A document must not be able to exempt itself from the one-to-one rule."""
+
+    def test_historical_api_is_refused_by_default(self):
+        doc = contract(HISTORICAL, [cap("a.one", ["A.ONE", "A.TWO"])])
+        self.assertEqual(check.verdict(check.analyse(doc))[0], "ERROR")
+
+    def test_the_same_namespace_with_a_1_6_0_version_is_not_historical(self):
+        # A canonical set version-bumped in the older namespace must not inherit the exemption.
+        doc = contract("connectionagent.io/capability-contracts/v1.6.0", [cap("a", ["A", "B"])])
+        report = check.analyse(doc)
+        self.assertEqual(report["contractView"], "unknown")
+        self.assertEqual(check.verdict(report)[0], "ERROR")
+
+    def test_a_trailing_space_in_the_api_version_does_not_change_the_verdict(self):
+        doc = contract("  " + HISTORICAL + "  ", [cap("a.one", ["A.ONE"])])
+        self.assertEqual(check.verdict(check.analyse(doc), allow_historical=True)[0], "HISTORICAL")
+
+    def test_historical_without_violations_is_still_historical_when_allowed(self):
+        doc = contract(HISTORICAL, [cap("a.one", ["A.ONE"])])
+        status, reason = check.verdict(check.analyse(doc), allow_historical=True)
+        self.assertEqual(status, "HISTORICAL")
+        self.assertIn("one-to-one", reason)
+
+
+class DuplicateKeyTests(unittest.TestCase):
+    """Duplicate mapping keys must be refused, not silently resolved to the last occurrence."""
+
+    def _run(self, path):
+        return check.check_path(path)
+
+    def test_duplicate_yaml_capabilities_key_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dup.yaml"
+            path.write_text(
+                "apiVersion: connectionagent.io/v1.6.0\n"
+                "spec:\n"
+                "  capabilities:\n"
+                "    - id: bad\n"
+                "      callables: [{id: X}, {id: Y}]\n"
+                "  capabilities:\n"
+                "    - id: ok\n"
+                "      callables: [{id: A}]\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(self._run(path)["status"], "ERROR")
+
+    def test_duplicate_json_key_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dup.json"
+            path.write_text(
+                '{"apiVersion":"connectionagent.io/v1.6.0","spec":{"capabilities":'
+                '[{"id":"bad","callables":[{"id":"X"},{"id":"Y"}]}]},'
+                '"spec":{"capabilities":[{"id":"ok","callables":[{"id":"A"}]}]}}',
+                encoding="utf-8",
+            )
+            self.assertEqual(self._run(path)["status"], "ERROR")
+
+
+class ValidatorWiringTests(unittest.TestCase):
+    """The gate must behave the same when driven through validate_registry.py, not only the module."""
+
+    def _validator(self, *args):
+        import subprocess as sp
+
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "scripts")
+        return sp.run(
+            [sys.executable, str(ROOT / "scripts/validate_registry.py"), *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=str(ROOT),
+        )
+
+    def test_no_flag_is_not_run_and_green(self):
+        result = self._validator()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("CAPABILITY_CALLABLE: NOT_RUN", result.stdout)
+
+    def test_flag_without_a_path_fails(self):
+        result = self._validator("--capability-contracts")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("named without a path", result.stdout + result.stderr)
+
+    def test_a_single_dash_typo_is_rejected(self):
+        result = self._validator("-capability-contracts", "x.yaml")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown option", result.stdout + result.stderr)
+
+    def test_a_violating_canonical_set_fails_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bad.json"
+            path.write_text(
+                json.dumps(contract(CANONICAL, [cap("a", ["A.ONE", "A.TWO"])])), encoding="utf-8"
+            )
+            result = self._validator("--capability-contracts", str(path))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("CAPABILITY_CALLABLE: FAIL", result.stdout)
+
+    def test_a_historical_set_needs_the_operator_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hist.json"
+            path.write_text(
+                json.dumps(contract(HISTORICAL, [cap("a", ["A.ONE"])])), encoding="utf-8"
+            )
+            refused = self._validator("--capability-contracts", str(path))
+            self.assertNotEqual(refused.returncode, 0)
+            allowed = self._validator(
+                "--capability-contracts", str(path), "--allow-historical-contracts"
+            )
+            self.assertEqual(allowed.returncode, 0)
 
 
 if __name__ == "__main__":

@@ -43,13 +43,61 @@ HISTORICAL_VIEW_PREFIX = "connectionagent.io/capability-contracts/"
 SYNONYM_PREFIX = "openamsm."
 
 
+class _NoDuplicateSafeLoader:
+    """A YAML loader that refuses duplicate mapping keys.
+
+    Without this, a document can carry two `capabilities` keys and the parser keeps the last, so a
+    violating list can sit in the file while a clean one wins - the exact "green while violating"
+    behaviour this module exists to prevent.
+    """
+
+
+def _strict_yaml_load(text: str) -> Any:
+    import yaml
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    def construct_mapping(loader, node, deep=False):
+        seen = set()
+        for key_node, _value_node in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            try:
+                duplicate = key in seen
+            except TypeError:
+                continue
+            if duplicate:
+                raise MalformedContract(
+                    f"duplicate mapping key {key!r} at line {key_node.start_mark.line + 1}: a document "
+                    "cannot carry the same key twice"
+                )
+            seen.add(key)
+        return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
+
+    Loader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+        lambda loader, node: construct_mapping(loader, node),
+    )
+    return yaml.load(text, Loader=Loader)
+
+
+def _strict_json_load(text: str) -> Any:
+    def no_duplicates(pairs):
+        seen = set()
+        for key, _value in pairs:
+            if key in seen:
+                raise MalformedContract(f"duplicate JSON object key {key!r}")
+            seen.add(key)
+        return dict(pairs)
+
+    return json.loads(text, object_pairs_hook=no_duplicates)
+
+
 def _load(path: Path) -> Any:
     text = path.read_text(encoding="utf-8")
     if path.suffix in (".yaml", ".yml"):
-        import yaml
-
-        return yaml.safe_load(text)
-    return json.loads(text)
+        return _strict_yaml_load(text)
+    return _strict_json_load(text)
 
 
 class MalformedContract(ValueError):
@@ -128,13 +176,20 @@ def _callable_id(entry: Any) -> str | None:
 
 
 def contract_view(document: Any) -> str:
-    """Classify the contract view so the two counts are never mixed in one figure."""
+    """Classify the contract view so the two counts are never mixed in one figure.
+
+    Only an exact `v1alpha4` apiVersion is historical. A `v1.6.0` document that happens to use the
+    older namespace is *not* historical - treating it as such would let a version-bumped canonical set
+    inherit the exemption, which is how the gate could be bypassed by renaming its own apiVersion.
+    """
     api_version = ""
     if isinstance(document, dict):
-        api_version = str(document.get("apiVersion") or "")
-    if api_version.startswith(CANONICAL_VIEW_PREFIX):
+        value = document.get("apiVersion")
+        api_version = value if isinstance(value, str) else ""
+    api_version = api_version.strip()
+    if api_version == "connectionagent.io/v1.6.0":
         return "canonical-1.6.0"
-    if api_version.startswith(HISTORICAL_VIEW_PREFIX):
+    if api_version == "connectionagent.io/capability-contracts/v1alpha4":
         return "historical-v1alpha4"
     return "unknown"
 
@@ -228,15 +283,29 @@ def analyse(document: Any) -> dict[str, Any]:
     }
 
 
-def verdict(report: dict[str, Any]) -> tuple[str, str]:
-    """Return (status, reason). The status is one of PASS, FAIL, HISTORICAL, NOT_RUN."""
+def verdict(report: dict[str, Any], allow_historical: bool = False) -> tuple[str, str]:
+    """Return (status, reason).
+
+    Status is one of PASS, FAIL, HISTORICAL, ERROR, NOT_RUN.
+
+    `HISTORICAL` is granted only when the *operator* asks for it with `allow_historical`, never because
+    the document says so about itself. A self-declared exemption is unauditable: any violating
+    document could write the historical apiVersion and go green.
+    """
     view = report["contractView"]
     if view == "historical-v1alpha4":
-        # Expected: the older view is preserved as historical record and is not the enforcement target.
+        if not allow_historical:
+            return (
+                "ERROR",
+                "the document declares the historical v1alpha4 view; comparing it is an operator "
+                "decision, so pass --allow-historical if that is intended",
+            )
+        if report["oneToOneHolds"]:
+            return ("HISTORICAL", "historical v1alpha4 view; the mapping happens to be one-to-one")
         return (
             "HISTORICAL",
-            "the v1alpha4 mapping is retained as historical record only; its one-to-many shape is "
-            "recorded, not enforced",
+            "historical v1alpha4 view recorded and NOT enforced: "
+            + _violation_summary(report),
         )
     if view == "unknown":
         # A document that was named, read and parsed but whose view cannot be identified must not go
@@ -248,6 +317,10 @@ def verdict(report: dict[str, Any]) -> tuple[str, str]:
         )
     if report["oneToOneHolds"]:
         return ("PASS", "every capability maps to exactly one callable and back")
+    return ("FAIL", _violation_summary(report))
+
+
+def _violation_summary(report: dict[str, Any]) -> str:
     details = []
     if report["capabilitiesFanningOut"]:
         details.append(f"{len(report['capabilitiesFanningOut'])} capability/-ies fan out")
@@ -259,10 +332,10 @@ def verdict(report: dict[str, Any]) -> tuple[str, str]:
         details.append(
             f"{len(report['capabilitiesWithoutCallables'])} capability/-ies have no callable"
         )
-    return ("FAIL", "; ".join(details) if details else "the one-to-one rule does not hold")
+    return "; ".join(details) if details else "the one-to-one rule does not hold"
 
 
-def check_path(path: str | Path) -> dict[str, Any]:
+def check_path(path: str | Path, allow_historical: bool = False) -> dict[str, Any]:
     """Measure a contract set.
 
     A path that was *named* but cannot be read is an ERROR, not `NOT_RUN`: a typo in CI must not turn
@@ -277,8 +350,14 @@ def check_path(path: str | Path) -> dict[str, Any]:
         }
     try:
         document = _load(resolved)
-    except MalformedContract:
-        raise
+    except MalformedContract as exc:
+        # A duplicate key or other parse-level malformation is a property of the file, not of this
+        # process, so it is a status the gate reports rather than an exception it raises.
+        return {
+            "status": "ERROR",
+            "reason": f"cannot measure {resolved.name}: {exc}",
+            "path": str(resolved),
+        }
     except Exception as exc:  # noqa: BLE001 - an unreadable or unparseable file must not be skipped
         return {
             "status": "ERROR",
@@ -293,7 +372,7 @@ def check_path(path: str | Path) -> dict[str, Any]:
             "reason": f"cannot measure {resolved.name}: {exc}",
             "path": str(resolved),
         }
-    status, reason = verdict(report)
+    status, reason = verdict(report, allow_historical=allow_historical)
     report.update({"status": status, "reason": reason, "path": str(resolved)})
     return report
 
@@ -310,6 +389,14 @@ def main(argv: list[str] | None = None) -> int:
             "without a readable path is an error, so a truncated CI invocation cannot go green"
         ),
     )
+    parser.add_argument(
+        "--allow-historical",
+        action="store_true",
+        help=(
+            "permit the historical v1alpha4 view to be recorded as HISTORICAL rather than refused; "
+            "the exemption is the caller's decision, never the document's"
+        ),
+    )
     parser.add_argument("--json", action="store_true", help="emit the full report as JSON")
     args = parser.parse_args(argv)
 
@@ -321,7 +408,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.contracts == "":
         report = {"status": "ERROR", "reason": "--contracts was named without a path"}
     else:
-        report = check_path(args.contracts)
+        report = check_path(args.contracts, allow_historical=args.allow_historical)
 
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
@@ -336,6 +423,9 @@ def main(argv: list[str] | None = None) -> int:
             if report["capabilitiesFanningOut"]:
                 for cap_id, ids in sorted(report["capabilitiesFanningOut"].items()):
                     print(f"  FAN-OUT {cap_id} -> {', '.join(ids)}")
+            if report["capabilitiesFanningOut"]:
+                for cap_id, ids in sorted(report["capabilitiesFanningOut"].items()):
+                    print(f"  (not enforced) FAN-OUT {cap_id} -> {', '.join(ids)}")
             if report["synonymNamingOpen"]:
                 print(f"  openamsm.* ids present: {', '.join(report['synonymCapabilityIds'])}")
                 print("  naming question open; see tracker #11")

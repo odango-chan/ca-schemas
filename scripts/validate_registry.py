@@ -40,7 +40,18 @@ def main(argv: list[str] | None = None) -> int:
     _argv = list(_sys.argv[1:] if argv is None else argv)
     # Unknown options are rejected: a typo such as --require-resoluton would otherwise be
     # ignored and the run would fall back to string-only checking while still exiting 0.
-    _known = {"--source-root", "--require-resolution", "--capability-contracts"}
+    _known = {
+        "--source-root",
+        "--require-resolution",
+        "--capability-contracts",
+        "--allow-historical-contracts",
+    }
+
+    # A single-dash typo (`-capability-contracts`) is not a known option and must not be ignored:
+    # ignoring it would leave the gate unmeasured while the run went green.
+    for _token in _argv:
+        if _token.startswith("-") and not _token.startswith("--"):
+            fail(f"unknown option {_token!r}: long options use two dashes")
     _unknown = [a for a in _argv if a.startswith("--") and a not in _known]
     if _unknown:
         raise SystemExit(
@@ -57,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     # and would leave the gate green on what is really a truncated invocation.
     capability_contracts = None
     capability_contracts_error = None
+    allow_historical_contracts = "--allow-historical-contracts" in _argv
     if "--capability-contracts" in _argv:
         _cc_index = _argv.index("--capability-contracts")
         if _cc_index + 1 < len(_argv):
@@ -463,8 +475,13 @@ def main(argv: list[str] | None = None) -> int:
             "one-to-one rule was not measured"
         )
     else:
-        capcall_report = capcall.check_path(capability_contracts)
+        capcall_report = capcall.check_path(
+            capability_contracts, allow_historical=allow_historical_contracts
+        )
         print(f"CAPABILITY_CALLABLE: {capcall_report['status']} - {capcall_report['reason']}")
+        if capcall_report.get("capabilitiesFanningOut"):
+            for cap_id, ids in sorted(capcall_report["capabilitiesFanningOut"].items()):
+                print(f"  (not enforced) FAN-OUT {cap_id} -> {', '.join(ids)}")
         if capcall_report.get("capabilityCount") is not None:
             print(
                 f"  view={capcall_report['contractView']} "

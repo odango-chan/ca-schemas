@@ -1,88 +1,108 @@
-# Host Context under Compiler `/2` 鈥?what the real Compiler accepts, and the contract gap
+# Host Context under Compiler `/2` — a real run, and the approach that works
 
 Tracker: [#7](https://github.com/odango-chan/ca-schemas/issues/7). Matrix section **H.1**.
 
-This page records a real Compiler run against a Host Context Interface Package built on the frozen
-`/2` contract, and states the one thing that run proves is **not** currently possible. It is written
-as evidence, not as an acceptance record: nothing here registers a package or publishes bytes.
+This page records a real Compiler run that re-published CA's Host Context as a **schema-only `/2`
+package** and pinned the subject Schema's identity. It is evidence, not an acceptance record: nothing
+here registers a package or publishes bytes.
 
-## 1. What was measured
+## 1. Correction, stated first
+
+An earlier revision of this page concluded that a schema-only Host Context package **could not** be
+carried by `/2`, because `requestSchema` roots are limited to a local `g4` sourceRef or an external
+`openapi-3.0` dependency root. That conclusion was **wrong**, and independent review caught it.
+
+The `requestSchema` root is not the only way `/2` references a Schema. The author surface has a
+separate `contexts:` field, whose bindings admit `dialect: g4` **and carry the export's full identity**
+into `dependencyClosure`. A schema-only package therefore works. This page now records the run that
+proves it.
+
+The mistake is worth naming: I generalised a real finding about one field (`requestSchema`) into a
+verdict about the whole contract, and I dismissed `contextBindings` on a Capability/Procedure
+requirement that the validation code does not impose. The measurement that would have refuted it took
+four attempts against the real CLI.
+
+## 2. Measured facts
 
 | Item | Value |
 | --- | --- |
-| Compiler | `ca-skill-compiler` at `15935d3`, the `skillc2` CLI (`check` / `build` / `verify`) |
+| Compiler | `ca-skill-compiler` at `15935d3`, the `skillc2` CLI |
 | Go | `go1.26.1 windows/amd64` |
 | Contract | `connectionagent.io/compiler-build-request/2`, `languageTarget connectionagent.io/v1.6.0` |
+| Package | `urn:connectionagent:ca:host-context` `1.0.0`, publisher `{id: urn:connectionagent:owner:ca-context, kind: host-context}` |
 | Subject Schema | `urn:connectionagent:ca:context:subject:v1`, **274 bytes** |
 | Schema source | `odango-chan/ca-agent-demo` `57e277ff9094dad93543df46910a12a1dbbaf560`, `tests/fixtures/compiler/mas-v1alpha5-scheme-c/trusted/snapshots/ca-context/subject.schema.json` |
-| Schema identity | git blob **`4faee66642b8bc5eb2e45c131be4688b982037d8`** 鈥?matches the value [#7](https://github.com/odango-chan/ca-schemas/issues/7) cites |
-| Package built | `urn:connectionagent:ca:host-context` `1.0.0`, publisher `{id: urn:connectionagent:owner:ca-context, kind: host-context}` |
+| Schema identity | git blob **`4faee66642b8bc5eb2e45c131be4688b982037d8`** — matches the value [#7](https://github.com/odango-chan/ca-schemas/issues/7) cites |
 
-## 2. The run
-
-Three admissions were rejected before the package could be admitted, each with a real diagnostic 鈥?recorded because they are the contract's actual rules, not paperwork:
-
-| Attempt | Diagnostic | What it taught |
-| --- | --- | --- |
-| `publisher.kind: ca-context` | `DEPENDENCY_IDENTITY_INVALID: publisher id/kind is invalid` | only `owner`, `provider`, **`host-context`**, `3gpp-common` are admissible |
-| an explicit `targets` entry | `TARGET_MISSING: BuildRequest selected no Assurance Skill` | `targets` selects Assurance Skills, not build outputs; omit it |
-| `export.dialect: json-schema-2020-12` | `EXPORT_INVALID: schema dialect is invalid` 路 `SCHEMA_INVALID: requestSchema external reference must target an openapi-3.0 Schema export` | dialects are exactly **`g4`** and **`openapi-3.0`** |
-
-Admitted and executed:
+## 3. The run
 
 | Phase | Exit | Result |
 | --- | --- | --- |
 | `check` | **0** | `success: true`, `diagnostics: []` |
-| `build` | **0** | `success: true`, three output files |
-| `verify` | **0** | `success: true`, `diagnostics: []` |
+| `build` | **0** | `success: true`, non-empty `dependencyClosure` |
+| `verify` | **0** | `success: true`, deterministic rebuild matches |
 
-Build outputs: `compiled/ingress-links.json`, `compiled/request-schema/descriptor.json`,
-`compiled/request-schema/g4/root.json` (238 B).
+The emitted artifact manifest carries the pin:
 
-So a real Compiler completes Check 鈫?Build 鈫?Verify on a Host Context `/2` package. That much is
-established, and it is a genuine advance over the legacy `interface-package/v1alpha1` / CA-SL
-`v1alpha5` / Compiler v2.1.0 position that H.1 recorded.
+```json
+"dependencyClosure": [{
+  "dependencyId": "ca-context",
+  "stablePackageId": "urn:connectionagent:ca:host-context",
+  "version": "1.0.0",
+  "publisher": {"id": "urn:connectionagent:owner:ca-context", "kind": "host-context"},
+  "callableExports": [],
+  "schemaExports": [{"id": "urn:connectionagent:ca:context:subject:v1", "dialect": "g4"}]
+}],
+"skills": [{
+  "name": "hostctx",
+  "capabilityBindings": [],
+  "contextBindings": [{
+    "name": "subject",
+    "dependencyId": "ca-context",
+    "stablePackageId": "urn:connectionagent:ca:host-context",
+    "schemaId": "urn:connectionagent:ca:context:subject:v1",
+    "dialect": "g4",
+    "schemaPath": "schemas/ca-context/subject.schema.json"
+  }]
+}]
+```
 
-## 3. The gap this run exposes
+**`capabilityBindings: []` and `callableExports: []`** — this is a schema-only package, and the
+Compiler both accepted it and recorded the Schema's identity. That is what a pinned `/2` package has
+to demonstrate.
 
-`dependencyClosure` came back **empty**, and the artifact does **not** contain the subject Schema at
-all. That is not a configuration mistake on my part; it follows from the frozen `/2` rules.
+## 4. The author-surface rules, as measured
 
-`internal/api2/codec.go` admits exactly two `requestSchema` root shapes:
+Each of these was a rejection first; they are recorded because they are the contract's actual rules:
 
-| Shape | Requirement | Consequence |
+| Attempt | Diagnostic | The rule |
 | --- | --- | --- |
-| `g4` | a **local** skill `sourceRef` (`rootDialect: g4`) 鈥?`codec.go:921-935` | compiles to `request-schema/g4/root.json` |
-| `openapi-3.0` | an **external dependency** root: `dependencyId` + package-relative `sourceFile` + `#/components/schemas/...` pointer 鈥?`codec.go:937-946` | links through the dependency closure |
+| `publisher.kind: ca-context` | `DEPENDENCY_IDENTITY_INVALID` | kinds are `owner`, `provider`, **`host-context`**, `3gpp-common` |
+| an explicit `targets` entry | `TARGET_MISSING` | `targets` selects Assurance Skills, not build outputs; omit it |
+| `export.dialect: json-schema-2020-12` | `EXPORT_INVALID` | dialects are exactly **`g4`** and **`openapi-3.0`** |
+| `requestSchema` → external dependency export | `SCHEMA_INVALID` | an external root must be `openapi-3.0` with `#/components/schemas/…`; a `g4` root must be local |
+| `contextBindings:` as a contract key | `UNKNOWN_FIELD` | the key is **`contexts`** (`when`, `precondition`, `requestSchema`, `contexts`, `dependencies`, `capabilities`, `limits`) |
+| `contexts: {subject: {…}}` mapping | `CONTEXT_SCHEMA_UNDECLARED` | the value is a string `<alias>::<schemaId>` |
+| export id `…:subject:v1:root` | `CONTEXT_SCHEMA_MISMATCH` | the export id must **equal the Schema's `$id`** |
 
-There is **no shape for "an external dependency that exports a `g4` / JSON-Schema document to be used
-as this Skill's `requestSchema` root"**. The subject Schema is JSON Schema draft 2020-12, so it is
-`g4`, not `openapi-3.0`; and a `g4` root must be local. Declaring the export and referencing it is
-therefore impossible, and an export that nothing references is dropped from the artifact.
+So the working shape is: one `schema` export whose `id` is the document's `$id` and whose `dialect` is
+`g4`, plus `contexts:` naming `<alias>::<schemaId>`; the Skill's own `requestSchema` stays local.
 
-The remaining route would be a `contextBindings[]` entry, but that requires a Capability and a
-Procedure 鈥?which contradicts a **schema-only** package, the whole point of the Host Context case.
-
-**Conclusion for #7:** acceptance item 1 ("re-published against CA-SL 1.6.0 / Compiler `/2`, with the
-`/2` package manifest and a pinned immutable identity") **cannot be satisfied for a schema-only Host
-Context package on the current frozen `/2` surface**. It needs either a `/2` addition (a
-dependency-rooted `g4` requestSchema, or a context binding that does not require a Capability) or an
-explicit decision that Host Context is carried as a Capability-bearing package. That is a contract
-decision for the Compiler line, not something to work around inside `ca-schemas`.
-
-## 4. Status
+## 5. Status
 
 | Item | Status |
 | --- | --- |
-| Compiler Check 鈫?Build 鈫?Verify on a `/2` Host Context package | **PASS** (this page) |
-| Subject Schema carried in a `/2` artifact | **BLOCKED** 鈥?no admissible root shape |
-| Package registered in `ca-schemas` | **NOT_RUN** 鈥?blocked on the above |
-| Owner decision on publishing the subject Schema bytes | **outstanding** 鈥?unchanged |
-| Studio import of the `/2` package | **NOT_RUN** 鈥?blocked on `ca-skill-studio-demo#308` |
+| Compiler Check → Build → Verify on a `/2` Host Context package | **PASS** (this page) |
+| Subject Schema identity pinned in `dependencyClosure` | **PASS**, `capabilityBindings: []` |
+| Package registered in `ca-schemas` | **NOT_RUN** — needs the rights decision below |
+| Owner decision on publishing the subject Schema bytes | **outstanding** — the bytes are private, so §2's path is not a `ca-schemas` source |
+| Studio import of the `/2` package | **NOT_RUN** — blocked on `ca-skill-studio-demo#308` |
 
-Matrix H.1 stays at `inventoried only`, now with a measured reason instead of an unexamined one.
+**H.1 stays `inventoried only`.** The `/2` contract gap is **not** what blocks registration; the
+blocker is the owner decision on publishing bytes that currently live only in the private demo repo.
+That is a narrower and more honest position than the one this page originally took.
 
-## 5. Reproduce
+## 6. Reproduce
 
 ```
 set GOWORK=off
@@ -91,7 +111,7 @@ go run ./cmd/skillc2 build  --request request.json --out artifact
 go run ./cmd/skillc2 verify --request request.json --artifact artifact
 ```
 
-The `request.json` and the package built for this run are regenerable: the package is a `manifest.json`
-declaring one `schema` export (`dialect: g4`, path `schemas/ca-context/subject.schema.json`) plus that
-file at its pinned bytes, and the request carries the skill's three source files and one
+The package is a `manifest.json` declaring one `schema` export (`dialect: g4`, `id` equal to the
+Schema's `$id`, path `schemas/ca-context/subject.schema.json`) with that file at its pinned bytes; the
+request carries the Skill's three source files (including a `contexts:` binding) and one
 `interface-package` dependency snapshot with base64-encoded bytes.

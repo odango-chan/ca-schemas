@@ -1,2 +1,6 @@
 # Package locks pin the exact committed bytes.
 packages/** text eol=lf
+
+# The protoc descriptor set is a binary fixture; text normalization would corrupt it.
+packages/ca/protocol/nas/v1/**/*.pb binary
+

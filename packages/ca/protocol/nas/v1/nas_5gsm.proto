@@ -1,0 +1,464 @@
+// CA 5GS NAS message: PDU SESSION MODIFICATION REQUEST.
+//
+// Normative source: 3GPP TS 24.501 V19.6.2 (2026-09), clause 8.3.7,
+// table 8.3.7.1.1. This file is the complete message sample used to validate
+// ProtoBuf as the authoritative CA NAS schema.
+//
+// The message carries:
+//   * the four mandatory header fields (format V, no IEI), and
+//   * the 17 optional information elements of table 8.3.7.1.1.
+// Total: 21 information elements. The four header fields are the mandatory
+// part; the other 17 are optional. TS 24.501 clause 9.1.1 forbids repeated
+// occurrences of one IE in this message.
+//
+// IE occurrence metadata (IEI, format, presence, order, length indicator,
+// normative clause) is carried by field options. The information element
+// value-part structures live in nas_5gsm_ies.proto. Failing IEs (or future
+// IEs) are preserved in the unknown_information_elements collection.
+//
+// ABI note: ProtoBuf field numbers are a stable namespace, independent of NAS
+// IEIs. They never change and are never reused. Numbers 22..99 and 101..199 are
+// permanently retired (reserved) so that a later meaning can never collide with
+// a number an earlier reader has already seen. New information elements added in
+// later 3GPP releases are assigned from field number 200 upward.
+
+syntax = "proto3";
+
+package ca.protocol.nas.v1;
+
+import "nas_options.proto";
+import "nas_5gsm_common.proto";
+import "nas_5gsm_ies.proto";
+
+option java_package = "dev.connectionagent.protocol.nas.v1";
+option java_multiple_files = true;
+
+option (nas_file) = {
+  schema_version: "1.0.0"
+  specification: "3GPP TS 24.501 V19.6.2"
+  schema_identity: "ca.protocol.nas.v1.nas_5gsm"
+  field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
+  iei_mapping_policy: "NAS IEIs are stored in field option (nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
+};
+
+// A single NAS message.
+message PduSessionModificationRequest {
+  option (nas_message) = {
+    name: "PDU SESSION MODIFICATION REQUEST"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.7"
+    table: "8.3.7.1.1"
+    message_type_code: 0xC9
+    extended_protocol_discriminator: 0x2E
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 17
+    schema_version: "1.0.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is an alternate IEI for the same IE and is recorded in conditional-rules.json (R-MAPPED-EPS-LEGACY-IEI-7F). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
+  };
+
+  // ---------------------------------------------------------------- header --
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the plain 5GS NAS message; value 0x2E for 5GS session management"
+  }];
+
+  uint32 pdu_session_identity = 2 [(nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+  }];
+
+  NasMessageType message_type = 4 [(nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC9 for PDU SESSION MODIFICATION REQUEST"
+  }];
+
+  // -------------------------------------------------- optional IEs, ordered --
+  optional FiveGsmCapability five_gsm_capability = 5 [(nas) = {
+    encoding_order: 5
+    iei: 0x28
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 13
+    spec_clause: "TS 24.501 8.3.7.2"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-5GSM-CAPABILITY"
+    condition_spec_ref: "TS 24.501 8.3.7.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCause five_gsm_cause = 6 [(nas) = {
+    encoding_order: 6
+    iei: 0x59
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.7.3"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-5GSM-CAUSE"
+    condition_spec_ref: "TS 24.501 8.3.7.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional MaxNumberOfSupportedPacketFilters maximum_number_of_supported_packet_filters = 7 [(nas) = {
+    encoding_order: 7
+    iei: 0x55
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_clause: "TS 24.501 8.3.7.4"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-MAX-PACKET-FILTERS"
+    condition_spec_ref: "TS 24.501 8.3.7.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AlwaysOnPduSessionRequested always_on_pdu_session_requested = 8 [(nas) = {
+    encoding_order: 8
+    iei: 0x0B
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.7.5"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-ALWAYS-ON-REQUESTED"
+    condition_spec_ref: "TS 24.501 8.3.7.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+    notes: "IEI is the half octet 0xB; the IEI and the value share one octet (type 1 IE). The value part is four bits (half octet)."
+  }];
+
+  optional IntegrityProtectionMaximumDataRate integrity_protection_maximum_data_rate = 9 [(nas) = {
+    encoding_order: 9
+    iei: 0x13
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_clause: "TS 24.501 8.3.7.6"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-INTEGRITY-MAX-DATA-RATE"
+    condition_spec_ref: "TS 24.501 8.3.7.6"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedQosRules requested_qos_rules = 10 [(nas) = {
+    encoding_order: 10
+    iei: 0x7A
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.7"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-REQUESTED-QOS-RULES"
+    condition_spec_ref: "TS 24.501 8.3.7.7"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedQosFlowDescriptions requested_qos_flow_descriptions = 11 [(nas) = {
+    encoding_order: 11
+    iei: 0x79
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.8"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-REQUESTED-QOS-FLOW-DESCRIPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.7.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional MappedEpsBearerContexts mapped_eps_bearer_contexts = 12 [(nas) = {
+    encoding_order: 12
+    iei: 0x75
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.10"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-MAPPED-EPS-BEARER-CONTEXTS"
+    condition_spec_ref: "TS 24.501 8.3.7.10"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+    notes: "legacy IEI 0x7F is accepted for UEs compliant with version 15.2.1 or earlier (see R-MAPPED-EPS-LEGACY-IEI-7F)"
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 13 [(nas) = {
+    encoding_order: 13
+    iei: 0x7B
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.9"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-EPCO"
+    condition_spec_ref: "TS 24.501 8.3.7.9"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PortManagementInformationContainer port_management_information_container = 14 [(nas) = {
+    encoding_order: 14
+    iei: 0x74
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.11"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-PORT-MGMT-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.7.11"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 15 [(nas) = {
+    encoding_order: 15
+    iei: 0x66
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 3
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.7.12"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-IP-HEADER-COMPRESSION"
+    condition_spec_ref: "TS 24.501 8.3.7.12"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 16 [(nas) = {
+    encoding_order: 16
+    iei: 0x1F
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.7.13"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-ETHERNET-HEADER-COMPRESSION"
+    condition_spec_ref: "TS 24.501 8.3.7.13"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedMbsContainer requested_mbs_container = 17 [(nas) = {
+    encoding_order: 17
+    iei: 0x70
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 5
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.14"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-REQUESTED-MBS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.7.14"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 18 [(nas) = {
+    encoding_order: 18
+    iei: 0x72
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.15"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-SERVICE-LEVEL-AA"
+    condition_spec_ref: "TS 24.501 8.3.7.15"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Non3gppDelayBudget non_3gpp_delay_budget = 19 [(nas) = {
+    encoding_order: 19
+    iei: 0x73
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.16"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-NON-3GPP-DELAY-BUDGET"
+    condition_spec_ref: "TS 24.501 8.3.7.16"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional UrspRuleEnforcementReports ursp_rule_enforcement_reports = 20 [(nas) = {
+    encoding_order: 20
+    iei: 0x36
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 2
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.7.17"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-URSP-REPORTS"
+    condition_spec_ref: "TS 24.501 8.3.7.17"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Non3gppDeviceInformation non_3gpp_device_information = 21 [(nas) = {
+    encoding_order: 21
+    iei: 0x7C
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.7.18"
+    spec_table: "8.3.7.1.1"
+    condition_rule_id: "R-MODREQ-NON-3GPP-DEVICE-INFO"
+    condition_spec_ref: "TS 24.501 8.3.7.18"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // Unknown and future information elements. A decoder that does not know an
+  // IEI records it here so that the information is not lost. wire_position is
+  // the 1-based occurrence index among all non-imperative IEs of the received
+  // message. It is decoder-side evidence for diagnostics and for a future
+  // canonical re-encoder; the ProtoBuf serializer itself orders fields by field
+  // number, so byte-exact interleaving with known IEs is not claimed.
+  optional UnknownInformationElements unknown_information_elements = 100 [(nas) = {
+    encoding_order: 100
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    notes: "forward-compatibility collection; not part of table 8.3.7.1.1"
+  }];
+
+  // Field numbers 22..99 and 101..199 are permanently retired so that a future
+  // meaning cannot collide with a number an earlier reader has seen. New
+  // information elements of later 3GPP releases are assigned from 200 upward.
+  // protoc rejects any attempt to reuse a reserved number, which is the ABI gate.
+  reserved 22 to 99;
+  reserved 101 to 199;
+}
+
+message UnknownInformationElement {
+  uint32 iei = 1 [(nas) = {
+    encoding_order: 1
+    value_source: "wire"
+  }];
+  uint32 iei_width_bits = 2 [(nas) = {
+    encoding_order: 2
+    value_source: "wire"
+    notes: "8 or 4"
+  }];
+  NasIeFormat format = 3 [(nas) = {
+    encoding_order: 3
+    value_source: "wire"
+    notes: "format inferred from the unknown IEI as described in TS 24.501 9.11.1"
+  }];
+  uint32 length = 4 [(nas) = {
+    encoding_order: 4
+    value_source: "wire"
+  }];
+  bytes value = 5 [(nas) = {
+    encoding_order: 5
+    value_source: "wire"
+  }];
+  // For a 4-bit IEI (type 1 IE) the IEI occupies one half octet and the value
+  // part occupies the other half. value_bit_offset records which half carries
+  // the value so that a future decoder can preserve the original position.
+  uint32 value_bit_offset = 6 [(nas) = {
+    encoding_order: 6
+    value_source: "wire"
+    notes: "0 for the low half octet (bits 1..4) and 4 for the high half octet (bits 5..8); only meaningful when iei_width_bits is 4"
+  }];
+  uint32 wire_position = 7 [(nas) = {
+    encoding_order: 7
+    value_source: "wire"
+    notes: "1-based position among the non-imperative IEs of the received message"
+  }];
+}
+
+message UnknownInformationElements {
+  repeated UnknownInformationElement elements = 1 [(nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+  }];
+}

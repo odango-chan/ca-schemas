@@ -1,0 +1,293 @@
+// CA NAS protocol schema custom options.
+//
+// These options attach 3GPP TS 24.501 / TS 24.007 encoding metadata to the
+// ProtoBuf declarations in this package. The ProtoBuf schema stays the single
+// authoritative source of the NAS protocol structure; the options carry the
+// wire-format facts (IEI, IE format, length rules, bit positions, conditional
+// presence and normative references) that ProtoBuf itself has no concept of.
+//
+// The options do not implement behaviour. Conditional rules are expressed as
+// stable rule identifiers plus a normative clause reference; a future NAS
+// codec generator resolves those identifiers. There is no separate CA Protocol
+// IR: protoc descriptors are the generator input.
+//
+// This file was introduced by the 2026-12-10 ProtoBuf NAS schema validation and
+// is not yet a released package contract.
+
+syntax = "proto3";
+
+package ca.protocol.nas.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option java_package = "dev.connectionagent.protocol.nas.v1";
+option java_multiple_files = true;
+
+// ---------------------------------------------------------------------------
+// Wire format vocabulary (3GPP TS 24.007 clause 11.2.1.1, table 11.1).
+// ---------------------------------------------------------------------------
+
+// IE format of one occurrence of an information element inside a message.
+enum NasIeFormat {
+  NAS_IE_FORMAT_UNSPECIFIED = 0;
+  NAS_IE_FORMAT_V = 1;      // value only (imperative part)
+  NAS_IE_FORMAT_T = 2;      // type only
+  NAS_IE_FORMAT_TV = 3;     // type and value
+  NAS_IE_FORMAT_LV = 4;     // length and value
+  NAS_IE_FORMAT_TLV = 5;    // type, length and value
+  NAS_IE_FORMAT_LV_E = 6;   // length and value, 2-octet length
+  NAS_IE_FORMAT_TLV_E = 7;  // type, length and value, 2-octet length
+}
+
+// IE category (3GPP TS 24.007 clause 11.2.1.1.4). The numbering matches the
+// category number used by the specification.
+enum NasIeCategory {
+  NAS_IE_CATEGORY_UNSPECIFIED = 0;
+  NAS_IE_CATEGORY_TYPE_1 = 1;
+  NAS_IE_CATEGORY_TYPE_2 = 2;
+  NAS_IE_CATEGORY_TYPE_3 = 3;
+  NAS_IE_CATEGORY_TYPE_4 = 4;
+  NAS_IE_CATEGORY_TYPE_6 = 6;
+}
+
+// Presence of an information element inside one message, or of a field inside
+// an information element value part.
+enum NasIePresence {
+  NAS_IE_PRESENCE_UNSPECIFIED = 0;
+  NAS_IE_PRESENCE_MANDATORY = 1;
+  NAS_IE_PRESENCE_OPTIONAL = 2;
+  NAS_IE_PRESENCE_CONDITIONAL = 3;
+}
+
+// Repetition rule for an information element or for an element of a list.
+enum NasIeRepetition {
+  NAS_IE_REPETITION_UNSPECIFIED = 0;
+  NAS_IE_REPETITION_NOT_REPEATED = 1;
+  NAS_IE_REPETITION_REPEATED_OPTIONAL = 2;
+  NAS_IE_REPETITION_REPEATED_REQUIRED = 3;
+}
+
+// Width of the length indicator that precedes the value part.
+enum NasLengthIndicator {
+  NAS_LENGTH_INDICATOR_NONE = 0;
+  NAS_LENGTH_INDICATOR_ONE_OCTET = 1;
+  NAS_LENGTH_INDICATOR_TWO_OCTETS = 2;
+}
+
+// How a discriminator number carried on a oneof member must be interpreted on
+// the wire. The discriminating octet is written before the member value.
+enum NasDiscriminatorKind {
+  NAS_DISCRIMINATOR_KIND_UNSPECIFIED = 0;
+  // Packet filter component type identifier (TS 24.501 table 9.11.4.13.1).
+  NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE = 1;
+  // QoS flow parameter identifier (TS 24.501 table 9.11.4.12.1).
+  NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID = 2;
+  // Mapped EPS bearer context EPS parameter identifier (TS 24.501 table 9.11.4.8.1).
+  NAS_DISCRIMINATOR_KIND_EPS_PARAMETER_ID = 3;
+  // Service-level-AA parameter type, which is the IEI of the embedded IE
+  // (TS 24.501 table 9.11.2.10.1).
+  NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE = 4;
+  // Multicast MBS session ID type (TS 24.501 table 9.11.4.30.1).
+  NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE = 5;
+  // ePCO additional-parameter container identifier (TS 24.008 table 10.5.154).
+  NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID = 6;
+  // PDU session type value of the containing Non-3GPP device information IE
+  // (TS 24.501 table 9.11.4.41.1).
+  NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE = 7;
+}
+
+// ---------------------------------------------------------------------------
+// Metadata messages.
+// ---------------------------------------------------------------------------
+
+// Metadata for one field. Used on message header fields, on information
+// element carrying fields of a message, and on fields of an information
+// element value part (bit fields, nested lists, conditional fields).
+message NasFieldMetadata {
+  // Information element identifier, if the occurrence has one. Absent for
+  // mandatory/imperative fields. The IEI is never used as a ProtoBuf field
+  // number; field numbers are a separate, ABI-stable namespace.
+  optional uint32 iei = 1;
+
+  // Width of the IEI in bits: 8 for normal IEIs, 4 for type 1 IEs whose IEI is
+  // a half octet (TS 24.007 clause 11.2.1.1.3).
+  optional uint32 iei_width_bits = 2;
+
+  // Encoding format of this occurrence inside the containing message.
+  NasIeFormat format = 3;
+
+  // IE category of this occurrence (TS 24.007 clause 11.2.1.1.4).
+  NasIeCategory category = 4;
+
+  // Presence of this occurrence.
+  NasIePresence presence = 5;
+
+  // Position of this field/IE in the canonical encoding order. 1-based.
+  optional uint32 encoding_order = 6;
+
+  // Length indicator width between IEI and value part, if any.
+  NasLengthIndicator length_indicator = 7;
+
+  // Minimum/maximum length of the value part in octets. These carry the
+  // normative IE length bounds (which include the IEI and LI) after removing
+  // the IEI and length indicator octets.
+  optional uint32 value_min_octets = 8;
+  optional uint32 value_max_octets = 9;
+
+  // Bit position of a bit-level field, 1-based octet offset inside the value
+  // part. bit_msb is the 1-based bit number (1 = least significant bit of the
+  // octet) of the most significant bit of the field, following the 3GPP field
+  // mapping convention of TS 24.007 clause 11.2.1.1. For type 1 IEs whose value
+  // part is a half octet, bit_octet is 1 and bits are counted inside the half
+  // octet value. When variable_position is true, bit_octet is relative to the
+  // first octet of the field itself (for example the QoS rule trailer octet),
+  // not to the start of the enclosing value part.
+  optional uint32 bit_octet = 10;
+  optional uint32 bit_msb = 11;
+  optional uint32 bit_width = 12;
+
+  // Normative references.
+  optional string spec_clause = 13;
+  optional string spec_table = 14;
+
+  // Conditional presence rule: stable identifier plus normative reference.
+  // Every identifier used anywhere in this package must be declared in
+  // conditional-rules.json. A generator resolves the identifier; the ProtoBuf
+  // schema never embeds executable logic.
+  optional string condition_rule_id = 15;
+  optional string condition_spec_ref = 16;
+
+  // Repetition rule for the field/IE.
+  NasIeRepetition repetition = 17;
+
+  // Layout rule for list elements whose framing is not a plain length prefix
+  // immediately followed by the element value (for example QoS rules carry
+  // identity and length octets inside the element). Stable identifier, declared
+  // in conditional-rules.json together with the normative reference.
+  optional string element_layout_rule_id = 18;
+
+  // Field whose numeric value equals the number of encoded list elements, when
+  // the specification encodes an explicit count. Stable field name in the same
+  // message.
+  optional string count_source_field = 19;
+
+  // Provenance of the value: "wire" (decoded from octets), "derived" (the codec
+  // computes it from the structure, e.g. length indicators and counts) or
+  // "delegated" (value structure is defined by another specification and is
+  // carried as typed octets).
+  optional string value_source = 20;
+
+  // Specification that owns the value structure when value_source is
+  // "delegated".
+  optional string spec_delegation = 21;
+
+  // Discriminator value carried on the wire for the oneof member.
+  optional uint32 discriminator = 22;
+
+  // Interpretation of the discriminator value.
+  NasDiscriminatorKind discriminator_kind = 23;
+
+  // True when the field position is not a fixed octet offset (for example a
+  // trailer octet that follows a variable-length list). The generator must
+  // follow placement_rule_id / encoding_order rather than bit_octet.
+  optional bool variable_position = 24;
+
+  // Stable placement rule identifier for fields whose octet offset is
+  // variable.
+  optional string placement_rule_id = 25;
+
+  // Free-form note; must not add normative semantics that are absent from the
+  // referenced specification.
+  optional string notes = 26;
+
+  // Numeric value range of a field, independent of its octet length. Used for
+  // fields whose valid value domain is narrower than their carrier width, e.g.
+  // the maximum number of supported packet filters (17..1024), MAX_CID
+  // (1..16383), QFI (1..63), and packet filter counts (0..15).
+  optional uint64 value_min = 27;
+  optional uint64 value_max = 28;
+
+  // Width in bits when the value occupies a half octet (type 1 IEs whose value
+  // shares one octet with the IEI). For normal octet-aligned fields this is
+  // absent; value_min_octets/value_max_octets remain the octet bounds.
+  optional uint32 value_bits = 29;
+}
+
+// Metadata for a message that represents one information element value part.
+message NasIeMetadata {
+  // 3GPP name of the information element.
+  string name = 1;
+
+  // Normative specification and exact version.
+  string specification = 2;
+
+  // Defining clause of the information element.
+  string clause = 3;
+
+  // Defining table/figure, if any.
+  optional string table = 4;
+
+  // Normative value-part length bounds in octets.
+  optional uint32 value_min_octets = 5;
+  optional uint32 value_max_octets = 6;
+
+  // Repetition rule inside a message. TS 24.501 clause 9.1.1 forbids repeated
+  // occurrences unless the message description explicitly allows them.
+  NasIeRepetition repetition = 7;
+
+  // Where the value structure is defined when it is delegated to another
+  // specification (e.g. TS 24.008 clause 10.5.6.3A for ePCO). Empty when the
+  // structure is fully modelled here.
+  optional string definition_source = 8;
+
+  // Free-form note. Used to record specification defects or editorial
+  // inconsistencies that affect the encoding.
+  optional string notes = 9;
+}
+
+// Metadata for a NAS message (the top-level L3 message).
+message NasMessageMetadata {
+  string name = 1;
+  string specification = 2;
+  string clause = 3;
+  optional string table = 4;
+  uint32 message_type_code = 5;
+  uint32 extended_protocol_discriminator = 6;
+  string direction = 7;
+  string significance = 8;
+  // Information element counts of table 8.3.7.1.1, including the four header
+  // fields as mandatory information elements.
+  uint32 mandatory_ie_count = 9;
+  uint32 optional_ie_count = 10;
+  string schema_version = 11;
+  // ABI policy for ProtoBuf field numbers.
+  string field_number_policy = 12;
+  optional string notes = 13;
+}
+
+// Metadata for a .proto file.
+message NasFileMetadata {
+  string schema_version = 1;
+  string specification = 2;
+  string schema_identity = 3;
+  string field_number_policy = 4;
+  string iei_mapping_policy = 5;
+  optional string notes = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Custom option extensions.
+// ---------------------------------------------------------------------------
+
+extend google.protobuf.FileOptions {
+  NasFileMetadata nas_file = 52210;
+}
+
+extend google.protobuf.MessageOptions {
+  NasIeMetadata nas_ie = 52211;
+  NasMessageMetadata nas_message = 52212;
+}
+
+extend google.protobuf.FieldOptions {
+  NasFieldMetadata nas = 52213;
+}

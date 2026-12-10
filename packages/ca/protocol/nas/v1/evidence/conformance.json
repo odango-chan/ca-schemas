@@ -1,0 +1,39 @@
+{
+  "evidence_version": 1,
+  "schema_identity": "ca.protocol.nas.v1",
+  "schema_version": "1.0.0",
+  "specification": "3GPP TS 24.501 V19.6.2",
+  "message": "PDU SESSION MODIFICATION REQUEST",
+  "rights_status": "review-required; CA-authored derived schema, no 3GPP specification text is redistributed, no publication or redistribution is authorized by this validation",
+  "runtime_scope": {
+    "authoring_environment": {
+      "python": "3.14.6",
+      "protobuf_runtime": "7.37.0",
+      "protoc": "37.0",
+      "pyright": "1.1.414 (local only, not in repository CI)"
+    },
+    "ci_equivalent_environment": {
+      "python": "3.12.13",
+      "protobuf_runtime": "7.37.0",
+      "protoc": "not installed in repository CI; protoc-dependent tests skip cleanly",
+      "result": "repository test suite green: authoring environment 151 tests / 6 skipped; CI form (no protoc) 151 tests / 8 skipped; validate_registry.py PASS"
+    }
+  },
+  "validation_scope": {
+    "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
+    "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
+    "nas_binary_decoding": "NOT_IMPLEMENTED",
+    "nas_codec_round_trip": "NOT_CLAIMED",
+    "ide_type_checking": "VERIFIED locally with pyright (0 errors / 0 warnings); not part of repository CI",
+    "protoc_version": "37.0 (official release)",
+    "python_runtime": "3.12.13 (CI) and 3.14.6 (authoring)",
+    "protobuf_runtime": "7.37.0"
+  },
+  "explicit_non_claims": [
+    "Passing ProtoBuf SerializeToString / ParseFromString does not prove NAS binary encoding.",
+    "The ProtoBuf wire bytes are not 5GS NAS bytes and must never be used as N1 payloads.",
+    "The schema describes 3GPP TS 24.501 structure; it does not replace or modify the Free5GC-based Codec.",
+    "No Provider v3 JSON/YAML contract, ca-client-tools Codec, ca-agent-next Runtime or Owner contract is changed by this package.",
+    "No package release, tag or merge is part of this validation. The package is not registered in the release catalog."
+  ]
+}

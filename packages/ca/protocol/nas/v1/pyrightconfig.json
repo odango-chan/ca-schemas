@@ -1,0 +1,10 @@
+{
+  "include": ["examples", "generated/python"],
+  "exclude": ["**/__pycache__"],
+  "extraPaths": ["generated/python"],
+  "typeCheckingMode": "standard",
+  "reportMissingTypeStubs": false,
+  "reportUnknownMemberType": false,
+  "reportUnknownVariableType": false,
+  "pythonVersion": "3.12"
+}

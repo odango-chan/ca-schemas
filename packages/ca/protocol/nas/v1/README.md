@@ -27,7 +27,7 @@ metadata catalogue.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; provisioned in CI (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in CI run 48530205903 (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
 | Complete IE inventory of the message | PASS | 21 IEs: 4 mandatory header fields + 17 optional IEs, re-derived from table 8.3.7.1.1; `ie-inventory.json`, `docs/ie-inventory.md` |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |

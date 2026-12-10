@@ -33,7 +33,7 @@
     "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
     "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
     "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
-    "ci_provisioning": "provisioned in .github/workflows/validate.yml (job nas-proto-schema, pinned protoc 37.0 with sha256sum verification); the local evidence run in evidence/commands.md is NOT a GitHub Actions result and no observed CI run is claimed"
+    "ci_provisioning": "verified in GitHub Actions run 48530205903 (commit a83c939, 2026-12-10T10:56:22Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification and passed the compile, generate_nas_proto.py --check and NAS schema gates; local evidence in evidence/commands.md is recorded separately"
   },
   "type_checking": {
     "pyright_in_ci": false,

@@ -311,8 +311,10 @@ generator 不得解析 notes、summary 或字段名。
   `conditional-rules.json` 是生成投影，带 `schema_version`、
   `registry_version`、`authoritative_source` 与 `generation` 信息。
 - 漂移门禁：`scripts/generate_nas_proto.py --check` 同时校验 generated
-  Python/.pyi、descriptor 与 JSON 投影；CI 工作流已配置执行该命令（见 §13.4；本文件不声称
-已观察到某次 GitHub Actions 运行结果）。
+  Python/.pyi、descriptor 与 JSON 投影。CI 运行证据：GitHub Actions run
+48530205903（commit a83c939）中 job `nas-proto-schema` 成功完成 protoc 37.0
+安装（sha256 校验）、`--check` 与 NAS schema 门禁；本地命令证据单独记录在
+`evidence/commands.md`。
 - `README.md`、`design.md`、`nas_options.proto`、`conditional-rules.json` 对
   "注册表是 Schema 组成部分"的表述统一。
 - 未引入独立 CA Protocol IR，也未创建第二套 NAS IE 定义。

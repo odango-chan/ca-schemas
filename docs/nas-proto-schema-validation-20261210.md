@@ -20,7 +20,9 @@
 2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；77 个 package 测试与仓库既有
    测试全部通过（全量 176 tests），`validate_registry.py` PASS。CI 工作流已配置安装固定
    protoc 37.0（sha256 校验）并执行 ProtoBuf 编译与
-   `scripts/generate_nas_proto.py --check`；Pyright 仍为本地门禁，不作为 CI 结果。
+   `scripts/generate_nas_proto.py --check`；GitHub Actions run **48530205903**
+   （commit `a83c939`）的 `nas-proto-schema` job 已成功跑通 protoc 安装、漂移门禁与
+   NAS 门禁。Pyright 仍为本地门禁，不作为 CI 结果。
    测试包含从规范文本/图表独立编码的 fixture（`evidence/spec-table-8.3.7.1.1.txt`、
    `evidence/spec-bit-expectations.json`），直接与 descriptor 对拍，而不是只做
    inventory 与 descriptor 的自洽比对。

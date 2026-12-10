@@ -23,7 +23,18 @@
         "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
         "python -m unittest tests.test_nas_proto_schema -v"
       ],
-      "observed_ci_run": "NOT_OBSERVED_IN_THIS_EVIDENCE; the results recorded in evidence/commands.md are local authoring results and are not described as CI results"
+      "observed_ci_run": {
+        "status": "SUCCESS",
+        "run_id": 48530205903,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48530205903",
+        "commit": "a83c939",
+        "started_at": "2026-12-10T10:56:22Z",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed with sha256 check, generate_nas_proto.py --check passed, NAS schema gates passed",
+          "registry": "SUCCESS: full test suite, workflow validation and registry validation passed"
+        },
+        "note": "this is an observed GitHub Actions run, separate from the local authoring results recorded in evidence/commands.md; Pyright was not part of it"
+      }
     }
   },
   "rule_registry": {
@@ -39,7 +50,7 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "PROVISIONED in .github/workflows/validate.yml; no GitHub Actions run is claimed in this evidence",
+    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48530205903 (job nas-proto-schema, commit a83c939): pinned protoc 37.0 installed, compile and --check drift gate passed",
     "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",

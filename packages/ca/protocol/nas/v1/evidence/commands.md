@@ -11,9 +11,13 @@ Environment notes:
   (`protoc-37.0-linux-x86_64.zip`, sha256
   `afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88`,
   verified with `sha256sum --check`), then runs the compile, the
-  `generate_nas_proto.py --check` drift gate and the NAS test module. **The
-  results below are local authoring results. They are not a GitHub Actions
-  result, and no observed CI run is claimed in this evidence.**
+  `generate_nas_proto.py --check` drift gate and the NAS test module.
+  **Observed CI evidence:** GitHub Actions run **48530205903** on commit
+  `a83c939` (2026-12-10T10:56:22Z) completed **success**; job `nas-proto-schema`
+  passed the pinned-protoc install, the drift gate and the NAS schema gates, and
+  the `registry` job passed the full test suite and registry validation.
+  The commands/results in sections 1–4 below are local authoring results; section
+  1a records the CI run so the two are never conflated.
 - Pyright is **not** part of repository CI in this round. Its report is a local
   authoring result and is labelled as such in `evidence/pyright-report.json`
   and `evidence/conformance.json`.
@@ -21,7 +25,35 @@ Environment notes:
   `TEMP`/`TMP` to a writable workspace directory; this is an environment quirk,
   not a repository requirement. CI has no such quirk.
 
-## 1. Compile the schema with the pinned official protoc
+## 1a. Observed CI run (separate from the local commands below)
+
+```console
+$ gh run view 48530205903 --json headSha,conclusion,jobs
+headSha: a83c9397f2c9593befe9f5102f769e11318c36a4
+conclusion: success
+job nas-proto-schema: success
+  - Set up job
+  - Run actions/checkout@v4
+  - Run actions/setup-python@v5
+  - Install validation dependencies
+  - Install pinned official protoc 37.0
+  - Verify proto compilation and generated-artifact drift
+  - Run the ProtoBuf NAS schema gates
+  - Report Pyright scope honestly
+job registry: success
+  - Test package and release safety gates
+  - Validate the workflow files themselves
+  - Validate manifests, catalogs, locks and source files
+  ...
+```
+
+This run executed on the repository CI runner (Linux, CPython 3.12), with the
+pinned protoc downloaded and verified, and therefore is the authoritative
+evidence that the ProtoBuf compile and the `--check` drift gate run in CI and
+pass. The commands in the following sections document the local authoring
+environment and are not CI results.
+
+## 2. Compile the schema with the pinned official protoc
 
 ```console
 $ protoc --version

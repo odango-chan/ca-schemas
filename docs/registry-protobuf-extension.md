@@ -19,7 +19,8 @@
 > - G2 的 protoc pin 已在 CI 落地：`.github/workflows/validate.yml` 新增 `nas-proto-schema`
 >   job，按 win64/linux 资产 sha256 固定 protoc 37.0，并执行
 >   `scripts/generate_nas_proto.py --check` 校验 generated Python/.pyi、descriptor 与
->   `conditional-rules.json`；
+>   `conditional-rules.json`；GitHub Actions run `48530205903`（commit `a83c939`）已观察到该 job
+>   成功；
 > - `evidence/toolchain.json` 已补 linux 资产 sha256（架构不同哈希不同，不得复用 win64 哈希），
 >   并分开记录 TS 24.501 官方档案日期与 OpenAMSM 内部快照日期；
 > - NAS package 测试由 52 增至 77（全仓 176）；规则注册表（55 条规则）已嵌入

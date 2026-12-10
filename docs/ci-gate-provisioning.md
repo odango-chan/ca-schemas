@@ -120,3 +120,7 @@ repository variable:
 **Pyright is deliberately not part of this job.** `evidence/pyright-report.json` is a local authoring
 result, not a CI result; the workflow prints a `::notice::` saying so. Adding Pyright to CI is a
 separate explicit decision because it needs a pinned Node/pyright installation in the workflow.
+
+**Observed evidence:** GitHub Actions run `48530205903` (commit `a83c939`) shows the job green,
+including the pinned-protoc install, `generate_nas_proto.py --check` and the NAS schema gates. The
+registry job in the same run is also green.

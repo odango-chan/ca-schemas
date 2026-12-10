@@ -2,12 +2,13 @@
   "tool": "pyright",
   "version": "1.1.414",
   "scope": "packages/ca/protocol/nas/v1 (pyrightconfig.json includes examples and generated/python)",
-  "command": "pyright -p . --pythonpath <python with protobuf 7.37.0> --outputjson",
+  "command": "python -m pyright -p packages/ca/protocol/nas/v1 --pythonpath <python with protobuf 7.37.0> --outputjson",
+  "schema_version": "1.1.0",
   "summary": {
     "files_analyzed": 9,
     "errors": 0,
     "warnings": 0,
     "information": 0
   },
-  "interpretation": "Local-only verification: Pyright is not installed by requirements.txt and does not run in repository CI. The generated .pyi stubs provide field completion and type checking for the typed example module. This proves IDE/Pyright usability of the generated Python types; it does not prove runtime NAS codec behaviour."
+  "interpretation": "Local-only verification: Pyright is not installed by requirements.txt and does not run in repository CI, so this is NOT a CI result. The generated .pyi stubs provide field completion and type checking for the typed example module. This proves IDE/Pyright usability of the generated Python types; it does not prove runtime NAS codec behaviour."
 }

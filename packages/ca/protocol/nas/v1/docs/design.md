@@ -61,7 +61,11 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    packet filter list 三态、AdditionalParameter 的容器类型、Service-level-AA
    parameter 类型、MBS session ID 类型、Non-3GPP device connection information
    都用 oneof。discriminator（线上 type octet / parameter id / container id）
-   记录在 option 中，而不是从 oneof 字段名反推。
+   记录在 option 中，而不是从 oneof 字段名反推；**discriminator 的来源**也结构化
+   记录在 option 中（`discriminator_source_kind`/`_field`/`_message`），例如
+   Service-level-AA server address 明确由 sibling 字段 `address_type` 选择，
+   Non-3GPP device 的 connection information 明确由祖先消息的
+   `pdu_session_type` 选择。字段名、notes、summary 都不得作为编码依据。
 6. **未知内容可保留。** proto3 unknown fields 在 parse/serialize 中保留；此外
    消息提供 `unknown_information_elements`（IEI、format、length、value、
    wire_position）保留未来/未识别 IE。Packet filter component、PCO 容器、QoS flow
@@ -70,6 +74,15 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    operation code（create/delete/modify 的多种子操作），schema 只声明
    `condition_rule_id`/`condition_spec_ref`；是否合法由未来 generator/validator 按
    TS 24.501 Table 9.11.4.13.1 实现。
+8. **规则注册表是 schema 的组成部分。** 55 条规则定义在 `nas_options.proto` 的
+   `(nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
+   descriptor 一个输入。`conditional-rules.json` 由
+   `scripts/generate_nas_proto.py` 从 descriptor 确定性生成并在 `--check` 中逐字节
+   校对，是"可审阅投影"而不是独立规则文件或第二套协议模型。规则 registry 有
+   `rules_registry_version`、文件级 `schema_version`、生成脚本与 CI 漂移门禁。
+   长度宽度规则和 legacy IEI 规则携带结构化参数（默认宽度、按 discriminator/
+   direction 的 case；primary/alternate IEI、message type），generator 不得解析
+   summary。
 
 ## 4. 消息与 IE 的映射
 
@@ -256,3 +269,80 @@ ProtoBuf **能够**作为 NAS 结构的权威 schema：结构、presence、嵌�
 修正后的复核结论：本包可继续作为 ProtoBuf 表达力的技术验证；但在完成上述条件
 规则生成器、真实 NAS 向量 conformance 与 registry 治理前，仍不能宣称"已实现的
 权威 Codec"或"可发布 package"。
+
+## 13. 第二轮独立复核整改（2026-12-10）
+
+第二轮独立复核（P1/P2）针对"能否成为长期权威 Schema 的基础"提出元数据、规则
+定义、Registry 与证据层面的缺陷。逐项处理如下；所有结构性断言都有对应
+Descriptor 测试（`tests/test_nas_proto_schema.py`）。
+
+### 13.1 P1-02 结构化编码元数据
+
+1. **`alternate_iei` 结构化。** `NasFieldMetadata` 新增
+   `repeated NasAlternateIei alternate_iei`；Mapped EPS bearer contexts 的
+   `0x7F` 通过该 option 明确关联到主 IEI `0x75`，规则
+   `R-MAPPED-EPS-LEGACY-IEI-7F`（kind `alternate-iei`）携带 primary/alternate
+   IEI、位宽与 message type。legacy codepoint 不再只存在于 notes。
+2. **oneof discriminator 来源结构化。** 新增
+   `discriminator_source_kind`（`WIRE_TYPE_OCTET` / `SIBLING_FIELD` /
+   `ANCESTOR_FIELD` / `EMBEDDED_IEI`）、`discriminator_source_field`、
+   `discriminator_source_message`；8 个 oneof 的每个成员都声明来源。
+3. **ServiceLevelAaServerAddress 显式由 `address_type` 选择。** address oneof
+   的 4 个成员使用 `NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE`
+   + `SIBLING_FIELD`/`address_type`；测试逐字段断言。
+4. **独立 `length_width_rule_id`。** 不再用 condition rule 表达长度宽度；
+   ePCO PCO unit、ePCO container、Service-level-AA parameter 的长度字段各自
+   指向 kind `length-width` 的规则。
+5. **ePCO 内部长度 1/2 字节。** `R-EPCO-CONTAINER-LENGTH-WIDTH` 携带 16 个
+   结构化 case：network-to-MS 的 0023H/0024H/0030H/0031H/0032H/0041H/0051H/
+   0056H 为 2 字节；MS-to-network 只有 0041H/0051H/0056H 为 2 字节，其余默认
+   1 字节。`R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH` 固定 1 字节。
+6. **Service-level-AA parameter 长度 0/1/2 字节。**
+   `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` 的 case：A-（0AH）无长度字段
+   （`NONE`），10H/20H/30H/40H/50H 为 1 字节，70H 为 2 字节。
+
+**约束：** 新增/修正的编码事实全部是 typed option 或结构化 rule payload；
+generator 不得解析 notes、summary 或字段名。
+
+### 13.2 P1-03 规则定义统一
+
+- 规则注册表不再只存在于 `conditional-rules.json`：55 条规则定义在
+  `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`；
+  `conditional-rules.json` 是生成投影，带 `schema_version`、
+  `registry_version`、`authoritative_source` 与 `generation` 信息。
+- 漂移门禁：`scripts/generate_nas_proto.py --check` 同时校验 generated
+  Python/.pyi、descriptor 与 JSON 投影；CI 工作流已配置执行该命令（见 §13.4；本文件不声称
+已观察到某次 GitHub Actions 运行结果）。
+- `README.md`、`design.md`、`nas_options.proto`、`conditional-rules.json` 对
+  "注册表是 Schema 组成部分"的表述统一。
+- 未引入独立 CA Protocol IR，也未创建第二套 NAS IE 定义。
+
+### 13.3 P1-01 / P1-04 权利与 Registry
+
+- `rights_status` 保持 `review-required`；新增 `docs/nas-rights-risk.md`
+  记录 `spec-table-8.3.7.1.1.txt` 与"不复制规范正文"声明之间的张力、三种处理
+  方案与 owner 决策清单；未声称任何权利已获批准。
+- 新增 `docs/registry-protobuf-extension.md`：在现有
+  `catalog/schema-package.schema.yaml`、`package-artifact-lock.schema.yaml`
+  上给出 protobuf contract kind / document kind / artifact lock / drift gate
+  的最小扩展建议；本包仍不注册、不发布。
+
+### 13.4 P2 与 CI
+
+- Maximum number of supported packet filters 注释由 10-bit 修正为 11-bit
+  （8 + 3 bit），并保留 value_min/value_max 与规范化断言。
+- TS 24.501 V19.6.2 官方档案发布日期（2026-03-23，3GPP FTP `24501-j62.zip`）
+  与 OpenAMSM 内部快照导入日期（2026-11-16）分开记录在 `toolchain.json`；
+  两者字节不同、sha256 不同。
+- Non-3GPP delay budget 最小长度冲突改为结构化 `spec_conflicts` 记录，
+  `validator_treatment = DO_NOT_ENFORCE_PENDING_REVIEW`，严格 Validator 不得
+  把争议值当作无条件结论。
+- Mandatory header 的 ProtoBuf presence 策略写入 `(nas_message)` 并加测试：
+  4 个头字段是 proto3 implicit presence，generator 必须无条件编码。
+- Spec Table 测试新增 Type/Reference 列到 schema clause 的映射断言。
+- Free5GC mapping 增加 Maximum number of supported packet filters 的
+  **Encode 缺陷**：`MarshalBinary` 只输出一个 value octet 且 struct 字段为
+  `uint8`，无法表示 17..1024，规范要求两个 value octet。
+- CI 固定 protoc 37.0（下载 + sha256 校验），执行 ProtoBuf 编译、
+  `generate_nas_proto.py --check` 与 NAS 测试；Pyright 仍为本地门禁，文档与
+  conformance 明确区分"本地结果"与"CI 结果"。

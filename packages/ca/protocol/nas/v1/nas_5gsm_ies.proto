@@ -26,7 +26,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nas_file) = {
-  schema_version: "1.0.0"
+  schema_version: "1.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm_ies"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -256,8 +256,8 @@ message FiveGsmCause {
 
 // ---------------------------------------------------------------------------
 // Maximum number of supported packet filters, TS 24.501 clause 9.11.4.9,
-// table 9.11.4.9.1. Ten-bit field; bits 5..1 of the second value octet are
-// spare.
+// table 9.11.4.9.1. 11-bit field: the eight bits of value octet 1 plus bits
+// 8..6 of value octet 2; bits 5..1 of value octet 2 are spare.
 // ---------------------------------------------------------------------------
 message MaxNumberOfSupportedPacketFilters {
   option (nas_ie) = {
@@ -622,6 +622,7 @@ message ProtocolConfigurationOption {
     spec_clause: "TS 24.008 10.5.6.3"
     spec_table: "10.5.154"
     value_source: "derived"
+    length_width_rule_id: "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"
   }];
 
   // Protocol-specific contents (for example PPP LCP/PAP/CHAP/IPCP). The
@@ -648,16 +649,17 @@ message AdditionalParameter {
   }];
 
   // Container length octet(s). The field is always present; only its width
-  // depends on the container identifier and the message direction.
+  // depends on the container identifier and the message direction. The width
+  // is declared by the structured length-width rule; it is not derived from
+  // the note or from the field name.
   uint32 length = 2 [(nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_width: 8
     presence: NAS_IE_PRESENCE_MANDATORY
-    condition_rule_id: "R-EPCO-CONTAINER-LENGTH-WIDTH"
-    condition_spec_ref: "TS 24.008 10.5.6.3 NOTE to figure 10.5.136"
+    length_width_rule_id: "R-EPCO-CONTAINER-LENGTH-WIDTH"
     value_source: "wire"
-    notes: "the two-octet form applies only in the directions and for the container identifiers listed by the NOTE to figure 10.5.136 of TS 24.008; in this UE-to-network message 0023H/0024H use one octet and 0041H/0051H/0056H use two octets. The generator selects the width with the rule."
+    notes: "the length_width_rule_id cases select the width by container identifier and direction; in this MS-to-network message 0023H/0024H are one octet and 0041H/0051H/0056H are two octets"
   }];
 
   // Typed container value for container identifiers that map onto a 24.501
@@ -667,6 +669,9 @@ message AdditionalParameter {
       encoding_order: 3
       discriminator: 0x0023
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "container_identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
       notes: "contains the value part of the QoS rules IE (TS 24.501 9.11.4.13)"
@@ -676,6 +681,9 @@ message AdditionalParameter {
       encoding_order: 3
       discriminator: 0x0024
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "container_identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
       notes: "contains the value part of the QoS flow descriptions IE (TS 24.501 9.11.4.12)"
@@ -685,6 +693,9 @@ message AdditionalParameter {
       encoding_order: 3
       discriminator: 0x0041
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "container_identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
       notes: "contains the value part of the Service-level-AA container IE (TS 24.501 9.11.2.10)"
@@ -694,6 +705,9 @@ message AdditionalParameter {
       encoding_order: 3
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "container_identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       notes: "preserves any container identifier that this schema does not type"
     }];
   }
@@ -706,7 +720,8 @@ message UnknownAdditionalParameter {
   uint32 length_field_octets = 1 [(nas) = {
     encoding_order: 1
     value_source: "wire"
-    notes: "1 or 2; the width is a function of the container identifier"
+    length_width_rule_id: "R-EPCO-CONTAINER-LENGTH-WIDTH"
+    notes: "1 or 2; the width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH, not inferred here"
   }];
   uint32 length = 2 [(nas) = {
     encoding_order: 2
@@ -953,6 +968,9 @@ message QosRule {
       presence: NAS_IE_PRESENCE_CONDITIONAL
       condition_rule_id: "R-QOSRULE-PACKET-FILTER-LIST-VARIANT"
       condition_spec_ref: "TS 24.501 9.11.4.13 table 9.11.4.13.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "rule_operation_code"
+      discriminator_source_message: "ca.protocol.nas.v1.QosRule"
     }];
 
     PacketFilterList packet_filters = 7 [(nas) = {
@@ -960,6 +978,9 @@ message QosRule {
       presence: NAS_IE_PRESENCE_CONDITIONAL
       condition_rule_id: "R-QOSRULE-PACKET-FILTER-LIST-VARIANT"
       condition_spec_ref: "TS 24.501 9.11.4.13 table 9.11.4.13.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "rule_operation_code"
+      discriminator_source_message: "ca.protocol.nas.v1.QosRule"
     }];
   }
 
@@ -1098,6 +1119,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x01
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1106,6 +1128,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x10
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1114,6 +1137,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x11
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1122,6 +1146,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x21
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1130,6 +1155,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x23
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1138,6 +1164,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x30
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1146,6 +1173,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x40
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1154,6 +1182,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x41
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1162,6 +1191,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x50
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1170,6 +1200,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x51
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1178,6 +1209,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x60
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1186,6 +1218,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x70
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1194,6 +1227,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x80
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1202,6 +1236,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x81
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1210,6 +1245,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x82
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1218,6 +1254,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x83
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1226,6 +1263,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x84
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1234,6 +1272,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x85
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1242,6 +1281,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x8A
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1250,6 +1290,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x86
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1258,6 +1299,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x8B
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1266,6 +1308,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x87
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1274,6 +1317,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x88
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1282,6 +1326,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x89
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1290,6 +1335,7 @@ message PacketFilterComponent {
       encoding_order: 1
       discriminator: 0x91
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
     }];
@@ -1298,6 +1344,7 @@ message PacketFilterComponent {
       encoding_order: 1
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET
       notes: "preserves a component type that this schema does not type"
     }];
   }
@@ -1800,6 +1847,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x01
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1808,6 +1858,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x02
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1816,6 +1869,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x03
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1824,6 +1880,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x04
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1832,6 +1891,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x05
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1840,6 +1902,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x06
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
     }];
@@ -1848,6 +1913,9 @@ message QosFlowParameter {
       encoding_order: 3
       discriminator: 0x07
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       condition_rule_id: "R-QFD-EPS-BEARER-IDENTITY-MO"
       condition_spec_ref: "TS 24.501 9.11.4.12 table 9.11.4.12.1"
       spec_clause: "TS 24.501 9.11.4.12"
@@ -1859,6 +1927,9 @@ message QosFlowParameter {
       encoding_order: 3
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "identifier"
+      discriminator_source_message: "ca.protocol.nas.v1.QosFlowParameter"
       notes: "preserves any parameter identifier that this schema does not type"
     }];
   }
@@ -1989,6 +2060,9 @@ message MulticastMbsSessionInformation {
       encoding_order: 3
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_multicast_mbs_session_id"
+      discriminator_source_message: "ca.protocol.nas.v1.MulticastMbsSessionInformation"
       spec_clause: "TS 24.501 9.11.4.30"
       spec_table: "9.11.4.30.1"
     }];
@@ -1997,6 +2071,9 @@ message MulticastMbsSessionInformation {
       encoding_order: 3
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_multicast_mbs_session_id"
+      discriminator_source_message: "ca.protocol.nas.v1.MulticastMbsSessionInformation"
       spec_clause: "TS 24.501 9.11.4.30"
       spec_table: "9.11.4.30.1"
     }];
@@ -2005,6 +2082,9 @@ message MulticastMbsSessionInformation {
       encoding_order: 3
       discriminator: 3
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_multicast_mbs_session_id"
+      discriminator_source_message: "ca.protocol.nas.v1.MulticastMbsSessionInformation"
       spec_clause: "TS 24.501 9.11.4.30"
       spec_table: "9.11.4.30.1"
     }];
@@ -2100,10 +2180,9 @@ message ServiceLevelAaParameter {
   optional uint32 length = 2 [(nas) = {
     encoding_order: 2
     presence: NAS_IE_PRESENCE_CONDITIONAL
-    condition_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"
-    condition_spec_ref: "TS 24.501 9.11.2.10 figures 9.11.2.10.3, 9.11.2.10.4, 9.11.2.10.6"
+    length_width_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"
     value_source: "wire"
-    notes: "one octet for an embedded type 4 IE, two octets for an embedded type 6 IE, absent for an embedded type 1 IE whose value shares the type octet"
+    notes: "width and presence are declared by the length_width_rule_id cases: A- (0AH) has no length field (0 octets, value shares the type octet), 10H/20H/30H/40H/50H use one octet, 70H uses two octets"
   }];
 
   oneof value {
@@ -2111,30 +2190,45 @@ message ServiceLevelAaParameter {
       encoding_order: 3
       discriminator: 0x10
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     ServiceLevelAaServerAddress service_level_aa_server_address = 4 [(nas) = {
       encoding_order: 3
       discriminator: 0x20
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     ServiceLevelAaResponse service_level_aa_response = 5 [(nas) = {
       encoding_order: 3
       discriminator: 0x30
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     ServiceLevelAaPayloadTypeIndicator service_level_aa_payload_type = 6 [(nas) = {
       encoding_order: 3
       discriminator: 0x40
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     ServiceLevelAaPayload service_level_aa_payload = 7 [(nas) = {
       encoding_order: 3
       discriminator: 0x70
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
       condition_rule_id: "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING"
       condition_spec_ref: "TS 24.501 9.11.2.10 table 9.11.2.10.1 NOTE"
       notes: "a payload type parameter is always followed by the associated payload parameter"
@@ -2144,16 +2238,25 @@ message ServiceLevelAaParameter {
       encoding_order: 3
       discriminator: 0x0A
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     ServiceLevelAaServiceStatusIndication service_level_aa_service_status_indication = 9 [(nas) = {
       encoding_order: 3
       discriminator: 0x50
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
     UnknownServiceLevelAaParameter unknown = 15 [(nas) = {
       encoding_order: 3
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "parameter_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
       notes: "preserves an embedded parameter type that this schema does not type"
     }];
   }
@@ -2212,6 +2315,10 @@ message ServiceLevelAaServerAddress {
     bytes ipv4_address = 2 [(nas) = {
       encoding_order: 2
       discriminator: 1
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "address_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaServerAddress"
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
       notes: "selected by address_type; not a wire discriminator octet"
@@ -2219,18 +2326,30 @@ message ServiceLevelAaServerAddress {
     bytes ipv6_address = 3 [(nas) = {
       encoding_order: 2
       discriminator: 2
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "address_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaServerAddress"
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
     }];
     ServiceLevelAaServerAddressIpv4v6 ipv4v6_address = 4 [(nas) = {
       encoding_order: 2
       discriminator: 3
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "address_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaServerAddress"
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
     }];
     bytes fqdn = 5 [(nas) = {
       encoding_order: 2
       discriminator: 4
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "address_type"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaServerAddress"
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
       spec_delegation: "TS 23.003 clause 19.4.2.1 (FQDN encoding: label/length form, not a UTF-8 string)"
@@ -2402,7 +2521,16 @@ message Non3gppDelayBudget {
     value_min_octets: 3
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "TS 24.501 9.11.4.37 says minimum length of 8 octets, while table 8.3.7.1.1 says 6-n; the schema uses the table value (value min 3) and records the contradiction here."
+    notes: "the minimum-length contradiction is recorded structurally in spec_conflicts; the schema follows the table and figure (value minimum 3) and a strict validator must not treat the conflicting clause value as an unconditional normative conclusion"
+    spec_conflicts {
+      id: "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.4.37"
+      clause_assertion: "The Non-3GPP delay budget information element is a type 6 information element with a minimum length of 8 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.3.7.1.1 and figure 9.11.4.37.1"
+      table_assertion: "Table 8.3.7.1.1 gives the message IE length as 6-n and figure 9.11.4.37.1 requires three value octets (2-octet delay budget plus one flag octet), i.e. a 6-octet IE."
+      schema_resolution: "The schema encodes value_min_octets 3 for this IE (6-octet total), following the table and the figure."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
 
   repeated Non3gppDelayBudgetEntry delay_budgets = 1 [(nas) = {
@@ -2608,6 +2736,9 @@ message Non3gppDevice {
       encoding_order: 4
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_ANCESTOR_FIELD
+      discriminator_source_field: "pdu_session_type"
+      discriminator_source_message: "ca.protocol.nas.v1.Non3gppDeviceInformation"
       spec_clause: "TS 24.501 9.11.4.41"
       spec_table: "9.11.4.41.3"
       notes: "selected by the PDU session type value of the containing IE, not by a wire discriminator octet"
@@ -2617,6 +2748,9 @@ message Non3gppDevice {
       encoding_order: 4
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_ANCESTOR_FIELD
+      discriminator_source_field: "pdu_session_type"
+      discriminator_source_message: "ca.protocol.nas.v1.Non3gppDeviceInformation"
       spec_clause: "TS 24.501 9.11.4.41"
       spec_table: "9.11.4.41.4"
     }];
@@ -2625,6 +2759,9 @@ message Non3gppDevice {
       encoding_order: 4
       discriminator: 3
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_ANCESTOR_FIELD
+      discriminator_source_field: "pdu_session_type"
+      discriminator_source_message: "ca.protocol.nas.v1.Non3gppDeviceInformation"
       spec_clause: "TS 24.501 9.11.4.41"
       spec_table: "9.11.4.41.5"
     }];
@@ -2633,6 +2770,9 @@ message Non3gppDevice {
       encoding_order: 4
       discriminator: 5
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_ANCESTOR_FIELD
+      discriminator_source_field: "pdu_session_type"
+      discriminator_source_message: "ca.protocol.nas.v1.Non3gppDeviceInformation"
       spec_clause: "TS 24.501 9.11.4.41"
       spec_table: "9.11.4.41.6"
     }];

@@ -103,3 +103,20 @@ decision is the only thing left. That is what this change does.
   for the owner, and the workflow does not attempt it.
 - It does **not** change what the matrix reports. Both gates still read `NOT_RUN` until a variable is
   set, and the matrix still says so.
+
+## The NAS ProtoBuf schema job (not a switchable gate)
+
+`validate.yml` also carries a hard `nas-proto-schema` job. It is not switchable and not dependent on a
+repository variable:
+
+- it installs the **pinned official protoc 37.0** (`protoc-37.0-linux-x86_64.zip`) and verifies its
+  sha256 before use, so a different compiler cannot silently produce committed artifacts;
+- it runs `python scripts/generate_nas_proto.py --check`, which byte-compares the generated
+  Python/`.pyi` modules, the `FileDescriptorSet` and the generated `conditional-rules.json` with the
+  `.proto` sources in the same run;
+- it runs `python -m unittest tests.test_nas_proto_schema -v` with `NAS_PROTOC` pointing at the pinned
+  binary, so the compile and reserved-field-number tests execute instead of skipping.
+
+**Pyright is deliberately not part of this job.** `evidence/pyright-report.json` is a local authoring
+result, not a CI result; the workflow prints a `::notice::` saying so. Adding Pyright to CI is a
+separate explicit decision because it needs a pinned Node/pyright installation in the workflow.

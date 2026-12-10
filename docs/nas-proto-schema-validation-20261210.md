@@ -17,8 +17,10 @@
    Custom Options 能够完整描述 21 个 IE（4 M + 17 O）及其嵌套结构（QoS rule、
    packet filter、QoS flow description、mapped EPS、ePCO、MBS、Service-level-AA、
    Non-3GPP delay budget、URSP reports、Non-3GPP device information）。
-2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；Pyright 0 error / 0 warning；
-   52 个 package 测试与仓库既有 151 个测试全部通过，`validate_registry.py` PASS。
+2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；77 个 package 测试与仓库既有
+   测试全部通过（全量 176 tests），`validate_registry.py` PASS。CI 工作流已配置安装固定
+   protoc 37.0（sha256 校验）并执行 ProtoBuf 编译与
+   `scripts/generate_nas_proto.py --check`；Pyright 仍为本地门禁，不作为 CI 结果。
    测试包含从规范文本/图表独立编码的 fixture（`evidence/spec-table-8.3.7.1.1.txt`、
    `evidence/spec-bit-expectations.json`），直接与 descriptor 对拍，而不是只做
    inventory 与 descriptor 的自洽比对。
@@ -33,12 +35,22 @@
 5. 距离自动生成 NAS Codec 仍需：条件规则引擎、长度/顺序/位打包 generator、
    真实 NAS 向量 conformance、Go/Validator 生成、以及 ca-schemas 的 protobuf package
    治理扩展。
+6. 第二轮独立复核整改（P1/P2，2026-12-10）已完成：结构化 `alternate_iei`、oneof
+   discriminator 来源、独立 `length_width_rule_id`（ePCO 1/2 字节、Service-level-AA
+   0/1/2 字节）、规则注册表嵌入 Custom Options 并随 FileDescriptorSet 序列化、
+   Non-3GPP delay budget 最小长度冲突结构化记录、Mandatory Header presence 策略、
+   Spec Table Type/Reference 条款映射断言、Free5GC Max packet filters Encode 缺陷、
+   CI 固定 protoc 并执行漂移门禁。详见
+   [设计文档 §13](../packages/ca/protocol/nas/v1/docs/design.md#13-第二轮独立复核整改2026-12-10)。
+   仍保持 OPEN/Draft，未合并、未发布、未打 Tag。
 
 ## 权利状态
 
-本验证包为 CA-authored、基于 3GPP TS 24.501 条款/事实表格的派生 schema；不复制规范
-正文。`rights_status: review-required`：在仓库 owner 记录权利决定前，不得注册、发布、
-打 Tag 或再分发。
+本验证包为 CA-authored、基于 3GPP TS 24.501 条款/事实表格的派生 schema：不复制规范
+正文；committed 的 `evidence/spec-table-8.3.7.1.1.txt` 是对表 8.3.7.1.1 行与列的事实
+抽取，其权利状态同样为 `review-required`，分析与 owner 决策选项见
+[`docs/nas-rights-risk.md`](nas-rights-risk.md)。在仓库 owner 记录权利决定前，不得
+注册、发布、打 Tag 或再分发。
 
 ## 治理说明（重要）
 
@@ -47,5 +59,7 @@ codec contract、schema set 等 `contract.kind`；没有 protobuf contract kind 
 generated-code 文件类型。因此本验证包**故意未注册** `catalog/index.yaml`、无
 `manifest.yaml`，不进入发布/portal/CI candidate 流程；`validate_registry.py` 不会
 扫描它，既有发布门禁不受影响。正式注册前需要一次经评审的 Registry Schema 扩展
-（protobuf kind、descriptor 漂移 gate、generated-code 漂移 gate、protoc pin），
-这不在本轮“技术验证”的授权范围内，已在 README 的 Open issues 中记录。
+（protobuf kind、descriptor 漂移 gate、generated-code 漂移 gate、protoc pin）。
+最小扩展方案、manifest/catalog/lock/generated artifacts 的正式组织方式与接入步骤
+记录在 [`docs/registry-protobuf-extension.md`](registry-protobuf-extension.md)；
+本包仍保持 Draft、未注册、未发布，且在权利确认前不得注册或发布。

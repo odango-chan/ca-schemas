@@ -66,7 +66,19 @@
       "f5gc_field": "MaxNumOfSupportedPktFilters",
       "f5gc_type": "ie.MaxNumOfSupportedPktFilters",
       "coverage": "PARTIAL",
-      "notes": "Free5GC decodes the value with Get3Bits86(value[0]), i.e. only bits 8..6 of the first value octet, and never reads the second value octet. TS 24.501 defines an 11-bit field spanning both value octets with the range 17..1024; the implementation therefore loses the second octet and cannot represent the defined range."
+      "defects": [
+        {
+          "direction": "DECODE",
+          "source": "github.com/free5gc/nas@v1.3.1/ie/maximum_number_of_supported_packet_filters.go",
+          "detail": "UnmarshalBinary reads the value with Get3Bits86(b[0]), i.e. only bits 8..6 of the first value octet, and never reads the second value octet. TS 24.501 defines an 11-bit field spanning both value octets with range 17..1024; the implementation therefore loses the second octet and cannot represent the defined range."
+        },
+        {
+          "direction": "ENCODE",
+          "source": "github.com/free5gc/nas@v1.3.1/ie/maximum_number_of_supported_packet_filters.go",
+          "detail": "MarshalBinary returns one value octet only (make([]byte, 1), then Set3Bits86), while TS 24.501 table 9.11.4.9.1 requires two value octets for the 11-bit field (the first value octet plus bits 8..6 of the second value octet). The struct field is uint8, so it cannot represent the 17..1024 range either. An encoded IE from this implementation is one octet short and not spec-conformant."
+        }
+      ],
+      "notes": "Free5GC has both a decode defect and an encode defect for this IE: it reads and writes only the first value octet (and only 3 bits of it) although TS 24.501 defines an 11-bit field across two value octets. The struct field is uint8, which cannot represent the defined 17..1024 range."
     },
     {
       "order": 8,

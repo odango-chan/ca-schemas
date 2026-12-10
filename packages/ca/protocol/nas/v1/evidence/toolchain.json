@@ -1,11 +1,20 @@
 {
-  "toolchain_version": 1,
+  "toolchain_version": 2,
   "protoc": {
     "version": "37.0",
     "version_output": "libprotoc 37.0",
     "release": "https://github.com/protocolbuffers/protobuf/releases/tag/v37.0",
-    "asset": "protoc-37.0-win64.zip",
-    "sha256_asset": "52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54",
+    "assets": {
+      "windows_x86_64": {
+        "asset": "protoc-37.0-win64.zip",
+        "sha256": "52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54"
+      },
+      "linux_x86_64": {
+        "asset": "protoc-37.0-linux-x86_64.zip",
+        "sha256": "afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88"
+      }
+    },
+    "ci_asset": "protoc-37.0-linux-x86_64.zip",
     "command": "protoc --version"
   },
   "python": {
@@ -21,23 +30,55 @@
       "--python_out",
       "--pyi_out"
     ],
-    "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>"
+    "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
+    "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
+    "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
+    "ci_provisioning": "provisioned in .github/workflows/validate.yml (job nas-proto-schema, pinned protoc 37.0 with sha256sum verification); the local evidence run in evidence/commands.md is NOT a GitHub Actions result and no observed CI run is claimed"
+  },
+  "type_checking": {
+    "pyright_in_ci": false,
+    "note": "Pyright 1.1.414 is a local/authoring gate only. Its result is not a repository-CI result and must never be described as one. Adding it to CI is a separate, explicit decision because it needs a pinned Node/pyright installation in the workflow."
   },
   "source_specifications": {
     "3GPP TS 24.501": {
       "version": "V19.6.2",
-      "file": "24501-j62-ch8-ch9.docx",
-      "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
-      "bytes": 421924,
-      "origin": "OpenAMSM upstream pinned NAS support document (env-openamsm/upstream/openamsm/lib/nas/5gs/support/r19.6.2/)",
+      "official_version": "V19.6.2",
+      "official_version_date": "2026-03-23",
+      "official_version_date_source": "3GPP FTP archive directory listing: 24501-j62.zip listed as 2026/03/23 15:43; ZIP entry date 2026-03-23 14:14; listing observed 2026-12-10",
+      "official_archive": {
+        "file": "24501-j62.zip",
+        "url": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.501/24501-j62.zip",
+        "sha256": "ac94ed9674f1da9125ee00d530a56a46acafaadbedb11c883e1d71a514757d9d",
+        "bytes": 5060763,
+        "inner_docx": "24501-j62.docx",
+        "docx_sha256": "b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa",
+        "docx_bytes": 5204818,
+        "note": "official 3GPP archive; the archive itself is external evidence and is not committed"
+      },
+      "internal_snapshot": {
+        "system": "OpenAMSM 2.8.0 pinned upstream snapshot (env-openamsm archive import)",
+        "file": "upstream/openamsm/lib/nas/5gs/support/r19.6.2/24501-j62-ch8-ch9.docx",
+        "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
+        "bytes": 421924,
+        "chapters": ["8", "9"],
+        "imported_at": "2026-11-16T15:45:35+08:00",
+        "imported_at_source": "env-openamsm/upstream.lock.yaml: openamsm.imported_at (archive imported 2026-11-16T15:45:35+08:00)",
+        "document_properties": {
+          "created": "2026-06-11T21:02:32Z",
+          "modified": "2026-06-11T21:04:40Z",
+          "producer": "LibreOffice/25.8.7.3 (Linux x86_64), per docProps/app.xml"
+        },
+        "note": "re-saved chapters 8-9 snapshot used for the schema; its bytes differ from the official archive docx, so it is recorded as a distinct, internally dated derivative artefact, not as the official version date"
+      },
       "chapters_used": [
         "8.3.7",
         "9.1-9.11.4"
       ],
-      "note": "the docx is not committed; it is external evidence identified by sha256 and by the pinned OpenAMSM upstream snapshot"
+      "note": "The official version date (2026-03-23, 3GPP archive publication) and the OpenAMSM internal snapshot date (2026-11-16, archive import) are separate provenance facts and must not be conflated with the schema authoring date (2026-12-10)."
     },
     "3GPP TS 24.007": {
       "version": "V19.5.0",
+      "official_version": "V19.5.0",
       "file": "24007-j50.docx",
       "origin": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.007/24007-j50.zip",
       "chapters_used": [
@@ -49,6 +90,7 @@
     },
     "3GPP TS 24.008": {
       "version": "V19.5.0",
+      "official_version": "V19.5.0",
       "file": "24008-j50.docx",
       "origin": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip",
       "chapters_used": [

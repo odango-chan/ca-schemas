@@ -90,6 +90,36 @@ def committed_message_proto(message_name: str):
     raise AssertionError(f"message {message_name} not found in committed descriptor set")
 
 
+def committed_file_metadata(proto_name: str = "nas_options.proto"):
+    for file_proto in committed_file_descriptor_set().file:
+        if file_proto.name == proto_name:
+            return file_proto.options.Extensions[options.nas_file]
+    raise AssertionError(f"{proto_name} not found in committed descriptor set")
+
+
+def registry_rules():
+    return {rule.id: rule for rule in committed_file_metadata().rules}
+
+
+RULE_KIND_TO_JSON = {
+    "NAS_RULE_KIND_CONDITIONAL": "conditional",
+    "NAS_RULE_KIND_ELEMENT_LAYOUT": "element-layout",
+    "NAS_RULE_KIND_PLACEMENT": "placement",
+    "NAS_RULE_KIND_LENGTH_WIDTH": "length-width",
+    "NAS_RULE_KIND_ALTERNATE_IEI": "alternate-iei",
+}
+WIDTH_TO_JSON = {
+    "NAS_LENGTH_INDICATOR_NONE": "none",
+    "NAS_LENGTH_INDICATOR_ONE_OCTET": "one-octet",
+    "NAS_LENGTH_INDICATOR_TWO_OCTETS": "two-octets",
+}
+DIRECTION_TO_JSON = {
+    "NAS_MESSAGE_DIRECTION_UNSPECIFIED": "unspecified",
+    "NAS_MESSAGE_DIRECTION_MS_TO_NETWORK": "ms-to-network",
+    "NAS_MESSAGE_DIRECTION_NETWORK_TO_MS": "network-to-ms",
+}
+
+
 class SchemaCompilationTests(unittest.TestCase):
     def test_protos_compile_with_official_protoc(self):
         protoc = protoc_path()
@@ -190,6 +220,10 @@ class SchemaCompilationTests(unittest.TestCase):
         self.assertIn("def __init__(self, extended_protocol_discriminator:", stub)
         self.assertIn("_message.Message", stub)
         self.assertIn("class UnknownInformationElements", stub)
+        options_stub = (GEN / "nas_options_pb2.pyi").read_text(encoding="utf-8")
+        self.assertIn("class NasRuleDefinition", options_stub)
+        self.assertIn("length_width_rule_id", options_stub)
+        self.assertIn("alternate_iei", options_stub)
 
 
 class DescriptorShapeTests(unittest.TestCase):
@@ -399,7 +433,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "1.0.0")
+        self.assertEqual(file_meta.schema_version, "1.1.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -430,21 +464,26 @@ class CustomOptionTests(unittest.TestCase):
                     self.assertEqual(meta.length_indicator, options.NAS_LENGTH_INDICATOR_NONE)
 
     def test_all_rule_ids_are_registered(self):
-        registry = {rule["id"] for rule in RULES["rules"]}
+        registry = registry_rules()
         referenced = set()
         for proto in PROTO_FILES:
             text = (PKG / proto).read_text(encoding="utf-8")
-            for pattern in ("condition_rule_id", "element_layout_rule_id", "placement_rule_id"):
+            for pattern in (
+                "condition_rule_id",
+                "element_layout_rule_id",
+                "placement_rule_id",
+                "length_width_rule_id",
+            ):
                 referenced.update(re.findall(pattern + r':\s*"([^"]+)"', text))
         self.assertTrue(referenced)
-        self.assertEqual(referenced - registry, set(), "unregistered rule identifier")
-        declared = {rule["id"] for rule in RULES["rules"]}
-        unused = declared - referenced
-        # R-MAPPED-EPS-LEGACY-IEI-7F is referenced from the message metadata note,
-        # not from a field option; it must nevertheless exist and be referenced.
-        self.assertEqual(unused, {"R-MAPPED-EPS-LEGACY-IEI-7F"})
-        message_text = (PKG / "nas_5gsm.proto").read_text(encoding="utf-8")
-        self.assertIn("R-MAPPED-EPS-LEGACY-IEI-7F", message_text)
+        self.assertEqual(referenced - set(registry), set(), "unregistered rule identifier")
+        # The embedded registry is authoritative: every declared rule must be
+        # reachable from a typed option, so no dead rule can accumulate.
+        unused = set(registry) - referenced
+        self.assertEqual(unused, set(), "registered rule is not referenced by any typed option")
+        # The legacy IEI rule is now referenced from (nas).alternate_iei, which
+        # is a typed option field rather than a free-form note.
+        self.assertIn("R-MAPPED-EPS-LEGACY-IEI-7F", referenced)
 
     def test_bit_metadata_is_sane(self):
         def walk(message_descriptor):
@@ -468,6 +507,9 @@ class CustomOptionTests(unittest.TestCase):
             ies.ServiceLevelAaParameter.DESCRIPTOR,
             ies.MulticastMbsSessionInformation.DESCRIPTOR,
             ies.Non3gppDevice.DESCRIPTOR,
+            ies.AdditionalParameter.DESCRIPTOR,
+            ies.QosRule.DESCRIPTOR,
+            ies.ServiceLevelAaServerAddress.DESCRIPTOR,
         ):
             for oneof in descriptor.oneofs:
                 values = []
@@ -721,6 +763,44 @@ class SpecDerivedComparisonTests(unittest.TestCase):
         self.assertEqual(field_option(descriptor.fields_by_name["length_of_value_part"]).bit_octet, 1)
         self.assertEqual(field_option(descriptor.fields_by_name["ssrc_present"]).bit_octet, 2)
 
+    # The reference type name in table 8.3.7.1.1 is the specification's type
+    # name; it differs from the ProtoBuf IE message name for three rows. The
+    # mapping is explicit so a wrong IE/clause pairing cannot pass silently.
+    REFERENCE_TYPE_ALIASES = {
+        "QoS rules": "Requested QoS rules",
+        "QoS flow descriptions": "Requested QoS flow descriptions",
+        "Header compression configuration": "IP header compression configuration",
+    }
+
+    def test_type_reference_column_maps_to_schema_clause(self):
+        rows = self.spec_rows()
+        self.assertEqual(len(rows), 21)
+        by_field = {entry["proto_field"]: entry for entry in INVENTORY["entries"]}
+        descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
+        for index, (iei_token, name, reference, _presence, _fmt, _length) in enumerate(rows, start=1):
+            with self.subTest(row=name):
+                match = re.match(r"^(?P<type>.+?)\s+(?P<clause>\d+(?:\.\d+)+)$", reference)
+                self.assertIsNotNone(match, reference)
+                reference_type = match.group("type")
+                clause = match.group("clause")
+                field = [f for f in descriptor.fields if f.number == index][0]
+                entry = by_field[field.name]
+                meta = field_option(field)
+                # The schema clause recorded for the occurrence must be the
+                # clause given by the table's Type/Reference column.
+                self.assertEqual(entry["spec_clause_ie"], clause)
+                if entry["iei"] is None:
+                    self.assertEqual(meta.spec_clause, f"TS 24.501 {clause}")
+                    self.assertIsNone(entry["proto_message"])
+                else:
+                    self.assertEqual(meta.spec_table, "8.3.7.1.1")
+                    ie_meta = message_ie_option(field.message_type)
+                    self.assertEqual(ie_meta.clause, clause)
+                    expected_type = self.REFERENCE_TYPE_ALIASES.get(reference_type, reference_type)
+                    self.assertEqual(ie_meta.name, expected_type)
+                    self.assertTrue(ie_meta.table, "the IE message must name its defining table/figure")
+
+
 
 class Free5gcMappingTests(unittest.TestCase):
     def test_mapping_covers_all_optional_ies(self):
@@ -749,6 +829,435 @@ class Free5gcMappingTests(unittest.TestCase):
                 self.assertIsNone(entry["f5gc_type"])
             else:
                 self.assertTrue(entry["f5gc_field"])
+
+    def test_max_packet_filters_records_both_decode_and_encode_defects(self):
+        entry = next(item for item in MAPPING["entries"] if item["order"] == 7)
+        self.assertEqual(entry["name"], "Maximum number of supported packet filters")
+        defects = {defect["direction"]: defect["detail"] for defect in entry["defects"]}
+        self.assertEqual(set(defects), {"DECODE", "ENCODE"})
+        self.assertIn("second value octet", defects["DECODE"].lower())
+        self.assertIn("marshalbinary", defects["ENCODE"].lower())
+        self.assertIn("one value octet", defects["ENCODE"].lower())
+        self.assertIn("two value octets", defects["ENCODE"].lower())
+
+
+class EmbeddedRuleRegistryTests(unittest.TestCase):
+    """The rule registry is part of the schema, carried by the descriptor set."""
+
+    def test_descriptor_carries_the_authoritative_registry(self):
+        meta = committed_file_metadata()
+        self.assertEqual(meta.schema_version, "1.1.0")
+        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertTrue(meta.rules_registry_description)
+        ids = [rule.id for rule in meta.rules]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
+        self.assertGreaterEqual(len(ids), 50)
+        self.assertEqual(ids, [rule["id"] for rule in RULES["rules"]],
+                         "conditional-rules.json is a projection of (nas_file).rules")
+
+    def test_projection_matches_the_descriptor(self):
+        meta = committed_file_metadata()
+        projection = {rule["id"]: rule for rule in RULES["rules"]}
+        self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
+        self.assertEqual(RULES["schema_version"], meta.schema_version)
+        self.assertIn("nas_options.proto", RULES["authoritative_source"])
+        for rule in meta.rules:
+            entry = projection[rule.id]
+            with self.subTest(rule=rule.id):
+                self.assertEqual(entry["kind"], RULE_KIND_TO_JSON[options.NasRuleKind.Name(rule.kind)])
+                self.assertEqual(entry["spec_ref"], rule.spec_ref)
+                self.assertEqual(entry["summary"], rule.summary)
+                self.assertEqual(rule.HasField("length_width"), "length_width" in entry)
+                self.assertEqual(rule.HasField("alternate_iei"), "alternate_iei" in entry)
+                if rule.HasField("length_width"):
+                    payload = entry["length_width"]
+                    self.assertEqual(
+                        payload["default_width"],
+                        WIDTH_TO_JSON[options.NasLengthIndicator.Name(rule.length_width.default_width)],
+                    )
+                    self.assertEqual(len(payload["cases"]), len(rule.length_width.cases))
+                    for json_case, case in zip(payload["cases"], rule.length_width.cases):
+                        self.assertEqual(json_case["discriminator_field"], case.discriminator_field)
+                        self.assertEqual(json_case["when_value"], case.when_value)
+                        self.assertEqual(
+                            json_case["width"],
+                            WIDTH_TO_JSON[options.NasLengthIndicator.Name(case.width)],
+                        )
+                        self.assertEqual(
+                            json_case["direction"],
+                            DIRECTION_TO_JSON[options.NasMessageDirection.Name(case.direction)],
+                        )
+                if rule.HasField("alternate_iei"):
+                    payload = entry["alternate_iei"]
+                    self.assertEqual(payload["primary_iei"], rule.alternate_iei.primary_iei)
+                    self.assertEqual(payload["alternate_iei"], rule.alternate_iei.alternate_iei)
+                    self.assertEqual(payload["iei_width_bits"], rule.alternate_iei.iei_width_bits)
+                    self.assertEqual(payload["message_type_code"], rule.alternate_iei.message_type_code)
+                    self.assertEqual(payload["message_name"], rule.alternate_iei.message_name)
+
+    def test_structured_rule_kinds_carry_their_payload(self):
+        rules = registry_rules()
+        for rule in rules.values():
+            kind = options.NasRuleKind.Name(rule.kind)
+            if kind == "NAS_RULE_KIND_LENGTH_WIDTH":
+                self.assertTrue(rule.HasField("length_width"), rule.id)
+                self.assertNotEqual(rule.length_width.default_width, options.NAS_LENGTH_INDICATOR_NONE)
+                for case in rule.length_width.cases:
+                    self.assertTrue(case.discriminator_field, rule.id)
+            elif kind == "NAS_RULE_KIND_ALTERNATE_IEI":
+                self.assertTrue(rule.HasField("alternate_iei"), rule.id)
+            else:
+                self.assertFalse(rule.HasField("length_width"), rule.id)
+                self.assertFalse(rule.HasField("alternate_iei"), rule.id)
+
+
+class AlternateIeiTests(unittest.TestCase):
+    def test_legacy_iei_7f_is_structured_on_the_mapped_eps_field(self):
+        descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
+        meta = field_option(descriptor.fields_by_name["mapped_eps_bearer_contexts"])
+        self.assertEqual(meta.iei, 0x75)
+        alternates = list(meta.alternate_iei)
+        self.assertEqual(len(alternates), 1)
+        alternate = alternates[0]
+        self.assertEqual(alternate.iei, 0x7F)
+        self.assertEqual(alternate.iei_width_bits, 8)
+        self.assertEqual(alternate.condition_rule_id, "R-MAPPED-EPS-LEGACY-IEI-7F")
+        self.assertIn("8.3.7.1.1", alternate.spec_ref)
+        rule = registry_rules()[alternate.condition_rule_id]
+        self.assertEqual(options.NasRuleKind.Name(rule.kind), "NAS_RULE_KIND_ALTERNATE_IEI")
+        self.assertEqual(rule.alternate_iei.primary_iei, meta.iei)
+        self.assertEqual(rule.alternate_iei.alternate_iei, alternate.iei)
+        self.assertEqual(rule.alternate_iei.iei_width_bits, alternate.iei_width_bits)
+        self.assertEqual(rule.alternate_iei.message_type_code, 0xC9)
+        self.assertEqual(rule.alternate_iei.message_name, "PDU SESSION MODIFICATION REQUEST")
+
+    def test_only_the_mapped_eps_occurrence_declares_an_alternate_iei(self):
+        for field in message_pb2.PduSessionModificationRequest.DESCRIPTOR.fields:
+            meta = field_option(field)
+            if field.name == "mapped_eps_bearer_contexts":
+                continue
+            self.assertEqual(len(meta.alternate_iei), 0, field.name)
+
+
+class DiscriminatorSourceTests(unittest.TestCase):
+    @staticmethod
+    def oneof_members(descriptor):
+        for oneof in descriptor.oneofs:
+            # proto3 optional scalars create synthetic single-member oneofs
+            # named with a leading underscore; they are not discriminator
+            # oneofs.
+            if oneof.name.startswith("_"):
+                continue
+            for field in oneof.fields:
+                yield oneof.name, field, field_option(field)
+
+    def test_every_oneof_member_declares_a_discriminator_source(self):
+        for descriptor in (
+            ies.PacketFilterComponent.DESCRIPTOR,
+            ies.QosFlowParameter.DESCRIPTOR,
+            ies.AdditionalParameter.DESCRIPTOR,
+            ies.ServiceLevelAaParameter.DESCRIPTOR,
+            ies.MulticastMbsSessionInformation.DESCRIPTOR,
+            ies.Non3gppDevice.DESCRIPTOR,
+            ies.QosRule.DESCRIPTOR,
+            ies.ServiceLevelAaServerAddress.DESCRIPTOR,
+        ):
+            for oneof_name, field, meta in self.oneof_members(descriptor):
+                with self.subTest(message=descriptor.name, oneof=oneof_name, field=field.name):
+                    self.assertIsNotNone(meta)
+                    self.assertNotEqual(
+                        meta.discriminator_source_kind,
+                        options.NAS_DISCRIMINATOR_SOURCE_KIND_UNSPECIFIED,
+                    )
+
+    def test_sibling_and_ancestor_sources_name_their_field_and_message(self):
+        cases = [
+            (ies.QosFlowParameter.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "identifier", "ca.protocol.nas.v1.QosFlowParameter"),
+            (ies.AdditionalParameter.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "container_identifier", "ca.protocol.nas.v1.AdditionalParameter"),
+            (ies.ServiceLevelAaParameter.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "parameter_type", "ca.protocol.nas.v1.ServiceLevelAaParameter"),
+            (ies.MulticastMbsSessionInformation.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "type_of_multicast_mbs_session_id", "ca.protocol.nas.v1.MulticastMbsSessionInformation"),
+            (ies.Non3gppDevice.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_ANCESTOR_FIELD",
+             "pdu_session_type", "ca.protocol.nas.v1.Non3gppDeviceInformation"),
+            (ies.QosRule.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "rule_operation_code", "ca.protocol.nas.v1.QosRule"),
+        ]
+        for descriptor, expected_kind, source_field, source_message in cases:
+            for oneof_name, field, meta in self.oneof_members(descriptor):
+                with self.subTest(message=descriptor.name, oneof=oneof_name, field=field.name):
+                    self.assertEqual(options.NasDiscriminatorSourceKind.Name(meta.discriminator_source_kind), expected_kind)
+                    self.assertEqual(meta.discriminator_source_field, source_field)
+                    self.assertEqual(meta.discriminator_source_message, source_message)
+
+    def test_service_level_aa_server_address_is_selected_by_address_type(self):
+        descriptor = ies.ServiceLevelAaServerAddress.DESCRIPTOR
+        address_type = field_option(descriptor.fields_by_name["address_type"])
+        self.assertEqual(address_type.value_source, "wire")
+        members = list(self.oneof_members(descriptor))
+        self.assertEqual(len(members), 4)
+        for oneof_name, field, meta in members:
+            with self.subTest(field=field.name):
+                self.assertEqual(oneof_name, "address")
+                self.assertTrue(meta.HasField("discriminator"))
+                self.assertEqual(
+                    options.NasDiscriminatorKind.Name(meta.discriminator_kind),
+                    "NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE",
+                )
+                self.assertEqual(
+                    options.NasDiscriminatorSourceKind.Name(meta.discriminator_source_kind),
+                    "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+                )
+                self.assertEqual(meta.discriminator_source_field, "address_type")
+                self.assertEqual(
+                    meta.discriminator_source_message,
+                    "ca.protocol.nas.v1.ServiceLevelAaServerAddress",
+                )
+
+    def test_wire_type_discriminator_has_no_separate_source_field(self):
+        for oneof_name, field, meta in self.oneof_members(ies.PacketFilterComponent.DESCRIPTOR):
+            with self.subTest(field=field.name):
+                self.assertEqual(
+                    options.NasDiscriminatorSourceKind.Name(meta.discriminator_source_kind),
+                    "NAS_DISCRIMINATOR_SOURCE_KIND_WIRE_TYPE_OCTET",
+                )
+                self.assertFalse(meta.HasField("discriminator_source_field"))
+                self.assertFalse(meta.HasField("discriminator_source_message"))
+
+
+class LengthWidthRuleTests(unittest.TestCase):
+    def test_length_width_ids_are_independent_metadata(self):
+        rules = registry_rules()
+        expectations = [
+            (ies.ProtocolConfigurationOption.DESCRIPTOR, "length", "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"),
+            (ies.AdditionalParameter.DESCRIPTOR, "length", "R-EPCO-CONTAINER-LENGTH-WIDTH"),
+            (ies.UnknownAdditionalParameter.DESCRIPTOR, "length_field_octets", "R-EPCO-CONTAINER-LENGTH-WIDTH"),
+            (ies.ServiceLevelAaParameter.DESCRIPTOR, "length", "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"),
+        ]
+        for descriptor, field_name, rule_id in expectations:
+            meta = field_option(descriptor.fields_by_name[field_name])
+            with self.subTest(message=descriptor.name, field=field_name):
+                self.assertEqual(meta.length_width_rule_id, rule_id)
+                self.assertEqual(
+                    options.NasRuleKind.Name(rules[rule_id].kind),
+                    "NAS_RULE_KIND_LENGTH_WIDTH",
+                )
+                # A length width is never expressed through a presence rule.
+                self.assertFalse(meta.HasField("condition_rule_id"))
+
+    def test_epco_inner_length_width_cases(self):
+        rules = registry_rules()
+        rule = rules["R-EPCO-CONTAINER-LENGTH-WIDTH"]
+        self.assertEqual(
+            WIDTH_TO_JSON[options.NasLengthIndicator.Name(rule.length_width.default_width)],
+            "one-octet",
+        )
+        cases = {
+            (
+                case.discriminator_field,
+                case.when_value,
+                DIRECTION_TO_JSON[options.NasMessageDirection.Name(case.direction)],
+            ): WIDTH_TO_JSON[options.NasLengthIndicator.Name(case.width)]
+            for case in rule.length_width.cases
+        }
+        self.assertEqual(len(cases), 16)
+        for value in (0x0023, 0x0024, 0x0030, 0x0031, 0x0032, 0x0041, 0x0051, 0x0056):
+            self.assertEqual(cases[("container_identifier", value, "network-to-ms")], "two-octets")
+        for value in (0x0023, 0x0024, 0x0030, 0x0031, 0x0032):
+            self.assertEqual(cases[("container_identifier", value, "ms-to-network")], "one-octet")
+        for value in (0x0041, 0x0051, 0x0056):
+            self.assertEqual(cases[("container_identifier", value, "ms-to-network")], "two-octets")
+        unit = rules["R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"]
+        self.assertEqual(
+            WIDTH_TO_JSON[options.NasLengthIndicator.Name(unit.length_width.default_width)],
+            "one-octet",
+        )
+        self.assertEqual(len(unit.length_width.cases), 0)
+
+    def test_service_level_aa_parameter_length_width_cases(self):
+        rule = registry_rules()["R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"]
+        self.assertEqual(
+            WIDTH_TO_JSON[options.NasLengthIndicator.Name(rule.length_width.default_width)],
+            "one-octet",
+        )
+        cases = {
+            case.when_value: (
+                case.discriminator_field,
+                WIDTH_TO_JSON[options.NasLengthIndicator.Name(case.width)],
+                DIRECTION_TO_JSON[options.NasMessageDirection.Name(case.direction)],
+            )
+            for case in rule.length_width.cases
+        }
+        for value in (0x10, 0x20, 0x30, 0x40, 0x50):
+            self.assertEqual(cases[value], ("parameter_type", "one-octet", "unspecified"))
+        self.assertEqual(cases[0x70], ("parameter_type", "two-octets", "unspecified"))
+        self.assertEqual(cases[0x0A], ("parameter_type", "none", "unspecified"))
+
+
+class SpecConflictTests(unittest.TestCase):
+    def test_non_3gpp_delay_budget_conflict_is_structured(self):
+        meta = message_ie_option(ies.Non3gppDelayBudget.DESCRIPTOR)
+        conflicts = list(meta.spec_conflicts)
+        self.assertEqual(len(conflicts), 1)
+        conflict = conflicts[0]
+        self.assertEqual(conflict.id, "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH")
+        self.assertIn("8 octets", conflict.clause_assertion)
+        self.assertIn("6", conflict.table_assertion)
+        self.assertIn("value_min_octets 3", conflict.schema_resolution)
+        self.assertEqual(meta.value_min_octets, 3)
+        self.assertEqual(
+            options.NasSpecConflictTreatment.Name(conflict.validator_treatment),
+            "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
+        )
+        # A strict validator must not report the disputed minimum as an
+        # unconditional normative conclusion.
+        self.assertNotEqual(
+            conflict.validator_treatment,
+            options.NAS_SPEC_CONFLICT_TREATMENT_ENFORCE,
+        )
+        field = message_pb2.PduSessionModificationRequest.DESCRIPTOR.fields_by_name[
+            "non_3gpp_delay_budget"
+        ]
+        self.assertEqual(field_option(field).value_min_octets, 3)
+
+    def test_conflicts_are_recorded_only_where_they_are_modelled(self):
+        for message in ies.DESCRIPTOR.message_types_by_name.values():
+            options_value = message.GetOptions()
+            if not options_value.HasExtension(options.nas_ie):
+                continue
+            conflicts = options_value.Extensions[options.nas_ie].spec_conflicts
+            if message.name == "Non3gppDelayBudget":
+                self.assertEqual(len(conflicts), 1)
+            else:
+                self.assertEqual(len(conflicts), 0, message.name)
+
+
+class MandatoryHeaderPresenceTests(unittest.TestCase):
+    HEADER_FIELDS = (
+        "extended_protocol_discriminator",
+        "pdu_session_identity",
+        "procedure_transaction_identity",
+        "message_type",
+    )
+
+    def test_policy_is_declared(self):
+        descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
+        policy = descriptor.GetOptions().Extensions[options.nas_message].mandatory_header_presence_policy
+        self.assertTrue(policy)
+        lowered = policy.lower()
+        self.assertIn("implicit presence", lowered)
+        self.assertIn("always present", lowered)
+        self.assertIn("must never", lowered)
+
+    def test_header_fields_have_no_protobuf_presence_but_are_metadata_mandatory(self):
+        descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
+        for name in self.HEADER_FIELDS:
+            field = descriptor.fields_by_name[name]
+            meta = field_option(field)
+            with self.subTest(field=name):
+                self.assertFalse(field.has_presence, "header fields are plain proto3 scalars")
+                self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+                self.assertEqual(meta.format, options.NAS_IE_FORMAT_V)
+                self.assertFalse(meta.HasField("iei"))
+                self.assertEqual(meta.value_min_octets, 1)
+                self.assertEqual(meta.value_max_octets, 1)
+                message = message_pb2.PduSessionModificationRequest()
+                with self.assertRaises(ValueError):
+                    message.HasField(name)
+
+    def test_default_zero_is_not_a_valid_encoded_header_value(self):
+        descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
+        epd_values = {value.number for value in common.ExtendedProtocolDiscriminator.DESCRIPTOR.values}
+        message_type_values = {value.number for value in common.NasMessageType.DESCRIPTOR.values}
+        self.assertNotIn(0, epd_values - {0})
+        self.assertNotIn(0, message_type_values - {0})
+        header_types = {
+            "extended_protocol_discriminator": common.ExtendedProtocolDiscriminator,
+            "message_type": common.NasMessageType,
+        }
+        for name, enum in header_types.items():
+            field = descriptor.fields_by_name[name]
+            self.assertEqual(field.enum_type, enum.DESCRIPTOR)
+            self.assertNotIn(0, {value.number for value in enum.DESCRIPTOR.values} - {0})
+
+
+class RightsProvenanceTests(unittest.TestCase):
+    def test_rights_status_stays_review_required(self):
+        header = "\n".join(SPEC_TABLE.splitlines()[:12])
+        self.assertIn("rights_status: review-required", header)
+        conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
+        self.assertTrue(conformance["rights_status"].startswith("review-required"))
+        readme = (PKG / "README.md").read_text(encoding="utf-8")
+        self.assertIn("review-required", readme)
+        rights_doc = ROOT / "docs/nas-rights-risk.md"
+        self.assertTrue(rights_doc.is_file(), "the rights risk document must exist")
+        self.assertIn("review-required", rights_doc.read_text(encoding="utf-8"))
+        # Within the NAS package no artefact may record an approved rights
+        # state; the release gate value is described only in the repository
+        # rights policy, not claimed for this package.
+        for path in PKG.rglob("*"):
+            if not path.is_file() or "generated" in path.parts or "__pycache__" in path.parts:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            self.assertNotIn("rights_status: approved", text, path)
+            self.assertNotIn('"rights_status": "approved"', text, path)
+
+    def test_official_version_date_and_internal_snapshot_are_recorded_separately(self):
+        toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
+        ts24_501 = toolchain["source_specifications"]["3GPP TS 24.501"]
+        self.assertEqual(ts24_501["official_version"], "V19.6.2")
+        self.assertRegex(ts24_501["official_version_date"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertRegex(ts24_501["official_archive"]["sha256"], r"^[a-f0-9]{64}$")
+        snapshot = ts24_501["internal_snapshot"]
+        self.assertRegex(snapshot["imported_at"], r"^\d{4}-\d{2}-\d{2}T")
+        self.assertRegex(snapshot["sha256"], r"^[a-f0-9]{64}$")
+        self.assertNotEqual(
+            ts24_501["official_version_date"],
+            snapshot["imported_at"][:10],
+            "the official version date and the internal snapshot date are distinct facts",
+        )
+        self.assertNotEqual(snapshot["sha256"], ts24_501["official_archive"]["docx_sha256"])
+        self.assertIn("3GPP FTP", ts24_501["official_version_date_source"])
+        self.assertIn("env-openamsm", snapshot["imported_at_source"])
+
+
+class CiProvisioningTests(unittest.TestCase):
+    def test_ci_provisions_protoc_and_runs_the_drift_gate(self):
+        workflow = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        self.assertIn('proto_version="37.0"', workflow)
+        self.assertIn("linux-x86_64.zip", workflow)
+        self.assertIn("sha256sum --check", workflow)
+        self.assertIn("afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88", workflow)
+        self.assertIn("generate_nas_proto.py --check", workflow)
+        self.assertIn("tests.test_nas_proto_schema", workflow)
+        self.assertIn("NAS_PROTOC", workflow)
+
+    def test_pyright_is_documented_as_not_part_of_ci(self):
+        conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
+        self.assertFalse(conformance["runtime_scope"]["ci_environment"]["pyright_in_ci"])
+        report = json.loads((PKG / "evidence/pyright-report.json").read_text(encoding="utf-8"))
+        self.assertIn("local", report["interpretation"].lower())
+
+
+class VersionConsistencyTests(unittest.TestCase):
+    def test_all_schema_files_declare_the_same_version(self):
+        for proto in PROTO_FILES:
+            meta = committed_file_metadata(proto)
+            self.assertEqual(meta.schema_version, "1.1.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "1.1.0")
+        conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
+        self.assertEqual(conformance["schema_version"], "1.1.0")
+        self.assertEqual(RULES["schema_version"], "1.1.0")
+
+    def test_registry_version_is_recorded_and_projected(self):
+        meta = committed_file_metadata()
+        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 
 if __name__ == "__main__":

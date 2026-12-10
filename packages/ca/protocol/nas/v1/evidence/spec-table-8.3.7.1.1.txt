@@ -1,7 +1,10 @@
 # Factual inventory derived from 3GPP TS 24.501 V19.6.2 table 8.3.7.1.1
 # (PDU SESSION MODIFICATION REQUEST message content): IE names, IEIs, presence,
 # format and length facts only; no specification prose is reproduced.
-# Used as test evidence by tests/test_nas_proto_schema.py. rights_status: review-required.
+# The extraction selects and orders the rows and columns of a 3GPP table, so it
+# is a derived extract with the same rights_status as the rest of the package.
+# Used as test evidence by tests/test_nas_proto_schema.py.
+# rights_status: review-required (see docs/nas-rights-risk.md; no licence granted)
 # Columns: IEI | Information Element | Type/Reference | Presence | Format | Length
 IEI | Information Element | Type/Reference | Presence | Format | Length
  | Extended protocol discriminator | Extended protocol discriminator 9.2 | M | V | 1

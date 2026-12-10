@@ -1,5 +1,6 @@
 {
   "inventory_version": 1,
+  "schema_version": "1.1.0",
   "specification": "3GPP TS 24.501 V19.6.2",
   "message": "PDU SESSION MODIFICATION REQUEST",
   "message_clause": "8.3.7",
@@ -263,7 +264,14 @@
       "spec_table": "8.3.7.1.1",
       "proto_field": "mapped_eps_bearer_contexts",
       "proto_message": "MappedEpsBearerContexts",
-      "notes": "legacy IEI 7F accepted from UEs compliant with version 15.2.1 or earlier"
+      "alternate_iei": [
+        {
+          "iei_hex": "7F",
+          "iei_width_bits": 8,
+          "condition_rule_id": "R-MAPPED-EPS-LEGACY-IEI-7F"
+        }
+      ],
+      "notes": "legacy IEI 7F structured as (nas).alternate_iei and accepted from UEs compliant with version 15.2.1 or earlier"
     },
     {
       "order": 13,

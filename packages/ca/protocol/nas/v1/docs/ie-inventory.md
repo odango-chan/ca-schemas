@@ -1,6 +1,8 @@
 # PDU SESSION MODIFICATION REQUEST — 完整 IE Inventory
 
-- 规范：3GPP TS 24.501 V19.6.2（`24501-j62-ch8-ch9.docx`，sha256 `c9529ab7…ebcbcc`）
+- 规范：3GPP TS 24.501 V19.6.2（官方档案 `24501-j62.zip` 发布日期 2026-03-23；
+  内部读取快照 `24501-j62-ch8-ch9.docx`，sha256 `c9529ab7…ebcbcc`，导入日期 2026-11-16；
+  见 `evidence/toolchain.json`）
 - 消息：PDU SESSION MODIFICATION REQUEST（clause 8.3.7；消息类型 0xC9 / 201；方向 UE→network）
 - 内容表：Table 8.3.7.1.1
 - 编码格式依据：3GPP TS 24.007 V19.5.0 clause 11.2.1.1 / table 11.1
@@ -9,8 +11,9 @@
 
 > IEI 为十六进制；长度均为“整个 IE”的八位组数（含 IEI 与长度字段），
 > 与 Table 8.3.7.1.1 的 Length 列一致。Version 15.2.1 及更早版本的 UE 可能
-> 用 IEI `7F` 发送 Mapped EPS bearer contexts（表注），见规则
-> `R-MAPPED-EPS-LEGACY-IEI-7F`。
+> 用 IEI `7F` 发送 Mapped EPS bearer contexts（表注）：主 IEI `75` 与 legacy
+> `7F` 以结构化 `(nas).alternate_iei` 关联，规则
+> `R-MAPPED-EPS-LEGACY-IEI-7F`（kind `alternate-iei`）记录条件与 message type。
 
 | # | IE 名称 | IEI | 格式 | 长度 | Presence | 嵌套结构 | 规范依据 | ProtoBuf 映射 |
 |---|---|---|---|---|---|---|---|---|
@@ -25,14 +28,14 @@
 | 9 | Integrity protection maximum data rate | 13 | TV | 3 | O | 两个 1-octet 码点：UL/DL；0x00=64kbps、0x01=NULL、0xFF=full | §9.11.4.7；§8.3.7.6 | `IntegrityProtectionMaximumDataRate` |
 | 10 | Requested QoS rules | 7A | TLV-E | 7–65538 | O | `QoS rule*`：QRI(1)+长度(2)+操作码/DQR/过滤器数(1)+packet filter list（按操作码 3 种变体）+ 可选 precedence + 可选 segregation/QFI；每个 packet filter：direction(2bit)+identifier(4bit)+长度(1)+components；每个 component：type(1)+定长 value；25 种 component type 全部建模 | §9.11.4.13；§8.3.7.7；§6.2.5.1.1.2 | `RequestedQosRules` → `QosRule` → `PacketFilter*`/`PacketFilterComponent` |
 | 11 | Requested QoS flow descriptions | 79 | TLV-E | 6–65538 | O | `QoS flow description*`：QFI(6bit)+操作码(3bit)+E bit+参数个数；每个 parameter：identifier(1)+length(1)+contents；参数类型 5QI/GFBR UL/DL/MFBR UL/DL/Averaging window/EPS bearer identity 全部建模 | §9.11.4.12；§8.3.7.8；§6.2.5.1.1.4 | `RequestedQosFlowDescriptions` → `QosFlowDescription` → `QosFlowParameter` |
-| 12 | Mapped EPS bearer contexts | 75（兼容 7F） | TLV-E | 7–65538 | O | `Mapped EPS bearer context*`：EBI(4bit)+长度(2)+operation(2bit)/E bit/参数个数(4bit)+EPS parameter list；每个参数 identifier(1)+length(1)+contents；contents 由 TS 24.301/24.008 定义（显式委托边界） | §9.11.4.8；§8.3.7.10；Table 8.3.7.1.1 NOTE | `MappedEpsBearerContexts` → `MappedEpsBearerContext` → `EpsParameter` |
-| 13 | Extended protocol configuration options | 7B | TLV-E | 4–65538 | O | configuration protocol(1)+PCO units（protocol ID(2)+len(1)+contents）*+additional parameters（container ID(2)+len(1/2)+contents）*；value 结构由 TS 24.008 §10.5.6.3A 定义 | §9.11.4.6；§8.3.7.9；TS 24.008 §10.5.6.3/§10.5.6.3A | `ExtendedProtocolConfigurationOptions` → `ProtocolConfigurationOption` / `AdditionalParameter` |
+| 12 | Mapped EPS bearer contexts | 75（兼容 7F） | TLV-E | 7–65538 | O | `Mapped EPS bearer context*`：EBI(4bit)+长度(2)+operation(2bit)/E bit/参数个数(4bit)+EPS parameter list；每个参数 identifier(1)+length(1)+contents；contents 由 TS 24.301/24.008 定义（显式委托边界）；legacy IEI 7F 以 `alternate_iei` 结构化记录 | §9.11.4.8；§8.3.7.10；Table 8.3.7.1.1 NOTE | `MappedEpsBearerContexts` → `MappedEpsBearerContext` → `EpsParameter` |
+| 13 | Extended protocol configuration options | 7B | TLV-E | 4–65538 | O | configuration protocol(1)+PCO units（protocol ID(2)+len(1)+contents）*+additional parameters（container ID(2)+len(1/2)+contents）*；两处内部长度宽度分别由 `R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH`（恒 1 字节）与 `R-EPCO-CONTAINER-LENGTH-WIDTH`（按 container ID 与方向 1/2 字节）声明；value 结构由 TS 24.008 §10.5.6.3A 定义 | §9.11.4.6；§8.3.7.9；TS 24.008 §10.5.6.3/§10.5.6.3A | `ExtendedProtocolConfigurationOptions` → `ProtocolConfigurationOption` / `AdditionalParameter` |
 | 14 | Port management information container | 74 | TLV-E | 4–65538 | O | 容器内容为 TS 24.539 §8 的 port management service message（显式委托） | §9.11.4.27；§8.3.7.11 | `PortManagementInformationContainer` |
 | 15 | IP header compression configuration | 66 | TLV | 5–257 | O | ROHC profile 7 个 bit + spare + MAX_CID（2 octets，值域 1–16383）+可选 additional parameters type/container | §9.11.4.24；§8.3.7.12 | `IpHeaderCompressionConfiguration` |
 | 16 | Ethernet header compression configuration | 1F | TLV | 3 | O | CID length 2 bit（00 未使用/01 7bit/10 15bit，11 解释为 7bit）；其余 spare | §9.11.4.28；§8.3.7.13 | `EthernetHeaderCompressionConfiguration` |
 | 17 | Requested MBS container | 70 | TLV-E | 8–65538 | O | `multicast MBS session information*`：MBS operation(2bit)+session ID type(2bit)；session ID oneof：TMGI（TS 24.008 编码委托）或 IPv4/IPv6 source-specific multicast 地址 | §9.11.4.30；§8.3.7.14 | `RequestedMbsContainer` → `MulticastMbsSessionInformation` |
-| 18 | Service-level-AA container | 72 | TLV-E | 4–65538 | O | `Service-level-AA parameter*`：type(=嵌入 IE 的 IEI,1)+length(1/2 由嵌入 IE 类型决定)+value；嵌入 IE：Service-level device ID（UTF-8）、AA server address（IPv4/IPv6/IPv4v6/FQDN）、AA response（SLAR/C2AR）、payload type、payload、pending indication、service status indication | §9.11.2.10；§8.3.7.15；§9.11.2.11–.18 | `ServiceLevelAaContainer` → `ServiceLevelAaParameter` → 各嵌入 IE message |
-| 19 | Non-3GPP delay budget | 73 | TLV-E | 6–65538 | O | `delay budget entry*`：2-octet 数值（0.5ms 单位）+PFPI/QFIPI flags+可选 QFI count/list+可选 packet filter list（复用 §9.11.4.13 结构） | §9.11.4.37；§8.3.7.16 | `Non3gppDelayBudget` → `Non3gppDelayBudgetEntry` |
+| 18 | Service-level-AA container | 72 | TLV-E | 4–65538 | O | `Service-level-AA parameter*`：type(=嵌入 IE 的 IEI,1)+length（由嵌入 IE 类型决定：type 1 的 A- 无长度字段、type 4 为 1 字节、type 6 为 2 字节，由 `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` 结构化声明）+value；嵌入 IE：Service-level device ID（UTF-8）、AA server address（IPv4/IPv6/IPv4v6/FQDN）、AA response（SLAR/C2AR）、payload type、payload、pending indication、service status indication | §9.11.2.10；§8.3.7.15；§9.11.2.11–.18 | `ServiceLevelAaContainer` → `ServiceLevelAaParameter` → 各嵌入 IE message |
+| 19 | Non-3GPP delay budget | 73 | TLV-E | 6–65538 | O | `delay budget entry*`：2-octet 数值（0.5ms 单位）+PFPI/QFIPI flags+可选 QFI count/list+可选 packet filter list（复用 §9.11.4.13 结构）；clause 9.11.4.37 的 8-octet 最小长度与 table/figure 的 6-octet 冲突以结构化 `spec_conflicts` 记录，validator_treatment 为 DO_NOT_ENFORCE_PENDING_REVIEW | §9.11.4.37；§8.3.7.16 | `Non3gppDelayBudget` → `Non3gppDelayBudgetEntry` |
 | 20 | URSP rule enforcement reports | 36 | TLV | 4–257 | O | `report*`：1-octet connection capability identifier 个数 + 相应个数的 identifier（coding 由 TS 24.526 Table 5.2.1 定义，显式委托） | §9.11.4.38；§8.3.7.17 | `UrspRuleEnforcementReports` → `UrspRuleEnforcementReport` |
 | 21 | Non-3GPP device information | 7C | TLV-E | 7–65538 | O | PDU session type（3 bit，bits 3..1，码点 1/2/3/5）；`device*`：entry length(1)+identifier length(6bit)+identifier + 可选 connection information（按 PDU session type 为 IPv4/IPv6/IPv4v6/Ethernet 四选一；缺省表示请求 suspend） | §9.11.4.41；§8.3.7.18 | `Non3gppDeviceInformation` → `Non3gppDevice` → `*ConnectionInformation` |
 
@@ -68,4 +71,15 @@
 9. **测试与证据**：`evidence/spec-table-8.3.7.1.1.txt` 与
    `evidence/spec-bit-expectations.json` 是从规范文本/图表独立编码的期望值 fixture；
    `tests/test_nas_proto_schema.py` 的 `SpecDerivedComparisonTests` 用它直接与
-   descriptor 对拍。
+   descriptor 对拍（含 Type/Reference 列到 schema clause 的映射断言）。
+10. **规则注册表是 schema 的组成部分**：55 条规则定义在 `nas_options.proto` 的
+    `(nas_file).rules` 中，随 `evidence/nas_schema.descriptor.pb` 序列化；
+    `conditional-rules.json` 是由 `scripts/generate_nas_proto.py` 从 descriptor
+    生成的确定性投影，`--check` 逐字节校验，不是独立规则文件或第二套模型。
+11. **编码规则不靠自然语言推断**：oneof discriminator 来源、alternate IEI、长度宽度
+    都是 typed option 或结构化 rule payload；generator 不得解析 notes、summary 或
+    字段名。
+12. **Mandatory Header presence 策略**：4 个头字段是 proto3 implicit presence
+    （无 `has_presence`），但 `(nas).presence = MANDATORY` 且消息级
+    `mandatory_header_presence_policy` 明确要求 generator 无条件编码，不能用
+    presence 或默认值判断是否发送。

@@ -668,7 +668,7 @@ message AdditionalParameter {
   // direction of PDU SESSION MODIFICATION REQUEST) container IDs 0023H/0024H
   // are support indicators with empty contents, while the same IDs in the
   // network-to-MS direction would carry QoS rules / QoS flow descriptions
-  // value parts (TS 24.008 clause 10.5.6.3A.1/10.5.6.3A.2). This schema models
+  // value parts (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). This schema models
   // the UE-to-network message only, so the network-to-MS value form is not
   // declared and would be preserved by the UnknownAdditionalParameter fallback.
   oneof value {
@@ -681,7 +681,7 @@ message AdditionalParameter {
       discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
-      notes: "MS-to-network 'QoS rules with the length of two octets support indicator': container contents empty and length zero (TS 24.008 10.5.6.3A.2). Not the network-to-MS QoS rules value form."
+      notes: "MS-to-network 'QoS rules with the length of two octets support indicator': container contents empty and length zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). Not the network-to-MS QoS rules value form."
     }];
 
     EpcoSupportIndicator qos_flow_descriptions_two_octet_length_support = 4 [(nas) = {
@@ -693,7 +693,7 @@ message AdditionalParameter {
       discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
-      notes: "MS-to-network 'QoS flow descriptions with the length of two octets support indicator': container contents empty and length zero (TS 24.008 10.5.6.3A.2). Not the network-to-MS QoS flow descriptions value form."
+      notes: "MS-to-network 'QoS flow descriptions with the length of two octets support indicator': container contents empty and length zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). Not the network-to-MS QoS flow descriptions value form."
     }];
 
     ServiceLevelAaContainer service_level_aa_container = 5 [(nas) = {
@@ -724,7 +724,7 @@ message AdditionalParameter {
 // In the MS-to-network direction (the direction modelled by this package)
 // container IDs 0023H and 0024H only signal that the sender supports receiving
 // the two-octet-length form: the contents field is empty and the length field
-// is zero (TS 24.008 clause 10.5.6.3A.2). The message is intentionally empty;
+// is zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). The message is intentionally empty;
 // the presence of the selected oneof member carries the information.
 message EpcoSupportIndicator {
 }

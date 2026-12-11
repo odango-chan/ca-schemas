@@ -379,9 +379,10 @@ class OneofTests(unittest.TestCase):
         self.assertEqual(parameter.WhichOneof("value"), "unknown")
 
     def test_epco_two_octet_length_containers_are_ms_to_network_support_indicators(self):
-        # TS 24.008 10.5.6.3A.2: in the MS-to-network direction (this message's
-        # direction) container IDs 0023H/0024H are empty support indicators with
-        # length zero; they do not carry QoS rules / QoS flow descriptions values.
+        # TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1: in the MS-to-network
+        # direction (this message's direction) container IDs 0023H/0024H are
+        # empty support indicators with length zero; they do not carry QoS
+        # rules / QoS flow descriptions values.
         cases = (
             (0x0023, "qos_rules_two_octet_length_support"),
             (0x0024, "qos_flow_descriptions_two_octet_length_support"),

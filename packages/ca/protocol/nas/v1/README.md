@@ -266,11 +266,11 @@ spans), not only against a plain-text conversion:
     inferred from a note or from the embedded IE name.
 12. **ePCO container IDs 0023H/0024H are direction-dependent.** In the
     MS-to-network direction (the direction of PDU SESSION MODIFICATION REQUEST)
-    TS 24.008 clause 10.5.6.3A.2 defines them as "QoS rules / QoS flow
-    descriptions with the length of two octets support indicator": the container
-    contents are empty and the length is zero. They are modelled as an explicitly
-    empty `EpcoSupportIndicator` oneof member, not as QoS rules / QoS flow
-    description values; the network-to-MS value form is outside this
+    TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1 defines them as "QoS rules /
+    QoS flow descriptions with the length of two octets support indicator": the
+    container contents are empty and the length is zero. They are modelled as an
+    explicitly empty `EpcoSupportIndicator` oneof member, not as QoS rules / QoS
+    flow description values; the network-to-MS value form is outside this
     UE-to-network message and is preserved by the unknown-container fallback.
 13. **Non-3GPP device IPv6 address and prefix are mutually exclusive.** The
     `I6ATI` bit (9.11.4.41.4) and the `I6APPI` two-bit field (9.11.4.41.5)

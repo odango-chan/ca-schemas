@@ -20,8 +20,8 @@
 >   job，按 win64/linux 资产 sha256 固定 protoc 37.0，并执行
 >   `scripts/generate_nas_proto.py --check` 校验 generated Python/.pyi、descriptor 与
 >   `conditional-rules.json`；GitHub Actions run `48530205903`（commit `a83c939`）已观察到该 job
->   成功，PR head `8b12230` 上的 run `48695488331` 亦为 SUCCESS（83 tests：81 passed，
->   2 项外部 DOCX 对拍按设计 skip）；
+>   成功，2026-12-11 复核整改后的 PR head `5ed5b24` 上 run `48706406912` 亦为 SUCCESS
+>   （NAS gates：90 tests，88 passed + 2 项外部 DOCX 对拍 skip；registry：189 tests）；
 > - `evidence/toolchain.json` 已补 linux 资产 sha256（架构不同哈希不同，不得复用 win64 哈希），
 >   并分开记录 TS 24.501 官方档案日期与 OpenAMSM 内部快照日期；
 > - NAS package 测试由 52 增至 78（NAS schema 模块；与 `tests/test_nas_spec_fixture.py`
@@ -1029,10 +1029,10 @@ V16/V17 的 `schema_version`/`52 tests` 已变化：CI 现在安装固定 protoc
 | V19 | 逐文件 YAML 解析实验（见下） | `.proto` → `ScannerError`；`_pb2.py` → `ParserError`；`.pyi` → `ScannerError`；`.pb` → `UnicodeDecodeError` |
 | V20 | `git status --short \| grep "registry-protobuf-extension"` | 本提案只新增 `docs/registry-protobuf-extension.md`（`??` 状态）；`git status` 中其它 modified/untracked 文件来自并行修订，不是本文产出；本文不修改任何 Registry/NAS 文件 |
 
-注：V12、V16、V17 的计数是提案写作时（`f70d902`/`a83c939`）的历史记录。最终 PR head
-`8b12230` 上的实测为：`tests.test_nas_proto_schema tests.test_nas_spec_fixture` 共 83
-项（本地带外部 DOCX 时 83 passed；CI 形态 81 passed + 2 skipped by design），全仓
-`unittest discover -s tests` 共 182 项（本地带外部源 `skipped=6`）。命令与结果见
+注：V12、V16、V17 的计数是提案写作时（`f70d902`/`a83c939`）的历史记录。2026-12-11 复核整改后的
+PR head `5ed5b24` 上实测为：`tests.test_nas_proto_schema tests.test_nas_spec_fixture` 共 90
+项（本地带外部 DOCX 时 90 passed；CI 形态 88 passed + 2 skipped by design），全仓
+`unittest discover -s tests` 共 189 项（本地带外部源 `skipped=6`）。命令与结果见
 `packages/ca/protocol/nas/v1/evidence/commands.md` §1a/§1b/§3。
 
 V19 的可复现实验（与 `scripts/validate_registry.py` 第 141 行同语义）：

@@ -25,19 +25,19 @@
       ],
       "observed_ci_run": {
         "status": "SUCCESS",
-        "run_id": 48695488331,
-        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48695488331",
-        "commit": "8b12230eff43531ff2f2acd385db7dd727077f72",
+        "run_id": 48706406912,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48706406912",
+        "commit": "5ed5b246943cca06efe494b9a50c837f4010f7fd",
         "jobs": {
-          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 83 tests ran, 81 passed and 2 external-DOCX table comparisons skipped as designed.",
-          "registry": "SUCCESS: registry validation, package/release safety gates and portal build passed."
+          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 90 tests ran, 88 passed and 2 external-DOCX table comparisons skipped as designed.",
+          "registry": "SUCCESS: full test suite (189 tests, 10 skipped: 6 pre-existing external-source skips + 2 protoc-dependent + 2 external-DOCX), registry/package gates and portal build passed."
         },
-        "note": "this run covers the pre-correction Rights option B state at commit 8b12230. The 2026-12-11 independent-review correction (ePCO direction, IPv6 oneofs, 21-row DOCX comparison) is validated by the CI run on the correction commit; that run id/commit is filled in by the evidence-only follow-up commit, which cannot change the validated artifacts."
+        "note": "CI run for the 2026-12-11 review-correction code/test state at commit 5ed5b24; later commits on this branch are evidence/documentation only and cannot change the validated artifacts. No external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only. The earlier run 48695488331 on commit 8b12230 validated the pre-correction Rights option B state."
       },
       "local_spec_comparison_execution": {
         "local_only": true,
         "not_a_ci_result": true,
-        "executed_at_commit": null,
+        "executed_at_commit": "5ed5b246943cca06efe494b9a50c837f4010f7fd",
         "command": "CA_NAS_SPEC_SOURCE_DOCX=<external DOCX> NAS_PROTOC=<pinned protoc> python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v",
         "source": {
           "kind": "OpenAMSM pinned upstream snapshot",
@@ -52,7 +52,7 @@
             "test_type_reference_column_maps_to_schema_clause (all 21 Type/Reference clauses vs schema clauses)"
           ]
         },
-        "note": "executed against the correction commit (sha recorded by the evidence-only follow-up commit); the fixture was generated to a temporary path outside the repository from the SHA-256-verified DOCX, and no table extract is committed"
+        "note": "executed locally against commit 5ed5b24; the fixture was generated to a temporary path outside the repository from the SHA-256-verified DOCX, and no table extract is committed. Local full shapes: module pair 90 tests OK (skipped=0); full suite 189 tests OK (skipped=6)."
       }
     }
   },
@@ -69,7 +69,7 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "VERIFIED in CI: pinned protoc 37.0 installed, compile and --check drift gate passed. Run 48695488331 (commit 8b12230) verified the pre-correction state; the run for the 2026-12-11 correction commit is recorded by the evidence-only follow-up commit.",
+    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48706406912 (job nas-proto-schema, commit 5ed5b24): pinned protoc 37.0 installed, compile and --check drift gate passed, 90 NAS tests with 2 external-DOCX skips.",
     "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",

@@ -17,9 +17,10 @@
    Custom Options 能够完整描述 21 个 IE（4 M + 17 O）及其嵌套结构（QoS rule、
    packet filter、QoS flow description、mapped EPS、ePCO、MBS、Service-level-AA、
    Non-3GPP delay budget、URSP reports、Non-3GPP device information）。
-2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；PR CI run **48695488331**
-   （commit `8b12230`）的 `nas-proto-schema` job 成功完成编译与漂移门禁，并执行 83 项 NAS
-   测试：81 项通过、2 项依赖外部 DOCX 的表格对拍按设计跳过；`registry` job 也 PASS。
+2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；PR CI run **48706406912**
+   （commit `5ed5b24`）的 `nas-proto-schema` job 成功完成编译与漂移门禁，并执行 90 项 NAS
+   测试：88 项通过、2 项依赖外部 DOCX 的表格对拍按设计跳过；`registry` job 也 PASS
+   （189 项测试，10 项 skip）。
    CI 安装固定 protoc 37.0（sha256 校验）；Pyright 仍为本地门禁，不作为 CI 结果。
    `spec-bit-expectations.json` 仍作为 CA 维护的独立位/枚举期望与 descriptor 对拍；
    整表 fixture 已按 Rights 方案 B 从当前树删除。两项依赖整表的对拍已在本地对
@@ -43,7 +44,7 @@
    0/1/2 字节）、规则注册表嵌入 Custom Options 并随 FileDescriptorSet 序列化、
    Non-3GPP delay budget 最小长度冲突结构化记录、Mandatory Header presence 策略、
    Type/Reference 条款映射断言保留为本地可选测试（需要外部 DOCX）；Free5GC Max packet filters
-   Encode 缺陷、CI 固定 protoc 并执行漂移门禁。CI run 48695488331（commit `8b12230`）中
+   Encode 缺陷、CI 固定 protoc 并执行漂移门禁。CI run 48706406912（commit `5ed5b24`）中
    两项外部源测试按设计 skip，本地对同一外部 DOCX 实际执行通过（commands.md §1b）。详见
    [设计文档 §13](../packages/ca/protocol/nas/v1/docs/design.md#13-第二轮独立复核整改2026-12-10)。
    仍保持 OPEN/Draft，未合并、未发布、未打 Tag。

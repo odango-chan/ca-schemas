@@ -13,11 +13,13 @@ Environment notes:
   verified with `sha256sum --check`), then runs the compile, the
   `generate_nas_proto.py --check` drift gate and the NAS test modules
   (`tests.test_nas_proto_schema tests.test_nas_spec_fixture`).
-  **Observed CI evidence:** GitHub Actions run **48695488331** on commit
-  `8b12230` (2026-12-11T02:06:15Z) completed **success**; job `nas-proto-schema`
+  **Observed CI evidence:** GitHub Actions run **48706406912** on commit
+  `5ed5b24` (2026-12-11T03:31Z) completed **success**; job `nas-proto-schema`
   passed the pinned-protoc install, the drift gate and the NAS schema gates
-  (83 tests: 81 passed, 2 external-DOCX table comparisons skipped by design),
-  and the `registry` job passed the registry/package gates and portal build.
+  (90 tests: 88 passed, 2 external-DOCX table comparisons skipped by design),
+  and the `registry` job passed the full test suite (189 tests, 10 skipped:
+  6 pre-existing external-source skips + 2 protoc-dependent + 2 external-DOCX),
+  the registry/package gates and the portal build.
   The commands/results in sections 1–4 below are local authoring results; section
   1a records the CI run and section 1b records the local-only table-backed
   comparisons, so CI and local results are never conflated.
@@ -31,8 +33,8 @@ Environment notes:
 ## 1a. Observed CI run (separate from the local commands below)
 
 ```console
-$ gh run view 48695488331 --json headSha,conclusion,jobs
-headSha: 8b12230eff43531ff2f2acd385db7dd727077f72
+$ gh run view 48706406912 --json headSha,conclusion,jobs
+headSha: 5ed5b246943cca06efe494b9a50c837f4010f7fd
 conclusion: success
 job nas-proto-schema: success
   - Set up job
@@ -54,21 +56,18 @@ job registry: success
 This run executed on the repository CI runner (Linux, CPython 3.12), with the
 pinned protoc downloaded and verified, and therefore is the authoritative
 evidence that the ProtoBuf compile and the `--check` drift gate run in CI and
-pass. It covers the pre-correction Rights option B state at commit `8b12230`
-(83 tests: 81 passed + 2 external-DOCX skips). The 2026-12-11 independent-review
-correction (ePCO direction, Non-3GPP IPv6 oneofs, 21-row DOCX comparison) is
-validated by the CI run on the correction commit; that run id/commit is filled
-in by the evidence-only follow-up commit, which cannot change the validated
-artifacts. The workflow does **not** provision the external 3GPP DOCX: it prints
-a `::notice::` that the two table-backed comparisons are local-only and skips
-them.
+pass. It covers the 2026-12-11 review-correction code/test state at commit
+`5ed5b24` (90 NAS tests: 88 passed + 2 external-DOCX skips; registry job 189
+tests with 10 skips as listed above). The workflow does **not** provision the
+external 3GPP DOCX: it prints a `::notice::` that the two table-backed
+comparisons are local-only and skips them. The earlier run 48695488331 on
+commit `8b12230` validated the pre-correction Rights option B state.
 
 ## 1b. Local-only table-backed comparison against the external DOCX
 
 The two comparisons that were previously skipped were executed locally at the
-2026-12-11 correction commit (sha recorded by the evidence-only follow-up
-commit) against the exact OpenAMSM snapshot named by
-`evidence/toolchain.json`:
+2026-12-11 correction code/test commit `5ed5b24` against the exact OpenAMSM
+snapshot named by `evidence/toolchain.json`:
 
 ```console
 $ python -c "import hashlib; print(hashlib.sha256(open(r'<OpenAMSM>/.../24501-j62-ch8-ch9.docx','rb').read()).hexdigest())"

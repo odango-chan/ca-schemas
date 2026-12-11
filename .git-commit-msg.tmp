@@ -1,0 +1,19 @@
+docs(nas): tie the review-correction evidence to CI run 48706406912
+
+Evidence-only commit after the 2026-12-11 independent-review remediation. The
+validated code/test state is commit 5ed5b24; this commit only updates evidence
+and documentation and therefore cannot change the validated artifacts.
+
+- conformance.json / commands.md / README / design.md / docs index /
+  ci-gate-provisioning.md / toolchain.json: cite GitHub Actions run 48706406912
+  at commit 5ed5b24 (nas-proto-schema 90 tests, 88 passed + 2 external-DOCX
+  skips; registry 189 tests, 10 skips), record the local DOCX comparison at the
+  same commit (21 rows = 4 M + 17 O), and stay explicit that the table-backed
+  comparisons are local-only, never CI results.
+- design.md section 15.4 records the post-correction local and CI results and
+  the two recorded limitations that were deliberately not implemented.
+- rights-risk and registry-extension docs refresh their run citations; the
+  rights_status remains review-required and the Rights option B conclusions are
+  unchanged.
+
+PR #39 stays OPEN + Draft; no merge, no Ready, no tag, no release.

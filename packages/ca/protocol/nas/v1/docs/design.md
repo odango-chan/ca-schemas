@@ -359,7 +359,7 @@ generator 不得解析 notes、summary 或字段名。
 - 生成物是临时 JSON，只允许写到仓库目录之外；脚本不下载、复制或保存外部 DOCX。
 - `CA_NAS_SPEC_SOURCE_DOCX` 未设置时，两个依赖该表的测试跳过；IE inventory/descriptor、bit/enum、结构规则及其他 schema 测试仍照常运行。
 - `rights_status` 继续为 `review-required`。删除当前树中的文件不等于权利批准，也不清除先前公开 commit、PR refs、fork 或缓存中的历史字节。
-- PR CI run `48695488331`（commit `8b12230`）的 `nas-proto-schema` 与 `registry` job 均 PASS；该 commit 的 CI 形态为 83 项测试（81 passed + 2 项外部 DOCX 对拍按设计跳过）。第三轮规范复核整改后的本地结果为 90 项 NAS 测试 / 全仓 189 项（见 §15）；该整改 commit 的 CI 结果记录在 `evidence/conformance.json`。
+- PR CI run `48695488331`（commit `8b12230`）的 `nas-proto-schema` 与 `registry` job 均 PASS；该 commit 的 CI 形态为 83 项测试（81 passed + 2 项外部 DOCX 对拍按设计跳过）。第三轮规范复核整改后的 CI 证据：run `48706406912`（commit `5ed5b24`）两个 job 均 PASS，`nas-proto-schema` 为 90 项测试（88 passed + 2 skip），`registry` 为 189 项测试（10 skip）；详见 §15.4。
 - 表格对拍已在本地用 SHA-256 固定的 OpenAMSM DOCX 实际执行并通过（`SpecDerivedComparisonTests`：8 tests OK，覆盖 21 行 = 4 M + 17 O 与 descriptor 的一致性、21 行 Type/Reference 条款映射），证据见 `evidence/commands.md` §1b；该结果标注为本地结果，不是 CI 结果。
 - 规范来源核验（2026-12-11）：官方 3GPP `24501-j62.zip` 重新下载后 sha256 `ac94ed96…757d9d`、内层 `24501-j62.docx` sha256 `b21fa8f2…819eaa` 均与 `toolchain.json` 一致；官方 DOCX 中由标题定位的表 8.3.7.1.1 的 22 行与 OpenAMSM 快照 table 45 逐行相同（`evidence/commands.md` §1c）。
 - 本轮不改写公开历史、不改变仓库可见性、不合并、不转 Ready、不发布、不打 Tag。
@@ -412,4 +412,18 @@ generator 不得解析 notes、summary 或字段名。
   对拍；把它也改为从 DOCX 派生属于验证框架扩展，本轮不做，作为已知限制记录。
 - 上述限制不改变本轮结论：结构、IEI/format/length/presence/clause 与高风险嵌套位域
   已由真实 DOCX 对拍与独立复核覆盖；ProtoBuf 仍不是 NAS codec。
+
+### 15.4 整改后的验证结果
+
+- 本地（Windows，pinned protoc 37.0 + 外部 SHA-256 固定 DOCX）：NAS 模块
+  `tests.test_nas_proto_schema tests.test_nas_spec_fixture` **90 tests OK（skipped=0）**，
+  全仓 `unittest discover -s tests` **189 tests OK（skipped=6）**；
+  `generate_nas_proto.py --protoc <protoc> --check` **OK**；`validate_registry.py` **PASS**；
+  pyright 1.1.414 **0 error / 0 warning**（本地 gate，非 CI）。
+- CI（GitHub Actions run `48706406912`，commit `5ed5b24`）：`nas-proto-schema` job
+  SUCCESS（pinned protoc 安装 + 漂移门禁 + 90 项 NAS 测试，88 passed + 2 项外部 DOCX
+  skip）；`registry` job SUCCESS（189 项测试，10 skip；manifest/catalog/lock/portal 门禁）。
+  证据记录在 `evidence/conformance.json` 与 `evidence/commands.md` §1a/§1b。
+- 外部 DOCX 未在 CI 配置或缓存；两项表格对拍仍只在本地带外部源时执行，文档不把它
+  表述为 CI 结果。
 

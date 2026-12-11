@@ -9,10 +9,6 @@ import re
 import sys
 from pathlib import Path
 
-from docx.oxml.ns import qn
-from docx.table import Table
-from docx.text.paragraph import Paragraph
-
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "packages/ca/protocol/nas/v1"
 TOOLCHAIN = PACKAGE / "evidence/toolchain.json"
@@ -55,6 +51,13 @@ def normalize_cells(cells):
 
 def locate_table(document, caption):
     """Locate the table whose immediately preceding paragraph is the caption."""
+    # Imported lazily so that importing this module (for example from
+    # tests/test_nas_spec_fixture.py in CI) does not require the optional
+    # python-docx dependency; only actual DOCX extraction does.
+    from docx.oxml.ns import qn
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
     last_paragraph = ""
     for child in document.element.body.iterchildren():
         if child.tag == qn("w:p"):

@@ -26,7 +26,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nas_file) = {
-  schema_version: "1.1.0"
+  schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm_ies"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -50,6 +50,16 @@ message FiveGsmCapability {
     value_min_octets: 1
     value_max_octets: 13
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.1.1"
+      notes: "bits 8..3 of value octet 3 are spare and coded as zero in V19.6.2"
+    }
   };
 
   // Octet 1, bit 1: reflective QoS supported.
@@ -269,6 +279,16 @@ message MaxNumberOfSupportedPacketFilters {
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 2
+      bit_msb: 5
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.9.1"
+      notes: "bits 5..1 of value octet 2 are spare and coded as zero"
+    }
+  };
 
   uint32 maximum_number_of_supported_packet_filters = 1 [(nas) = {
     encoding_order: 1
@@ -301,6 +321,16 @@ message AlwaysOnPduSessionRequested {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "type 1 IE; the single described octet is the low half octet, the IEI occupies the high half octet"
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 4
+      bit_width: 3
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.4.1"
+      notes: "bits 4..2 of the value half octet are spare and coded as zero"
+    }
   };
 
   bool always_on_pdu_session_requested = 1 [(nas) = {
@@ -371,6 +401,17 @@ message IpHeaderCompressionConfiguration {
     value_min_octets: 3
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    value_layout_rule_id: "R-IPHC-CONFIGURATION-LAYOUT"
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.24.1"
+      notes: "bit 8 of the ROHC profile octet is spare and coded as zero"
+    }
   };
 
   // Value octet 1: one bit per ROHC profile. The No Compression profile 0x0000
@@ -479,7 +520,7 @@ message IpHeaderCompressionConfiguration {
     condition_rule_id: "R-IPHC-ADDITIONAL-PARAMETERS"
     condition_spec_ref: "TS 24.501 9.11.4.24"
     value_source: "wire"
-    spec_delegation: "TS 24.501 9.11.4.24 (profile-specific ROHC context parameters)"
+    delegation_rule_id: "R-DELEGATED-IPHC-CONTAINER"
     notes: "profile-specific container; the structure is defined per ROHC profile and is not modelled as 5GSM IEs"
   }];
 
@@ -499,6 +540,16 @@ message EthernetHeaderCompressionConfiguration {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.28.1"
+      notes: "bits 8..3 are spare and coded as zero"
+    }
   };
 
   EthernetHeaderCompressionCidLength cid_length = 1 [(nas) = {
@@ -538,7 +589,7 @@ message PortManagementInformationContainer {
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.27"
     spec_table: "9.11.4.27.1"
-    spec_delegation: "TS 24.539 clause 8"
+    delegation_rule_id: "R-DELEGATED-PORT-MGMT-CONTAINER"
     notes: "typed octets with an explicit delegation boundary; not an opaque replacement for a 5GSM IE"
   }];
 
@@ -560,7 +611,26 @@ message ExtendedProtocolConfigurationOptions {
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "TS 24.008 clause 10.5.6.3A"
+    value_layout_rule_id: "R-EPCO-CONTAINER-LAYOUT"
     notes: "value part equals octet 3 and above of the TS 24.008 PCO IE; the configuration protocol options list is followed by the additional parameters list"
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 1
+      value: 1
+      spec_ref: "TS 24.008 clause 10.5.6.3, figure 10.5.136"
+      notes: "extension bit coded as 1"
+    }
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 7
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.008 clause 10.5.6.3, figure 10.5.136"
+      notes: "bits 7..4 are spare and coded as zero"
+    }
   };
 
   // Value octet 1: configuration protocol in bits 3..1, spare bits 4..7, and
@@ -622,6 +692,7 @@ message ProtocolConfigurationOption {
     spec_clause: "TS 24.008 10.5.6.3"
     spec_table: "10.5.154"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-PCO-OPTION-CONTENTS"
     length_width_rule_id: "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"
   }];
 
@@ -630,7 +701,7 @@ message ProtocolConfigurationOption {
   bytes contents = 3 [(nas) = {
     encoding_order: 3
     value_source: "wire"
-    spec_delegation: "IETF RFC 1661 / RFC 1334 / RFC 1994 / RFC 1332 protocol identifier contents"
+    delegation_rule_id: "R-DELEGATED-PCO-UNIT-CONTENTS"
   }];
 }
 
@@ -657,8 +728,9 @@ message AdditionalParameter {
     bit_octet: 3
     bit_width: 8
     presence: NAS_IE_PRESENCE_MANDATORY
+    length_derivation_rule_id: "R-LENGTH-EPCO-ADDITIONAL-CONTENTS"
     length_width_rule_id: "R-EPCO-CONTAINER-LENGTH-WIDTH"
-    value_source: "wire"
+    value_source: "derived"
     notes: "the length_width_rule_id cases select the width by container identifier and direction; in this MS-to-network message 0023H/0024H are one octet and 0041H/0051H/0056H are two octets"
   }];
 
@@ -727,27 +799,28 @@ message AdditionalParameter {
 // is zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). The message is intentionally empty;
 // the presence of the selected oneof member carries the information.
 message EpcoSupportIndicator {
+  option (nas_wire) = {
+    value_octets: 0
+    notes: "support indicator with empty contents and zero length"
+  };
 }
 
 message UnknownAdditionalParameter {
-  // Length of the container contents field as it appeared on the wire (1 or 2
-  // octets, selected by R-EPCO-CONTAINER-LENGTH-WIDTH). Preserved so that a
-  // re-encoder does not silently change the framing of an untyped container.
-  uint32 length_field_octets = 1 [(nas) = {
+  option (nas_wire) = {
+    layout_rule_id: "R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT"
+    notes: "the container length field is modelled on AdditionalParameter; this message carries only the length-delimited container value"
+  };
+
+  // Container value octets. The length field that delimits them belongs to the
+  // enclosing AdditionalParameter message, so an untyped container is framed
+  // exactly like a typed one and its contents are preserved verbatim.
+  bytes contents = 3 [(nas) = {
     encoding_order: 1
     value_source: "wire"
-    length_width_rule_id: "R-EPCO-CONTAINER-LENGTH-WIDTH"
-    notes: "1 or 2; the width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH, not inferred here"
+    delegation_rule_id: "R-DELEGATED-UNKNOWN-EPCO-CONTAINER"
   }];
-  uint32 length = 2 [(nas) = {
-    encoding_order: 2
-    value_source: "wire"
-  }];
-  bytes contents = 3 [(nas) = {
-    encoding_order: 3
-    value_source: "wire"
-    spec_delegation: "TS 24.008 10.5.6.3 (unmodelled container identifier)"
-  }];
+
+  reserved 1, 2;
 }
 
 // ---------------------------------------------------------------------------
@@ -779,6 +852,25 @@ message MappedEpsBearerContexts {
 }
 
 message MappedEpsBearerContext {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 4
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.8.2"
+      notes: "bits 1..4 of the EPS bearer identity octet are spare and coded as zero"
+    }
+    fixed_bit_regions {
+      bit_octet: 4
+      bit_msb: 6
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.8.2"
+      notes: "spare bit 6 of the operation octet"
+    }
+  };
+
   // Value octet 1: bits 5..8 carry the EPS bearer identity, bits 1..4 are
   // spare.
   uint32 eps_bearer_identity = 1 [(nas) = {
@@ -801,6 +893,7 @@ message MappedEpsBearerContext {
     spec_clause: "TS 24.501 9.11.4.8"
     spec_table: "9.11.4.8.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-MAPPED-EPS-CONTEXT"
   }];
 
   // Value octet 4: operation code (bits 8 and 7), spare bit 6, E bit (bit 5),
@@ -831,9 +924,10 @@ message MappedEpsBearerContext {
     bit_octet: 4
     bit_msb: 4
     bit_width: 4
+    count_rule_id: "R-COUNT-MAPPED-EPS-PARAMETERS"
     spec_clause: "TS 24.501 9.11.4.8"
     spec_table: "9.11.4.8.1"
-    value_source: "wire"
+    value_source: "derived"
     notes: "for create and modify this equals the number of encoded EPS parameters; for delete it is zero"
   }];
 
@@ -866,6 +960,7 @@ message EpsParameter {
     spec_clause: "TS 24.501 9.11.4.8"
     spec_table: "9.11.4.8.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-EPS-PARAMETER-CONTENTS"
   }];
 
   // EPS parameter contents are defined by TS 24.301 or TS 24.008 depending on
@@ -876,7 +971,7 @@ message EpsParameter {
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.8"
     spec_table: "9.11.4.8.1"
-    spec_delegation: "TS 24.301 9.9.4.3 / 9.9.4.30 / 9.9.4.2 / 9.9.4.29 and TS 24.008 10.5.144 / 10.5.162 depending on identifier"
+    delegation_rule_id: "R-DELEGATED-EPS-PARAMETER-CONTENTS"
     notes: "EPS bearer parameter payloads are defined outside TS 24.501; the 24.501 container is fully modelled and the delegation boundary is explicit"
   }];
 }
@@ -935,6 +1030,7 @@ message QosRule {
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-QOSRULE"
   }];
 
   // Rule operation code: bits 8..6 of the operation octet; the DQR bit and the
@@ -967,9 +1063,10 @@ message QosRule {
     bit_width: 4
     value_min: 0
     value_max: 15
+    count_rule_id: "R-COUNT-QOSRULE-PACKET-FILTERS"
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
-    value_source: "wire"
+    value_source: "derived"
     notes: "0..15; for delete and modify-without-modifying operations it is 0"
   }];
 
@@ -1062,7 +1159,7 @@ message QosRule {
 // operation does not carry this list: its packet filter list is empty and the
 // length of the QoS rule is set to one.
 message PacketFilterIdentifiers {
-  repeated uint32 identifiers = 1 [(nas) = {
+  repeated PacketFilterIdentifier identifiers = 1 [(nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-PACKET-FILTER-IDENTIFIER-ELEMENT"
@@ -1072,8 +1169,42 @@ message PacketFilterIdentifiers {
   }];
 }
 
-// Packet filter list used by create / add / replace operations.
+// One packet filter identifier list element. The value is the low half octet;
+// the high half octet is spare and coded as zero (figure 9.11.4.13.3).
+message PacketFilterIdentifier {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.13.3"
+      notes: "bits 8..5 are spare and coded as zero"
+    }
+  };
+  uint32 identifier = 1 [(nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.4.13"
+    spec_table: "9.11.4.13.1"
+    value_source: "wire"
+  }];
+}
+
+// Packet filter list used by create / add / replace operations and by the
+// non-3GPP delay budget entry. The wrapper carries no length and no count of its
+// own: the repeated packet filters end with the enclosing container, which is a
+// QoS rule with its own length in the QoS rule case but has no per-entry length
+// in the non-3GPP delay budget case.
 message PacketFilterList {
+  option (nas_wire) = {
+    layout_rule_id: "R-PACKET-FILTER-LIST-LAYOUT"
+    notes: "Wrapper-only structure: the list is a concatenation of PacketFilter elements terminated by the enclosing container. It carries no count; a caller context that does not provide an enclosing boundary must fail closed."
+  };
   repeated PacketFilter packet_filters = 1 [(nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
@@ -1113,6 +1244,7 @@ message PacketFilter {
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-PACKET-FILTER-CONTENTS"
   }];
 
   // Packet filter contents: one or more packet filter components, each encoded
@@ -1367,6 +1499,10 @@ message PacketFilterComponent {
 }
 
 message MatchAllComponent {
+  option (nas_wire) = {
+    value_octets: 0
+    notes: "match-all has no component value; only the component type octet is encoded"
+  };
   // Match-all has no component value.
   reserved 1 to 15;
 }
@@ -1481,14 +1617,27 @@ message TypeOfServiceAndMask {
 }
 
 message FlowLabelComponent {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.13.7/9.11.4.13.8"
+      notes: "bits 8..5 of the first octet are spare and coded as zero"
+    }
+  };
   uint32 flow_label = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_width: 24
+    bit_msb: 4
+    bit_width: 20
+    value_min: 0
+    value_max: 1048575
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "wire"
-    notes: "three octets; bits 8..5 of the first octet are spare and the remaining 20 bits carry the IPv6 flow label"
+    notes: "20-bit IPv6 flow label in bits 4..1 of the first octet and the two following octets"
   }];
 }
 
@@ -1523,18 +1672,41 @@ message MacAddressRangeComponent {
 }
 
 message VlanIdentifierComponent {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.13.7/9.11.4.13.8"
+      notes: "bits 8..5 of the first octet are spare and coded as zero"
+    }
+  };
   uint32 vid = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_width: 16
+    bit_msb: 4
+    bit_width: 12
+    value_min: 0
+    value_max: 4095
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "wire"
-    notes: "12-bit VID carried in two octets; bits 8..5 of the first octet are spare"
+    notes: "12-bit VID carried in bits 4..1 of the first octet and bits 8..1 of the second octet"
   }];
 }
 
 message VlanPcpDeiComponent {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 table 9.11.4.13.1"
+      notes: "bits 8..5 are spare and coded as zero"
+    }
+  };
   uint32 pcp = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
@@ -1556,6 +1728,16 @@ message VlanPcpDeiComponent {
 }
 
 message ExtendedVlanPcpDeiComponent {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 figures 9.11.4.13.7/9.11.4.13.8"
+      notes: "bits 8..7 are spare and coded as zero"
+    }
+  };
   bool pcp_present = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
@@ -1614,9 +1796,10 @@ message RtpMultiplexedMediaIdentificationInformation {
     encoding_order: 1
     bit_octet: 1
     bit_width: 8
+    count_rule_id: "R-COUNT-RTP-MMII-ENTRIES"
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.5"
-    value_source: "wire"
+    value_source: "derived"
   }];
   repeated RtpMultiplexedMediaIdentificationInformationEntry entries = 2 [(nas) = {
     encoding_order: 2
@@ -1629,6 +1812,17 @@ message RtpMultiplexedMediaIdentificationInformation {
 }
 
 message RtpMultiplexedMediaIdentificationInformationEntry {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 2
+      bit_msb: 8
+      bit_width: 3
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.13.6"
+      notes: "bits 8..6 of the presence-indicator octet are spare and coded as zero"
+    }
+  };
+
   // First octet of every entry: length of the value part of this entry.
   uint32 length_of_value_part = 1 [(nas) = {
     encoding_order: 1
@@ -1638,6 +1832,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.5"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-RTP-MMII-ENTRY"
     notes: "octet 11 of figure 9.11.4.13.5: length of the value part of this (S)RTP multiplexed media identification information entry"
   }];
 
@@ -1708,13 +1903,13 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     condition_spec_ref: "TS 24.501 9.11.4.13.6"
     value_source: "wire"
   }];
-  optional bytes mid_identification_tag = 9 [(nas) = {
+  optional MidIdentificationTag mid_identification_tag = 9 [(nas) = {
     encoding_order: 9
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-RTP-MMII-ENTRY-FIELD-ORDER"
     condition_spec_ref: "TS 24.501 9.11.4.13.6"
     value_source: "wire"
-    notes: "one-octet length followed by up to 255 octets of MID identification tag"
+    notes: "one-octet length followed by up to 255 octets of MID identification tag (R-RTP-MMII-MID-TAG-LAYOUT)"
   }];
   optional uint32 rtp_sdes_header_extension_id_for_mid = 10 [(nas) = {
     encoding_order: 10
@@ -1734,6 +1929,28 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
   }];
 }
 
+// MID identification-tag value: a 1-octet length followed by the tag octets.
+message MidIdentificationTag {
+  option (nas_wire) = {
+    layout_rule_id: "R-RTP-MMII-MID-TAG-LAYOUT"
+  };
+  uint32 length = 1 [(nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.4.13"
+    spec_table: "9.11.4.13.6"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-RTP-MMII-MID-TAG"
+  }];
+  bytes tag = 2 [(nas) = {
+    encoding_order: 2
+    value_source: "wire"
+    notes: "length-delimited by the preceding length octet"
+  }];
+}
+
 message UnknownPacketFilterComponent {
   uint32 type_identifier = 1 [(nas) = {
     encoding_order: 1
@@ -1744,6 +1961,7 @@ message UnknownPacketFilterComponent {
   bytes value = 2 [(nas) = {
     encoding_order: 2
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT"
     notes: "the component type is unknown to this schema; the remaining component value octets are preserved verbatim. The boundary with the next component is defined by the component type (R-PACKET-FILTER-COMPONENT-ELEMENT), so an unknown type is only safely round-trippable when its value length is known from the type; otherwise a decoder must stop interpreting the packet filter contents."
   }];
 }
@@ -1775,6 +1993,33 @@ message RequestedQosFlowDescriptions {
 }
 
 message QosFlowDescription {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.12.2"
+      notes: "bits 8..7 of the QFI octet are spare and coded as zero"
+    }
+    fixed_bit_regions {
+      bit_octet: 2
+      bit_msb: 5
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.12.2"
+      notes: "bits 5..1 of the operation octet are spare and coded as zero"
+    }
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.12.2"
+      notes: "bit 8 of the parameter count octet is spare and coded as zero"
+    }
+  };
+
   // Value octet 1: bits 6..1 carry the QFI, bits 8..7 are spare.
   uint32 qos_flow_identifier = 1 [(nas) = {
     encoding_order: 1
@@ -1820,9 +2065,10 @@ message QosFlowDescription {
     bit_width: 6
     value_min: 0
     value_max: 63
+    count_rule_id: "R-COUNT-QOS-FLOW-PARAMETERS"
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
-    value_source: "wire"
+    value_source: "derived"
   }];
 
   repeated QosFlowParameter parameters = 5 [(nas) = {
@@ -1856,6 +2102,7 @@ message QosFlowParameter {
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-QOS-FLOW-PARAMETER-CONTENTS"
   }];
 
   oneof value {
@@ -2002,6 +2249,16 @@ message AveragingWindow {
 }
 
 message EpsBearerIdentityParameter {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 4
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 table 9.11.4.12.1"
+      notes: "bits 1..4 of the parameter contents are spare and coded as zero"
+    }
+  };
   uint32 eps_bearer_identity = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
@@ -2015,10 +2272,13 @@ message EpsBearerIdentityParameter {
 }
 
 message UnknownQosFlowParameter {
+  option (nas_wire) = {
+    notes: "value is length-delimited by the enclosing QosFlowParameter.length field"
+  };
   bytes value = 1 [(nas) = {
     encoding_order: 1
     value_source: "wire"
-    notes: "unknown QoS flow parameter identifier; the parameter contents are preserved verbatim"
+    delegation_rule_id: "R-DELEGATED-UNKNOWN-QOS-FLOW-PARAM"
   }];
 }
 
@@ -2034,6 +2294,7 @@ message RequestedMbsContainer {
     value_min_octets: 5
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    notes: "TS 24.501 clause 9.11.4.30 codes the TMGI as described in TS 24.008 clause 10.5.6.13 starting from octet 2, so the embedded TMGI itself starts with the 1-octet length of TMGI contents. That length octet delimits the TMGI; there is no TMGI width ambiguity to record as a specification conflict."
   };
 
   repeated MulticastMbsSessionInformation multicast_mbs_session_information = 1 [(nas) = {
@@ -2048,6 +2309,17 @@ message RequestedMbsContainer {
 }
 
 message MulticastMbsSessionInformation {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.30.2"
+      notes: "bits 8..5 are spare and coded as zero"
+    }
+  };
+
   // Value octet 1: MBS operation in bits 4..3, type of multicast MBS session ID
   // in bits 2..1, bits 8..5 spare.
   MbsOperation mbs_operation = 1 [(nas) = {
@@ -2107,14 +2379,67 @@ message MulticastMbsSessionInformation {
   }
 }
 
+// TMGI embedded in the multicast MBS session ID, TS 24.501 clause 9.11.4.30
+// figure 9.11.4.30.3. TS 24.501 states that the TMGI is coded as described in
+// TS 24.008 clause 10.5.6.13 "starting from octet 2", so the embedded structure
+// begins with the TS 24.008 octet 2 "length of TMGI contents" octet. That octet
+// is part of the embedded TMGI and therefore delimits it even when another
+// multicast MBS session information entry follows.
 message Tmgi {
-  bytes tmgi = 1 [(nas) = {
+  option (nas_wire) = {
+    layout_rule_id: "R-MBS-TMGI-SESSION-ID-LAYOUT"
+    notes: "TS 24.008 clause 10.5.6.13 figure 10.5.154 starts at octet 2 inside this IE: 1-octet length of TMGI contents, 3-octet MBMS Service ID, and the optional 3-octet MCC/MNC. The length octet (3 or 6) gives the TMGI boundary, so the TMGI framing is executable; only the MBMS Service ID and MCC/MNC value domains are delegated."
+  };
+
+  // TS 24.008 octet 2: length of TMGI contents. It counts the octets after
+  // this length octet: 3 (MBMS Service ID only) or 6 (MBMS Service ID and
+  // MCC/MNC). Any other value contradicts the encoded content and must be
+  // rejected.
+  uint32 length_of_tmgi_contents = 1 [(nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 3
+    value_max: 6
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.154"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-TMGI-CONTENTS"
+    notes: "TS 24.008 octet 2: 3 octets of TMGI contents (MBMS Service ID) or 6 octets (MBMS Service ID and MCC/MNC)"
+  }];
+
+  // TS 24.008 octets 3..5: the 3-octet MBMS Service ID. The NAS descriptor fixes
+  // the width; the value domain is delegated to TS 23.003 and the allocating
+  // administration.
+  bytes mbms_service_id = 2 [(nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 24
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.168"
     value_source: "wire"
-    spec_clause: "TS 24.501 9.11.4.30"
-    spec_table: "9.11.4.30.1"
-    spec_delegation: "TS 24.008 clause 10.5.6.13 from octet 2; TMGI structure in TS 23.003"
-    notes: "the TMGI octets follow the TS 24.008 coding; the inner MCC/MNC/service-ID split is owned by TS 23.003 and is not a 5GSM IE structure"
+    delegation_rule_id: "R-DELEGATED-TMGI"
+    notes: "MBMS Service ID is 3 octets; bit 8 of octet 3 is the most significant bit"
+  }];
+
+  // TS 24.008 octets 6..8: optional MCC and MNC. If octet 6 is included then
+  // octets 7 and 8 shall also be included, so the block is exactly 3 octets and
+  // is present if and only if the length of TMGI contents is 6.
+  optional bytes mcc_mnc = 3 [(nas) = {
+    encoding_order: 3
+    bit_octet: 5
+    bit_msb: 8
+    bit_width: 24
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-TMGI-MCC-MNC-PRESENCE"
+    condition_spec_ref: "3GPP TS 24.008 10.5.6.13 figure 10.5.154"
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.168"
+    value_source: "delegated"
+    delegation_rule_id: "R-DELEGATED-TMGI-MCC-MNC"
+    notes: "3 octets: MCC in octet 6 and octet 7 bits 1..4; MNC in octet 7 bits 5..8 and octet 8 (BCD, 2 or 3 digits; bits 5..8 of octet 7 are 1111 for a 2-digit MNC)"
   }];
 }
 message SourceSpecificIpMulticastAddressIpv4 {
@@ -2168,12 +2493,14 @@ message ServiceLevelAaContainer {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    value_layout_rule_id: "R-SERVICE-LEVEL-AA-CONTAINER-LAYOUT"
   };
 
   repeated ServiceLevelAaParameter parameters = 1 [(nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT"
+    consistency_rule_id: "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING"
     spec_clause: "TS 24.501 9.11.2.10"
     spec_table: "9.11.2.10.1"
   }];
@@ -2196,8 +2523,11 @@ message ServiceLevelAaParameter {
   optional uint32 length = 2 [(nas) = {
     encoding_order: 2
     presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.2.10 table 9.11.2.10.1"
+    length_derivation_rule_id: "R-LENGTH-SERVICE-LEVEL-AA-PARAMETER"
     length_width_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"
-    value_source: "wire"
+    value_source: "derived"
     notes: "width and presence are declared by the length_width_rule_id cases: A- (0AH) has no length field (0 octets, value shares the type octet), 10H/20H/30H/40H/50H use one octet, 70H uses two octets"
   }];
 
@@ -2245,9 +2575,7 @@ message ServiceLevelAaParameter {
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
       discriminator_source_field: "parameter_type"
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
-      condition_rule_id: "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING"
-      condition_spec_ref: "TS 24.501 9.11.2.10 table 9.11.2.10.1 NOTE"
-      notes: "a payload type parameter is always followed by the associated payload parameter"
+      notes: "a payload type parameter is always followed by the associated payload parameter; the pairing is enforced by R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING on the enclosing list"
     }];
 
     ServiceLevelAaPendingIndication service_level_aa_pending_indication = 8 [(nas) = {
@@ -2368,7 +2696,8 @@ message ServiceLevelAaServerAddress {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaServerAddress"
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
-      spec_delegation: "TS 23.003 clause 19.4.2.1 (FQDN encoding: label/length form, not a UTF-8 string)"
+      value_source: "wire"
+      delegation_rule_id: "R-DELEGATED-FQDN"
       notes: "the FQDN is carried as typed octets because TS 24.501 delegates its coding to TS 23.003"
     }];
   }
@@ -2407,6 +2736,7 @@ message ServiceLevelAaPayload {
   bytes payload = 1 [(nas) = {
     encoding_order: 1
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-SERVICE-LEVEL-AA-PAYLOAD"
     spec_clause: "TS 24.501 9.11.2.13"
     spec_table: "9.11.2.13.1"
     notes: "transparent upper-layer payload for authentication and authorization; opaque by specification, not by schema simplification"
@@ -2422,6 +2752,16 @@ message ServiceLevelAaResponse {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 table 9.11.2.14.1"
+      notes: "bits 8..5 of the response octet are spare and coded as zero"
+    }
   };
 
   ServiceLevelAaResult service_level_aa_result = 1 [(nas) = {
@@ -2521,7 +2861,8 @@ message UnknownServiceLevelAaParameter {
   bytes contents = 1 [(nas) = {
     encoding_order: 1
     value_source: "wire"
-    notes: "unknown embedded parameter type; contents preserved verbatim"
+    delegation_rule_id: "R-DELEGATED-UNKNOWN-SERVICE-LEVEL-AA-PARAM"
+    notes: "unknown embedded parameter type; contents preserved verbatim and length-delimited by the enclosing ServiceLevelAaParameter.length field"
   }];
 }
 
@@ -2547,6 +2888,17 @@ message Non3gppDelayBudget {
       schema_resolution: "The schema encodes value_min_octets 3 for this IE (6-octet total), following the table and the figure."
       validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
     }
+    spec_conflicts {
+      id: "C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1"
+      clause_assertion: "The packet filter list is present if PFPI is set to 1 and its encoding follows figure 9.11.4.13.4 and table 9.11.4.13.1."
+      table: "3GPP TS 24.501 V19.6.2 figure 9.11.4.37.2"
+      table_assertion: "The non-3GPP delay budget entry provides neither a packet filter count nor a per-entry length, while the referenced QoS rule packet filter list takes its element count from the QoS rule operation octet, which this IE does not carry."
+      schema_resolution: "The schema models the packet filter list as an optional PacketFilterList wrapper whose repeated PacketFilter elements are framed by R-PACKET-FILTER-LIST-LAYOUT. Because neither the wrapper nor the entry carries a count or a per-entry length, the end of the list is not derivable when more than one delay budget entry is concatenated. R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT therefore stays INCOMPLETE and a strict engine must fail closed when a delay budget entry carries a packet filter list."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+      rule_ids: "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+      rule_ids: "R-PACKET-FILTER-LIST-LAYOUT"
+    }
   };
 
   repeated Non3gppDelayBudgetEntry delay_budgets = 1 [(nas) = {
@@ -2561,6 +2913,17 @@ message Non3gppDelayBudget {
 }
 
 message Non3gppDelayBudgetEntry {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.37.2"
+      notes: "bits 8..3 of the flag octet are spare and coded as zero"
+    }
+  };
+
   // Value octets 1 and 2: non-3GPP delay budget in units of 0.5 ms.
   uint32 non_3gpp_delay_budget_value = 1 [(nas) = {
     encoding_order: 1
@@ -2602,10 +2965,11 @@ message Non3gppDelayBudgetEntry {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
     condition_spec_ref: "TS 24.501 9.11.4.37 table 9.11.4.37.1"
-    value_source: "wire"
+    count_rule_id: "R-COUNT-DELAY-BUDGET-QFIS"
+    value_source: "derived"
   }];
 
-  repeated uint32 qfis = 5 [(nas) = {
+  repeated QosFlowIdentifierValue qfis = 5 [(nas) = {
     encoding_order: 5
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT"
@@ -2619,6 +2983,32 @@ message Non3gppDelayBudgetEntry {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
     condition_spec_ref: "TS 24.501 9.11.4.37 table 9.11.4.37.1"
+  }];
+}
+
+// One QFI in the Non-3GPP delay budget list of QFIs. The 6-bit value occupies
+// bits 6..1; bits 8..7 are reserved and coded as zero (table 9.11.4.37.1).
+message QosFlowIdentifierValue {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 table 9.11.4.37.1"
+      notes: "bits 8..7 are reserved and coded as zero"
+    }
+  };
+  uint32 qfi = 1 [(nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 6
+    bit_width: 6
+    value_min: 1
+    value_max: 63
+    spec_clause: "TS 24.501 9.11.4.37"
+    spec_table: "9.11.4.37.1"
+    value_source: "wire"
   }];
 }
 
@@ -2654,21 +3044,33 @@ message UrspRuleEnforcementReport {
     bit_octet: 1
     bit_msb: 8
     bit_width: 8
+    count_rule_id: "R-COUNT-URSP-CC-IDS"
     spec_clause: "TS 24.501 9.11.4.38"
     spec_table: "9.11.4.38.1"
-    value_source: "wire"
+    value_source: "derived"
     notes: "shall be at least one; a zero value is ignored by the receiver"
   }];
 
-  repeated bytes connection_capability_identifiers = 2 [(nas) = {
+  repeated ConnectionCapabilityIdentifier connection_capability_identifiers = 2 [(nas) = {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT"
     count_source_field: "number_of_connection_capability_identifiers"
     spec_clause: "TS 24.501 9.11.4.38"
     spec_table: "9.11.4.38.1"
-    spec_delegation: "TS 24.526 table 5.2.1 (connection capability identifier coding)"
-    notes: "the identifier content coding is defined by TS 24.526 and has no per-element length octet in this IE; the generator must use the TS 24.526 element size"
+    notes: "each identifier occupies one octet; the identifier value coding is defined by TS 24.526 table 5.2.1 and is preserved as a typed value"
+  }];
+}
+
+// One connection capability identifier as it appears on the wire. The NAS IE
+// puts consecutive identifiers in consecutive octets (figure 9.11.4.38.2); the
+// value namespace is owned by TS 24.526 table 5.2.1.
+message ConnectionCapabilityIdentifier {
+  bytes identifier = 1 [(nas) = {
+    encoding_order: 1
+    value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-URSP-CC-ID-VALUE"
+    notes: "one octet; value coding per TS 24.526 table 5.2.1"
   }];
 }
 
@@ -2686,6 +3088,16 @@ message Non3gppDeviceInformation {
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "PDU session type is a three-bit field (bits 3..1 of value octet 1) with the values 001/010/011/101 (IPv4/IPv6/IPv4v6/Ethernet), matching table 9.11.4.11.1."
+  };
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.1"
+      notes: "bits 8..4 of value octet 1 are spare and coded as zero"
+    }
   };
 
   // Value octet 1: PDU session type value in bits 3..1, bits 8..4 spare.
@@ -2712,6 +3124,17 @@ message Non3gppDeviceInformation {
 }
 
 message Non3gppDevice {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 2
+      bit_msb: 8
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.2"
+      notes: "bits 8..7 of the identifier length octet are spare and coded as zero"
+    }
+  };
+
   // Value octets 1: length of non-3GPP device information (this entry).
   uint32 length = 1 [(nas) = {
     encoding_order: 1
@@ -2721,6 +3144,7 @@ message Non3gppDevice {
     spec_clause: "TS 24.501 9.11.4.41"
     spec_table: "9.11.4.41.1"
     value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-NON-3GPP-DEVICE"
   }];
 
   // Value octet 2: bits 6..1 length of the non-3GPP device identifier, bits
@@ -2733,6 +3157,7 @@ message Non3gppDevice {
     spec_clause: "TS 24.501 9.11.4.41"
     spec_table: "9.11.4.41.1"
     value_source: "wire"
+    length_derivation_rule_id: "R-LENGTH-NON-3GPP-DEVICE-ID"
   }];
 
   bytes non_3gpp_device_identifier = 3 [(nas) = {
@@ -2740,7 +3165,7 @@ message Non3gppDevice {
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.41"
     spec_table: "9.11.4.41.1"
-    spec_delegation: "TS 23.003 (non-3GPP device identifier structure)"
+    delegation_rule_id: "R-DELEGATED-NON-3GPP-DEVICE-ID"
     notes: "identifier length is given by length_of_non_3gpp_device_identifier"
   }];
 
@@ -2832,6 +3257,17 @@ message Ipv6AddressAndPrefix {
 }
 
 message Ipv4ConnectionInformation {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.3"
+      notes: "bits 8..3 of the indicator octet are spare and coded as zero"
+    }
+  };
+
   // First octet: I4API in bit 1, I4PRPI in bit 2; bits 3..8 spare.
   bool ipv4_address_present = 1 [(nas) = {
     encoding_order: 1
@@ -2869,7 +3305,8 @@ message Ipv4ConnectionInformation {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
+    count_rule_id: "R-COUNT-NON-3GPP-IPV4-PORT-RANGES"
+    value_source: "derived"
   }];
 
   repeated PortRange ipv4_port_ranges = 5 [(nas) = {
@@ -2883,6 +3320,17 @@ message Ipv4ConnectionInformation {
 }
 
 message Ipv6ConnectionInformation {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.4"
+      notes: "bits 8..3 of the indicator octet are spare and coded as zero"
+    }
+  };
+
   // First octet: I6ATI in bit 1, I6PRPI in bit 2; bits 3..8 spare.
   bool ipv6_prefix_present = 1 [(nas) = {
     encoding_order: 1
@@ -2945,7 +3393,8 @@ message Ipv6ConnectionInformation {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
+    count_rule_id: "R-COUNT-NON-3GPP-IPV6-PORT-RANGES"
+    value_source: "derived"
   }];
 
   repeated PortRange ipv6_port_ranges = 6 [(nas) = {
@@ -2959,6 +3408,17 @@ message Ipv6ConnectionInformation {
 }
 
 message Ipv4v6ConnectionInformation {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.5"
+      notes: "bits 8..7 of the indicator octet are spare and coded as zero"
+    }
+  };
+
   enum Ipv4AddressPresence {
     IPV4_ADDRESS_PRESENCE_NO_IPV4_ADDRESS_APPLICABLE = 0;
     IPV4_ADDRESS_PRESENCE_APPLICABLE_IPV4_ADDRESS_INCLUDED = 1;
@@ -3032,7 +3492,8 @@ message Ipv4v6ConnectionInformation {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
+    count_rule_id: "R-COUNT-NON-3GPP-IPV4V6-IPV4-PORT-RANGES"
+    value_source: "derived"
   }];
 
   repeated PortRange ipv4_port_ranges = 7 [(nas) = {
@@ -3083,7 +3544,8 @@ message Ipv4v6ConnectionInformation {
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
+    count_rule_id: "R-COUNT-NON-3GPP-IPV4V6-IPV6-PORT-RANGES"
+    value_source: "derived"
   }];
 
   repeated PortRange ipv6_port_ranges = 11 [(nas) = {
@@ -3097,6 +3559,17 @@ message Ipv4v6ConnectionInformation {
 }
 
 message EthernetConnectionInformation {
+  option (nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 7
+      value: 0
+      spec_ref: "TS 24.501 figure 9.11.4.41.6"
+      notes: "bits 8..2 of the indicator octet are spare and coded as zero"
+    }
+  };
+
   // First octet: VTPI in bit 1; bits 2..8 spare.
   bool vlan_tag_id_present = 1 [(nas) = {
     encoding_order: 1

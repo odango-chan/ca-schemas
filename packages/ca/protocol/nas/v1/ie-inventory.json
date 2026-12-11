@@ -1,6 +1,6 @@
 {
   "inventory_version": 1,
-  "schema_version": "1.1.0",
+  "schema_version": "2.1.0",
   "specification": "3GPP TS 24.501 V19.6.2",
   "message": "PDU SESSION MODIFICATION REQUEST",
   "message_clause": "8.3.7",

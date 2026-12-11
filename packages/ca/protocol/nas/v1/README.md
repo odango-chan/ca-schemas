@@ -2,9 +2,12 @@
 
 > **Status: technical validation branch, not a released or registered package.**
 > This package proves that ProtoBuf can carry the complete structure and the
-> 3GPP encoding metadata of one 5GS NAS message. It does **not** implement a NAS
-> binary codec, does not replace the Free5GC-based Codec, and does not modify any
-> published contract. See [Boundaries and non-claims](#boundaries-and-non-claims).
+> 3GPP encoding metadata of one 5GS NAS message. Phase A additionally makes the
+> 0xC9-reachable rule set machine-interpretable (see
+> [Phase A — executable rule metadata](docs/phase-a-rule-readiness.md)).
+> It does **not** implement a NAS binary codec, does not replace the
+> Free5GC-based Codec, and does not modify any published contract. See
+> [Boundaries and non-claims](#boundaries-and-non-claims).
 > Rights are **not** approved: `rights_status` remains `review-required` and the
 > owner has selected Rights option B; current-tree implementation and historical
 > exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
@@ -27,21 +30,23 @@ metadata catalogue.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in PR CI run 48708179689 (commit `4f1c58d`, `.github/workflows/validate.yml`, job `nas-proto-schema`; 90 NAS tests: 88 passed + 2 external-DOCX skips; full repo suite 189 tests) |
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256. Local Phase A remediation authoring run: 150 NAS tests (skipped=0 with the hash-pinned external DOCX) and full repo suite 249 tests (skipped=6: pre-existing optional external-source gates). Remediation-head CI run **[48762852104](https://github.com/odango-chan/ca-schemas/actions/runs/48762852104)** (workflow_dispatch, commit `fb2bafd`): `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator 101/101 + 150 NAS tests, 2 external-DOCX skips) and `registry` job SUCCESS (249 tests, 12 skips). Historical pre-remediation run **48744978916** on head `147dbb9` is kept as history only; details in `evidence/conformance.json` |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
-| Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |
-| Rule registry is part of the schema | PASS | 55 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` is a byte-checked projection (`generate_nas_proto.py --check`) |
+| Structured encoding metadata (not inferred from notes/names) | PASS, Phase A: every reachable rule is a typed payload and every reference resolves | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, length-width/count/length-derivation/placement/layout/condition rules, `spec_conflicts` records |
+| Rule registry is part of the schema | PASS, Phase A: 101 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.1.0, registry v4, 9 rule kinds |
+| Executable rule metadata (Phase A) | PASS structurally; 2 `INCOMPLETE` rules reported explicitly: 1 known 0xC9 wire gap (non-3GPP delay budget packet filter list boundary) and 1 forward-compatibility rule (unknown packet filter component type); all 101/101 reachable rules are classified | `docs/phase-a-rule-readiness.md`, `evidence/rule-coverage-0xc9.json`, `scripts/validate_nas_rules.py`, `tests/test_nas_rule_readiness.py` |
+| Descriptor identity (version/spec/schema/SHA-256) | PASS | `evidence/nas_schema.descriptor.identity.json`; digest is a side-car, never inside the descriptor set |
 | proto3 optional presence | PASS | `OptionalPresenceTests` |
 | repeated absent / present-empty distinction | PASS for IE presence via optional message wrapper; limitation documented | `RepeatedPresenceTests` |
 | oneof mutual exclusion | PASS | `OneofTests` (packet filter components, QoS rule filter list, ePCO containers, Service-level-AA parameters, MBS session IDs, device connection information) |
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
 | Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
-| Conditional appearance rules (message level and nested) | PASS (declared as stable rule IDs; not executable in ProtoBuf) | 17 message-level `R-MODREQ-*` rules + nested layout/placement rules in the embedded registry; `SpecDerivedComparisonTests` |
-| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at commit `4f1c58d` (all 21 rows); skipped in CI | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/commands.md` §1b |
+| Conditional appearance rules (message level and nested) | PASS structurally: every conditional rule is a typed expression tree per target field; 17 message-level conditions require caller-supplied context keys | `R-MODREQ-*`, `R-QOSRULE-*`, `R-NON-3GPP-*` etc. in the embedded registry; `validate_nas_rules.py` |
+| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at the Phase A remediation head (all 21 rows; 8 comparison tests OK); skipped in CI by design | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/conformance.json` (`local_spec_comparison_execution`) |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
-| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at commit `4f1c58d` (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/commands.md` §1b); no table extract is committed |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at the Phase A remediation head (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/conformance.json` `local_spec_comparison_execution`); no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
 | Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
@@ -63,15 +68,16 @@ packages/ca/protocol/nas/v1/
   nas_5gsm.proto            the message: header + 17 IE occurrences + unknown-IE
                             collection + reserved ABI ranges
   conditional-rules.json    generated projection of (nas_file).rules: stable rule
-                            registry (id, kind, normative reference, structured
-                            length-width/alternate-IEI parameters); byte-checked
+                            registry (id, kind, readiness, normative reference and
+                            typed payloads); byte-checked by the generator
   ie-inventory.json         machine-checkable complete IE inventory
   free5gc-mapping.json      Free5GC NAS v1.3.1 implementation mapping
   pyrightconfig.json        Pyright project for the generated stubs + example
   examples/                 typed Python example (field completion / oneof access)
   generated/python/         protoc 37.0 output: *_pb2.py and *_pb2.pyi
-  evidence/                 descriptor set, toolchain pin, conformance, pyright
-  docs/                     IE inventory, design, Free5GC mapping
+  evidence/                 descriptor set + descriptor identity, rule-coverage
+                            matrix, toolchain pin, conformance, pyright
+  docs/                     IE inventory, design, Free5GC mapping, Phase A readiness
 ```
 
 ## Quick start
@@ -81,12 +87,14 @@ packages/ca/protocol/nas/v1/
 # regenerate with the pinned official protoc (never committed by magic)
 python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc
 
-# verify that generated Python/.pyi, the descriptor set and the embedded rule
-# registry match the .proto sources (this is the same command CI runs)
+# verify that generated Python/.pyi, the descriptor set, the descriptor identity,
+# the embedded rule registry and the 0xC9 coverage matrix match the .proto
+# sources (these are the same commands CI runs)
 python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc --check
+python scripts/validate_nas_rules.py --check-coverage
 
 # run the package gates
-NAS_PROTOC=/path/to/protoc-37.0/bin/protoc python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+NAS_PROTOC=/path/to/protoc-37.0/bin/protoc python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness -v
 
 # run the typed example
 python packages/ca/protocol/nas/v1/examples/pdu_session_modification_request_example.py
@@ -140,12 +148,13 @@ descriptor, inventory, bit-field, enum and structural tests continue to run.
 - **Encoding rules are structured metadata, not prose.** A generator must read
   the typed option fields and the structured rule payloads. It must never infer
   a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
-- **The rule registry is part of the schema.** 55 stable rules are declared in
-  `(nas_file).rules` of `nas_options.proto` and therefore serialized into
-  `evidence/nas_schema.descriptor.pb`. `conditional-rules.json` is a generated,
-  byte-checked projection, not a side-car protocol model. Length-width rules and
-  the legacy-IEI rule carry structured payloads (default width, per
-  discriminator/direction cases; primary/alternate IEI, message type).
+- **The rule registry is part of the schema.** 101 stable rules (schema 2.1.0,
+  registry v4) are declared in `(nas_file).rules` of `nas_options.proto` and
+  therefore serialized into `evidence/nas_schema.descriptor.pb`.
+  `conditional-rules.json` is a generated, byte-checked projection, not a
+  side-car protocol model. Length-width rules and the legacy-IEI rule carry
+  structured payloads (default width, per discriminator/direction cases;
+  primary/alternate IEI, message type).
 - **Conditional semantics are identifiers, not code.** Rules such as
   `R-QOSRULE-PACKET-FILTER-LIST-VARIANT`, `R-EPCO-CONTAINER-LENGTH-WIDTH`
   or `R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING` are stable IDs in the embedded
@@ -340,29 +349,35 @@ spans), not only against a plain-text conversion:
    therefore not claimed. The canonical order is recorded in `encoding_order`;
    the unknown-IE `wire_position` is decoder evidence, not a way for the
    ProtoBuf serializer to interleave known and unknown fields.
-3. **Conditional semantics need a generator or validator.** `oneof` expresses
-   mutual exclusion, but not "this oneof variant is required *because* a sibling
-   enum has value X", nor count/list agreement. Encoding-level facts that a
-   generator needs (oneof discriminator source, alternate IEI, length-field
-   width) are now structured metadata; message-inclusion conditions (clause
-   8.3.7.x), element layout rules and direction-specific prohibitions remain
-   stable rule IDs plus normative references, because their semantics are not
-   declaratively encodable in this round. The tests verify that every rule ID is
-   registered and that the structured payloads agree with the descriptor.
-4. **Delegated value structures remain delegated.** ePCO inner protocol contents
-   (PPP/LCP/PAP/CHAP/IPCP), mapped EPS parameter payloads (TS 24.301/24.008),
-   the port management container (TS 24.539), TMGI internal coding (TS 23.003),
-   URSP connection capability identifier size (TS 24.526) and FQDN coding are
-   typed octets with an explicit delegation. Fully modelling them would require
-   additional per-specification schema packages, not a NAS IE schema shortcut.
+3. **Conditional semantics are Phase A structured rules, not free-form IDs.**
+   `oneof` expresses mutual exclusion; message inclusion, operation-dependent
+   lists/trailers, counts and derived lengths are now typed payloads in the
+   FileDescriptorSet (condition expressions, element layouts, placement
+   segments, count and length-derivation rules). A generic engine can evaluate
+   them; a caller must supply the declared context keys for the 17 UE/network
+   state decisions that are not carried on the wire. The one remaining known
+   wire gap (the Non-3GPP delay budget packet filter list) and the one
+   forward-compatibility gap (unknown packet filter component type) are explicit
+   `INCOMPLETE` rules, never prose: see
+   [docs/phase-a-rule-readiness.md](docs/phase-a-rule-readiness.md).
+4. **Delegated value structures remain delegated by 3GPP design.** ePCO inner
+   protocol contents, mapped EPS parameter payloads (TS 24.301/24.008), the port
+   management container (TS 24.539), the TMGI MBMS Service ID and MCC/MNC value
+   domains (TS 24.008 clause 10.5.6.13 / TS 23.003), the URSP connection
+   capability identifier value domain (TS 24.526) and FQDN coding are typed
+   octets with a structured delegated-structure rule. The NAS level boundary is
+   expressed in the descriptor; the payload contents still need the owning
+   specification. The TMGI **outer framing is not delegated**: TS 24.501
+   clause 9.11.4.30 (figure 9.11.4.30.3) codes the TMGI per TS 24.008
+   clause 10.5.6.13 starting at octet 2, so the embedded 1-octet length of TMGI
+   contents (3 or 6 octets) delimits it in the descriptor; only the MBMS Service
+   ID and MCC/MNC value domains are delegated, with known boundaries.
 5. **Unknown information elements are preserved with limits.** The collection
    records IEI, IEI width, format, length, value, `value_bit_offset` (for 4-bit
-   type 1 IEIs) and `wire_position`. It cannot preserve a half-octet packing
-   beyond the modelled offset if a future release changes type 1 IEI placement,
-   and untyped ePCO containers keep their length-field width explicitly
-   (`UnknownAdditionalParameter.length_field_octets`). An unknown packet filter
-   component can only be round-tripped when its value length is known from the
-   component type; otherwise decoding of the packet filter contents must stop.
+   type 1 IEIs) and `wire_position`. It is marked `decoder_only` and never
+   encoded. An unknown ePCO container is framed by the enclosing container
+   length; an unknown packet filter component has no derivable value length and
+   is the forward-compatibility `INCOMPLETE` rule (fail closed).
 6. **The security-protected NAS wrapper is out of scope.** This round models the
    content of a plain 5GSM message. The security-protected 5GS NAS message
    (EPD + security header type + MAC + sequence number, TS 24.007 clause

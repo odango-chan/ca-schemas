@@ -145,7 +145,9 @@ def build_example() -> PduSessionModificationRequest:
     session.mbs_operation = MbsOperation.MBS_OPERATION_JOIN_MULTICAST_MBS_SESSION
     session.type_of_multicast_mbs_session_id = MulticastMbsSessionIdType.MULTICAST_MBS_SESSION_ID_TYPE_TMGI
     tmgi: Tmgi = session.tmgi
-    tmgi.tmgi = bytes([0x11, 0x22, 0x33, 0x44, 0x55])
+    tmgi.length_of_tmgi_contents = 6
+    tmgi.mbms_service_id = bytes([0x11, 0x22, 0x33])
+    tmgi.mcc_mnc = bytes([0x00, 0xF1, 0x10])
 
     devices = message.non_3gpp_device_information
     devices.pdu_session_type = Non3gppPduSessionType.NON_3GPP_PDU_SESSION_TYPE_IPV4

@@ -6,7 +6,7 @@ The package under test lives at:
 These tests verify exactly the ProtoBuf side of the validation:
 
 1. schema compilation with the official protoc compiler;
-2. descriptor shape for all 21 information elements of TS 24.501 table 8.3.7.1.1;
+2. descriptor shape and inventory consistency for all 21 information-element occurrences; the independent table-backed comparison is local-only;
 3. proto3 optional presence and repeated absent / present-empty semantics;
 4. oneof mutual exclusion;
 5. enum wire values and open-enum forward compatibility;

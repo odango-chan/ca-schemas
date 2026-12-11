@@ -12,10 +12,9 @@
 > - 分析快照：分支 `feat/nas-proto-schema-validation-20261210`，本地 HEAD 与 `origin` 该分支均为
 >   `f70d902`（单 commit，34 files / 9,694 insertions）；PR #39 为 OPEN + Draft，仓库为 PUBLIC。
 >   外部规范原文（docx/zip）未提交到本仓库。
-> - **行号与计数约定**：本文件中的行号、文件行数、文件大小与测试数量均按 commit `f70d902` 的内容
->   计数（复核命令：`git show f70d902:<path>`）。若 PR head 后续前进（扩展 schema、新增测试/生成物、
->   改写 fixture 等），§2 的计数与部分行号需按新 commit 重新核对；§3.1 的声明冲突与 §4 的方案结论
->   不因新增事实而改变，但方案 C 的实现细节须按当时的测试调整（见 §3.2、§9）。
+> - **行号与计数约定**：本文件中的资产清单、行号和计数以初始公开提交 `f70d902` 为历史快照；不能
+>   将该快照表格理解为当前树清单。当前树状态与方案 B 的实现以 §5、§11 为准；后续行号变化不改变
+>   历史披露事实，也不构成权利批准。
 > - **后续决策与实施状态（2026-12-11）**：在上述独立整改后，owner 已明确选择 Rights 方案 B，并授权在
 >   PR #39 内以普通 fast-forward commit 删除当前树中的整表 fixture、改造本地对拍工具/测试和同步文档。
 >   旧 fixture 曾存在于公开提交 `f70d902`；本次普通提交不改写历史，因此历史 commit、PR refs、fork
@@ -34,9 +33,9 @@
    表 8.3.7.1.1 的 21 行及六列结构。该文件现已按 owner 选择的方案 B 从当前树删除；
    表格的选择、顺序与列结构仍可能涉及 3GPP/ETSI 版权或数据库/汇编权，删除不构成法律结论。
 3. **历史公开暴露仍然存在。** 仓库为 PUBLIC，旧文件曾存在于公开分支和 PR #39；本次普通提交只
-   限制当前版本的后续分发面，不会删除历史 commit、PR refs、fork 或缓存中的旧字节.`f70d902` 上 `conformance.json:7` 的 “no 3GPP specification text is redistributed”
-   曾与该暴露冲突；**整改后**该宽口径声明已改为“不复制规范正文 + fixture 是 review-required 事实
-   抽取”，措辞冲突已消除，但公开暴露与权利风险本身不变（见 §10）。
+   限制当前版本的后续分发面，不会删除历史 commit、PR refs、fork 或缓存中的旧字节。初始提交
+   `f70d902` 上 `conformance.json:7` 的 “no 3GPP specification text is redistributed” 曾与该暴露冲突；
+   后续提交已修正该宽口径声明，但公开暴露与权利风险本身不因措辞修正而消失（见 §10、§11）。
 4. **其余资产以 CA 自有表达 + 事实元数据为主，风险低到中。** `.proto` 中的 IEI/格式/长度/位坐标/
    枚举码点/条款号是事实；生成物是 protoc 对 CA 自有 `.proto` 的输出（descriptor 中无源注释，见
    §3.3），但大量事实的**聚集合集**仍应与该表抽取物一并做权利审阅，而不是单独放行。
@@ -44,9 +43,9 @@
    `catalog/index.yaml` 中无该包条目；registry 也没有 protobuf contract kind。因此即使权利澄清，
    也仍需先做 registry 扩展才能谈发布（`packages/ca/protocol/nas/v1/README.md:222-229`、
    `docs/nas-proto-schema-validation-20261210.md:43-51`）。
-6. **建议：采用方案 C（最小事实集）作为立即可执行的处置；若 owner/法务认为任何整表事实抽取都不
-   可接受，则退到方案 B（删除 fixture，本地从外部规范源生成，CI skip）；方案 A 只在取得书面许可或
-   仓库转私有后考虑。** 三种方案都要求 `rights_status` 保持 `review-required`，且都不得声称权利已清。
+6. **Owner 已选择方案 B。** 当前树已删除整表 fixture；两项表格对拍仅在本地提供 SHA-256 匹配的
+   外部 DOCX 时执行，CI 无外部源时跳过。历史公开字节仍可能存在于旧 commit、PR refs、fork 或缓存中；
+   `rights_status` 继续为 `review-required`，不得据此声称权利已清。
 
 ## 2. 资产清单与权利状态
 
@@ -380,23 +379,11 @@ extract 与包同享 `review-required`、权利待 owner 决定”并链接本�
 
 ### 仍待负责人/权利审阅者决定的事项
 
-1. **权利/许可**：是否已取得 3GPP/ETSI 的书面许可，或法务意见认定该抽取属于不受保护的事实/可
-   接受的引用？决定与依据记录在哪个受控文件（参考 `docs/first-release-approval.md` 的书面签署
-   形式）？
-2. **再分发**：是否允许公开仓库/PR 继续包含整表 fixture 及其历史？若不，选 B 或 C，并明确“公开
-   可见已发生”这一事实。
-3. **公开历史暴露**：是否接受 `f70d902` 已在 origin、PR #39 refs/forks/缓存可能保留旧字节？是否
-   授权改写该公开分支历史、或按 `docs/publication-and-rights.md:26` 的流程协调清理？由谁执行、
-   何时执行、如何留痕？
-4. **表现状处置**：是否授权在本 PR 内删除（B）或改写（C）fixture？删除后是否需要保留受控本地副本？
-5. **发布可能性**：该包是否永远只做技术验证（不注册、不发布）？若未来要注册/发布，需要哪些
-   额外材料（license、notices、署名、registry schema 扩展），由谁负责？
-6. **状态值**：确认 `rights_status` 继续 `review-required`；明确不使用 `not-applicable`（会错误
-   暗示无第三方内容）也不使用 `approved`（无任何依据）。
-7. **第三方通知**：是否更新 `THIRD_PARTY_NOTICES.md` / `LICENSES/README.md`，补充（a）3GPP 表
-   事实抽取的说明与待定状态，（b）descriptor 内嵌 Google `descriptor.proto` 的 protobuf 许可/署名？
-8. **书面结论**：由谁、在哪个文件、以何种形式记录“owner 已阅读本分析并作出决定”？本文件本身
-   **不是**该决定，也不得被引用为权利批准。
+1. **权利/许可（未解决）**：是否已取得 3GPP/ETSI 的书面许可，或法务意见认定派生事实/结构可接受？决定与依据应记录在受控文件中。
+2. **未来发布条件（未解决）**：若未来注册/发布，需要哪些 license、notices、署名和 registry schema 扩展材料，由谁负责？
+3. **第三方通知（未解决）**：是否更新 `THIRD_PARTY_NOTICES.md` / `LICENSES/README.md`，补充 3GPP 派生事实的待定状态，以及 Google `descriptor.proto` 的 protobuf 许可/署名？
+
+公开历史是否需要进一步协调清理仍是独立风险事项；本轮没有授权改写公开历史。
 
 ## 6. 对 PR #39 的影响
 

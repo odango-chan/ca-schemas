@@ -216,7 +216,25 @@ stacked on the PR #39 branch, the workflow was dispatched on the branch:
 - The `rights_status` remains `review-required`; no 3GPP specification text is
   copied into this schema beyond the already-reviewed facts.
 
-### 7.3 Out of scope for this phase
+### 7.3 Semantic validation rules that are not wire-layout rules
+
+The descriptor now expresses presence, framing, order, length, count,
+discriminator and derived-value rules. Some 3GPP constraints are protocol
+semantics on top of a correctly framed wire, not additional wire layout, and are
+deliberately **not** encoded as presence/layout rules in this phase:
+
+- E-bit meaning for create/modify operations (Mapped EPS bearer contexts, QoS
+  flow descriptions) and DQR semantics;
+- packet filter combination rules (match-all exclusivity, the "only one of"
+  address/port/MAC pairs, TS 23.501 traffic-descriptor validity);
+- receiver behaviour such as remapping an unknown 5GSM cause.
+
+The fields and their documented meaning are modelled; enforcing these rules is
+Phase B validator/engine work. They are not hidden wire rules: an engine can
+frame and decode the octets without them, but must not claim full protocol
+semantic validation until they are implemented.
+
+### 7.4 Out of scope for this phase
 
 NAS Decode/Encode implementation, codec vectors, Free5GC replacement, 5GMM,
 security processing, Provider contract changes and mass migration of other

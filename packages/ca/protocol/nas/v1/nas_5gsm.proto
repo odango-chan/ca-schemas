@@ -35,7 +35,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nas_file) = {
-  schema_version: "1.1.0"
+  schema_version: "2.0.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -55,7 +55,7 @@ message PduSessionModificationRequest {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 17
-    schema_version: "1.1.0"
+    schema_version: "2.0.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The four mandatory header fields are plain proto3 scalars and have implicit presence (no has_presence). A 5GSM header field is always present on the wire, so no absent-versus-default distinction exists at message level. A codec generator must encode all four from their (nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is structured as (nas).alternate_iei on the mapped_eps_bearer_contexts field and explained by rule R-MAPPED-EPS-LEGACY-IEI-7F (kind alternate-iei). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
@@ -414,7 +414,8 @@ message PduSessionModificationRequest {
     encoding_order: 100
     presence: NAS_IE_PRESENCE_OPTIONAL
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
-    notes: "forward-compatibility collection; not part of table 8.3.7.1.1"
+    decoder_only: true
+    notes: "forward-compatibility collection; not part of table 8.3.7.1.1 and never emitted on the wire"
   }];
 
   // Field numbers 22..99 and 101..199 are permanently retired so that a future
@@ -467,5 +468,7 @@ message UnknownInformationElements {
   repeated UnknownInformationElement elements = 1 [(nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    decoder_only: true
+    notes: "decoder-side evidence collection; never emitted on the NAS wire"
   }];
 }

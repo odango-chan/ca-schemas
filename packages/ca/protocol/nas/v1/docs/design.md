@@ -173,8 +173,8 @@ ProtoBuf **能够**作为 NAS 结构的权威 schema：结构、presence、嵌�
 
 ## 8. 距离自动生成 NAS Codec 还缺什么
 
-建议的生成器输入：`FileDescriptorSet`（本包 `evidence/nas_schema.descriptor.pb`）+
-`conditional-rules.json`。生成器需要：
+建议的生成器输入：`FileDescriptorSet`（本包 `evidence/nas_schema.descriptor.pb`，
+已包含 Phase A 的结构化规则注册表；不需要额外读取 `conditional-rules.json`）。生成器需要：
 
 1. **IE registry / wire table**：从 message/field options 生成
    `(message type, IEI) → (format, LI width, min/max, order, IE message)` 表；
@@ -428,3 +428,33 @@ generator 不得解析 notes、summary 或字段名。
 - 外部 DOCX 未在 CI 配置或缓存；两项表格对拍仍只在本地带外部源时执行，文档不把它
   表述为 CI 结果。
 
+
+
+## 16. Phase A 可执行规则改造（2026-12-11）
+
+PR #39 的可信性验证之后，Phase A 的目标是让 ProtoBuf FileDescriptorSet 真正具备驱动通用
+NAS Codec 的条件。本轮改造与验证结果见
+[`phase-a-rule-readiness.md`](phase-a-rule-readiness.md)，要点：
+
+1. `nas_options.proto` 新增 4 类结构化规则（count、length-derivation、consistency、
+   delegated-structure）以及 condition / element-layout / placement 的机器可解释
+   payload；规则注册表从 55 条扩展到 97 条（registry version 3，schema 2.0.0）。
+2. 每个 field/message option 引用的规则都必须是已注册、kind 匹配且 payload 完整的规则；
+   条件规则必须为引用它的字段提供 binding；布局步骤必须解析到真实字段、oneof、嵌套
+   布局规则和 count/length 规则；计数与长度推导必须给出计算来源和方式；delegated
+   规则必须给出归属规范、边界种类与 `boundary_known`。
+3. 未建模的 spare/fixed bit 通过新的 message option `(nas_wire).fixed_bit_regions`
+   显式声明；修正了 VLAN VID（12 bit）与 IPv6 flow label（20 bit）的载波位宽记录。
+4. `scripts/validate_nas_rules.py` 是规则验证器：校验版本、kind、payload、引用完整性
+   与 0xC9 可达规则覆盖，并生成/校验 `evidence/rule-coverage-0xc9.json`。
+5. `evidence/nas_schema.descriptor.identity.json` 记录 descriptor 的规范化 SHA-256、
+   schema/registry 版本、schema 身份、每个 `.proto` 的 SHA-256 与生成器身份；摘要
+   存放在 side-car 中，避免自引用。
+6. 0xC9 结论：97/97 规则均有结构化元数据并可从 0xC9 到达；其中 64 executable、
+   17 executable-with-context、12 delegated-with-known-boundary、4 incomplete。
+   3 条 known incomplete（TMGI 边界 2 条 + non-3GPP delay budget packet filter
+   list 边界 1 条）使 `known_wire_metadata_complete = false`；另 1 条为
+   forward-compatibility unknown component。因此本阶段**不能**声称仅凭
+   descriptor 即可完整表达 0xC9 的全部合法 wire 值；剩余差距见 Phase A 文档。
+
+本轮仍不实现 NAS Decode/Encode，也不把 ProtoBuf 序列化称为 NAS Codec。

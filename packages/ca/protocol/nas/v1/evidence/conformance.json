@@ -1,7 +1,7 @@
 {
-  "evidence_version": 3,
+  "evidence_version": 4,
   "schema_identity": "ca.protocol.nas.v1",
-  "schema_version": "1.1.0",
+  "schema_version": "2.0.0",
   "specification": "3GPP TS 24.501 V19.6.2",
   "message": "PDU SESSION MODIFICATION REQUEST",
   "rights_status": "review-required; no 3GPP/ETSI rights or redistribution permission is approved. The committed full-table extract has been removed from the current tree. A hash-pinned local-only comparison fixture may be generated from the external OpenAMSM DOCX and must be written outside the repository. This change does not erase the earlier public commit containing the extract. See docs/nas-rights-risk.md.",
@@ -10,7 +10,28 @@
       "python": "3.14.6",
       "protobuf_runtime": "7.37.0",
       "protoc": "37.0",
-      "pyright": "1.1.414 (local only, not in repository CI)"
+      "pyright": "1.1.414 (local only, not in repository CI)",
+      "phase_a_local_execution": {
+        "protoc": "37.0 (official release)",
+        "python": "3.14.6",
+        "protobuf_runtime": "7.37.0",
+        "commands": [
+          "python scripts/generate_nas_proto.py --check",
+          "python scripts/validate_nas_rules.py --check-coverage",
+          "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness",
+          "python -m unittest discover -s tests",
+          "python scripts/validate_registry.py"
+        ],
+        "results": {
+          "generate_nas_proto_check": "OK",
+          "rule_validator": "OK; 97/97 rules reachable from 0xC9; known_wire_metadata_complete=false",
+          "nas_modules": "118 tests OK (skipped=2: external DOCX comparisons are local-only)",
+          "full_suite": "217 tests OK (skipped=8)",
+          "registry_validator": "PASS",
+          "pyright": "1.1.414 local-only, 9 files, 0 errors / 0 warnings"
+        },
+        "note": "Local authoring results. CI repeats the generator/validator gates with the pinned Linux protoc; the CI run URL is recorded below once it completes."
+      }
     },
     "ci_environment": {
       "python": "3.12.16",
@@ -59,18 +80,60 @@
   "rule_registry": {
     "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules, serialized into evidence/nas_schema.descriptor.pb",
     "projection": "packages/ca/protocol/nas/v1/conditional-rules.json",
-    "registry_version": 2,
-    "integrity": "scripts/generate_nas_proto.py --check byte-compares the projection; tests compare the projection with the embedded descriptor registry",
+    "registry_version": 3,
+    "rule_count": 97,
+    "rule_kinds": [
+      "conditional",
+      "element-layout",
+      "placement",
+      "length-width",
+      "alternate-iei",
+      "count",
+      "length-derivation",
+      "consistency",
+      "delegated-structure"
+    ],
+    "integrity": "scripts/generate_nas_proto.py --check byte-compares the projection; scripts/validate_nas_rules.py --check-coverage validates every rule and every reference against the descriptor set and compares the 0xC9 coverage artifact",
     "drift_gates": [
       "proto -> generated Python/.pyi",
       "proto -> FileDescriptorSet",
-      "proto rule registry -> conditional-rules.json"
+      "proto rule registry -> conditional-rules.json",
+      "descriptor -> evidence/nas_schema.descriptor.identity.json",
+      "descriptor -> evidence/rule-coverage-0xc9.json"
     ]
+  },
+  "descriptor_identity": {
+    "identity_file": "evidence/nas_schema.descriptor.identity.json",
+    "descriptor_sha256": "047d6351eb8e8aa70a0e1971d55bb4a89183c3aeae7389f600e405013ef5ac24",
+    "sha256_policy": "SHA-256 over the exact FileDescriptorSet bytes produced by the pinned protoc with --include_imports. The digest lives in the side-car identity file and never inside the descriptor set, so there is no self-referential digest.",
+    "descriptor_generation": "scripts/generate_nas_proto.py with protoc 37.0; the identity record also pins the generator script SHA-256 and each source .proto SHA-256"
+  },
+  "rule_coverage": {
+    "coverage_file": "evidence/rule-coverage-0xc9.json",
+    "rules_total": 97,
+    "rules_referenced_by_0xc9": 97,
+    "readiness": {
+      "executable": 64,
+      "executable_with_context": 17,
+      "delegated_known_boundary": 12,
+      "incomplete": 4
+    },
+    "known_incomplete_rules": [
+      "R-DELEGATED-TMGI",
+      "R-MBS-TMGI-SESSION-ID-LAYOUT",
+      "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+    ],
+    "forward_compatibility_incomplete_rules": [
+      "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT"
+    ],
+    "known_wire_metadata_complete": false,
+    "meaning": "Every rule reachable from PDU SESSION MODIFICATION REQUEST has a typed, structured payload in the descriptor set. Three known rules are explicitly INCOMPLETE: the TMGI boundary (3-vs-6-octet TMGI with no per-session length) and the non-3GPP delay budget packet filter list boundary (the referenced QoS-rule list takes its count from the QoS rule operation octet, which this IE does not carry). A strict engine must fail closed for those two information elements; the descriptor does not pretend they are executable. This is a metadata-completeness result, not a NAS codec implementation."
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
     "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48708179689 (job nas-proto-schema, commit 4f1c58d): pinned protoc 37.0 installed, compile and --check drift gate passed, 90 NAS tests with 2 external-DOCX skips.",
-    "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
+    "rule_registry_consistency": "VERIFIED by tests and by scripts/validate_nas_rules.py: the embedded (nas_file).rules registry, its conditional-rules.json projection and the 0xC9 coverage artifact agree",
+    "executable_rule_metadata": "VERIFIED structurally by scripts/validate_nas_rules.py --check-coverage and tests/test_nas_rule_readiness.py: condition expressions, element layouts, placements, counts, length derivations, delegated boundaries and consistency rules are typed payloads inside the FileDescriptorSet, every reference resolves, unsupported versions/kinds are rejected, and every reachable rule is classified. INCOMPLETE rules are reported explicitly; this is not an Encode/Decode implementation.",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",
     "nas_codec_round_trip": "NOT_CLAIMED",

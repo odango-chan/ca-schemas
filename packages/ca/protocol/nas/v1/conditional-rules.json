@@ -1,7 +1,7 @@
 {
-  "registry_version": 2,
-  "schema_version": "1.1.0",
-  "description": "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Each rule is a stable identifier plus a normative reference; the parameters a generator needs are structured (length_width, alternate_iei). conditional-rules.json is a generated, byte-checked projection of this option, not an independent source.",
+  "registry_version": 3,
+  "schema_version": "2.0.0",
+  "description": "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Every rule is a stable identifier plus a normative reference and a structured, machine-interpretable payload: condition expressions, element wire layouts, placement segments, count derivations, length derivations, delegated boundaries, cross-field consistency and length-field widths. Each rule is classified with a readiness level; a rule that is not executable must make a strict engine fail closed rather than be ignored. conditional-rules.json is a generated, byte-checked projection of this option, not an independent source.",
   "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules; serialized into evidence/nas_schema.descriptor.pb",
   "generation": {
     "script": "scripts/generate_nas_proto.py",
@@ -9,22 +9,22 @@
   },
   "rules": [
     {
-      "id": "R-EPCO-PROTOCOL-OPTION-LAYOUT",
-      "kind": "element-layout",
+      "id": "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH",
+      "kind": "length-width",
       "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
-      "summary": "Each configuration protocol option unit is a 2-octet protocol identifier, a 1-octet length of the protocol identifier contents (declared by R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH), and the contents. Units are concatenated with no outer count; the list ends when the next 2-octet identifier is a container identifier (additional parameters list) or the enclosing value ends."
-    },
-    {
-      "id": "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
-      "summary": "Each additional parameter is a 2-octet container identifier, a container length field whose width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH, and the contents. The boundary between this list and the configuration protocol options list is semantic: the first unit whose 2-octet identifier equals a container identifier starts this list."
+      "summary": "The length of the protocol identifier contents field of a configuration protocol option unit is always one octet. The structured length_width rule therefore has no cases and a one-octet default.",
+      "readiness": "executable",
+      "length_width": {
+        "default_width": "one-octet",
+        "cases": []
+      }
     },
     {
       "id": "R-EPCO-CONTAINER-LENGTH-WIDTH",
       "kind": "length-width",
       "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, NOTE to figure 10.5.136",
       "summary": "The container length field width is selected by the container identifier and the message direction, as declared by the structured length_width cases (default 1 octet). In network-to-MS direction 0023H, 0024H, 0030H, 0031H, 0032H, 0041H, 0051H and 0056H use 2 octets. In MS-to-network direction only 0041H, 0051H and 0056H use 2 octets. PDU SESSION MODIFICATION REQUEST is MS-to-network, so 0023H and 0024H use 1 octet and 0041H, 0051H and 0056H use 2 octets.",
+      "readiness": "executable",
       "length_width": {
         "default_width": "one-octet",
         "cases": [
@@ -128,201 +128,11 @@
       }
     },
     {
-      "id": "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH",
-      "kind": "length-width",
-      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
-      "summary": "The length of the protocol identifier contents field of a configuration protocol option unit is always one octet. The structured length_width rule therefore has no cases and a one-octet default.",
-      "length_width": {
-        "default_width": "one-octet",
-        "cases": []
-      }
-    },
-    {
-      "id": "R-IPHC-ADDITIONAL-PARAMETERS",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1",
-      "summary": "The additional IP header compression context setup parameters type octet and the container are either both present or both absent; the profile-specific container structure is defined per ROHC profile."
-    },
-    {
-      "id": "R-MAPPED-EPS-CONTEXT-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.2",
-      "summary": "Each mapped EPS bearer context starts with a 1-octet EPS bearer identity field, followed by a 2-octet length of the mapped EPS bearer context, then the operation octet and the optional EPS parameter list. Contexts are concatenated."
-    },
-    {
-      "id": "R-MAPPED-EPS-PARAMETER-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.3",
-      "summary": "Each EPS parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents."
-    },
-    {
-      "id": "R-MAPPED-EPS-LEGACY-IEI-7F",
-      "kind": "alternate-iei",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 table 8.3.7.1.1 NOTE",
-      "summary": "A UE compliant with version 15.2.1 or earlier of the specification may encode the Mapped EPS bearer contexts IE with IEI 7F in this message. A decoder must treat IEI 7F as the same information element as IEI 75 for this message only.",
-      "alternate_iei": {
-        "primary_iei": 117,
-        "alternate_iei": 127,
-        "iei_width_bits": 8,
-        "message_type_code": 201,
-        "message_name": "PDU SESSION MODIFICATION REQUEST"
-      }
-    },
-    {
-      "id": "R-MBS-SESSION-INFORMATION-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.2",
-      "summary": "Each multicast MBS session information element starts with one octet carrying the MBS operation and the type of multicast MBS session ID, followed by the session ID variant selected by that type. Entries are concatenated with no outer count."
-    },
-    {
-      "id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, figure 9.11.4.37.2",
-      "summary": "Each delay budget entry is a 2-octet delay value, one flag octet (PFPI, QFIPI), then the optional number of QFIs and QFI list, then the optional packet filter list. Entries are concatenated with no outer count or per-entry length."
-    },
-    {
-      "id": "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
-      "summary": "The packet filter list is present if and only if PFPI is set to 1; its encoding follows figure 9.11.4.13.4 and table 9.11.4.13.1."
-    },
-    {
-      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
-      "summary": "Each QFI in the list of QFIs is one octet; values other than 1..63 are spare."
-    },
-    {
-      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-LIST",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
-      "summary": "The number of QFIs octet and the list of QFIs are present if and only if QFIPI is set to 1; the number of QFIs gives the number of QFI octets."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6",
-      "summary": "The VLAN tag ID is present if and only if VTPI is set to 1; the MAC address is always present for the Ethernet connection information."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-IPV4-CONNECTION",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.3",
-      "summary": "The IPv4 address is present if I4API is 1; the number of port ranges and the port range list are present if I4PRPI is 1. Field order follows the figure."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5",
-      "summary": "IPv4 address, IPv4 port range list, IPv6 address or prefix and IPv6 port range list are each present according to I4API, I4PRPI, I6APPI and I6PRPI; field order follows the figure."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-IPV6-CONNECTION",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.4",
-      "summary": "Exactly one of the IPv6 address and the IPv6 prefix is present, selected by I6ATI; the number of port ranges and the port range list are present if I6PRPI is 1."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.2",
-      "summary": "Each non-3GPP device entry is a 1-octet length of the entry, one octet carrying the 6-bit length of the non-3GPP device identifier, the identifier, and the optional connection information selected by the PDU session type of the containing IE. Entries are concatenated."
-    },
-    {
-      "id": "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figures 9.11.4.41.3/4/5",
-      "summary": "Each port range is a 2-octet low limit followed by a 2-octet high limit."
-    },
-    {
-      "id": "R-PACKET-FILTER-COMPONENT-ELEMENT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
-      "summary": "Each packet filter component is a 1-octet component type identifier followed by a component value whose length is fixed by the component type (except for the (S)RTP multiplexed media identification information type, whose value has its own length structure)."
-    },
-    {
-      "id": "R-PACKET-FILTER-ELEMENT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4",
-      "summary": "Each packet filter is one octet carrying the 2-bit direction and the 4-bit identifier, a 1-octet length of the packet filter contents, and the contents. Packet filters are concatenated; the number of packet filters is given by the QoS rule operation octet."
-    },
-    {
-      "id": "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.7/9.11.4.13.8",
-      "summary": "The PCP field is meaningful only when the PCP indicator bit is 1; the DEI field is meaningful only when the DEI indicator bit is 1."
-    },
-    {
-      "id": "R-PACKET-FILTER-IDENTIFIER-ELEMENT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.3",
-      "summary": "Each packet filter identifier is one octet with a 4-bit spare field and a 4-bit packet filter identifier."
-    },
-    {
-      "id": "R-QOS-FLOW-DESCRIPTION-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figures 9.11.4.12.1/9.11.4.12.2",
-      "summary": "Each QoS flow description is three octets followed by the parameters list: QFI octet, operation octet, parameter count octet, then the parameters. Descriptions are concatenated with no outer count or per-description length."
-    },
-    {
-      "id": "R-QOS-FLOW-PARAMETER-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figure 9.11.4.12.4",
-      "summary": "Each QoS flow parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents."
-    },
-    {
-      "id": "R-QOSRULE-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
-      "summary": "Each QoS rule is a 1-octet QoS rule identifier, a 2-octet length of the QoS rule, one operation octet, the packet filter list, and the optional precedence and QFI trailer octets. Rules are concatenated with no outer count."
-    },
-    {
-      "id": "R-QOSRULE-PACKET-FILTER-LIST-VARIANT",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
-      "summary": "Delete existing QoS rule: the packet filter list is empty and the number of packet filters is zero (length of QoS rule is set to one). Modify-existing-and-delete-filters: the list contains packet filter identifiers only. Create and modify-existing-and-add/replace: the list contains full packet filters. Modify-existing-without-modifying: no list and zero packet filters."
-    },
-    {
-      "id": "R-QOSRULE-PRECEDENCE",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
-      "summary": "The QoS rule precedence octet is included for create and modify operations and is excluded for the delete existing QoS rule operation."
-    },
-    {
-      "id": "R-QOSRULE-QFI-OCTET",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
-      "summary": "The segregation bit and QoS flow identifier octet is included for create and modify operations and is excluded for the delete existing QoS rule operation. The octet cannot be included without the precedence octet."
-    },
-    {
-      "id": "R-QOSRULE-TRAILER-OCTETS",
-      "kind": "placement",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
-      "summary": "The precedence and QFI octets follow the packet filter list; their absolute octet offset depends on the encoded packet filter list length."
-    },
-    {
-      "id": "R-RTP-MMII-ENTRY-FIELD-ORDER",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.6",
-      "summary": "In a (S)RTP multiplexed media identification information entry, the SSRC, payload type, MID identification-tag, RTP SDES header extension id for MID and RTCP packet type fields are present according to their presence indicators and are placed immediately after the last present preceding field."
-    },
-    {
-      "id": "R-RTP-MMII-ENTRY-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.5/9.11.4.13.6",
-      "summary": "The (S)RTP multiplexed media identification information value part starts with a 1-octet number of entries followed by that many entries. Each entry starts with a 1-octet length of its value part, then the presence-indicator octet, then the conditional fields."
-    },
-    {
-      "id": "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT",
-      "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10",
-      "summary": "The parameter type is the IEI of the embedded information element. The length and value parts follow the embedded IE's own format; the embedded length field width (0, 1 or 2 octets) is declared by R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH and is not inferred from this summary."
-    },
-    {
       "id": "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH",
       "kind": "length-width",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10, figures 9.11.2.10.3/9.11.2.10.4/9.11.2.10.6",
       "summary": "The embedded length field width is selected by the embedded IE type carried in the parameter type, as declared by the structured length_width cases: 1 octet for the type 4 embedded IEs 10H, 20H, 30H, 40H and 50H; 2 octets for the type 6 embedded IE 70H; absent for the type 1 embedded IE A- (0AH), whose value shares the parameter type octet.",
+      "readiness": "executable",
       "length_width": {
         "default_width": "one-octet",
         "cases": [
@@ -372,130 +182,2981 @@
       }
     },
     {
-      "id": "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 table 9.11.2.10.1 NOTE",
-      "summary": "A Service-level-AA payload type parameter is always followed by the associated Service-level-AA payload parameter. The pair must be validated by a generator or validator, not by a ProtoBuf type."
+      "id": "R-MAPPED-EPS-LEGACY-IEI-7F",
+      "kind": "alternate-iei",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 table 8.3.7.1.1 NOTE",
+      "summary": "A UE compliant with version 15.2.1 or earlier of the specification may encode the Mapped EPS bearer contexts IE with IEI 7F in this message. A decoder must treat IEI 7F as the same information element as IEI 75 for this message only.",
+      "readiness": "executable",
+      "alternate_iei": {
+        "primary_iei": 117,
+        "alternate_iei": 127,
+        "iei_width_bits": 8,
+        "message_type_code": 201,
+        "message_name": "PDU SESSION MODIFICATION REQUEST"
+      }
+    },
+    {
+      "id": "R-EPCO-CONTAINER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.6, TS 24.008 clause 10.5.6.3, table 10.5.154",
+      "summary": "The ePCO value part is one configuration protocol octet, then the configuration protocol options list, then the additional parameters list. The boundary is semantic: the first 2-octet unit whose identifier equals a container identifier starts the additional parameters list.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.ExtendedProtocolConfigurationOptions",
+        "steps": [
+          {
+            "id": "config-protocol",
+            "kind": "field",
+            "field": "configuration_protocol"
+          },
+          {
+            "id": "protocol-options",
+            "kind": "repeated-element",
+            "field": "protocol_options",
+            "element_layout_rule_id": "R-EPCO-PROTOCOL-OPTION-LAYOUT",
+            "termination": "next-marker",
+            "terminator_values": [
+              35,
+              36,
+              48,
+              49,
+              50,
+              65,
+              81,
+              86
+            ],
+            "terminator_width_octets": 2
+          },
+          {
+            "id": "additional-parameters",
+            "kind": "repeated-element",
+            "field": "additional_parameters",
+            "element_layout_rule_id": "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT",
+            "termination": "container-end"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-EPCO-PROTOCOL-OPTION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "Each configuration protocol option unit is a 2-octet protocol identifier, a 1-octet length of the protocol identifier contents (declared by R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH), and the contents. Units are concatenated with no outer count; the list ends when the next 2-octet identifier is a container identifier (additional parameters list) or the enclosing value ends.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.ProtocolConfigurationOption",
+        "steps": [
+          {
+            "id": "protocol-identifier",
+            "kind": "field",
+            "field": "protocol_identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-PCO-OPTION-CONTENTS"
+          },
+          {
+            "id": "contents",
+            "kind": "field",
+            "field": "contents"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "Each additional parameter is a 2-octet container identifier, a container length field whose width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH, and the contents. The boundary between this list and the configuration protocol options list is semantic: the first unit whose 2-octet identifier equals a container identifier starts this list.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.AdditionalParameter",
+        "steps": [
+          {
+            "id": "container-identifier",
+            "kind": "field",
+            "field": "container_identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_derivation_rule_id": "R-LENGTH-EPCO-ADDITIONAL-CONTENTS"
+          },
+          {
+            "id": "value",
+            "kind": "one-of-variant",
+            "field": "value"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "An untyped ePCO container value is the container contents octets delimited by the container length field. The contents are preserved verbatim and are not reinterpreted as a 5GSM IE.",
+      "readiness": "delegated",
+      "readiness_note": "The NAS container framing is fully known from R-EPCO-ADDITIONAL-PARAMETER-LAYOUT and R-EPCO-CONTAINER-LENGTH-WIDTH; the payload meaning belongs to the container identifier owner and is carried as typed octets.",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.UnknownAdditionalParameter",
+        "steps": [
+          {
+            "id": "contents",
+            "kind": "field",
+            "field": "contents"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-MAPPED-EPS-CONTEXT-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.2",
+      "summary": "Each mapped EPS bearer context starts with a 1-octet EPS bearer identity field, followed by a 2-octet length of the mapped EPS bearer context, then the operation octet and the optional EPS parameter list. Contexts are concatenated.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.MappedEpsBearerContext",
+        "steps": [
+          {
+            "id": "eps-bearer-identity",
+            "kind": "field",
+            "field": "eps_bearer_identity"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "two-octets",
+            "length_derivation_rule_id": "R-LENGTH-MAPPED-EPS-CONTEXT"
+          },
+          {
+            "id": "operation-code",
+            "kind": "field",
+            "field": "operation_code"
+          },
+          {
+            "id": "e-bit",
+            "kind": "field",
+            "field": "e_bit"
+          },
+          {
+            "id": "number-of-parameters",
+            "kind": "field",
+            "field": "number_of_eps_parameters"
+          },
+          {
+            "id": "params",
+            "kind": "repeated-element",
+            "field": "eps_parameters",
+            "element_layout_rule_id": "R-MAPPED-EPS-PARAMETER-LAYOUT",
+            "count_rule_id": "R-COUNT-MAPPED-EPS-PARAMETERS",
+            "termination": "element-count"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-MAPPED-EPS-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.3",
+      "summary": "Each EPS parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.EpsParameter",
+        "steps": [
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-EPS-PARAMETER-CONTENTS"
+          },
+          {
+            "id": "contents",
+            "kind": "field",
+            "field": "contents"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-MBS-SESSION-INFORMATION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.2",
+      "summary": "Each multicast MBS session information element starts with one octet carrying the MBS operation and the type of multicast MBS session ID, followed by the session ID variant selected by that type. Entries are concatenated with no outer count.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.MulticastMbsSessionInformation",
+        "steps": [
+          {
+            "id": "operation-and-type",
+            "kind": "field",
+            "field": "mbs_operation"
+          },
+          {
+            "id": "session-type",
+            "kind": "field",
+            "field": "type_of_multicast_mbs_session_id"
+          },
+          {
+            "id": "session-id",
+            "kind": "one-of-variant",
+            "field": "multicast_mbs_session_id"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-MBS-TMGI-SESSION-ID-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.3; TS 24.008 clause 10.5.6.13; TS 23.003",
+      "summary": "The TMGI variant of the multicast MBS session ID carries a TMGI whose structure and length are defined by TS 24.008 clause 10.5.6.13 and TS 23.003. The descriptor records the boundary as delegated and currently not fully determined: the 24.008 TMGI value is 3 or 6 octets and the containing IE provides no per-session length or session count, so a concatenated list of TMGI sessions has no derivable boundary.",
+      "readiness": "incomplete",
+      "readiness_note": "Recorded specification gap C-MBS-TMGI-LENGTH. A strict engine must fail closed for TMGI-typed multicast MBS session information rather than guess the TMGI width.",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.Tmgi",
+        "steps": [
+          {
+            "id": "tmgi",
+            "kind": "delegated-payload",
+            "delegation_rule_id": "R-DELEGATED-TMGI"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-QOSRULE-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
+      "summary": "Each QoS rule is a 1-octet QoS rule identifier, a 2-octet length of the QoS rule, one operation octet, the packet filter list, and the optional precedence and QFI trailer octets. Rules are concatenated with no outer count.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.QosRule",
+        "steps": [
+          {
+            "id": "qos-rule-identifier",
+            "kind": "field",
+            "field": "qos_rule_identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length_of_qos_rule",
+            "length_width": "two-octets",
+            "length_derivation_rule_id": "R-LENGTH-QOSRULE"
+          },
+          {
+            "id": "operation-code",
+            "kind": "field",
+            "field": "rule_operation_code"
+          },
+          {
+            "id": "dqr",
+            "kind": "field",
+            "field": "dqr"
+          },
+          {
+            "id": "number-of-packet-filters",
+            "kind": "field",
+            "field": "number_of_packet_filters"
+          },
+          {
+            "id": "packet-filter-identifiers",
+            "kind": "field",
+            "field": "packet_filter_identifiers"
+          },
+          {
+            "id": "packet-filters",
+            "kind": "field",
+            "field": "packet_filters"
+          },
+          {
+            "id": "precedence",
+            "kind": "field",
+            "field": "qos_rule_precedence"
+          },
+          {
+            "id": "segregation",
+            "kind": "field",
+            "field": "segregation"
+          },
+          {
+            "id": "qfi",
+            "kind": "field",
+            "field": "qos_flow_identifier"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-PACKET-FILTER-IDENTIFIER-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.3",
+      "summary": "Each packet filter identifier is one octet with a 4-bit spare field and a 4-bit packet filter identifier.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.PacketFilterIdentifier",
+        "steps": [
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "identifier"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-PACKET-FILTER-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4",
+      "summary": "Each packet filter is one octet carrying the 2-bit direction and the 4-bit identifier, a 1-octet length of the packet filter contents, and the contents. Packet filters are concatenated; the number of packet filters is given by the QoS rule operation octet.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.PacketFilter",
+        "steps": [
+          {
+            "id": "direction",
+            "kind": "field",
+            "field": "direction"
+          },
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length_of_packet_filter_contents",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-PACKET-FILTER-CONTENTS"
+          },
+          {
+            "id": "components",
+            "kind": "repeated-element",
+            "field": "components",
+            "element_layout_rule_id": "R-PACKET-FILTER-COMPONENT-ELEMENT",
+            "termination": "container-end"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-PACKET-FILTER-COMPONENT-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "Each packet filter component is a 1-octet component type identifier followed by a component value whose length is fixed by the component type (except for the (S)RTP multiplexed media identification information type, whose value has its own length structure).",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.PacketFilterComponent",
+        "steps": [
+          {
+            "id": "type",
+            "kind": "discriminator-octet",
+            "field": "component",
+            "octets": 1,
+            "notes": "Known members carry their (nas).discriminator value here. The forward-compatibility member UnknownPacketFilterComponent has no discriminator; it carries its own type_identifier field as the type octet, and its value boundary is unknown (R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT)."
+          },
+          {
+            "id": "value",
+            "kind": "one-of-variant",
+            "field": "component"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-QOS-FLOW-DESCRIPTION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figures 9.11.4.12.1/9.11.4.12.2",
+      "summary": "Each QoS flow description is three octets followed by the parameters list: QFI octet, operation octet, parameter count octet, then the parameters. Descriptions are concatenated with no outer count or per-description length.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.QosFlowDescription",
+        "steps": [
+          {
+            "id": "qfi",
+            "kind": "field",
+            "field": "qos_flow_identifier"
+          },
+          {
+            "id": "operation-code",
+            "kind": "field",
+            "field": "operation_code"
+          },
+          {
+            "id": "e-bit",
+            "kind": "field",
+            "field": "e_bit"
+          },
+          {
+            "id": "number-of-parameters",
+            "kind": "field",
+            "field": "number_of_parameters"
+          },
+          {
+            "id": "parameters",
+            "kind": "repeated-element",
+            "field": "parameters",
+            "element_layout_rule_id": "R-QOS-FLOW-PARAMETER-LAYOUT",
+            "count_rule_id": "R-COUNT-QOS-FLOW-PARAMETERS",
+            "termination": "element-count"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-QOS-FLOW-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figure 9.11.4.12.4",
+      "summary": "Each QoS flow parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.QosFlowParameter",
+        "steps": [
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "identifier"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-QOS-FLOW-PARAMETER-CONTENTS"
+          },
+          {
+            "id": "value",
+            "kind": "one-of-variant",
+            "field": "value"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-CONTAINER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10, table 9.11.2.10.1",
+      "summary": "The Service-level-AA container value part is a concatenation of parameters; there is no outer count or per-container length.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.ServiceLevelAaContainer",
+        "steps": [
+          {
+            "id": "parameters",
+            "kind": "repeated-element",
+            "field": "parameters",
+            "element_layout_rule_id": "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT",
+            "termination": "container-end"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10",
+      "summary": "The parameter type is the IEI of the embedded information element. The length and value parts follow the embedded IE's own format; the embedded length field width (0, 1 or 2 octets) is declared by R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH and is not inferred from this summary.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.ServiceLevelAaParameter",
+        "steps": [
+          {
+            "id": "parameter-type",
+            "kind": "field",
+            "field": "parameter_type"
+          },
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_derivation_rule_id": "R-LENGTH-SERVICE-LEVEL-AA-PARAMETER"
+          },
+          {
+            "id": "value",
+            "kind": "one-of-variant",
+            "field": "value",
+            "shares_discriminator_octet": true,
+            "notes": "When the length-field width selected by R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH is NONE (embedded type 1 IE A-), the value shares the parameter type octet; otherwise it follows the length field."
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, figure 9.11.4.37.2",
+      "summary": "Each delay budget entry is a 2-octet delay value, one flag octet (PFPI, QFIPI), then the optional number of QFIs and QFI list, then the optional packet filter list. Entries are concatenated with no outer count or per-entry length.",
+      "readiness": "incomplete",
+      "readiness_note": "Recorded specification gap C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY: the referenced QoS rule packet filter list format takes its element count from the QoS rule operation octet, which this IE does not carry, and the delay budget entry has no length. With more than one entry the boundary is not derivable. A strict engine must fail closed when a delay budget entry carries a packet filter list.",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry",
+        "steps": [
+          {
+            "id": "delay-budget-value",
+            "kind": "field",
+            "field": "non_3gpp_delay_budget_value"
+          },
+          {
+            "id": "packet-filter-present",
+            "kind": "field",
+            "field": "packet_filter_present"
+          },
+          {
+            "id": "qfi-present",
+            "kind": "field",
+            "field": "qfi_present"
+          },
+          {
+            "id": "qfi-block",
+            "kind": "conditional-block",
+            "condition_rule_id": "R-NON-3GPP-DELAY-BUDGET-QFI-LIST",
+            "steps": [
+              {
+                "id": "number-of-qfis",
+                "kind": "field",
+                "field": "number_of_qfis"
+              },
+              {
+                "id": "qfis",
+                "kind": "repeated-element",
+                "field": "qfis",
+                "element_layout_rule_id": "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT",
+                "count_rule_id": "R-COUNT-DELAY-BUDGET-QFIS",
+                "termination": "element-count"
+              }
+            ]
+          },
+          {
+            "id": "packet-filter-block",
+            "kind": "conditional-block",
+            "condition_rule_id": "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS",
+            "steps": [
+              {
+                "id": "packet-filters",
+                "kind": "repeated-element",
+                "field": "packet_filters",
+                "element_layout_rule_id": "R-PACKET-FILTER-ELEMENT",
+                "termination": "container-end"
+              }
+            ]
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "Each QFI in the list of QFIs is one octet; values other than 1..63 are spare.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.QosFlowIdentifierValue",
+        "steps": [
+          {
+            "id": "qfi",
+            "kind": "field",
+            "field": "qfi"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.2",
+      "summary": "Each non-3GPP device entry is a 1-octet length of the entry, one octet carrying the 6-bit length of the non-3GPP device identifier, the identifier, and the optional connection information selected by the PDU session type of the containing IE. Entries are concatenated.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.Non3gppDevice",
+        "steps": [
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-NON-3GPP-DEVICE"
+          },
+          {
+            "id": "identifier-length",
+            "kind": "field",
+            "field": "length_of_non_3gpp_device_identifier"
+          },
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "non_3gpp_device_identifier",
+            "length_from_field": "length_of_non_3gpp_device_identifier"
+          },
+          {
+            "id": "connection-information",
+            "kind": "one-of-variant",
+            "field": "connection_information"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figures 9.11.4.41.3/4/5",
+      "summary": "Each port range is a 2-octet low limit followed by a 2-octet high limit.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.PortRange",
+        "steps": [
+          {
+            "id": "low",
+            "kind": "field",
+            "field": "port_range_low_limit"
+          },
+          {
+            "id": "high",
+            "kind": "field",
+            "field": "port_range_high_limit"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-RTP-MMII-ENTRY-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.5/9.11.4.13.6",
+      "summary": "The (S)RTP multiplexed media identification information value part starts with a 1-octet number of entries followed by that many entries. Each entry starts with a 1-octet length of its value part, then the presence-indicator octet, then the conditional fields.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry",
+        "steps": [
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length_of_value_part",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-RTP-MMII-ENTRY"
+          },
+          {
+            "id": "flags",
+            "kind": "field",
+            "field": "ssrc_present"
+          },
+          {
+            "id": "payload-type-flag",
+            "kind": "field",
+            "field": "payload_type_present"
+          },
+          {
+            "id": "mid-flag",
+            "kind": "field",
+            "field": "mid_identification_tag_present"
+          },
+          {
+            "id": "sdes-flag",
+            "kind": "field",
+            "field": "rtp_sdes_header_extension_id_for_mid_present"
+          },
+          {
+            "id": "rtcp-flag",
+            "kind": "field",
+            "field": "rtcp_packet_type_present"
+          },
+          {
+            "id": "ssrc",
+            "kind": "field",
+            "field": "ssrc"
+          },
+          {
+            "id": "payload-type",
+            "kind": "field",
+            "field": "payload_type"
+          },
+          {
+            "id": "mid",
+            "kind": "field",
+            "field": "mid_identification_tag"
+          },
+          {
+            "id": "sdes",
+            "kind": "field",
+            "field": "rtp_sdes_header_extension_id_for_mid"
+          },
+          {
+            "id": "rtcp",
+            "kind": "field",
+            "field": "rtcp_packet_type"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-RTP-MMII-MID-TAG-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.6",
+      "summary": "The MID identification-tag field is a 1-octet length followed by that many octets of tag.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.MidIdentificationTag",
+        "steps": [
+          {
+            "id": "length",
+            "kind": "length-field",
+            "field": "length",
+            "length_width": "one-octet",
+            "length_derivation_rule_id": "R-LENGTH-RTP-MMII-MID-TAG"
+          },
+          {
+            "id": "tag",
+            "kind": "field",
+            "field": "tag"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
     },
     {
       "id": "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT",
       "kind": "element-layout",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38 and 3GPP TS 24.526 table 5.2.1",
-      "summary": "Connection capability identifiers have no per-element length octet in this IE; the identifier coding and size are defined by TS 24.526 table 5.2.1 and must be supplied by the generator."
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2; 3GPP TS 24.526 table 5.2.1",
+      "summary": "Connection capability identifiers have no per-element length octet in this IE; each identifier occupies one octet on the wire, as shown by consecutive identifiers at consecutive octets in figure 9.11.4.38.2. The identifier value coding is delegated to TS 24.526 table 5.2.1.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.ConnectionCapabilityIdentifier",
+        "steps": [
+          {
+            "id": "identifier",
+            "kind": "field",
+            "field": "identifier",
+            "octets": 1
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
     },
     {
       "id": "R-URSP-RULE-ENFORCEMENT-REPORT-LAYOUT",
       "kind": "element-layout",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2",
-      "summary": "Each report starts with a 1-octet number of connection capability identifiers followed by that many identifiers. Reports are concatenated."
+      "summary": "Each report starts with a 1-octet number of connection capability identifiers followed by that many identifiers. Reports are concatenated.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.UrspRuleEnforcementReport",
+        "steps": [
+          {
+            "id": "count",
+            "kind": "field",
+            "field": "number_of_connection_capability_identifiers"
+          },
+          {
+            "id": "identifiers",
+            "kind": "repeated-element",
+            "field": "connection_capability_identifiers",
+            "element_layout_rule_id": "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT",
+            "count_rule_id": "R-COUNT-URSP-CC-IDS",
+            "termination": "element-count"
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
     },
     {
-      "id": "R-QFD-EPS-BEARER-IDENTITY-MO",
-      "kind": "conditional",
-      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, table 9.11.4.12.1",
-      "summary": "The UE shall not include the EPS bearer identity parameter in any mobile originated 5GSM message. PDU SESSION MODIFICATION REQUEST is UE to network, so parameter identifier 07H must never appear in a Requested QoS flow descriptions IE of this message."
+      "id": "R-IPHC-CONFIGURATION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1",
+      "summary": "The IP header compression configuration value part is the ROHC profile bits, the two-octet MAX_CID, then, when present, the additional parameters type octet and the profile-specific container.",
+      "readiness": "executable",
+      "element_layout": {
+        "element_message": "ca.protocol.nas.v1.IpHeaderCompressionConfiguration",
+        "steps": [
+          {
+            "id": "rohc-profile-bits",
+            "kind": "field",
+            "field": "rohc_profile_0x0002_udp_ip"
+          },
+          {
+            "id": "rohc-profile-0x0003",
+            "kind": "field",
+            "field": "rohc_profile_0x0003_esp_ip"
+          },
+          {
+            "id": "rohc-profile-0x0004",
+            "kind": "field",
+            "field": "rohc_profile_0x0004_ip"
+          },
+          {
+            "id": "rohc-profile-0x0006",
+            "kind": "field",
+            "field": "rohc_profile_0x0006_tcp_ip"
+          },
+          {
+            "id": "rohc-profile-0x0102",
+            "kind": "field",
+            "field": "rohc_profile_0x0102_udp_ip"
+          },
+          {
+            "id": "rohc-profile-0x0103",
+            "kind": "field",
+            "field": "rohc_profile_0x0103_esp_ip"
+          },
+          {
+            "id": "rohc-profile-0x0104",
+            "kind": "field",
+            "field": "rohc_profile_0x0104_ip"
+          },
+          {
+            "id": "max-cid",
+            "kind": "field",
+            "field": "max_cid"
+          },
+          {
+            "id": "additional-parameters",
+            "kind": "conditional-block",
+            "condition_rule_id": "R-IPHC-ADDITIONAL-PARAMETERS",
+            "steps": [
+              {
+                "id": "additional-type",
+                "kind": "field",
+                "field": "additional_context_parameters_type"
+              },
+              {
+                "id": "additional-container",
+                "kind": "field",
+                "field": "additional_context_parameters_container"
+              }
+            ]
+          },
+          {
+            "id": "end",
+            "kind": "end"
+          }
+        ]
+      }
     },
     {
       "id": "R-MODREQ-5GSM-CAPABILITY",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.2",
-      "summary": "Included in the message when the UE needs to indicate the 5GSM capability as defined in clause 6.4.2.2."
+      "summary": "Included in the message when the UE needs to indicate the 5GSM capability as defined in clause 6.4.2.2.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "five_gsm_capability",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_indicates_5gsm_capability"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: indicate the 5GSM capability in this message."
+      }
     },
     {
       "id": "R-MODREQ-5GSM-CAUSE",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.3",
-      "summary": "Included to indicate the reason for the deletion of one or more non-default QoS rules, QoS flow descriptions or mapped EPS bearer contexts."
+      "summary": "Included to indicate the reason for the deletion of one or more non-default QoS rules, QoS flow descriptions or mapped EPS bearer contexts.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "five_gsm_cause",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_indicates_5gsm_cause"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: indicate the reason for deleting non-default QoS rules, QoS flow descriptions or mapped EPS bearer contexts."
+      }
     },
     {
       "id": "R-MODREQ-MAX-PACKET-FILTERS",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.4",
-      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, the PDU session type is IPv4/IPv6/IPv4v6/Ethernet and the UE supports more than 16 packet filters."
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, the PDU session type is IPv4/IPv6/IPv4v6/Ethernet and the UE supports more than 16 packet filters.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The multi-part clause condition is a UE/network state decision that is not carried on the wire. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "maximum_number_of_supported_packet_filters",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_reports_max_supported_packet_filters"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: report the maximum number of supported packet filters under the clause 8.3.7.4 conditions."
+      }
     },
     {
       "id": "R-MODREQ-ALWAYS-ON-REQUESTED",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.5",
-      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, and the UE requests an always-on PDU session."
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, and the UE requests an always-on PDU session.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The multi-part clause condition is a UE/network state decision that is not carried on the wire. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "always_on_pdu_session_requested",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_always_on_pdu_session"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request an always-on PDU session under the clause 8.3.7.5 conditions."
+      }
     },
     {
       "id": "R-MODREQ-INTEGRITY-MAX-DATA-RATE",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.6",
-      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, and the capability was not provided before."
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, and the capability was not provided before.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The multi-part clause condition is a UE/network state decision that is not carried on the wire. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "integrity_protection_maximum_data_rate",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_reports_integrity_max_data_rate"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: report the integrity protection maximum data rate under the clause 8.3.7.6 conditions."
+      }
     },
     {
       "id": "R-MODREQ-REQUESTED-QOS-RULES",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.7",
-      "summary": "Included when the UE requests a specific QoS handling."
+      "summary": "Included when the UE requests a specific QoS handling.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "requested_qos_rules",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_qos_rules"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request specific QoS rules."
+      }
     },
     {
       "id": "R-MODREQ-REQUESTED-QOS-FLOW-DESCRIPTIONS",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.8",
-      "summary": "Included when the UE requests specific QoS flow descriptions."
+      "summary": "Included when the UE requests specific QoS flow descriptions.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "requested_qos_flow_descriptions",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_qos_flow_descriptions"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request specific QoS flow descriptions."
+      }
     },
     {
       "id": "R-MODREQ-MAPPED-EPS-BEARER-CONTEXTS",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.10",
-      "summary": "Included when the UE requests to delete one or more mapped EPS bearer contexts."
+      "summary": "Included when the UE requests to delete one or more mapped EPS bearer contexts.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "mapped_eps_bearer_contexts",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_mapped_eps_bearer_context_deletion"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request deletion of mapped EPS bearer contexts."
+      }
     },
     {
       "id": "R-MODREQ-EPCO",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.9",
-      "summary": "Included when the UE needs to transmit (protocol) data such as configuration parameters, error codes or messages/events to the network."
+      "summary": "Included when the UE needs to transmit (protocol) data such as configuration parameters, error codes or messages/events to the network.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "extended_protocol_configuration_options",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_sends_extended_protocol_configuration_options"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: transmit extended protocol configuration options."
+      }
     },
     {
       "id": "R-MODREQ-PORT-MGMT-CONTAINER",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.11",
-      "summary": "Shall be included when the UE needs to convey a port management information container."
+      "summary": "Shall be included when the UE needs to convey a port management information container.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "port_management_information_container",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_sends_port_management_information_container"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: convey a port management information container."
+      }
     },
     {
       "id": "R-MODREQ-IP-HEADER-COMPRESSION",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.12",
-      "summary": "Included when the UE wishes to re-negotiate IP header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and IP header compression, or to negotiate it after an S1-to-N1 inter-system change under the stated conditions."
+      "summary": "Included when the UE wishes to re-negotiate IP header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and IP header compression, or to negotiate it after an S1-to-N1 inter-system change under the stated conditions.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation and to the negotiated capability state. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ip_header_compression_configuration",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_ip_header_compression"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: re-negotiate IP header compression under the clause 8.3.7.12 conditions."
+      }
     },
     {
       "id": "R-MODREQ-ETHERNET-HEADER-COMPRESSION",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.13",
-      "summary": "Included when the UE wishes to re-negotiate Ethernet header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and Ethernet header compression, or to negotiate it after an S1-to-N1 inter-system change."
+      "summary": "Included when the UE wishes to re-negotiate Ethernet header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and Ethernet header compression, or to negotiate it after an S1-to-N1 inter-system change.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation and to the negotiated capability state. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ethernet_header_compression_configuration",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_ethernet_header_compression"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: re-negotiate Ethernet header compression under the clause 8.3.7.13 conditions."
+      }
     },
     {
       "id": "R-MODREQ-REQUESTED-MBS-CONTAINER",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.14",
-      "summary": "Included when the UE requests to join or leave one or more multicast MBS sessions associated with the PDU session."
+      "summary": "Included when the UE requests to join or leave one or more multicast MBS sessions associated with the PDU session.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "requested_mbs_container",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_mbs_session_change"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request to join or leave multicast MBS sessions."
+      }
     },
     {
       "id": "R-MODREQ-SERVICE-LEVEL-AA",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.15",
-      "summary": "Shall be included when the UE needs to modify an established PDU session for C2 communication."
+      "summary": "Shall be included when the UE needs to modify an established PDU session for C2 communication.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "service_level_aa_container",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_service_level_aa"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: modify the PDU session for C2 communication."
+      }
     },
     {
       "id": "R-MODREQ-NON-3GPP-DELAY-BUDGET",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.16",
-      "summary": "Included when the UE requests a specific QoS handling for the PDU session established for PIN."
+      "summary": "Included when the UE requests a specific QoS handling for the PDU session established for PIN.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "non_3gpp_delay_budget",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_non_3gpp_delay_budget"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request a non-3GPP delay budget for PIN traffic."
+      }
     },
     {
       "id": "R-MODREQ-URSP-REPORTS",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.17",
-      "summary": "Included when the UE sends one or more URSP rule enforcement reports to the network."
+      "summary": "Included when the UE sends one or more URSP rule enforcement reports to the network.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ursp_rule_enforcement_reports",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_sends_ursp_rule_enforcement_reports"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: send URSP rule enforcement reports."
+      }
     },
     {
       "id": "R-MODREQ-NON-3GPP-DEVICE-INFO",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.18",
-      "summary": "Shall be included when the UE requests QoS differentiation of traffic or requests suspend of QoS differentiation of traffic from one or more non-3GPP devices connecting through the UE."
+      "summary": "Shall be included when the UE requests QoS differentiation of traffic or requests suspend of QoS differentiation of traffic from one or more non-3GPP devices connecting through the UE.",
+      "readiness": "executable-with-context",
+      "readiness_note": "The decision belongs to the UE implementation. The engine evaluates the declared context key; a caller that does not supply it must get an explicit error.",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "non_3gpp_device_information",
+              "message": "ca.protocol.nas.v1.PduSessionModificationRequest"
+            },
+            "scope": "encode",
+            "expression": {
+              "operand": {
+                "kind": "context-flag",
+                "operator": "is-true",
+                "context_key": "ue_requests_non_3gpp_device_qos_differentiation"
+              }
+            }
+          }
+        ],
+        "context_description": "Caller-supplied UE decision: request or suspend QoS differentiation for non-3GPP devices."
+      }
+    },
+    {
+      "id": "R-IPHC-ADDITIONAL-PARAMETERS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1",
+      "summary": "The additional IP header compression context setup parameters type octet and the container are either both present or both absent; the profile-specific container structure is defined per ROHC profile.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "additional_context_parameters_type",
+              "message": "ca.protocol.nas.v1.IpHeaderCompressionConfiguration"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-presence",
+                "operator": "present",
+                "field": {
+                  "field": "additional_context_parameters_container"
+                }
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "additional_context_parameters_container",
+              "message": "ca.protocol.nas.v1.IpHeaderCompressionConfiguration"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-presence",
+                "operator": "present",
+                "field": {
+                  "field": "additional_context_parameters_type"
+                }
+              }
+            }
+          }
+        ],
+        "context_description": "Presence pairing inside the IP header compression configuration IE."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "The packet filter list is present if and only if PFPI is set to 1; its encoding follows figure 9.11.4.13.4 and table 9.11.4.13.1.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "packet_filters",
+              "message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "packet_filter_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the packet filter list in a non-3GPP delay budget entry."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-LIST",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "The number of QFIs octet and the list of QFIs are present if and only if QFIPI is set to 1; the number of QFIs gives the number of QFI octets.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "number_of_qfis",
+              "message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "qfi_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "qfis",
+              "message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "qfi_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the number of QFIs and the QFI list in a non-3GPP delay budget entry."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6",
+      "summary": "The VLAN tag ID is present if and only if VTPI is set to 1; the MAC address is always present for the Ethernet connection information.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "vlan_tag_id",
+              "message": "ca.protocol.nas.v1.EthernetConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "vlan_tag_id_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence pairing between VTPI and the VLAN tag ID."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV4-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.3",
+      "summary": "The IPv4 address is present if I4API is 1; the number of port ranges and the port range list are present if I4PRPI is 1. Field order follows the figure.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ipv4_address",
+              "message": "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_address_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "number_of_ipv4_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv4_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence conditions inside the IPv4 connection information."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV6-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.4",
+      "summary": "Exactly one of the IPv6 address and the IPv6 prefix is present, selected by I6ATI; the number of port ranges and the port range list are present if I6PRPI is 1.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ipv6_address",
+              "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_prefix_present"
+                },
+                "integer_values": [
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv6_prefix",
+              "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_prefix_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "number_of_ipv6_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv6_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence and exclusivity conditions inside the IPv6 connection information."
+      }
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5",
+      "summary": "IPv4 address, IPv4 port range list, IPv6 address or prefix and IPv6 port range list are each present according to I4API, I4PRPI, I6APPI and I6PRPI; field order follows the figure.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ipv4_address",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_address_presence"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "number_of_ipv4_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv4_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv4_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv6_address",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_address_or_prefix_presence"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv6_prefix",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_address_or_prefix_presence"
+                },
+                "integer_values": [
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "number_of_ipv6_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "ipv6_port_ranges",
+              "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ipv6_port_range_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence conditions inside the IPv4v6 connection information."
+      }
+    },
+    {
+      "id": "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.7/9.11.4.13.8",
+      "summary": "The PCP field is meaningful only when the PCP indicator bit is 1; the DEI field is meaningful only when the DEI indicator bit is 1.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "pcp",
+              "message": "ca.protocol.nas.v1.ExtendedVlanPcpDeiComponent"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "pcp_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "dei",
+              "message": "ca.protocol.nas.v1.ExtendedVlanPcpDeiComponent"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "dei_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the PCP and DEI fields inside an extended 802.1Q PCP/DEI component."
+      }
+    },
+    {
+      "id": "R-QOSRULE-PACKET-FILTER-LIST-VARIANT",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "Delete existing QoS rule: the packet filter list is empty and the number of packet filters is zero (length of QoS rule is set to one). Modify-existing-and-delete-filters: the list contains packet filter identifiers only. Create and modify-existing-and-add/replace: the list contains full packet filters. Modify-existing-without-modifying: no list and zero packet filters.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "packet_filter_identifiers",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "in",
+                "field": {
+                  "field": "rule_operation_code"
+                },
+                "enum_values": [
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS"
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "packet_filters",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "in",
+                "field": {
+                  "field": "rule_operation_code"
+                },
+                "enum_values": [
+                  "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS"
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Selection of the packet filter list wire variant by the QoS rule operation code."
+      }
+    },
+    {
+      "id": "R-QOSRULE-PRECEDENCE",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The QoS rule precedence octet is included for create and modify operations and is excluded for the delete existing QoS rule operation.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "qos_rule_precedence",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "in",
+                "field": {
+                  "field": "rule_operation_code"
+                },
+                "enum_values": [
+                  "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS",
+                  "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the QoS rule precedence trailer octet by operation code."
+      }
+    },
+    {
+      "id": "R-QOSRULE-QFI-OCTET",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The segregation bit and QoS flow identifier octet is included for create and modify operations and is excluded for the delete existing QoS rule operation. The octet cannot be included without the precedence octet.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "segregation",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "expression": {
+              "all_of": [
+                {
+                  "operand": {
+                    "kind": "field-value",
+                    "operator": "in",
+                    "field": {
+                      "field": "rule_operation_code"
+                    },
+                    "enum_values": [
+                      "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+                    ]
+                  }
+                },
+                {
+                  "operand": {
+                    "kind": "field-presence",
+                    "operator": "present",
+                    "field": {
+                      "field": "qos_rule_precedence"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "field": {
+              "field": "qos_flow_identifier",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "expression": {
+              "all_of": [
+                {
+                  "operand": {
+                    "kind": "field-value",
+                    "operator": "in",
+                    "field": {
+                      "field": "rule_operation_code"
+                    },
+                    "enum_values": [
+                      "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+                    ]
+                  }
+                },
+                {
+                  "operand": {
+                    "kind": "field-presence",
+                    "operator": "present",
+                    "field": {
+                      "field": "qos_rule_precedence"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "context_description": "Presence of the segregation/QFI trailer octet by operation code and precedence presence."
+      }
+    },
+    {
+      "id": "R-RTP-MMII-ENTRY-FIELD-ORDER",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.6",
+      "summary": "In a (S)RTP multiplexed media identification information entry, the SSRC, payload type, MID identification-tag, RTP SDES header extension id for MID and RTCP packet type fields are present according to their presence indicators and are placed immediately after the last present preceding field.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "ssrc",
+              "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "ssrc_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "payload_type",
+              "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "payload_type_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "mid_identification_tag",
+              "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "mid_identification_tag_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "rtp_sdes_header_extension_id_for_mid",
+              "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "rtp_sdes_header_extension_id_for_mid_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "field": {
+              "field": "rtcp_packet_type",
+              "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "equals",
+                "field": {
+                  "field": "rtcp_packet_type_present"
+                },
+                "integer_values": [
+                  1
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the optional (S)RTP multiplexed media identification information entry fields by their presence indicators; order is fixed by R-RTP-MMII-ENTRY-LAYOUT."
+      }
+    },
+    {
+      "id": "R-QFD-EPS-BEARER-IDENTITY-MO",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, table 9.11.4.12.1",
+      "summary": "The UE shall not include the EPS bearer identity parameter in any mobile originated 5GSM message. PDU SESSION MODIFICATION REQUEST is UE to network, so parameter identifier 07H must never appear in a Requested QoS flow descriptions IE of this message.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "eps_bearer_identity",
+              "message": "ca.protocol.nas.v1.QosFlowParameter"
+            },
+            "scope": "both",
+            "expression": {
+              "not": {
+                "operand": {
+                  "kind": "message-direction",
+                  "operator": "equals",
+                  "directions": [
+                    "ms-to-network"
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "context_description": "The EPS bearer identity parameter is forbidden in the mobile-originated direction."
+      }
+    },
+    {
+      "id": "R-QOSRULE-TRAILER-OCTETS",
+      "kind": "placement",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
+      "summary": "The precedence and QFI octets follow the packet filter list; their absolute octet offset depends on the encoded packet filter list length.",
+      "readiness": "executable",
+      "placement": {
+        "kind": "trailer-after-block",
+        "after_block": "packet_filter_list",
+        "segments": [
+          {
+            "segment": 1,
+            "fields": [
+              {
+                "field": "qos_rule_precedence",
+                "message": "ca.protocol.nas.v1.QosRule"
+              }
+            ],
+            "shares_octet_with_previous": false
+          },
+          {
+            "segment": 2,
+            "fields": [
+              {
+                "field": "segregation",
+                "message": "ca.protocol.nas.v1.QosRule"
+              },
+              {
+                "field": "qos_flow_identifier",
+                "message": "ca.protocol.nas.v1.QosRule"
+              }
+            ],
+            "shares_octet_with_previous": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING",
+      "kind": "consistency",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 table 9.11.2.10.1 NOTE",
+      "summary": "A Service-level-AA payload type parameter is always followed by the associated Service-level-AA payload parameter. The pair must be validated by a generator or validator, not by a ProtoBuf type.",
+      "readiness": "executable",
+      "consistency": {
+        "kind": "sequence-pairing",
+        "fields": [
+          {
+            "field": "parameters",
+            "message": "ca.protocol.nas.v1.ServiceLevelAaContainer"
+          }
+        ],
+        "sequence_pairing": {
+          "list_field": {
+            "field": "parameters",
+            "message": "ca.protocol.nas.v1.ServiceLevelAaContainer"
+          },
+          "discriminator_field": "parameter_type",
+          "first_values": [
+            64
+          ],
+          "second_values": [
+            112
+          ],
+          "one_to_one": true,
+          "adjacent": true
+        }
+      }
+    },
+    {
+      "id": "R-COUNT-QOSRULE-PACKET-FILTERS",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The number of packet filters field is derived from the encoded packet filter list of the selected operation: zero for delete existing and modify-existing-without-modifying, the number of packet filter identifiers for modify-existing-and-delete-filters, and the number of full packet filters for create/add/replace.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_packet_filters",
+          "message": "ca.protocol.nas.v1.QosRule"
+        },
+        "list_field": {
+          "field": "packet_filters",
+          "message": "ca.protocol.nas.v1.PacketFilterList"
+        },
+        "default_source": "encoded-element-count",
+        "discriminator_field": {
+          "field": "rule_operation_code",
+          "message": "ca.protocol.nas.v1.QosRule"
+        },
+        "cases": [
+          {
+            "source": "constant",
+            "when_enum_value": [
+              "QOS_RULE_OPERATION_CODE_DELETE_EXISTING_QOS_RULE"
+            ]
+          },
+          {
+            "source": "constant",
+            "when_enum_value": [
+              "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+            ]
+          },
+          {
+            "source": "encoded-element-count",
+            "when_enum_value": [
+              "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS"
+            ],
+            "list_field": {
+              "field": "identifiers",
+              "message": "ca.protocol.nas.v1.PacketFilterIdentifiers"
+            }
+          }
+        ],
+        "min_count": 0,
+        "max_count": 15
+      }
+    },
+    {
+      "id": "R-COUNT-QOS-FLOW-PARAMETERS",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, table 9.11.4.12.1",
+      "summary": "The number of parameters field equals the number of encoded QoS flow parameters; it is zero for the delete existing QoS flow description operation.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_parameters",
+          "message": "ca.protocol.nas.v1.QosFlowDescription"
+        },
+        "list_field": {
+          "field": "parameters",
+          "message": "ca.protocol.nas.v1.QosFlowDescription"
+        },
+        "default_source": "encoded-element-count",
+        "discriminator_field": {
+          "field": "operation_code",
+          "message": "ca.protocol.nas.v1.QosFlowDescription"
+        },
+        "cases": [
+          {
+            "source": "constant",
+            "when_enum_value": [
+              "QOS_FLOW_OPERATION_CODE_DELETE_EXISTING_QOS_FLOW_DESCRIPTION"
+            ]
+          }
+        ],
+        "min_count": 0,
+        "max_count": 63
+      }
+    },
+    {
+      "id": "R-COUNT-MAPPED-EPS-PARAMETERS",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, table 9.11.4.8.1",
+      "summary": "The number of EPS parameters field equals the number of encoded EPS parameters; it is zero for the delete existing EPS bearer context operation.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_eps_parameters",
+          "message": "ca.protocol.nas.v1.MappedEpsBearerContext"
+        },
+        "list_field": {
+          "field": "eps_parameters",
+          "message": "ca.protocol.nas.v1.MappedEpsBearerContext"
+        },
+        "default_source": "encoded-element-count",
+        "discriminator_field": {
+          "field": "operation_code",
+          "message": "ca.protocol.nas.v1.MappedEpsBearerContext"
+        },
+        "cases": [
+          {
+            "source": "constant",
+            "when_enum_value": [
+              "EPS_BEARER_OPERATION_CODE_DELETE_EXISTING_EPS_BEARER"
+            ]
+          }
+        ],
+        "min_count": 0,
+        "max_count": 15
+      }
+    },
+    {
+      "id": "R-COUNT-RTP-MMII-ENTRIES",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.5",
+      "summary": "The number of entries field equals the number of encoded (S)RTP multiplexed media identification information entries.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_entries",
+          "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformation"
+        },
+        "list_field": {
+          "field": "entries",
+          "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformation"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-DELAY-BUDGET-QFIS",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "The number of QFIs field equals the number of encoded QFI octets; it is present only when QFIPI is set to 1.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_qfis",
+          "message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+        },
+        "list_field": {
+          "field": "qfis",
+          "message": "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-NON-3GPP-IPV4-PORT-RANGES",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.3",
+      "summary": "The number of port ranges field equals the number of encoded IPv4 port ranges; it is present only when I4PRPI is set to 1.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_ipv4_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+        },
+        "list_field": {
+          "field": "ipv4_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-NON-3GPP-IPV6-PORT-RANGES",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.4",
+      "summary": "The number of port ranges field equals the number of encoded IPv6 port ranges; it is present only when I6PRPI is set to 1.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_ipv6_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+        },
+        "list_field": {
+          "field": "ipv6_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-NON-3GPP-IPV4V6-IPV4-PORT-RANGES",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5",
+      "summary": "The number of IPv4 port ranges field equals the number of encoded IPv4 port ranges; it is present only when I4PRPI is set to 1.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_ipv4_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+        },
+        "list_field": {
+          "field": "ipv4_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-NON-3GPP-IPV4V6-IPV6-PORT-RANGES",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5",
+      "summary": "The number of IPv6 port ranges field equals the number of encoded IPv6 port ranges; it is present only when I6PRPI is set to 1.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_ipv6_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+        },
+        "list_field": {
+          "field": "ipv6_port_ranges",
+          "message": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 0,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-COUNT-URSP-CC-IDS",
+      "kind": "count",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2",
+      "summary": "The number of connection capability identifiers field equals the number of encoded one-octet identifiers and shall be at least one.",
+      "readiness": "executable",
+      "count": {
+        "count_field": {
+          "field": "number_of_connection_capability_identifiers",
+          "message": "ca.protocol.nas.v1.UrspRuleEnforcementReport"
+        },
+        "list_field": {
+          "field": "connection_capability_identifiers",
+          "message": "ca.protocol.nas.v1.UrspRuleEnforcementReport"
+        },
+        "default_source": "encoded-element-count",
+        "min_count": 1,
+        "max_count": 255
+      }
+    },
+    {
+      "id": "R-LENGTH-QOSRULE",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
+      "summary": "The length of QoS rule field counts the octets after the length field: the operation octet, packet filter list and trailers. For the delete existing QoS rule operation it is exactly one (the operation octet only).",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length_of_qos_rule",
+          "message": "ca.protocol.nas.v1.QosRule"
+        },
+        "default_measure": "following-octets-in-element",
+        "discriminator_field": {
+          "field": "rule_operation_code",
+          "message": "ca.protocol.nas.v1.QosRule"
+        },
+        "cases": [
+          {
+            "discriminator_field": "rule_operation_code",
+            "when_enum_value": [
+              "QOS_RULE_OPERATION_CODE_DELETE_EXISTING_QOS_RULE"
+            ],
+            "measure": "constant-octets",
+            "constant_octets": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-LENGTH-PACKET-FILTER-CONTENTS",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4",
+      "summary": "The length of packet filter contents field counts the octets of the packet filter contents that follow it inside the packet filter element.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length_of_packet_filter_contents",
+          "message": "ca.protocol.nas.v1.PacketFilter"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-QOS-FLOW-PARAMETER-CONTENTS",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figure 9.11.4.12.4",
+      "summary": "The length field of a QoS flow parameter counts the octets of the parameter contents that follow it.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.QosFlowParameter"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-MAPPED-EPS-CONTEXT",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.2",
+      "summary": "The length of the mapped EPS bearer context field counts the octets after the length field: the operation octet and the EPS parameter list.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.MappedEpsBearerContext"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-EPS-PARAMETER-CONTENTS",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.3",
+      "summary": "The length field of an EPS parameter counts the octets of the parameter contents that follow it.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.EpsParameter"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-PCO-OPTION-CONTENTS",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "The length of the protocol identifier contents field counts the octets of the option contents that follow it.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.ProtocolConfigurationOption"
+        },
+        "default_measure": "following-octets-in-element",
+        "length_width_rule_id": "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"
+      }
+    },
+    {
+      "id": "R-LENGTH-EPCO-ADDITIONAL-CONTENTS",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "The container length field counts the octets of the container value that follow it; its width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.AdditionalParameter"
+        },
+        "default_measure": "following-octets-in-element",
+        "length_width_rule_id": "R-EPCO-CONTAINER-LENGTH-WIDTH"
+      }
+    },
+    {
+      "id": "R-LENGTH-RTP-MMII-ENTRY",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.5/9.11.4.13.6",
+      "summary": "The length of the value part field of a (S)RTP multiplexed media identification information entry counts the octets of the entry value that follow it (the presence octet and the conditional fields).",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length_of_value_part",
+          "message": "ca.protocol.nas.v1.RtpMultiplexedMediaIdentificationInformationEntry"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-RTP-MMII-MID-TAG",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.6",
+      "summary": "The MID identification-tag length octet counts the tag octets that follow it.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.MidIdentificationTag"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-NON-3GPP-DEVICE",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.2",
+      "summary": "The length field of a non-3GPP device entry counts the octets after the length field: identifier length octet, identifier and optional connection information.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.Non3gppDevice"
+        },
+        "default_measure": "following-octets-in-element"
+      }
+    },
+    {
+      "id": "R-LENGTH-NON-3GPP-DEVICE-ID",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.2",
+      "summary": "The length of the non-3GPP device identifier field is the octet count of the identifier, not a trailing length indicator.",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length_of_non_3gpp_device_identifier",
+          "message": "ca.protocol.nas.v1.Non3gppDevice"
+        },
+        "default_measure": "named-field-octets",
+        "measured_field": {
+          "field": "non_3gpp_device_identifier",
+          "message": "ca.protocol.nas.v1.Non3gppDevice"
+        }
+      }
+    },
+    {
+      "id": "R-LENGTH-SERVICE-LEVEL-AA-PARAMETER",
+      "kind": "length-derivation",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10, table 9.11.2.10.1",
+      "summary": "The parameter length field counts the octets of the embedded IE value that follow it; its width and presence are declared by R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH (absent for embedded type 1 IE A-).",
+      "readiness": "executable",
+      "length_derivation": {
+        "length_field": {
+          "field": "length",
+          "message": "ca.protocol.nas.v1.ServiceLevelAaParameter"
+        },
+        "default_measure": "following-octets-in-element",
+        "length_width_rule_id": "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"
+      }
+    },
+    {
+      "id": "R-DELEGATED-PCO-UNIT-CONTENTS",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "The contents of a configuration protocol option unit are defined by the protocol identified by the two-octet protocol identifier (for example IETF RFC 1661, RFC 1334, RFC 1994, RFC 1332). NAS framing is the length-delimited contents field.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "IETF RFC 1661 / RFC 1334 / RFC 1994 / RFC 1332 (protocol identifier contents)",
+        "clause": "protocol-specific",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.008 table 10.5.154"
+      }
+    },
+    {
+      "id": "R-DELEGATED-EPS-PARAMETER-CONTENTS",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.301 clause 9.9.4 and 3GPP TS 24.008 clauses 10.5.144/10.5.162 (depending on identifier)",
+      "summary": "EPS bearer context parameter payloads are defined outside TS 24.501. The NAS container carries a one-octet length, so the boundary is fully known and the payload is preserved as typed octets.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 24.301 / 3GPP TS 24.008",
+        "clause": "9.9.4.x (24.301) and 10.5.144 / 10.5.162 (24.008) depending on the parameter identifier",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 clause 9.11.4.8, figure 9.11.4.8.3"
+      }
+    },
+    {
+      "id": "R-DELEGATED-PORT-MGMT-CONTAINER",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.27; TS 24.539 clause 8",
+      "summary": "The port management information container carries a TS 24.539 port management service message. The IE length field delimits the payload, which is preserved as typed octets.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 24.539",
+        "clause": "clause 8",
+        "boundary": "enclosing-remaining",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 clause 9.11.4.27 (type 6 IE length)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-TMGI",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.008 clause 10.5.6.13; 3GPP TS 23.003",
+      "summary": "The TMGI structure is defined by TS 24.008 clause 10.5.6.13 and TS 23.003. Its 24.008 value is 3 or 6 octets (MBMS service ID, optional MCC/MNC). The containing IE provides no per-session length and no session count, so the boundary of a TMGI inside a concatenated multicast MBS session information list is not derivable from the NAS descriptor.",
+      "readiness": "incomplete",
+      "readiness_note": "Recorded specification gap C-MBS-TMGI-LENGTH. The descriptor cannot express the TMGI width; a strict engine must fail closed for TMGI-typed multicast MBS session information.",
+      "delegated": {
+        "specification": "3GPP TS 24.008 V19.5.0 / 3GPP TS 23.003",
+        "clause": "10.5.6.13",
+        "boundary": "variant-octets",
+        "value_domain_delegated": true,
+        "boundary_known": false,
+        "table": "10.5.168",
+        "variant_octets": [
+          3,
+          6
+        ],
+        "boundary_spec_ref": "3GPP TS 24.501 figure 9.11.4.30.3 (octet 5 to octet i, no per-session length)",
+        "note": "Specification ambiguity: the TMGI value width is not determined by the NAS container."
+      }
+    },
+    {
+      "id": "R-DELEGATED-NON-3GPP-DEVICE-ID",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 23.003 (non-3GPP device identifier structure); 3GPP TS 24.501 clause 9.11.4.41",
+      "summary": "The non-3GPP device identifier structure is defined by TS 23.003. NAS gives its octet length in the identifier length field, so the boundary is fully known.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 23.003",
+        "clause": "non-3GPP device identifier",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 figure 9.11.4.41.2 (identifier length field)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-URSP-CC-ID-VALUE",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.526 table 5.2.1; 3GPP TS 24.501 clause 9.11.4.38",
+      "summary": "The connection capability identifier value coding and namespace are defined by TS 24.526 table 5.2.1. TS 24.501 figure 9.11.4.38.2 places consecutive identifiers in consecutive octets, so the NAS framing is one octet per identifier; only the value domain is delegated.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 24.526",
+        "clause": "table 5.2.1",
+        "boundary": "fixed-octets",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "table": "5.2.1",
+        "fixed_octets": 1,
+        "boundary_spec_ref": "3GPP TS 24.501 figure 9.11.4.38.2 (identifier 1 at octet 4, identifier 2 at octet 5)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-FQDN",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 23.003 clause 19.4.2.1; 3GPP TS 24.501 clause 9.11.2.12",
+      "summary": "The Service-level-AA server address FQDN is encoded per TS 23.003 (label/length form), not as a UTF-8 string. The NAS parameter length field delimits the payload.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 23.003",
+        "clause": "19.4.2.1",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 table 9.11.2.10.1 (parameter length)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-IPHC-CONTAINER",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 clause 9.11.4.24, table 9.11.4.24.1",
+      "summary": "The additional IP header compression context setup parameters container is defined per ROHC profile. It is the remaining octets of the IE value part, so the NAS boundary is fully known and the payload is preserved as typed octets.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "3GPP TS 24.501 table 9.11.4.24.1 and the referenced ROHC profile",
+        "clause": "9.11.4.24",
+        "boundary": "enclosing-remaining",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 table 9.11.4.24.1 (last field of the IE value part)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-SERVICE-LEVEL-AA-PAYLOAD",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 clause 9.11.2.13",
+      "summary": "The Service-level-AA payload is transparent upper-layer data; TS 24.501 defines the parameter length and leaves the contents to the application. The NAS boundary is length-delimited and fully known.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "Upper-layer C2/UUAA payload (application data)",
+        "clause": "transparent payload",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 table 9.11.2.10.1 (parameter length)"
+      }
+    },
+    {
+      "id": "R-DELEGATED-UNKNOWN-EPCO-CONTAINER",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.008 clause 10.5.6.3, table 10.5.154",
+      "summary": "An ePCO container identifier not typed by this schema is preserved as typed octets. The container length field (width from R-EPCO-CONTAINER-LENGTH-WIDTH) frames the payload.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "Container identifier owner (not modelled by this NAS schema)",
+        "clause": "unknown container",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.008 table 10.5.154"
+      }
+    },
+    {
+      "id": "R-DELEGATED-UNKNOWN-QOS-FLOW-PARAM",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 clause 9.11.4.12, table 9.11.4.12.1",
+      "summary": "A QoS flow parameter identifier not typed by this schema is preserved as typed octets; the parameter length octet frames the payload.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "Parameter identifier owner (not modelled by this NAS schema)",
+        "clause": "unknown parameter",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 figure 9.11.4.12.4"
+      }
+    },
+    {
+      "id": "R-DELEGATED-UNKNOWN-SERVICE-LEVEL-AA-PARAM",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 clause 9.11.2.10, table 9.11.2.10.1",
+      "summary": "A Service-level-AA embedded parameter type not typed by this schema is preserved as typed octets; the embedded parameter length (width from R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH) frames the payload.",
+      "readiness": "delegated",
+      "delegated": {
+        "specification": "Embedded IE owner (not modelled by this NAS schema)",
+        "clause": "unknown embedded parameter",
+        "boundary": "length-delimited",
+        "value_domain_delegated": true,
+        "boundary_known": true,
+        "boundary_spec_ref": "3GPP TS 24.501 table 9.11.2.10.1"
+      }
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-PRESENCE",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10, table 9.11.2.10.1",
+      "summary": "The embedded parameter length field is present for every embedded parameter type except the type 1 IE A- (0AH), whose value shares the parameter type octet and therefore has no length field.",
+      "readiness": "executable",
+      "condition": {
+        "bindings": [
+          {
+            "field": {
+              "field": "length",
+              "message": "ca.protocol.nas.v1.ServiceLevelAaParameter"
+            },
+            "scope": "both",
+            "expression": {
+              "operand": {
+                "kind": "field-value",
+                "operator": "in",
+                "field": {
+                  "field": "parameter_type"
+                },
+                "enum_values": [
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_DEVICE_ID",
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_SERVER_ADDRESS",
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_RESPONSE",
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_PAYLOAD_TYPE",
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_SERVICE_STATUS_INDICATION",
+                  "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_PAYLOAD"
+                ]
+              }
+            }
+          }
+        ],
+        "context_description": "Presence of the embedded length field selected by the embedded parameter type."
+      }
+    },
+    {
+      "id": "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT",
+      "kind": "delegated-structure",
+      "spec_ref": "3GPP TS 24.501 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The value length of a packet filter component type not typed by this schema is defined only by its type in the table; because the type is unknown, neither the component value length nor the boundary with the next component is known. A strict engine must fail closed instead of guessing.",
+      "readiness": "incomplete",
+      "readiness_note": "Forward-compatibility path: preserve the type octet and remaining packet filter contents only when the enclosing length makes the boundary unambiguous; otherwise fail closed.",
+      "delegated": {
+        "specification": "Forward-compatibility component type (not modelled by this NAS schema)",
+        "clause": "unknown component type",
+        "boundary": "unspecified",
+        "value_domain_delegated": true,
+        "boundary_known": false,
+        "boundary_spec_ref": "3GPP TS 24.501 table 9.11.4.13.1"
+      }
     }
   ]
 }

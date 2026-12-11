@@ -33,7 +33,7 @@
     "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
     "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
     "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
-    "ci_provisioning": "verified in GitHub Actions run 48744978916 on the pre-remediation Phase A branch head 147dbb9 (2026-12-11T08:27Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification, passed generate_nas_proto.py --check and validate_nas_rules.py --check-coverage, and ran 118 NAS tests (116 passed + 2 external-DOCX skips); the registry job passed 217 tests (skipped=12). The PR is stacked on the PR #39 branch, so the workflow was dispatched on the branch rather than by the pull_request event. The remediation head (schema 2.1.0, registry v4, 101 rules) is validated by a separate workflow_dispatch run whose id, URL and head SHA are recorded in PR #40 and the delivery report.",
+    "ci_provisioning": "verified in GitHub Actions run 48744978916 on the pre-remediation Phase A branch head 147dbb9 (2026-12-11T08:27Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification, passed generate_nas_proto.py --check and validate_nas_rules.py --check-coverage, and ran 118 NAS tests (116 passed + 2 external-DOCX skips); the registry job passed 217 tests (skipped=12). The PR is stacked on the PR #39 branch, so the workflow was dispatched on the branch rather than by the pull_request event. The remediation head fb2bafd was validated by GitHub Actions run 48762852104 (workflow_dispatch, SUCCESS): job nas-proto-schema passed the pinned-protoc install, the drift gate, the validator (101/101) and 150 NAS tests (2 external-DOCX skips); job registry passed 249 tests (skipped=12) plus the registry/catalog/lock/portal gates.",
     "remediation_2026_12_11": {
       "scope": "Phase A independent-review remediation: P1-01 TMGI length model, P1-02 recursive layout validation, P1-03 Non-3GPP delay budget packet filter list layout, P2-01 spec conflict semantics, P2-02 fixed bit regions, P2-03 IEI/encoding order completeness",
       "schema_version": "2.1.0",
@@ -56,7 +56,18 @@
         "registry_validator": "PASS",
         "pyright_local_only": "1.1.414, 9 files, 0 errors / 0 warnings"
       },
-      "note": "Local authoring results; CI for the remediation head is a workflow_dispatch run recorded in PR #40 and the delivery report, not a pull_request automatic check."
+      "ci_run": {
+        "run_id": 48762852104,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48762852104",
+        "commit": "fb2bafd1cbd1aaba179b8d8eea873690ce266877",
+        "trigger": "workflow_dispatch on the branch (stacked PR; no pull_request trigger for main)",
+        "status": "SUCCESS",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned protoc, drift gate, rule validator 101/101, 150 NAS tests (2 external-DOCX skips)",
+          "registry": "SUCCESS: 249 tests (skipped=12), registry/catalog/locks/portal gates"
+        }
+      },
+      "note": "Local authoring results plus the workflow_dispatch CI run for the remediation head; CI skips the two external-DOCX comparisons and does not run Pyright, so those remain local-only results."
     },
     "descriptor_identity": "evidence/nas_schema.descriptor.identity.json (SHA-256 of the canonical descriptor artifact, schema/registry versions, schema file hashes, generator/protoc identity; the digest is never stored inside the descriptor)",
     "rule_validator": "scripts/validate_nas_rules.py --check-coverage (validates every rule payload and reference, then byte-compares evidence/rule-coverage-0xc9.json)",

@@ -432,6 +432,31 @@ Evidence files regenerated or updated by the remediation:
 
 CI for the remediation head is a `workflow_dispatch` run on
 `feat/nas-phase-a-executable-rules-20261211` (the PR is stacked on the PR #39
-branch, so the `pull_request` trigger for `main` does not fire). Its run id,
-run URL and head SHA are recorded in PR #40 and in the delivery report; it is
-not described as a `pull_request` automatic check.
+branch, so the `pull_request` trigger for `main` does not fire). It is **not** a
+`pull_request` automatic check:
+
+```console
+$ gh run view 48762852104 --json headSha,conclusion,jobs
+run_id: 48762852104
+run_url: https://github.com/odango-chan/ca-schemas/actions/runs/48762852104
+headSha: fb2bafd1cbd1aaba179b8d8eea873690ce266877
+event: workflow_dispatch
+conclusion: success
+job nas-proto-schema: success
+  - pinned official protoc 37.0 installed with sha256 verification
+  - generate_nas_proto.py --check: OK
+  - validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable;
+    known_incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT;
+    known_wire_metadata_complete=false
+  - 150 NAS tests OK (skipped=2: the external-DOCX table comparisons, which CI
+    does not provision by design)
+job registry: success
+  - full suite 249 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX +
+    8 optional gate/provisioning skips)
+  - registry, lock, catalog, standardRef and portal gates passed
+```
+
+The local and CI NAS module counts refer to the same 150 tests; the difference
+is only the two external-DOCX comparisons (executed locally, skipped in CI) and
+the protoc-dependent tests in the registry job. Neither result is used to
+overstate the other.

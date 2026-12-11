@@ -41,7 +41,7 @@
           "pyright": "1.1.414 local-only, 9 files, 0 errors / 0 warnings",
           "descriptor_identity": "evidence/nas_schema.descriptor.identity.json records the canonical descriptor SHA-256; the digest is never stored inside the descriptor set"
         },
-        "note": "Local authoring results for the remediation. The authoritative CI run for the remediation head is recorded in the PR description and the final delivery report once the workflow_dispatch run completes; this block is not a CI result and CI skips the two external-DOCX table comparisons by design."
+        "note": "Local authoring results for the remediation. The authoritative CI run for the remediation head is recorded under ci_environment.observed_ci_run.phase_a_remediation_run; this block is not a CI result and CI skips the two external-DOCX table comparisons by design."
       }
     },
     "ci_environment": {
@@ -77,13 +77,27 @@
             "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity and conditional-rules projections match the .proto sources); validate_nas_rules.py --check-coverage passed (97/97 rules classified, known_wire_metadata_complete=false); 118 NAS tests OK (skipped=2 external-DOCX comparisons as designed).",
             "registry": "SUCCESS: full suite 217 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, lock, catalog, standardRef gates and portal build passed."
           },
-          "note": "This run validated the pre-remediation Phase A head 147dbb9. The remediation head is validated by a separate workflow_dispatch run recorded in PR #40 and the delivery report; its head SHA is recorded there rather than asserted here in advance."
+          "note": "This run validated the pre-remediation Phase A head 147dbb9. The remediation head fb2bafd is validated by the workflow_dispatch run recorded in phase_a_remediation_run below."
+        },
+        "phase_a_remediation_run": {
+          "status": "SUCCESS",
+          "run_id": 48762852104,
+          "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48762852104",
+          "head_branch": "feat/nas-phase-a-executable-rules-20261211",
+          "commit": "fb2bafd1cbd1aaba179b8d8eea873690ce266877",
+          "commit_short": "fb2bafd",
+          "trigger": "workflow_dispatch on the Phase A remediation head (the PR is stacked on the PR #39 branch, so the pull_request trigger for main does not fire); this is not a pull_request automatic check",
+          "jobs": {
+            "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity and conditional-rules projections match the .proto sources); validate_nas_rules.py --check-coverage passed (101/101 rules reachable, known_wire_metadata_complete=false, known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT); 150 NAS tests OK (skipped=2: the two external-DOCX table comparisons, which CI does not provision by design).",
+            "registry": "SUCCESS: full suite 249 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, lock, catalog, standardRef gates and portal build passed."
+          },
+          "note": "CI executed the generator/validator gates and the NAS test modules with the pinned Linux protoc; the two external-DOCX comparisons were skipped in CI, so the local external-DOCX execution recorded under local_spec_comparison_execution stays a separate local result. The CI NAS test count (150 with 2 skips) and the local count (150 with 0 skips) refer to the same test module set under different external-input provisioning."
         }
       },
       "local_spec_comparison_execution": {
         "local_only": true,
         "not_a_ci_result": true,
-        "executed_at_commit": "Phase A remediation head on branch feat/nas-phase-a-executable-rules-20261211; the exact SHA is recorded in PR #40 and the delivery report",
+        "executed_at_commit": "fb2bafd1cbd1aaba179b8d8eea873690ce266877 (Phase A remediation head on branch feat/nas-phase-a-executable-rules-20261211; the tests were executed on exactly this tree before the commit was created)",
         "command": "CA_NAS_SPEC_SOURCE_DOCX=<external DOCX> NAS_PROTOC=<pinned protoc> python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v",
         "source": {
           "kind": "OpenAMSM pinned upstream snapshot",
@@ -178,7 +192,7 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48708179689 (job nas-proto-schema, commit 4f1c58d) for the pre-remediation PR #39 state; the remediation head is validated by the workflow_dispatch run recorded in PR #40 and the delivery report.",
+    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48762852104 (job nas-proto-schema, commit fb2bafd) for the Phase A remediation head: pinned protoc 37.0 installed with sha256 verification, compile and --check drift gate passed, validator 101/101, 150 NAS tests with the 2 external-DOCX comparisons skipped by design. Run 48708179689 validated the earlier PR #39 state.",
     "rule_registry_consistency": "VERIFIED by tests and by scripts/validate_nas_rules.py: the embedded (nas_file).rules registry, its conditional-rules.json projection and the 0xC9 coverage artifact agree",
     "executable_rule_metadata": "VERIFIED structurally by scripts/validate_nas_rules.py --check-coverage and tests/test_nas_rule_readiness.py: condition expressions, recursive element layouts, placements, counts, length derivations, delegated boundaries, spec conflicts, fixed bit regions and consistency rules are typed payloads inside the FileDescriptorSet; every reference resolves; unsupported versions/kinds and nested readiness violations are rejected; every reachable rule is classified. INCOMPLETE rules are reported explicitly; this is not an Encode/Decode implementation.",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",

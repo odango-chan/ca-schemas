@@ -211,20 +211,27 @@ existing schema tests):
 CI (GitHub Actions `Validate Registry`) installs the pinned protoc, runs the
 descriptor/identity/registry drift gates, `validate_nas_rules.py
 --check-coverage`, the NAS gates and the full test suite. Because this PR is
-stacked on the PR #39 branch, the workflow was dispatched on the branch. The
-only CI run cited for the Phase A branch is the historical run on the
-**previous, pre-remediation head**:
+stacked on the PR #39 branch, the workflow was dispatched on the branch
+(`workflow_dispatch`), not triggered as a `pull_request` automatic check.
 
-- Run **48744978916**, branch `feat/nas-phase-a-executable-rules-20261211`,
-  commit `147dbb9` (pre-remediation): `nas-proto-schema` **SUCCESS**
+Remediation head:
+
+- Run **48762852104**, branch `feat/nas-phase-a-executable-rules-20261211`,
+  commit `fb2bafd1cbd1aaba179b8d8eea873690ce266877`: `nas-proto-schema`
+  **SUCCESS** (pinned protoc 37.0 with sha256 verification; generator,
+  identity and projection drift gate; rule validator 101/101 with the known
+  incomplete rule reported; 150 NAS tests with 2 external-DOCX skips as
+  designed) and `registry` **SUCCESS** (249 tests, 12 skips; registry, catalog,
+  lock, standardRef and portal gates). Note that CI skipped the two
+  external-DOCX comparisons by design; the local execution of those two
+  comparisons is recorded separately above and in `evidence/conformance.json`.
+
+Historical pre-remediation head:
+
+- Run **48744978916**, commit `147dbb9`: `nas-proto-schema` **SUCCESS**
   (generator/identity/registry drift, rule validator + coverage gate, 118 NAS
   tests with 2 external-DOCX skips) and `registry` **SUCCESS** (217 tests, 12
-  skips; registry/catalog/locks and portal gates). Links are recorded in
-  `evidence/conformance.json`.
-
-The remediation head's CI evidence is recorded in `evidence/conformance.json`
-and the PR #40 description rather than guessed here; this document does not
-invent a run id for it.
+  skips). Links are recorded in `evidence/conformance.json`.
 
 ## 7. Known gaps and remaining risks
 

@@ -1,0 +1,5 @@
+chore(nas): drop the accidental commit-message scratch file
+
+The evidence-only commit 9dea9a6 accidentally included the local
+.git-commit-msg.tmp scratch file used to avoid a BOM in the commit message.
+Remove it; no content or evidence changes.

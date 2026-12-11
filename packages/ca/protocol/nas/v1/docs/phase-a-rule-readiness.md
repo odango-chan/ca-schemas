@@ -10,17 +10,19 @@ NAS wire Decode/Encode rule needed by 0xC9 be expressed?*
 
 Short answer: **almost, but not completely.** Every rule that is reachable from
 0xC9 now has a typed, machine-interpretable payload in the descriptor set and
-every reference resolves. Three rule families remain explicitly
-`INCOMPLETE` (recorded, not guessed): the TMGI boundary and the non-3GPP delay
-budget packet filter list boundary. They are listed in
-[Known gaps](#known-gaps-and-remaining-risks). No NAS Decode/Encode
+every reference resolves. Two rules remain explicitly `INCOMPLETE` (recorded,
+not guessed): the known Non-3GPP delay budget packet filter list boundary and
+the forward-compatibility unknown packet filter component. The earlier
+TMGI-boundary claim was wrong and is corrected: the embedded TS 24.008
+length octet makes the TMGI outer framing executable (see
+[Known gaps](#known-gaps-and-remaining-risks)). No NAS Decode/Encode
 implementation exists; this round only proves schema readiness.
 
 ## 1. What changed relative to the PR #39 schema
 
-| Area | PR #39 (schema 1.1.0, registry v2) | Phase A (schema 2.0.0, registry v3) |
+| Area | PR #39 (schema 1.1.0, registry v2) | Phase A (schema 2.1.0, registry v4) |
 |---|---|---|
-| Rule count | 55 | 97 |
+| Rule count | 55 | 101 |
 | Rule kinds | conditional, element-layout, placement, length-width, alternate-iei (5) | + count, length-derivation, consistency, delegated-structure (9) |
 | Conditional rules | stable id + normative reference + prose summary | closed boolean expression tree per target field (`all_of` / `any_of` / `not`, context flags, field values, field presence, message direction, list neighbours) |
 | Element layout | stable id + prose summary | ordered wire program: fixed octets, typed fields, length fields with derivation, discriminator octets, oneof variants, repeated elements with termination (`container-end` / `element-count` / `next-marker`), conditional blocks, delegated payload |
@@ -32,6 +34,10 @@ implementation exists; this round only proves schema readiness.
 | Descriptor identity | none | `evidence/nas_schema.descriptor.identity.json` with canonical SHA-256 |
 | Rule validation | projection drift only | `scripts/validate_nas_rules.py --check-coverage` validates every payload/reference and the 0xC9 coverage matrix |
 | Known limitations | prose only | 0xC9 coverage artifact with readiness classification and explicit `INCOMPLETE` rules |
+| Nested layout validation | projection drift only | `validate_nas_rules.py` recursively validates nested layout steps in the inherited element-message context (field existence, repeated-ness, element-message type, nested condition/layout/count/length/delegation references, readiness); violations are hard failures |
+| Specification conflicts | free-form record | `NasSpecConflict.rule_ids`; conflict-id uniqueness, required semantic fields, rule resolution and IE usage, treatment values and INCOMPLETE↔fail-closed consistency are validated |
+| Fixed bit regions / IEI / encoding order | prose notes only | fixed-bit region ranges/overlap/fit and per-message IEI plus encoding-order metadata are validated as hard failures |
+| TMGI framing | recorded as undecidable/`INCOMPLETE` | executable from the embedded TS 24.008 length octet; MBMS Service ID and MCC/MNC value domains delegated with known boundaries |
 
 ## 2. Audit method
 
@@ -59,11 +65,11 @@ The machine-readable matrix is generated, not hand-maintained:
 | 3. Mandatory / optional / conditional presence | 4 header fields metadata-mandatory; 17 optional IEs each reference an executable conditional rule (17 context-key rules) |
 | 4. Encoding order and IE placement | `encoding_order` 1..21; QosRule trailer octets use a structured placement rule |
 | 5. Oneof ↔ protocol discriminator | every non-synthetic oneof member declares discriminator kind, value and source (wire type octet / sibling / ancestor / embedded IEI) |
-| 6. Bit field position, width and value | bit coordinates + fixed/spare bit regions; two carrier-width defects corrected (VLAN VID 16→12 bits, IPv6 flow label 24→20 bits) |
-| 7. Nested structure and repeated element layout | 25 element-layout rules cover every repeated element reachable from 0xC9 (QoS rule, packet filter/component, QoS flow description/parameter, mapped EPS context/parameter, ePCO unit/container, MBS session, SLAA parameter, non-3GPP device/port range, delay budget entry/QFI, URSP report/identifier, RTP MMII entry/MID tag) |
-| 8. Length derivation, element count, list count | 12 length-derivation rules and 10 count rules state what is measured/how the count is derived, including operation-dependent cases |
-| 9. Alternate IEI and direction rules | legacy IEI `0x7F` structured on the mapped EPS field; QFD EPS-bearer-identity MO prohibition expressed as a message-direction condition |
-| 10. Explicit references to other specifications | 13 delegated-structure rules with owning spec/clause, boundary kind and `boundary_known`; no free-form delegation strings remain in the executable path |
+| 6. Bit field position, width and value | bit coordinates + fixed/spare bit regions; fixed bit regions are validated (range, value fit under the declared width, no overlap within an octet or with modelled bits); two carrier-width defects corrected (VLAN VID 16→12 bits, IPv6 flow label 24→20 bits) |
+| 7. Nested structure and repeated element layout | 26 element-layout rules cover every repeated element reachable from 0xC9 (QoS rule, packet filter/component, packet filter list wrapper, QoS flow description/parameter, mapped EPS context/parameter, ePCO unit/container, MBS session and TMGI, SLAA parameter, non-3GPP device/port range, delay budget entry/QFI, URSP report/identifier, RTP MMII entry/MID tag) |
+| 8. Length derivation, element count, list count | 13 length-derivation rules and 10 count rules state what is measured/how the count is derived, including operation-dependent cases |
+| 9. Alternate IEI and direction rules | legacy IEI `0x7F` structured on the mapped EPS field; per-message IEI uniqueness, IEI width fit and encoding-order slot uniqueness (including oneof variant slots) are validated; QFD EPS-bearer-identity MO prohibition expressed as a message-direction condition |
+| 10. Explicit references to other specifications | 14 delegated-structure rules with owning spec/clause, boundary kind and `boundary_known`; no free-form delegation strings remain in the executable path |
 
 ## 3. 0xC9 rule coverage matrix
 
@@ -90,9 +96,9 @@ specification.
 | 14 | Port management information container | 0x74 TLV-E | executable framing; delegated TS 24.539 payload | IE length known |
 | 15 | IP header compression configuration | 0x66 TLV | executable framing; delegated ROHC container | MAX_CID + conditional pair |
 | 16 | Ethernet header compression configuration | 0x1F TLV | executable | 2-bit CID length |
-| 17 | Requested MBS container | 0x70 TLV-E | **incomplete (TMGI only)** | IPv4/IPv6 session IDs executable; TMGI boundary gap |
+| 17 | Requested MBS container | 0x70 TLV-E | executable framing; delegated TMGI value domains | IPv4/IPv6 session IDs executable; TMGI outer framing executable from the embedded TS 24.008 length octet (3- or 6-octet contents); MBMS Service ID and MCC/MNC value domains delegated with known boundaries |
 | 18 | Service-level-AA container | 0x72 TLV-E | executable framing; delegated parameter payloads | parameter pairing rule |
-| 19 | Non-3GPP delay budget | 0x73 TLV-E | **incomplete (packet filter list)** | value/flags/QFI list executable; PF list boundary gap |
+| 19 | Non-3GPP delay budget | 0x73 TLV-E | **incomplete (packet filter list)** | value/flags/QFI list and the packet filter list wrapper executable; entry layout cannot be bounded when multiple entries carry a packet filter list |
 | 20 | URSP rule enforcement reports | 0x36 TLV | executable framing; delegated identifier value domain | one-octet identifiers framed from figure 9.11.4.38.2 |
 | 21 | Non-3GPP device information | 0x7C TLV-E | executable framing; delegated device identifier/payloads | PDU-type-selected connection variants + IPv6 exclusivity |
 
@@ -100,17 +106,26 @@ Rule readiness across the whole registry and the 0xC9-reachable subgraph:
 
 | Readiness | Registry | Reachable from 0xC9 |
 |---|---|---|
-| executable | 64 | 64 |
+| executable | 68 | 68 |
 | executable with caller context | 17 | 17 |
-| delegated, known boundary | 12 | 12 |
-| incomplete | 4 | 4 (3 known + 1 forward-compatibility) |
-| **total** | **97** | **97** |
+| delegated, known boundary | 14 | 14 |
+| incomplete | 2 | 2 (1 known + 1 forward-compatibility) |
+| **total** | **101** | **101** |
 
-The forward-compatibility incomplete rule is
+The single known 0xC9 wire gap is
+`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`, so
+`known_wire_metadata_complete` is still `false` solely because of the Non-3GPP
+delay budget entry. The other incomplete rule is the forward-compatibility
 `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT` (an unknown packet filter
 component type has no derivable value length). It is marked
 `forward_compatibility` in the coverage artifact so it is not confused with a
-known 0xC9 requirement.
+known 0xC9 requirement; the other forward-compatibility rules
+(`R-DELEGATED-UNKNOWN-EPCO-CONTAINER`, `R-DELEGATED-UNKNOWN-QOS-FLOW-PARAM`,
+`R-DELEGATED-UNKNOWN-SERVICE-LEVEL-AA-PARAM`,
+`R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT`) are delegated with known boundaries.
+The TMGI variant of the Requested MBS container is no longer incomplete: its
+outer framing is executable from the embedded 1-octet length of TMGI contents,
+and only the MBMS Service ID / MCC-MNC value domains are delegated.
 
 ## 4. New rule types and semantics
 
@@ -136,13 +151,15 @@ New typed option fields: `count_rule_id`, `length_derivation_rule_id`,
 
 ## 5. DescriptorSet identity
 
-- Descriptor: `evidence/nas_schema.descriptor.pb`
+- Descriptor: `evidence/nas_schema.descriptor.pb` (164,051 bytes)
 - Identity: `evidence/nas_schema.descriptor.identity.json`
-- Schema version `2.0.0`, rules registry version `3`, specification
-  `3GPP TS 24.501 V19.6.2`, 97 rules, 4 schema identities.
+- Schema version `2.1.0`, rules registry version `4`, specification
+  `3GPP TS 24.501 V19.6.2`, 101 rules, 4 schema identities.
 - SHA-256 of the canonical descriptor artifact (pinned protoc 37.0,
-  `--include_imports`): recorded in the identity file (the current value is
-  listed in the PR body / evidence and changes whenever the schema changes).
+  `--include_imports`):
+  `8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787`.
+  The identity file is the authoritative record; the value changes whenever the
+  schema changes.
 - The digest is deliberately **not** stored inside the descriptor set; the
   identity file is a side-car, so there is no self-referential digest.
 - The identity record also pins the generator script SHA-256, the protoc
@@ -153,14 +170,26 @@ New typed option fields: `count_rule_id`, `length_derivation_rule_id`,
 
 ## 6. Validation and tests
 
-Executed locally (Windows, pinned protoc 37.0, protobuf runtime 7.37.0):
+Executed locally (Windows, pinned protoc 37.0, protobuf runtime 7.37.0,
+Python 3.14.6, hash-pinned external DOCX available):
 
 | Command | Result |
 |---|---|
 | `python scripts/generate_nas_proto.py --check` | OK (generated Python/.pyi, descriptor set, identity file, `conditional-rules.json` all match the `.proto` sources) |
-| `python scripts/validate_nas_rules.py --check-coverage` | OK; 97/97 rules classified, 3 known `INCOMPLETE` rules, `known_wire_metadata_complete: false` |
-| `python -m unittest discover -s tests` | 217 tests OK (8 skipped: protoc/external-DOCX/optional gates) |
+| `python scripts/validate_nas_rules.py --check-coverage` | OK; 101/101 rules classified and reachable, `known_wire_metadata_complete: false`; the only known `INCOMPLETE` rule is `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` (2 `INCOMPLETE` rules in total including the forward-compatibility one) |
+| `python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness` | 150 tests OK, 0 skipped (with the hash-pinned external DOCX) |
+| `python -m unittest discover -s tests` | 249 tests OK (skipped=6: the pre-existing optional external-source gates) |
 | `python scripts/validate_registry.py` | PASS (registry, locks, catalog, standardRef gates) |
+| `python -m pyright` (1.1.414, local-only) | 9 files, 0 errors / 0 warnings |
+
+In CI the two external-DOCX table comparisons are still skipped by design (no
+3GPP source is provisioned in CI), so CI test counts differ from the local
+150/249 counts; local and CI results are never conflated. The external
+specification comparison was re-executed locally against the hash-pinned
+OpenAMSM chapters 8–9 snapshot `24501-j62-ch8-ch9.docx` (SHA-256
+`c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc`): 21/21 IE
+rows were compared and `SpecDerivedComparisonTests` passed (8 tests OK). That is
+a local authoring result, not a CI result.
 
 Required test coverage (all in `tests/test_nas_rule_readiness.py`, plus the
 existing schema tests):
@@ -173,34 +202,72 @@ existing schema tests):
 6. Rule version / unknown-rule rejection: `RuleVersionRejectionTests`.
 7. 0xC9 metadata coverage: `C09MetadataCoverageTests`.
 8. Negative tests (dangling reference, missing payload, broken field reference, duplicate id, incomplete rule without note): `NegativeRuleTests`.
+9. TMGI length model (three/six-octet contents, illegal length values, length-vs-content mismatch, MCC/MNC completeness, following-session boundary): `TmgiLengthModelTests`.
+10. Recursive nested-layout negatives (nested field missing, optional message declared repeated, wrong element message, dangling nested condition/layout reference, executable parent depending on an incomplete variant, delegated unknown boundary declared executable): `LayoutRecursionNegativeTests`.
+11. Specification-conflict semantics (duplicate id, unregistered rule, rule not used by the IE, enforce on an incomplete rule, unspecified treatment, missing semantic field, untraceable incomplete rule): `SpecConflictSemanticTests`.
+12. Fixed bit regions (octet/bit/width range, value fit, overlapping regions, overlap with modelled bits): `FixedBitRegionTests`.
+13. IEI and encoding order (duplicate IEI within a message, IEI width overflow, duplicate encoding-order slot, optional IE without condition rule, per-message rather than global IEI uniqueness): `IeiEncodingOrderTests`.
 
 CI (GitHub Actions `Validate Registry`) installs the pinned protoc, runs the
 descriptor/identity/registry drift gates, `validate_nas_rules.py
 --check-coverage`, the NAS gates and the full test suite. Because this PR is
-stacked on the PR #39 branch, the workflow was dispatched on the branch:
+stacked on the PR #39 branch, the workflow was dispatched on the branch. The
+only CI run cited for the Phase A branch is the historical run on the
+**previous, pre-remediation head**:
 
 - Run **48744978916**, branch `feat/nas-phase-a-executable-rules-20261211`,
-  commit `147dbb9`: `nas-proto-schema` **SUCCESS** (generator/identity/registry
-  drift, rule validator + coverage gate, 118 NAS tests with 2 external-DOCX
-  skips) and `registry` **SUCCESS** (217 tests, 12 skips; registry/catalog/locks
-  and portal gates). Links are recorded in `evidence/conformance.json`.
+  commit `147dbb9` (pre-remediation): `nas-proto-schema` **SUCCESS**
+  (generator/identity/registry drift, rule validator + coverage gate, 118 NAS
+  tests with 2 external-DOCX skips) and `registry` **SUCCESS** (217 tests, 12
+  skips; registry/catalog/locks and portal gates). Links are recorded in
+  `evidence/conformance.json`.
+
+The remediation head's CI evidence is recorded in `evidence/conformance.json`
+and the PR #40 description rather than guessed here; this document does not
+invent a run id for it.
 
 ## 7. Known gaps and remaining risks
 
 ### 7.1 Incomplete rules (explicit, fail-closed)
 
-1. `R-DELEGATED-TMGI` / `R-MBS-TMGI-SESSION-ID-LAYOUT` — the TMGI width is
-   defined by TS 24.008 clause 10.5.6.13 / TS 23.003 as 3 or 6 octets, and the
-   Requested MBS container has neither a per-session length nor a session
-   count. A concatenated TMGI session list therefore has no derivable boundary.
-   Recorded as specification conflict `C-MBS-TMGI-LENGTH`; a strict engine must
-   fail closed for TMGI-typed MBS sessions. IPv4/IPv6 session-ID variants are
-   fully executable.
-2. `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` — the IE references the QoS-rule
-   packet filter list format, whose element count comes from the QoS rule
-   operation octet; the delay budget entry has no such octet and no length.
-   Recorded as `C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY`; a strict engine must
-   fail closed when a delay budget entry carries a packet filter list.
+**Known 0xC9 wire gap (1 rule).**
+
+- `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` — the IE references the QoS-rule
+  packet filter list format. The layout now expresses the `PacketFilterList`
+  wrapper correctly with the new executable `R-PACKET-FILTER-LIST-LAYOUT`
+  (repeated `PacketFilter` elements, container-end termination), and the entry
+  layout's conditional block contains a FIELD step for the wrapper with
+  `element_layout_rule_id = R-PACKET-FILTER-LIST-LAYOUT`. The entry layout
+  itself remains INCOMPLETE/fail-closed because neither a packet-filter count
+  nor a per-entry length exists: when more than one delay budget entry is
+  concatenated, the boundary is not derivable. Recorded as
+  `C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY`, which names the affected rule ids
+  and keeps the `DO_NOT_ENFORCE_PENDING_REVIEW` treatment; the other conflict
+  `C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH` is unchanged in substance. A strict
+  engine must fail closed when a delay budget entry carries a packet filter
+  list.
+
+**Forward-compatibility (not a known 0xC9 gap, 1 rule).**
+
+- `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT` — an unknown packet filter
+  component type has no derivable value length. It is marked
+  `forward_compatibility` and is not a known 0xC9 requirement.
+
+**Corrected — no longer a gap: TMGI.**
+
+The earlier claim that the embedded TMGI boundary is undecidable was wrong.
+TS 24.501 clause 9.11.4.30, figure 9.11.4.30.3 codes the TMGI per TS 24.008
+clause 10.5.6.13 "starting from octet 2"; TS 24.008 figure 10.5.154 therefore
+puts the 1-octet "length of TMGI contents" INSIDE the embedded TMGI (octet 2),
+followed by the 3-octet MBMS Service ID and the optional 3-octet MCC/MNC
+(octets 6..8; if octet 6 is included then octets 7 and 8 are included). The
+contents length is 3 or 6 octets. Consequently `R-MBS-TMGI-SESSION-ID-LAYOUT`
+is EXECUTABLE, `R-DELEGATED-TMGI` is a known-boundary DELEGATED rule for the
+MBMS Service ID value domain, and the new rules `R-LENGTH-TMGI-CONTENTS`,
+`R-TMGI-MCC-MNC-PRESENCE` and `R-DELEGATED-TMGI-MCC-MNC` were added; the wrong
+conflict record for the TMGI length was deleted. The Requested MBS container
+occurrence (0x70 TLV-E) is therefore no longer incomplete; only its MBMS/PLMN
+value domains are delegated.
 
 ### 7.2 Not gaps but engine API requirements
 
@@ -247,18 +314,24 @@ now has:
 
 - every IE occurrence, IEI, format, presence, order, length, bit coordinate,
   discriminator, list/count and derived-length rule for 0xC9;
-- every nested/repeated element framing rule for the IEs reachable from 0xC9;
+- every nested/repeated element framing rule for the IEs reachable from 0xC9,
+  including the requested MBS container's TMGI outer framing (embedded TS 24.008
+  length octet) and the packet filter list wrapper;
 - no hidden rule that would require a message-specific handwritten parser for
   the known, non-delegated parts;
-- explicit fail-closed markers for the two remaining framing gaps listed above;
+- explicit fail-closed markers for the one remaining known framing gap (the
+  packet filter list of the Non-3GPP delay budget), plus one
+  forward-compatibility INCOMPLETE rule for unknown packet filter components;
 - structured context keys for the 17 decisions that are not inferable from the
   wire.
 
 It does **not** yet have a complete, gap-free wire description for every legal
-0xC9 value: the TMGI variant of the Requested MBS container and the packet
-filter list of the Non-3GPP delay budget cannot be bounded from the descriptor
-alone. Closing those needs either a normative clarification or a reviewed
-delegation that fixes the width/count, not a parser and not prose.
+0xC9 value: the packet filter list of the Non-3GPP delay budget cannot be
+bounded from the descriptor alone when multiple delay budget entries are
+concatenated. Closing that needs either a normative clarification or a reviewed
+delegation that fixes the width/count, not a parser and not prose. TMGI is no
+longer part of that gap list: only its MBMS Service ID and MCC/MNC value domains
+remain delegated, with known boundaries.
 
 This phase proves schema readiness, not Codec implementation. Decode/Encode
 remain unimplemented and are Phase B work.

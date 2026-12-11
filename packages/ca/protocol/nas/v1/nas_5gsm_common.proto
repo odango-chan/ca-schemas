@@ -19,7 +19,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nas_file) = {
-  schema_version: "2.0.0"
+  schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm_common"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"

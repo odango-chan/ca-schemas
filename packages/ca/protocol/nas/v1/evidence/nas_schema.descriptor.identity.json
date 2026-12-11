@@ -1,7 +1,7 @@
 {
-  "descriptor_bytes": 160625,
+  "descriptor_bytes": 164051,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "047d6351eb8e8aa70a0e1971d55bb4a89183c3aeae7389f600e405013ef5ac24",
+  "descriptor_sha256": "8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -9,22 +9,22 @@
   },
   "identity_version": 1,
   "schema": {
-    "rule_count": 97,
-    "rules_registry_version": 3,
+    "rule_count": 101,
+    "rules_registry_version": 4,
     "schema_identities": {
       "nas_5gsm.proto": "ca.protocol.nas.v1.nas_5gsm",
       "nas_5gsm_common.proto": "ca.protocol.nas.v1.nas_5gsm_common",
       "nas_5gsm_ies.proto": "ca.protocol.nas.v1.nas_5gsm_ies",
       "nas_options.proto": "ca.protocol.nas.v1.nas_options"
     },
-    "schema_version": "2.0.0",
+    "schema_version": "2.1.0",
     "specification": "3GPP TS 24.501 V19.6.2"
   },
   "schema_file_sha256": {
-    "nas_5gsm.proto": "c14f7e7ce7fe0e6df7cc7775ae3c36402a5d3d881cb27646905abf2f99a4ab56",
-    "nas_5gsm_common.proto": "350c148302067e55238c84ab48ecbdb994c7599041cd667fdd6448254e6e2c81",
-    "nas_5gsm_ies.proto": "19af167ce61803451d7a1cff0524cce084b1ce5e4d81cfb6d0e62435a33fcf42",
-    "nas_options.proto": "614edc277d57e56180cf61a30dfd5585ffc8571bde61297e7535468ba163fc48"
+    "nas_5gsm.proto": "3b311dd5dc25feb678b655d988242ec936379fdcc0effffe3a1e07e31921443c",
+    "nas_5gsm_common.proto": "2cb04dc714a54dcee4d63e2caecb3cda95173dfe96f6b49aafd27eeff8ade025",
+    "nas_5gsm_ies.proto": "fe0873918d19972001f7528ad3fcaca6c20c5a6c93b64f9ff8775483dd8f407f",
+    "nas_options.proto": "ac04767387fc908e71545d13533cc725b4ad7e141033c1bb6b3b7e0d43528959"
   },
   "sha256_policy": "SHA-256 over the exact bytes of the FileDescriptorSet produced by the pinned protoc with --include_imports. The digest is stored in this side-car file and never inside the descriptor set, so there is no self-referential digest."
 }

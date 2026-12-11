@@ -707,6 +707,14 @@ message NasSpecConflict {
   string schema_resolution = 6;
   // How a strict validator must treat the disputed value.
   NasSpecConflictTreatment validator_treatment = 7;
+  // Stable rule ids affected by this conflict. A strict validator resolves each
+  // id, checks that the rule is used in the information element that records the
+  // conflict (or in a message reachable from it), and checks that the rule
+  // readiness agrees with validator_treatment: an INCOMPLETE rule must be paired
+  // with a fail-closed treatment, never with ENFORCE. A non-forward-compatibility
+  // INCOMPLETE rule must be named by at least one recorded conflict so the gap is
+  // traceable rather than hidden.
+  repeated string rule_ids = 8;
 }
 
 // ---------------------------------------------------------------------------
@@ -1034,12 +1042,12 @@ extend google.protobuf.FieldOptions {
 // ---------------------------------------------------------------------------
 
 option (nas_file) = {
-  schema_version: "2.0.0"
+  schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_options"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
   iei_mapping_policy: "NAS IEIs are stored in field option (nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
-  rules_registry_version: 3
+  rules_registry_version: 4
   rules_registry_description: "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Every rule is a stable identifier plus a normative reference and a structured, machine-interpretable payload: condition expressions, element wire layouts, placement segments, count derivations, length derivations, delegated boundaries, cross-field consistency and length-field widths. Each rule is classified with a readiness level; a rule that is not executable must make a strict engine fail closed rather than be ignored. conditional-rules.json is a generated, byte-checked projection of this option, not an independent source."
   descriptor_identity_policy: "The FileDescriptorSet SHA-256 is recorded in evidence/nas_schema.descriptor.identity.json, computed over the canonical descriptor artifact produced by the pinned protoc with imports included. The digest is never stored inside the descriptor set, which avoids a self-referential digest."
   rules {
@@ -1459,20 +1467,75 @@ option (nas_file) = {
   rules {
     id: "R-MBS-TMGI-SESSION-ID-LAYOUT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.3; TS 24.008 clause 10.5.6.13; TS 23.003"
-    summary: "The TMGI variant of the multicast MBS session ID carries a TMGI whose structure and length are defined by TS 24.008 clause 10.5.6.13 and TS 23.003. The descriptor records the boundary as delegated and currently not fully determined: the 24.008 TMGI value is 3 or 6 octets and the containing IE provides no per-session length or session count, so a concatenated list of TMGI sessions has no derivable boundary."
-    readiness: NAS_RULE_READINESS_INCOMPLETE
-    readiness_note: "Recorded specification gap C-MBS-TMGI-LENGTH. A strict engine must fail closed for TMGI-typed multicast MBS session information rather than guess the TMGI width."
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.3; 3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154, table 10.5.168"
+    summary: "The TMGI variant carries the TS 24.008 clause 10.5.6.13 TMGI starting at octet 2: a 1-octet length of the TMGI contents (3 or 6 octets), the 3-octet MBMS Service ID, and, only when the length is 6, the 3-octet MCC/MNC block. The length octet delimits the TMGI, so a following multicast MBS session information entry starts immediately after the declared TMGI contents."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
     element_layout {
       element_message: "ca.protocol.nas.v1.Tmgi"
       steps {
-        id: "tmgi"
-        kind: NAS_LAYOUT_STEP_KIND_DELEGATED_PAYLOAD
-        delegation_rule_id: "R-DELEGATED-TMGI"
+        id: "length-of-tmgi-contents"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_tmgi_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-TMGI-CONTENTS"
+      }
+      steps {
+        id: "mbms-service-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbms_service_id"
+      }
+      steps {
+        id: "mcc-mnc"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-TMGI-MCC-MNC-PRESENCE"
+        steps {
+          id: "mcc-mnc-octets"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mcc_mnc"
+        }
       }
       steps {
         id: "end"
         kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-TMGI-CONTENTS"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154"
+    summary: "The length of TMGI contents counts the octets after the length field: 3 for the MBMS Service ID alone or 6 when the optional MCC/MNC block is present. Any other value contradicts the encoded TMGI content, so a strict engine must reject it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.Tmgi"
+        field: "length_of_tmgi_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-TMGI-MCC-MNC-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154"
+    summary: "The 3-octet MCC/MNC block is present if and only if the length of TMGI contents is 6. If octet 6 is included then octets 7 and 8 shall also be included, which the 3-octet field width enforces."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the optional MCC/MNC block inside a TMGI; it is derived from the TMGI length octet and needs no caller context."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Tmgi"
+          field: "mcc_mnc"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "length_of_tmgi_contents" }
+            integer_values: 6
+          }
+        }
       }
     }
   }
@@ -1520,6 +1583,8 @@ option (nas_file) = {
         id: "packet-filters"
         kind: NAS_LAYOUT_STEP_KIND_FIELD
         field: "packet_filters"
+        element_layout_rule_id: "R-PACKET-FILTER-LIST-LAYOUT"
+        notes: "optional PacketFilterList wrapper; the QoS rule length bounds the wrapper's container-end list termination"
       }
       steps {
         id: "precedence"
@@ -1565,7 +1630,7 @@ option (nas_file) = {
     id: "R-PACKET-FILTER-ELEMENT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4"
-    summary: "Each packet filter is one octet carrying the 2-bit direction and the 4-bit identifier, a 1-octet length of the packet filter contents, and the contents. Packet filters are concatenated; the number of packet filters is given by the QoS rule operation octet."
+    summary: "Each packet filter is one octet carrying the 2-bit direction and the 4-bit identifier, a 1-octet length of the packet filter contents, and the contents. Packet filters are concatenated inside a packet filter list; in a QoS rule the number is given by the QoS rule operation octet. A non-3GPP delay budget entry carries neither a count nor a per-entry length, which is why that entry layout stays INCOMPLETE."
     readiness: NAS_RULE_READINESS_EXECUTABLE
     element_layout {
       element_message: "ca.protocol.nas.v1.PacketFilter"
@@ -1591,6 +1656,27 @@ option (nas_file) = {
         kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
         field: "components"
         element_layout_rule_id: "R-PACKET-FILTER-COMPONENT-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-PACKET-FILTER-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4"
+    summary: "The packet filter list wrapper (ca.protocol.nas.v1.PacketFilterList) has no length and no count of its own: it is a concatenation of packet filters (direction/identifier octet, length of packet filter contents, contents) that ends with the enclosing container. The wrapper does not borrow the enclosing container's end as its own LENGTH; it states that termination is container-end, so a context without a feasible enclosing boundary must fail closed."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PacketFilterList"
+      steps {
+        id: "packet-filters"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "packet_filters"
+        element_layout_rule_id: "R-PACKET-FILTER-ELEMENT"
         termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
       }
       steps {
@@ -1798,11 +1884,11 @@ option (nas_file) = {
         kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
         condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
         steps {
-          id: "packet-filters"
-          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          id: "packet-filter-list"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
           field: "packet_filters"
-          element_layout_rule_id: "R-PACKET-FILTER-ELEMENT"
-          termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+          element_layout_rule_id: "R-PACKET-FILTER-LIST-LAYOUT"
+          notes: "optional PacketFilterList wrapper. The wrapper's repeated PacketFilter elements are framed by R-PACKET-FILTER-LIST-LAYOUT; neither the wrapper nor the entry carries a count or a per-entry length, so the entry boundary is not derivable when entries are concatenated."
         }
       }
       steps {
@@ -3716,21 +3802,34 @@ option (nas_file) = {
   rules {
     id: "R-DELEGATED-TMGI"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.008 clause 10.5.6.13; 3GPP TS 23.003"
-    summary: "The TMGI structure is defined by TS 24.008 clause 10.5.6.13 and TS 23.003. Its 24.008 value is 3 or 6 octets (MBMS service ID, optional MCC/MNC). The containing IE provides no per-session length and no session count, so the boundary of a TMGI inside a concatenated multicast MBS session information list is not derivable from the NAS descriptor."
-    readiness: NAS_RULE_READINESS_INCOMPLETE
-    readiness_note: "Recorded specification gap C-MBS-TMGI-LENGTH. The descriptor cannot express the TMGI width; a strict engine must fail closed for TMGI-typed multicast MBS session information."
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003"
+    summary: "The MBMS Service ID value domain of a TMGI is defined by TS 23.003 and the allocating administration. The NAS descriptor fixes its 3-octet width and the TMGI length octet that precedes it, so the boundary is fully known and the TMGI framing is executable."
+    readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 V19.5.0 / 3GPP TS 23.003"
-      clause: "10.5.6.13"
-      table: "10.5.168"
-      boundary: NAS_DELEGATION_BOUNDARY_VARIANT_OCTETS
-      variant_octets: 3
-      variant_octets: 6
+      specification: "3GPP TS 23.003"
+      clause: "TMGI structure (MBMS Service ID value domain)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
       value_domain_delegated: true
-      boundary_known: false
-      boundary_spec_ref: "3GPP TS 24.501 figure 9.11.4.30.3 (octet 5 to octet i, no per-session length)"
-      note: "Specification ambiguity: the TMGI value width is not determined by the NAS container."
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.008 clause 10.5.6.13 figure 10.5.154/table 10.5.168 (MBMS Service ID octets 3..5)"
+      note: "The TMGI width ambiguity recorded earlier was resolved: TS 24.501 clause 9.11.4.30 starts the embedded TMGI at TS 24.008 octet 2, so the NAS length octet is part of the embedded TMGI and delimits it."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-TMGI-MCC-MNC"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003; ITU-T Rec. E.212 Annex A"
+    summary: "The optional MCC/MNC block is a 3-octet value: MCC in octet 6 and octet 7 bits 1..4 (ITU-T Rec. E.212 Annex A) and MNC in octet 7 bits 5..8 and octet 8 (BCD; 2 or 3 digits; bits 5..8 of octet 7 are 1111 for a 2-digit MNC). The NAS descriptor fixes the block width and its presence condition, so the boundary is fully known; only the digit coding is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003 / ITU-T Rec. E.212"
+      clause: "TMGI structure; MCC and MNC coding"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.008 clause 10.5.6.13 figure 10.5.154 (if octet 6 is included then octets 7 and 8 are included)"
     }
   }
   rules {

@@ -54,8 +54,8 @@ PROTO_FILES = [
 ]
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
-SUPPORTED_SCHEMA_VERSIONS = {"2.0.0"}
-SUPPORTED_REGISTRY_VERSIONS = {3}
+SUPPORTED_SCHEMA_VERSIONS = {"2.1.0"}
+SUPPORTED_REGISTRY_VERSIONS = {4}
 SUPPORTED_RULE_KINDS = {
     "NAS_RULE_KIND_CONDITIONAL": "condition",
     "NAS_RULE_KIND_ELEMENT_LAYOUT": "element_layout",
@@ -73,6 +73,17 @@ SUPPORTED_READINESS = {
     "NAS_RULE_READINESS_DELEGATED",
     "NAS_RULE_READINESS_INCOMPLETE",
 }
+EXECUTABLE_READINESS = {
+    "NAS_RULE_READINESS_EXECUTABLE",
+    "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+}
+NON_EXECUTABLE_DEPENDENCY_READINESS = {"NAS_RULE_READINESS_INCOMPLETE"}
+SUPPORTED_CONFLICT_TREATMENTS = {
+    "NAS_SPEC_CONFLICT_TREATMENT_ENFORCE",
+    "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
+    "NAS_SPEC_CONFLICT_TREATMENT_SCHEMA_FOLLOWS_TABLE",
+}
+FAIL_CLOSED_CONFLICT_TREATMENT = "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW"
 FIELD_RULE_OPTIONS = [
     ("condition_rule_id", "NAS_RULE_KIND_CONDITIONAL"),
     ("element_layout_rule_id", "NAS_RULE_KIND_ELEMENT_LAYOUT"),
@@ -445,6 +456,316 @@ def check_available_enum_case(
             fail(errors, f"{rule_id}: non-enum discriminator must use when_value")
 
 
+def iter_layout_steps(steps):  # noqa: ANN001, ANN202
+    """Yield every layout step depth-first, including nested conditional blocks."""
+    for step in steps:
+        yield step
+        if step.steps:
+            yield from iter_layout_steps(step.steps)
+
+
+def check_nested_layout_reference(
+    registry: Registry,
+    rule_id: str,
+    step,  # noqa: ANN001
+    expected_message: str | None,
+    errors: Errors,
+) -> None:
+    """Resolve a nested element-layout reference and check the encoded message."""
+    rule_ref = step.element_layout_rule_id
+    if not rule_ref:
+        return
+    nested = registry.get(rule_ref)
+    if nested is None:
+        fail(errors, f"{rule_id}: step {step.id} element_layout_rule_id {rule_ref} is not registered")
+        return
+    if not nested.HasField("element_layout"):
+        fail(
+            errors,
+            f"{rule_id}: step {step.id} element_layout_rule_id {rule_ref} is not an "
+            "element-layout rule",
+        )
+        return
+    if expected_message is None:
+        fail(
+            errors,
+            f"{rule_id}: step {step.id} element_layout_rule_id {rule_ref} is used on a "
+            "field that is not a message",
+        )
+        return
+    if nested.element_layout.element_message != expected_message:
+        fail(
+            errors,
+            f"{rule_id}: step {step.id} layout {rule_ref} encodes "
+            f"{nested.element_layout.element_message}, not {expected_message}",
+        )
+
+
+def check_layout_steps(
+    registry: Registry,
+    rule_id: str,
+    element_message: str,
+    steps,  # noqa: ANN001
+    layout_readiness: str,
+    errors: Errors,
+) -> None:
+    """Validate one ordered layout step list in the context of its message.
+
+    Nested ``CONDITIONAL_BLOCK`` steps inherit the element message of the layout
+    they belong to: a nested field reference is resolved against that message,
+    never against the top-level message or a guessed one.
+    """
+    index = registry.index
+    step_ids: set[str] = set()
+    for position, step in enumerate(steps):
+        if not step.id:
+            fail(errors, f"{rule_id}: layout step without id")
+        elif step.id in step_ids:
+            fail(errors, f"{rule_id}: duplicate layout step id {step.id}")
+        step_ids.add(step.id)
+        kind = options.NasLayoutStepKind.Name(step.kind)
+        if kind == "NAS_LAYOUT_STEP_KIND_END":
+            if position != len(steps) - 1:
+                fail(errors, f"{rule_id}: END step {step.id} is not last in its block")
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_FIXED_OCTETS":
+            if step.octets == 0:
+                fail(errors, f"{rule_id}: fixed-octets step {step.id} without octets")
+            continue
+        if kind in {
+            "NAS_LAYOUT_STEP_KIND_FIELD",
+            "NAS_LAYOUT_STEP_KIND_LENGTH_FIELD",
+        }:
+            field = index.field(element_message, step.field)
+            if field is None:
+                fail(
+                    errors,
+                    f"{rule_id}: step {step.id} references unknown field "
+                    f"{element_message}.{step.field}",
+                )
+                continue
+            if step.length_from_field:
+                source = index.field(element_message, step.length_from_field)
+                if source is None:
+                    fail(
+                        errors,
+                        f"{rule_id}: step {step.id} length_from_field "
+                        f"{step.length_from_field} does not exist",
+                    )
+            if kind == "NAS_LAYOUT_STEP_KIND_LENGTH_FIELD":
+                if field.type not in SCALAR_TYPES:
+                    fail(errors, f"{rule_id}: length field {step.field} is not scalar")
+                if step.length_derivation_rule_id:
+                    derivation = registry.get(step.length_derivation_rule_id)
+                    if derivation is None:
+                        fail(
+                            errors,
+                            f"{rule_id}: step {step.id} references unknown "
+                            f"length derivation {step.length_derivation_rule_id}",
+                        )
+                    elif not derivation.HasField("length_derivation"):
+                        fail(
+                            errors,
+                            f"{rule_id}: {step.length_derivation_rule_id} is not a "
+                            "length-derivation rule",
+                        )
+                    else:
+                        ref = derivation.length_derivation.length_field
+                        if ref.field != step.field or (
+                            ref.message and ref.message != element_message
+                        ):
+                            fail(
+                                errors,
+                                f"{rule_id}: step {step.id} derivation "
+                                f"{step.length_derivation_rule_id} targets "
+                                f"{ref.message}.{ref.field}",
+                            )
+                elif not step.length_width:
+                    fail(
+                        errors,
+                        f"{rule_id}: length step {step.id} without width or derivation",
+                    )
+            if step.element_layout_rule_id:
+                check_nested_layout_reference(
+                    registry,
+                    rule_id,
+                    step,
+                    index.message_of_field(field),
+                    errors,
+                )
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_DISCRIMINATOR_OCTET":
+            if index.oneof(element_message, step.field) is None:
+                fail(
+                    errors,
+                    f"{rule_id}: discriminator step {step.id} field {step.field} "
+                    "is not a oneof",
+                )
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT":
+            if index.oneof(element_message, step.field) is None:
+                fail(
+                    errors,
+                    f"{rule_id}: one-of step {step.id} field {step.field} is not a oneof",
+                )
+                continue
+            if step.element_layout_rule_id:
+                members = {
+                    index.message_of_field(member)
+                    for member in index.oneof_members(element_message, step.field)
+                }
+                members.discard(None)
+                nested = registry.get(step.element_layout_rule_id)
+                if nested is None:
+                    fail(
+                        errors,
+                        f"{rule_id}: one-of step {step.id} element_layout_rule_id "
+                        f"{step.element_layout_rule_id} is not registered",
+                    )
+                elif not nested.HasField("element_layout"):
+                    fail(
+                        errors,
+                        f"{rule_id}: one-of step {step.id} element_layout_rule_id "
+                        f"{step.element_layout_rule_id} is not an element-layout rule",
+                    )
+                elif nested.element_layout.element_message not in members:
+                    fail(
+                        errors,
+                        f"{rule_id}: one-of step {step.id} layout "
+                        f"{step.element_layout_rule_id} encodes "
+                        f"{nested.element_layout.element_message}, which is not a member "
+                        f"of oneof {step.field}",
+                    )
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT":
+            field = index.field(element_message, step.field)
+            if field is None:
+                fail(
+                    errors,
+                    f"{rule_id}: repeated step {step.id} field {step.field} "
+                    f"does not exist in {element_message}",
+                )
+                continue
+            if field.label != descriptor_pb2.FieldDescriptorProto.LABEL_REPEATED:
+                fail(
+                    errors,
+                    f"{rule_id}: repeated step {step.id} field {step.field} "
+                    f"in {element_message} is not repeated",
+                )
+            element_field_message = index.message_of_field(field)
+            if element_field_message is None:
+                fail(
+                    errors,
+                    f"{rule_id}: repeated step {step.id} field {step.field} is not a "
+                    "message list",
+                )
+            if not step.element_layout_rule_id:
+                fail(
+                    errors,
+                    f"{rule_id}: repeated step {step.id} without element_layout_rule_id",
+                )
+            else:
+                check_nested_layout_reference(
+                    registry,
+                    rule_id,
+                    step,
+                    element_field_message,
+                    errors,
+                )
+            termination = options.NasLayoutTermination.Name(step.termination)
+            if termination == "NAS_LAYOUT_TERMINATION_UNSPECIFIED":
+                fail(errors, f"{rule_id}: repeated step {step.id} without termination")
+            if termination == "NAS_LAYOUT_TERMINATION_ELEMENT_COUNT":
+                count_rule = registry.get(step.count_rule_id)
+                if count_rule is None:
+                    fail(
+                        errors,
+                        f"{rule_id}: step {step.id} references unknown count rule "
+                        f"{step.count_rule_id}",
+                    )
+                elif not count_rule.HasField("count"):
+                    fail(
+                        errors,
+                        f"{rule_id}: step {step.id} count_rule_id {step.count_rule_id} "
+                        "is not a count rule",
+                    )
+                else:
+                    binding = count_rule.count
+                    if binding.list_field.field != step.field:
+                        fail(
+                            errors,
+                            f"{rule_id}: count rule {step.count_rule_id} counts "
+                            f"{binding.list_field.field}, not {step.field}",
+                        )
+                    if (
+                        binding.list_field.message
+                        and binding.list_field.message != element_message
+                    ):
+                        fail(
+                            errors,
+                            f"{rule_id}: count rule {step.count_rule_id} counts a list "
+                            f"in {binding.list_field.message}, not {element_message}",
+                        )
+            if termination == "NAS_LAYOUT_TERMINATION_NEXT_MARKER":
+                if not step.terminator_values or not step.terminator_width_octets:
+                    fail(
+                        errors,
+                        f"{rule_id}: next-marker step {step.id} needs values and width",
+                    )
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK":
+            condition = registry.get(step.condition_rule_id)
+            if condition is None or not condition.HasField("condition"):
+                fail(
+                    errors,
+                    f"{rule_id}: conditional block {step.id} references "
+                    f"{step.condition_rule_id!r} which is not a conditional rule",
+                )
+            else:
+                bindings = {
+                    (binding.field.message or element_message, binding.field.field)
+                    for binding in condition.condition.bindings
+                }
+                if not any(message == element_message for message, _field in bindings):
+                    fail(
+                        errors,
+                        f"{rule_id}: conditional block {step.id} condition rule "
+                        f"{step.condition_rule_id} has no binding in {element_message}",
+                    )
+            if not step.steps:
+                fail(errors, f"{rule_id}: conditional block {step.id} without steps")
+            else:
+                check_layout_steps(
+                    registry,
+                    rule_id,
+                    element_message,
+                    step.steps,
+                    layout_readiness,
+                    errors,
+                )
+            continue
+        if kind == "NAS_LAYOUT_STEP_KIND_DELEGATED_PAYLOAD":
+            delegated = registry.get(step.delegation_rule_id)
+            if delegated is None or not delegated.HasField("delegated"):
+                fail(
+                    errors,
+                    f"{rule_id}: delegated payload {step.id} references "
+                    f"{step.delegation_rule_id!r} which is not a delegated rule",
+                )
+            elif (
+                not delegated.delegated.boundary_known
+                and layout_readiness != "NAS_RULE_READINESS_INCOMPLETE"
+            ):
+                fail(
+                    errors,
+                    f"{rule_id}: delegated payload {step.id} delegates an unknown "
+                    f"boundary ({step.delegation_rule_id}) but the layout is classified "
+                    f"{layout_readiness}",
+                )
+            continue
+        fail(errors, f"{rule_id}: unsupported layout step kind {kind}")
+
+
 def check_layout_rules(registry: Registry, errors: Errors) -> None:
     index = registry.index
     for rule in registry.rules.values():
@@ -456,175 +777,15 @@ def check_layout_rules(registry: Registry, errors: Errors) -> None:
             continue
         if not layout.steps:
             fail(errors, f"{rule.id}: empty layout")
-        step_ids = set()
-        for position, step in enumerate(layout.steps):
-            if not step.id:
-                fail(errors, f"{rule.id}: layout step without id")
-            if step.id in step_ids:
-                fail(errors, f"{rule.id}: duplicate layout step id {step.id}")
-            step_ids.add(step.id)
-            kind = options.NasLayoutStepKind.Name(step.kind)
-            if kind == "NAS_LAYOUT_STEP_KIND_END":
-                if position != len(layout.steps) - 1:
-                    fail(errors, f"{rule.id}: END step {step.id} is not last")
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_FIXED_OCTETS":
-                if step.octets == 0:
-                    fail(errors, f"{rule.id}: fixed-octets step {step.id} without octets")
-                continue
-            if kind in {
-                "NAS_LAYOUT_STEP_KIND_FIELD",
-                "NAS_LAYOUT_STEP_KIND_LENGTH_FIELD",
-            }:
-                field = index.field(layout.element_message, step.field)
-                if field is None:
-                    fail(
-                        errors,
-                        f"{rule.id}: step {step.id} references unknown field "
-                        f"{layout.element_message}.{step.field}",
-                    )
-                    continue
-                if step.length_from_field:
-                    source = index.field(layout.element_message, step.length_from_field)
-                    if source is None:
-                        fail(
-                            errors,
-                            f"{rule.id}: step {step.id} length_from_field "
-                            f"{step.length_from_field} does not exist",
-                        )
-                if kind == "NAS_LAYOUT_STEP_KIND_LENGTH_FIELD":
-                    if field.type not in SCALAR_TYPES:
-                        fail(errors, f"{rule.id}: length field {step.field} is not scalar")
-                    if step.length_derivation_rule_id:
-                        derivation = registry.get(step.length_derivation_rule_id)
-                        if derivation is None:
-                            fail(
-                                errors,
-                                f"{rule.id}: step {step.id} references unknown "
-                                f"length derivation {step.length_derivation_rule_id}",
-                            )
-                        elif not derivation.HasField("length_derivation"):
-                            fail(
-                                errors,
-                                f"{rule.id}: {step.length_derivation_rule_id} is not a "
-                                "length-derivation rule",
-                            )
-                        else:
-                            ref = derivation.length_derivation.length_field
-                            if ref.field != step.field or (
-                                ref.message and ref.message != layout.element_message
-                            ):
-                                fail(
-                                    errors,
-                                    f"{rule.id}: step {step.id} derivation "
-                                    f"{step.length_derivation_rule_id} targets "
-                                    f"{ref.message}.{ref.field}",
-                                )
-                    elif not step.length_width:
-                        fail(
-                            errors,
-                            f"{rule.id}: length step {step.id} without width or derivation",
-                        )
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_DISCRIMINATOR_OCTET":
-                if index.oneof(layout.element_message, step.field) is None:
-                    fail(
-                        errors,
-                        f"{rule.id}: discriminator step {step.id} field {step.field} "
-                        "is not a oneof",
-                    )
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT":
-                if index.oneof(layout.element_message, step.field) is None:
-                    fail(
-                        errors,
-                        f"{rule.id}: one-of step {step.id} field {step.field} is not a oneof",
-                    )
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT":
-                field = index.field(layout.element_message, step.field)
-                if field is None:
-                    fail(
-                        errors,
-                        f"{rule.id}: repeated step {step.id} field {step.field} does not exist",
-                    )
-                    continue
-                if field.label != descriptor_pb2.FieldDescriptorProto.LABEL_REPEATED:
-                    fail(errors, f"{rule.id}: step {step.id} field {step.field} is not repeated")
-                element_message = index.message_of_field(field)
-                element_rule = registry.get(step.element_layout_rule_id)
-                if element_message is None and field.type != descriptor_pb2.FieldDescriptorProto.TYPE_MESSAGE:
-                    fail(
-                        errors,
-                        f"{rule.id}: repeated step {step.id} field {step.field} is not a "
-                        "message list",
-                    )
-                if element_rule is None:
-                    fail(
-                        errors,
-                        f"{rule.id}: step {step.id} references unknown element layout "
-                        f"{step.element_layout_rule_id}",
-                    )
-                elif not element_rule.HasField("element_layout"):
-                    fail(
-                        errors,
-                        f"{rule.id}: {step.element_layout_rule_id} is not an "
-                        "element-layout rule",
-                    )
-                elif element_message and element_rule.element_layout.element_message != element_message:
-                    fail(
-                        errors,
-                        f"{rule.id}: step {step.id} layout "
-                        f"{step.element_layout_rule_id} encodes "
-                        f"{element_rule.element_layout.element_message}, not {element_message}",
-                    )
-                termination = options.NasLayoutTermination.Name(step.termination)
-                if termination == "NAS_LAYOUT_TERMINATION_UNSPECIFIED":
-                    fail(errors, f"{rule.id}: repeated step {step.id} without termination")
-                if termination == "NAS_LAYOUT_TERMINATION_ELEMENT_COUNT":
-                    count_rule = registry.get(step.count_rule_id)
-                    if count_rule is None:
-                        fail(
-                            errors,
-                            f"{rule.id}: step {step.id} references unknown count rule "
-                            f"{step.count_rule_id}",
-                        )
-                    else:
-                        binding = count_rule.count
-                        if binding.list_field.field != step.field:
-                            fail(
-                                errors,
-                                f"{rule.id}: count rule {step.count_rule_id} counts "
-                                f"{binding.list_field.field}, not {step.field}",
-                            )
-                if termination == "NAS_LAYOUT_TERMINATION_NEXT_MARKER":
-                    if not step.terminator_values or not step.terminator_width_octets:
-                        fail(
-                            errors,
-                            f"{rule.id}: next-marker step {step.id} needs values and width",
-                        )
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK":
-                condition = registry.get(step.condition_rule_id)
-                if condition is None or not condition.HasField("condition"):
-                    fail(
-                        errors,
-                        f"{rule.id}: conditional block {step.id} references "
-                        f"{step.condition_rule_id!r} which is not a conditional rule",
-                    )
-                if not step.steps:
-                    fail(errors, f"{rule.id}: conditional block {step.id} without steps")
-                continue
-            if kind == "NAS_LAYOUT_STEP_KIND_DELEGATED_PAYLOAD":
-                delegated = registry.get(step.delegation_rule_id)
-                if delegated is None or not delegated.HasField("delegated"):
-                    fail(
-                        errors,
-                        f"{rule.id}: delegated payload {step.id} references "
-                        f"{step.delegation_rule_id!r} which is not a delegated rule",
-                    )
-                continue
-            fail(errors, f"{rule.id}: unsupported layout step kind {kind}")
+            continue
+        check_layout_steps(
+            registry,
+            rule.id,
+            layout.element_message,
+            layout.steps,
+            options.NasRuleReadiness.Name(rule.readiness),
+            errors,
+        )
 
 
 def check_count_rules(registry: Registry, errors: Errors) -> None:
@@ -834,6 +995,246 @@ def check_delegated_rules(registry: Registry, errors: Errors) -> None:
             fail(errors, f"{rule.id}: delegated value domain without boundary_spec_ref")
 
 
+def check_spec_conflicts(
+    registry: Registry, index: SchemaIndex, errors: Errors
+) -> None:
+    """Validate the semantic payload of every recorded spec conflict.
+
+    A conflict is evidence, not prose: its id must be unique, its treatment must
+    be a declared value, the rules it names must exist and be used in the
+    information element that records it, and an INCOMPLETE rule may only be
+    paired with a fail-closed treatment.
+    """
+    seen_ids: dict[str, str] = {}
+    all_conflict_rule_ids: set[str] = set()
+    for message_name, message in index.messages.items():
+        ie_meta = ie_option(message)
+        if ie_meta is None or not ie_meta.spec_conflicts:
+            continue
+        reachable_rules: set[str] = set()
+        for reachable_message in walk_reachable_messages(index, message_name):
+            for rule_id, _option_name, _field_path in collect_message_rule_references(
+                index, reachable_message
+            ):
+                reachable_rules.add(rule_id)
+        reachable_rules = expand_rule_closure(registry, reachable_rules)
+        for conflict in ie_meta.spec_conflicts:
+            if not conflict.id:
+                fail(errors, f"{message_name}: spec conflict without id")
+                continue
+            if conflict.id in seen_ids:
+                fail(
+                    errors,
+                    f"{conflict.id}: duplicate spec conflict id "
+                    f"(also recorded on {seen_ids[conflict.id]})",
+                )
+            else:
+                seen_ids[conflict.id] = message_name
+            for attribute in (
+                "clause",
+                "clause_assertion",
+                "table",
+                "table_assertion",
+                "schema_resolution",
+            ):
+                if not getattr(conflict, attribute):
+                    fail(errors, f"{conflict.id}: empty {attribute}")
+            if conflict.validator_treatment not in set(
+                options.NasSpecConflictTreatment.values()
+            ):
+                fail(
+                    errors,
+                    f"{conflict.id}: undefined validator_treatment "
+                    f"{conflict.validator_treatment}",
+                )
+                continue
+            treatment = options.NasSpecConflictTreatment.Name(
+                conflict.validator_treatment
+            )
+            if treatment == "NAS_SPEC_CONFLICT_TREATMENT_UNSPECIFIED":
+                fail(errors, f"{conflict.id}: validator_treatment is unspecified")
+                continue
+            for rule_id in conflict.rule_ids:
+                all_conflict_rule_ids.add(rule_id)
+                rule = registry.get(rule_id)
+                if rule is None:
+                    fail(errors, f"{conflict.id}: rule_ids names unregistered rule {rule_id}")
+                    continue
+                if rule_id not in reachable_rules:
+                    fail(
+                        errors,
+                        f"{conflict.id}: rule {rule_id} is not used by "
+                        f"{message_name} or a message reachable from it",
+                    )
+                readiness = options.NasRuleReadiness.Name(rule.readiness)
+                if (
+                    readiness == "NAS_RULE_READINESS_INCOMPLETE"
+                    and treatment != FAIL_CLOSED_CONFLICT_TREATMENT
+                ):
+                    fail(
+                        errors,
+                        f"{conflict.id}: INCOMPLETE rule {rule_id} must be paired "
+                        "with a fail-closed treatment "
+                        f"({FAIL_CLOSED_CONFLICT_TREATMENT}), not {treatment}",
+                    )
+                if (
+                    treatment == "NAS_SPEC_CONFLICT_TREATMENT_ENFORCE"
+                    and readiness == "NAS_RULE_READINESS_INCOMPLETE"
+                ):
+                    fail(
+                        errors,
+                        f"{conflict.id}: ENFORCE treatment cannot apply to "
+                        f"INCOMPLETE rule {rule_id}",
+                    )
+    # Every known (non-forward-compatibility) INCOMPLETE rule must be traceable
+    # to a recorded conflict instead of being hidden in the registry.
+    forward_compatibility = forward_compatibility_rule_ids(registry, index)
+    for rule in registry.rules.values():
+        readiness = options.NasRuleReadiness.Name(rule.readiness)
+        if readiness != "NAS_RULE_READINESS_INCOMPLETE":
+            continue
+        if rule.id in forward_compatibility:
+            continue
+        if rule.id not in all_conflict_rule_ids:
+            fail(
+                errors,
+                f"{rule.id}: known INCOMPLETE rule is not named by any recorded "
+                "spec conflict",
+            )
+
+
+def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
+    """Validate IEI and encoding-order metadata inside each message scope.
+
+    Uniqueness is per message: the same IEI in a different message is normal
+    NAS practice and must not be reported as a schema-wide duplicate.
+    """
+    index = registry.index
+    for message_name, message in index.messages.items():
+        codepoints: dict[tuple[int, int], str] = {}
+
+        def add_codepoint(width: int, value: int, label: str, field_name: str) -> None:
+            if width not in {4, 8}:
+                fail(
+                    errors,
+                    f"{message_name}.{field_name}: {label} width {width} is not 4 or 8 bits",
+                )
+                return
+            if value >= (1 << width):
+                fail(
+                    errors,
+                    f"{message_name}.{field_name}: {label} value 0x{value:X} does not "
+                    f"fit {width} bits",
+                )
+            key = (width, value)
+            if key in codepoints:
+                fail(
+                    errors,
+                    f"{message_name}.{field_name}: {label} 0x{value:X}/{width}bit "
+                    f"duplicates {codepoints[key]} in the same message",
+                )
+                return
+            codepoints[key] = f"{field_name} ({label})"
+
+        for field in message.field:
+            meta = field_option(field)
+            if meta is None or meta.decoder_only:
+                continue
+            if meta.HasField("iei"):
+                add_codepoint(meta.iei_width_bits, meta.iei, "IEI", field.name)
+                if meta.format == options.NAS_IE_FORMAT_UNSPECIFIED:
+                    fail(errors, f"{message_name}.{field.name}: IEI without format")
+                if meta.category == options.NAS_IE_CATEGORY_UNSPECIFIED:
+                    fail(errors, f"{message_name}.{field.name}: IEI without category")
+                if meta.presence == options.NAS_IE_PRESENCE_UNSPECIFIED:
+                    fail(errors, f"{message_name}.{field.name}: IEI without presence")
+                if (
+                    meta.presence == options.NAS_IE_PRESENCE_OPTIONAL
+                    and not meta.condition_rule_id
+                ):
+                    fail(
+                        errors,
+                        f"{message_name}.{field.name}: optional IE without condition rule",
+                    )
+                if not (
+                    (meta.HasField("value_min_octets") and meta.HasField("value_max_octets"))
+                    or meta.value_bits
+                ):
+                    fail(errors, f"{message_name}.{field.name}: IE without value bounds")
+                for alternate in meta.alternate_iei:
+                    if not alternate.condition_rule_id:
+                        fail(
+                            errors,
+                            f"{message_name}.{field.name}: alternate IEI without "
+                            "condition rule",
+                        )
+                    add_codepoint(
+                        alternate.iei_width_bits,
+                        alternate.iei,
+                        "alternate IEI",
+                        field.name,
+                    )
+                    rule = registry.get(alternate.condition_rule_id)
+                    if rule is not None and rule.HasField("alternate_iei"):
+                        if rule.alternate_iei.iei_width_bits != alternate.iei_width_bits:
+                            fail(
+                                errors,
+                                f"{message_name}.{field.name}: alternate IEI width "
+                                "disagrees with the alternate-IEI rule",
+                            )
+        non_oneof_orders: dict[int, str] = {}
+        oneof_orders: dict[str, set[int]] = {}
+        for field in message.field:
+            meta = field_option(field)
+            if meta is None or meta.decoder_only:
+                continue
+            if not meta.HasField("encoding_order"):
+                continue
+            if field.HasField("oneof_index"):
+                oneof_name = message.oneof_decl[field.oneof_index].name
+                if not oneof_name.startswith("_"):
+                    oneof_orders.setdefault(oneof_name, set()).add(
+                        meta.encoding_order
+                    )
+                    continue
+            if meta.encoding_order < 1:
+                fail(
+                    errors,
+                    f"{message_name}.{field.name}: encoding_order must be 1-based",
+                )
+            elif meta.encoding_order in non_oneof_orders:
+                fail(
+                    errors,
+                    f"{message_name}.{field.name}: encoding_order "
+                    f"{meta.encoding_order} duplicates "
+                    f"{non_oneof_orders[meta.encoding_order]}",
+                )
+            else:
+                non_oneof_orders[meta.encoding_order] = field.name
+        slot_owner = {
+            order: f"field {name}" for order, name in non_oneof_orders.items()
+        }
+        for oneof_name, oneof_order_values in oneof_orders.items():
+            for order in sorted(oneof_order_values):
+                if order < 1:
+                    fail(
+                        errors,
+                        f"{message_name}: oneof {oneof_name} declares "
+                        "non-positive encoding_order",
+                    )
+                    continue
+                if order in slot_owner:
+                    fail(
+                        errors,
+                        f"{message_name}: oneof {oneof_name} encoding_order {order} "
+                        f"collides with {slot_owner[order]}",
+                    )
+                    continue
+                slot_owner[order] = f"oneof {oneof_name}"
+
+
+
+
 def check_rule_references(registry: Registry, index: SchemaIndex, errors: Errors) -> None:
     for message_name, message in index.messages.items():
         ie_meta = ie_option(message)
@@ -1030,21 +1431,46 @@ def walk_reachable_messages(
 def fixed_region_errors(
     index: SchemaIndex, message_name: str, message: descriptor_pb2.DescriptorProto, errors: Errors
 ) -> None:
+    """Validate the message-level fixed bit regions and their overlap rules."""
     wire_meta = wire_option(message)
     if wire_meta is None:
         return
-    regions = [];
-    for region in wire_meta.fixed_bit_regions:
+    occupied: dict[tuple[int, int], str] = {}
+    for ordinal, region in enumerate(wire_meta.fixed_bit_regions):
+        label = f"{message_name}: fixed bit region #{ordinal + 1}"
+        if region.bit_octet < 1:
+            fail(errors, f"{label}: bit_octet must be 1-based and positive")
         if region.bit_width == 0:
-            fail(errors, f"{message_name}: fixed bit region with zero width")
+            fail(errors, f"{label}: region has zero width")
+        if region.bit_width > 8:
+            fail(errors, f"{label}: bit_width {region.bit_width} exceeds one octet")
         if not 1 <= region.bit_msb <= 8:
-            fail(errors, f"{message_name}: fixed bit region bit_msb out of range")
-        if region.bit_msb - region.bit_width + 1 < 1 and region.bit_width > 8:
-            pass
-        regions.append(region)
-    # Fixed regions must not overlap modelled bit fields or each other.
-    occupied: set[tuple[int, int]] = set()
-    for region in regions:
+            fail(errors, f"{label}: bit_msb {region.bit_msb} is outside 1..8")
+        if region.bit_width and region.bit_msb and region.bit_width > region.bit_msb:
+            fail(
+                errors,
+                f"{label}: bit_width {region.bit_width} from bit_msb {region.bit_msb} "
+                "extends below bit 1 of the octet",
+            )
+        if region.bit_width and region.value >= (1 << region.bit_width):
+            fail(
+                errors,
+                f"{label}: value {region.value} cannot be expressed in "
+                f"{region.bit_width} bits",
+            )
+        if (
+            wire_meta.HasField("value_octets")
+            and region.bit_octet > wire_meta.value_octets
+        ):
+            fail(
+                errors,
+                f"{label}: bit_octet {region.bit_octet} is outside the declared "
+                f"value_octets {wire_meta.value_octets}",
+            )
+        if region.bit_octet < 1 or not 1 <= region.bit_msb <= 8 or not 1 <= region.bit_width <= 8:
+            continue
+        if region.bit_width > region.bit_msb:
+            continue
         for bit in range(region.bit_msb - region.bit_width + 1, region.bit_msb + 1):
             key = (region.bit_octet, bit)
             if key in occupied:
@@ -1053,12 +1479,12 @@ def fixed_region_errors(
                     f"{message_name}: overlapping fixed bit regions at octet "
                     f"{region.bit_octet} bit {bit}",
                 )
-            occupied.add(key)
+            occupied.setdefault(key, label)
     for field in message.field:
         meta = field_option(field)
         if meta is None or not meta.HasField("bit_width") or meta.bit_width == 0:
             continue
-        if not meta.HasField("bit_msb"):
+        if not meta.HasField("bit_msb") or not meta.HasField("bit_octet"):
             continue
         for bit in range(meta.bit_msb - meta.bit_width + 1, meta.bit_msb + 1):
             if (meta.bit_octet, bit) in occupied:
@@ -1264,6 +1690,95 @@ def expand_rule_closure(registry: Registry, rule_ids: set[str]) -> set[str]:
     return expanded
 
 
+def forward_compatibility_rule_ids(registry: Registry, index: SchemaIndex) -> set[str]:
+    """Rules reachable only through Unknown* forward-compatibility structures."""
+    reachable = walk_reachable_messages(index, MESSAGE_NAME)
+    referenced: dict[str, set[str]] = {}
+    for message_name in sorted(reachable):
+        for rule_id, _option_name, field_path in collect_message_rule_references(
+            index, message_name
+        ):
+            referenced.setdefault(rule_id, set()).add(field_path)
+    unknown_messages = {
+        name for name in reachable if name.rsplit(".", 1)[-1].startswith("Unknown")
+    }
+    forward_compatibility: set[str] = set()
+    for message_name in unknown_messages:
+        for rule_id, _option_name, _field_path in collect_message_rule_references(
+            index, message_name
+        ):
+            forward_compatibility.add(rule_id)
+    for rule_id in list(forward_compatibility):
+        paths = referenced.get(rule_id, set())
+        if any(
+            not any(path.startswith(name + ".") or path == name for name in unknown_messages)
+            for path in paths
+        ):
+            forward_compatibility.discard(rule_id)
+    return forward_compatibility
+
+
+def readiness_dependencies(registry: Registry, rule) -> set[str]:  # noqa: ANN001
+    """Rule ids a rule needs in order to be executable.
+
+    This is the declared payload references plus the element-layout rules of
+    ``ONE_OF_VARIANT`` oneof members: a layout that can emit an executable
+    variant must know every variant's framing rule.
+    """
+    dependencies = rule_dependencies(rule)
+    if not rule.HasField("element_layout"):
+        return dependencies
+    element_message = rule.element_layout.element_message
+    for step in iter_layout_steps(rule.element_layout.steps):
+        if options.NasLayoutStepKind.Name(step.kind) != "NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT":
+            continue
+        if step.element_layout_rule_id:
+            dependencies.add(step.element_layout_rule_id)
+        if registry.index.oneof(element_message, step.field) is None:
+            continue
+        for member in registry.index.oneof_members(element_message, step.field):
+            member_message = registry.index.message_of_field(member)
+            if not member_message:
+                continue
+            member_proto = registry.index.messages.get(member_message)
+            if member_proto is None:
+                continue
+            member_wire = wire_option(member_proto)
+            if member_wire is not None and member_wire.layout_rule_id:
+                dependencies.add(member_wire.layout_rule_id)
+    return dependencies
+
+
+def check_readiness_consistency(registry: Registry, index: SchemaIndex, errors: Errors) -> None:
+    """Enforce the readiness contract across rule dependencies.
+
+    An executable rule may not silently depend on an INCOMPLETE rule. The only
+    exception is the explicit forward-compatibility collection, whose Unknown*
+    members are already fail-closed by their own readiness.
+    """
+    forward_compatibility = forward_compatibility_rule_ids(registry, index)
+    for rule in registry.rules.values():
+        readiness = options.NasRuleReadiness.Name(rule.readiness)
+        if readiness not in EXECUTABLE_READINESS:
+            continue
+        for dependency_id in sorted(readiness_dependencies(registry, rule)):
+            dependency = registry.get(dependency_id)
+            if dependency is None:
+                continue
+            dependency_readiness = options.NasRuleReadiness.Name(
+                dependency.readiness
+            )
+            if dependency_readiness not in NON_EXECUTABLE_DEPENDENCY_READINESS:
+                continue
+            if dependency_id in forward_compatibility:
+                continue
+            fail(
+                errors,
+                f"{rule.id}: {readiness} rule depends on INCOMPLETE rule "
+                f"{dependency_id}",
+            )
+
+
 def build_coverage(registry: Registry, index: SchemaIndex) -> dict:
     reachable = walk_reachable_messages(index, MESSAGE_NAME)
     referenced: dict[str, dict] = {}
@@ -1288,24 +1803,7 @@ def build_coverage(registry: Registry, index: SchemaIndex) -> dict:
                 ],
             },
         )
-    forward_compatibility = set()
-    unknown_messages = {
-        name for name in reachable if name.rsplit(".", 1)[-1].startswith("Unknown")
-    }
-    for message_name in unknown_messages:
-        for rule_id, _option_name, _field_path in collect_message_rule_references(
-            index, message_name
-        ):
-            forward_compatibility.add(rule_id)
-    # A rule used only through unknown/forward-compatible structures stays
-    # forward-compatibility evidence, not a known-message requirement.
-    for rule_id in list(forward_compatibility):
-        paths = {item["field"] for item in referenced[rule_id]["referenced_by"]}
-        if any(
-            not any(path.startswith(name + ".") or path == name for name in unknown_messages)
-            for path in paths
-        ):
-            forward_compatibility.discard(rule_id)
+    forward_compatibility = forward_compatibility_rule_ids(registry, index)
 
     schema_version = registry.meta.schema_version
     known_incomplete = []
@@ -1499,6 +1997,9 @@ def validate(descriptor_set: descriptor_pb2.FileDescriptorSet) -> tuple[Registry
         check_rule_references(registry, index, errors)
         check_rule_dependency_references(registry, errors)
         check_condition_bindings_are_targeted(registry, errors)
+        check_readiness_consistency(registry, index, errors)
+        check_spec_conflicts(registry, index, errors)
+        check_iei_and_encoding_order(registry, errors)
         check_message_graph(registry, index, errors)
         ie_occurrence_errors(index, MESSAGE_NAME, errors)
     except ValueError as exc:

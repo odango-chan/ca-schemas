@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "047d6351eb8e8aa70a0e1971d55bb4a89183c3aeae7389f600e405013ef5ac24",
+  "descriptor_sha256": "8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -66,6 +66,7 @@
         "R-PACKET-FILTER-ELEMENT",
         "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
         "R-PACKET-FILTER-IDENTIFIER-ELEMENT",
+        "R-PACKET-FILTER-LIST-LAYOUT",
         "R-QOSRULE-LAYOUT",
         "R-QOSRULE-PACKET-FILTER-LIST-VARIANT",
         "R-QOSRULE-PRECEDENCE",
@@ -179,10 +180,13 @@
       "iei": 112,
       "rules": [
         "R-DELEGATED-TMGI",
+        "R-DELEGATED-TMGI-MCC-MNC",
+        "R-LENGTH-TMGI-CONTENTS",
         "R-MBS-SESSION-INFORMATION-LAYOUT",
-        "R-MBS-TMGI-SESSION-ID-LAYOUT"
+        "R-MBS-TMGI-SESSION-ID-LAYOUT",
+        "R-TMGI-MCC-MNC-PRESENCE"
       ],
-      "status": "incomplete"
+      "status": "executable-framing-delegated-payload"
     },
     {
       "condition_rule_id": "R-MODREQ-SERVICE-LEVEL-AA",
@@ -223,6 +227,7 @@
         "R-PACKET-FILTER-COMPONENT-ELEMENT",
         "R-PACKET-FILTER-ELEMENT",
         "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
+        "R-PACKET-FILTER-LIST-LAYOUT",
         "R-RTP-MMII-ENTRY-FIELD-ORDER",
         "R-RTP-MMII-ENTRY-LAYOUT",
         "R-RTP-MMII-MID-TAG-LAYOUT"
@@ -268,28 +273,6 @@
     }
   ],
   "known_incomplete_rules": [
-    {
-      "id": "R-DELEGATED-TMGI",
-      "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
-      "readiness_note": "Recorded specification gap C-MBS-TMGI-LENGTH. The descriptor cannot express the TMGI width; a strict engine must fail closed for TMGI-typed multicast MBS session information.",
-      "referenced_by": [
-        {
-          "field": "ca.protocol.nas.v1.Tmgi.tmgi",
-          "option": "delegation_rule_id"
-        }
-      ]
-    },
-    {
-      "id": "R-MBS-TMGI-SESSION-ID-LAYOUT",
-      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
-      "readiness_note": "Recorded specification gap C-MBS-TMGI-LENGTH. A strict engine must fail closed for TMGI-typed multicast MBS session information rather than guess the TMGI width.",
-      "referenced_by": [
-        {
-          "field": "ca.protocol.nas.v1.Tmgi",
-          "option": "layout_rule_id"
-        }
-      ]
-    },
     {
       "id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
       "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
@@ -513,10 +496,22 @@
       "forward_compatibility": false,
       "id": "R-DELEGATED-TMGI",
       "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
-      "readiness": "NAS_RULE_READINESS_INCOMPLETE",
+      "readiness": "NAS_RULE_READINESS_DELEGATED",
       "referenced_by": [
         {
-          "field": "ca.protocol.nas.v1.Tmgi.tmgi",
+          "field": "ca.protocol.nas.v1.Tmgi.mbms_service_id",
+          "option": "delegation_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
+      "id": "R-DELEGATED-TMGI-MCC-MNC",
+      "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
+      "readiness": "NAS_RULE_READINESS_DELEGATED",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Tmgi.mcc_mnc",
           "option": "delegation_rule_id"
         }
       ]
@@ -815,6 +810,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-LENGTH-TMGI-CONTENTS",
+      "kind": "NAS_RULE_KIND_LENGTH_DERIVATION",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Tmgi.length_of_tmgi_contents",
+          "option": "length_derivation_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-MAPPED-EPS-CONTEXT-LAYOUT",
       "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
       "readiness": "NAS_RULE_READINESS_EXECUTABLE",
@@ -865,7 +872,7 @@
       "forward_compatibility": false,
       "id": "R-MBS-TMGI-SESSION-ID-LAYOUT",
       "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
-      "readiness": "NAS_RULE_READINESS_INCOMPLETE",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.Tmgi",
@@ -1311,6 +1318,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-PACKET-FILTER-LIST-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.PacketFilterList",
+          "option": "layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-QFD-EPS-BEARER-IDENTITY-MO",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
       "readiness": "NAS_RULE_READINESS_EXECUTABLE",
@@ -1534,6 +1553,18 @@
       ]
     },
     {
+      "forward_compatibility": false,
+      "id": "R-TMGI-MCC-MNC-PRESENCE",
+      "kind": "NAS_RULE_KIND_CONDITIONAL",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Tmgi.mcc_mnc",
+          "option": "condition_rule_id"
+        }
+      ]
+    },
+    {
       "forward_compatibility": true,
       "id": "R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT",
       "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
@@ -1570,8 +1601,8 @@
       ]
     }
   ],
-  "rules_registry_version": 3,
-  "schema_version": "2.0.0",
+  "rules_registry_version": 4,
+  "schema_version": "2.1.0",
   "summary": {
     "forward_compatibility_rules": [
       "R-DELEGATED-UNKNOWN-EPCO-CONTAINER",
@@ -1581,18 +1612,16 @@
       "R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT"
     ],
     "known_incomplete_rules": [
-      "R-DELEGATED-TMGI",
-      "R-MBS-TMGI-SESSION-ID-LAYOUT",
       "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
     ],
     "known_wire_metadata_complete": false,
     "readiness": {
-      "NAS_RULE_READINESS_DELEGATED": 12,
-      "NAS_RULE_READINESS_EXECUTABLE": 64,
+      "NAS_RULE_READINESS_DELEGATED": 14,
+      "NAS_RULE_READINESS_EXECUTABLE": 68,
       "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 17,
-      "NAS_RULE_READINESS_INCOMPLETE": 4
+      "NAS_RULE_READINESS_INCOMPLETE": 2
     },
-    "rules_referenced_by_0xc9": 97,
-    "rules_total": 97
+    "rules_referenced_by_0xc9": 101,
+    "rules_total": 101
   }
 }

@@ -647,7 +647,7 @@ class NasRuleDefinition(_message.Message):
     def __init__(self, id: _Optional[str] = ..., kind: _Optional[_Union[NasRuleKind, str]] = ..., spec_ref: _Optional[str] = ..., summary: _Optional[str] = ..., length_width: _Optional[_Union[NasLengthWidthRule, _Mapping[_Any, _Any]]] = ..., alternate_iei: _Optional[_Union[NasAlternateIeiRule, _Mapping[_Any, _Any]]] = ..., condition: _Optional[_Union[NasConditionRule, _Mapping[_Any, _Any]]] = ..., element_layout: _Optional[_Union[NasElementLayoutRule, _Mapping[_Any, _Any]]] = ..., placement: _Optional[_Union[NasPlacementRule, _Mapping[_Any, _Any]]] = ..., count: _Optional[_Union[NasCountRule, _Mapping[_Any, _Any]]] = ..., length_derivation: _Optional[_Union[NasLengthDerivationRule, _Mapping[_Any, _Any]]] = ..., consistency: _Optional[_Union[NasConsistencyRule, _Mapping[_Any, _Any]]] = ..., delegated: _Optional[_Union[NasDelegatedRule, _Mapping[_Any, _Any]]] = ..., readiness: _Optional[_Union[NasRuleReadiness, str]] = ..., readiness_note: _Optional[str] = ...) -> None: ...
 
 class NasSpecConflict(_message.Message):
-    __slots__ = ("id", "clause", "clause_assertion", "table", "table_assertion", "schema_resolution", "validator_treatment")
+    __slots__ = ("id", "clause", "clause_assertion", "table", "table_assertion", "schema_resolution", "validator_treatment", "rule_ids")
     ID_FIELD_NUMBER: _ClassVar[int]
     CLAUSE_FIELD_NUMBER: _ClassVar[int]
     CLAUSE_ASSERTION_FIELD_NUMBER: _ClassVar[int]
@@ -655,6 +655,7 @@ class NasSpecConflict(_message.Message):
     TABLE_ASSERTION_FIELD_NUMBER: _ClassVar[int]
     SCHEMA_RESOLUTION_FIELD_NUMBER: _ClassVar[int]
     VALIDATOR_TREATMENT_FIELD_NUMBER: _ClassVar[int]
+    RULE_IDS_FIELD_NUMBER: _ClassVar[int]
     id: str
     clause: str
     clause_assertion: str
@@ -662,7 +663,8 @@ class NasSpecConflict(_message.Message):
     table_assertion: str
     schema_resolution: str
     validator_treatment: NasSpecConflictTreatment
-    def __init__(self, id: _Optional[str] = ..., clause: _Optional[str] = ..., clause_assertion: _Optional[str] = ..., table: _Optional[str] = ..., table_assertion: _Optional[str] = ..., schema_resolution: _Optional[str] = ..., validator_treatment: _Optional[_Union[NasSpecConflictTreatment, str]] = ...) -> None: ...
+    rule_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, id: _Optional[str] = ..., clause: _Optional[str] = ..., clause_assertion: _Optional[str] = ..., table: _Optional[str] = ..., table_assertion: _Optional[str] = ..., schema_resolution: _Optional[str] = ..., validator_treatment: _Optional[_Union[NasSpecConflictTreatment, str]] = ..., rule_ids: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class NasFieldMetadata(_message.Message):
     __slots__ = ("iei", "iei_width_bits", "format", "category", "presence", "encoding_order", "length_indicator", "value_min_octets", "value_max_octets", "bit_octet", "bit_msb", "bit_width", "spec_clause", "spec_table", "condition_rule_id", "condition_spec_ref", "repetition", "element_layout_rule_id", "count_source_field", "value_source", "spec_delegation", "discriminator", "discriminator_kind", "variable_position", "placement_rule_id", "notes", "value_min", "value_max", "value_bits", "length_width_rule_id", "alternate_iei", "discriminator_source_kind", "discriminator_source_field", "discriminator_source_message", "count_rule_id", "length_derivation_rule_id", "delegation_rule_id", "consistency_rule_id", "decoder_only")

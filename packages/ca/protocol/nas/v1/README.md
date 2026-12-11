@@ -30,12 +30,12 @@ metadata catalogue.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256. Local Phase A run: 118 NAS tests (including 28 Phase A gates) and full repo suite 217 tests. CI run **48744978916** (Phase A branch, commit `147dbb9`): `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator + 118 NAS tests, 2 external-DOCX skips), `registry` job SUCCESS (217 tests, 12 skips); details in `evidence/conformance.json` |
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256. Local Phase A remediation authoring run: 150 NAS tests (skipped=0 with the hash-pinned external DOCX) and full repo suite 249 tests (skipped=6: pre-existing optional external-source gates). Historical CI run **48744978916** on the previous, pre-remediation Phase A head `147dbb9`: `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator + 118 NAS tests, 2 external-DOCX skips), `registry` job SUCCESS (217 tests, 12 skips). The remediation head's CI evidence is recorded in `evidence/conformance.json` and the PR #40 description, not asserted here |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS, Phase A: every reachable rule is a typed payload and every reference resolves | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, length-width/count/length-derivation/placement/layout/condition rules, `spec_conflicts` records |
-| Rule registry is part of the schema | PASS, Phase A: 97 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | registry v3, 9 rule kinds |
-| Executable rule metadata (Phase A) | PASS structurally; 3 known `INCOMPLETE` rules reported explicitly (TMGI boundary, non-3GPP delay budget packet filter list boundary, plus one forward-compatibility component type) | `docs/phase-a-rule-readiness.md`, `evidence/rule-coverage-0xc9.json`, `scripts/validate_nas_rules.py`, `tests/test_nas_rule_readiness.py` |
+| Rule registry is part of the schema | PASS, Phase A: 101 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.1.0, registry v4, 9 rule kinds |
+| Executable rule metadata (Phase A) | PASS structurally; 2 `INCOMPLETE` rules reported explicitly: 1 known 0xC9 wire gap (non-3GPP delay budget packet filter list boundary) and 1 forward-compatibility rule (unknown packet filter component type); all 101/101 reachable rules are classified | `docs/phase-a-rule-readiness.md`, `evidence/rule-coverage-0xc9.json`, `scripts/validate_nas_rules.py`, `tests/test_nas_rule_readiness.py` |
 | Descriptor identity (version/spec/schema/SHA-256) | PASS | `evidence/nas_schema.descriptor.identity.json`; digest is a side-car, never inside the descriptor set |
 | proto3 optional presence | PASS | `OptionalPresenceTests` |
 | repeated absent / present-empty distinction | PASS for IE presence via optional message wrapper; limitation documented | `RepeatedPresenceTests` |
@@ -43,10 +43,10 @@ metadata catalogue.
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
 | Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
 | Conditional appearance rules (message level and nested) | PASS structurally: every conditional rule is a typed expression tree per target field; 17 message-level conditions require caller-supplied context keys | `R-MODREQ-*`, `R-QOSRULE-*`, `R-NON-3GPP-*` etc. in the embedded registry; `validate_nas_rules.py` |
-| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at commit `4f1c58d` (all 21 rows); skipped in CI | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/commands.md` §1b |
+| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at the Phase A remediation head (all 21 rows; 8 comparison tests OK); skipped in CI by design | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/conformance.json` (`local_spec_comparison_execution`) |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
-| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at commit `4f1c58d` (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/commands.md` §1b); no table extract is committed |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at the Phase A remediation head (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/conformance.json` `local_spec_comparison_execution`); no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
 | Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
@@ -148,12 +148,13 @@ descriptor, inventory, bit-field, enum and structural tests continue to run.
 - **Encoding rules are structured metadata, not prose.** A generator must read
   the typed option fields and the structured rule payloads. It must never infer
   a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
-- **The rule registry is part of the schema.** 55 stable rules are declared in
-  `(nas_file).rules` of `nas_options.proto` and therefore serialized into
-  `evidence/nas_schema.descriptor.pb`. `conditional-rules.json` is a generated,
-  byte-checked projection, not a side-car protocol model. Length-width rules and
-  the legacy-IEI rule carry structured payloads (default width, per
-  discriminator/direction cases; primary/alternate IEI, message type).
+- **The rule registry is part of the schema.** 101 stable rules (schema 2.1.0,
+  registry v4) are declared in `(nas_file).rules` of `nas_options.proto` and
+  therefore serialized into `evidence/nas_schema.descriptor.pb`.
+  `conditional-rules.json` is a generated, byte-checked projection, not a
+  side-car protocol model. Length-width rules and the legacy-IEI rule carry
+  structured payloads (default width, per discriminator/direction cases;
+  primary/alternate IEI, message type).
 - **Conditional semantics are identifiers, not code.** Rules such as
   `R-QOSRULE-PACKET-FILTER-LIST-VARIANT`, `R-EPCO-CONTAINER-LENGTH-WIDTH`
   or `R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING` are stable IDs in the embedded
@@ -354,17 +355,23 @@ spans), not only against a plain-text conversion:
    FileDescriptorSet (condition expressions, element layouts, placement
    segments, count and length-derivation rules). A generic engine can evaluate
    them; a caller must supply the declared context keys for the 17 UE/network
-   state decisions that are not carried on the wire. The remaining gaps are
-   explicit `INCOMPLETE` rules, never prose: see
+   state decisions that are not carried on the wire. The one remaining known
+   wire gap (the Non-3GPP delay budget packet filter list) and the one
+   forward-compatibility gap (unknown packet filter component type) are explicit
+   `INCOMPLETE` rules, never prose: see
    [docs/phase-a-rule-readiness.md](docs/phase-a-rule-readiness.md).
 4. **Delegated value structures remain delegated by 3GPP design.** ePCO inner
    protocol contents, mapped EPS parameter payloads (TS 24.301/24.008), the port
-   management container (TS 24.539), TMGI internal coding (TS 23.003), the URSP
-   connection capability identifier value domain (TS 24.526) and FQDN coding are
-   typed octets with a structured delegated-structure rule. The NAS level
-   boundary is expressed in the descriptor; the payload contents still need the
-   owning specification. The TMGI boundary itself is one of the recorded
-   `INCOMPLETE` rules and must fail closed.
+   management container (TS 24.539), the TMGI MBMS Service ID and MCC/MNC value
+   domains (TS 24.008 clause 10.5.6.13 / TS 23.003), the URSP connection
+   capability identifier value domain (TS 24.526) and FQDN coding are typed
+   octets with a structured delegated-structure rule. The NAS level boundary is
+   expressed in the descriptor; the payload contents still need the owning
+   specification. The TMGI **outer framing is not delegated**: TS 24.501
+   clause 9.11.4.30 (figure 9.11.4.30.3) codes the TMGI per TS 24.008
+   clause 10.5.6.13 starting at octet 2, so the embedded 1-octet length of TMGI
+   contents (3 or 6 octets) delimits it in the descriptor; only the MBMS Service
+   ID and MCC/MNC value domains are delegated, with known boundaries.
 5. **Unknown information elements are preserved with limits.** The collection
    records IEI, IEI width, format, length, value, `value_bit_offset` (for 4-bit
    type 1 IEIs) and `wire_position`. It is marked `decoder_only` and never

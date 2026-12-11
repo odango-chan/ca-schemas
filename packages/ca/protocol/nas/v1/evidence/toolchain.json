@@ -33,7 +33,31 @@
     "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
     "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
     "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
-    "ci_provisioning": "verified in GitHub Actions run 48744978916 (Phase A branch feat/nas-phase-a-executable-rules-20261211, commit 147dbb9, 2026-12-11T08:27Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification, passed generate_nas_proto.py --check and validate_nas_rules.py --check-coverage, and ran 118 NAS tests (116 passed + 2 external-DOCX skips); the registry job passed 217 tests (skipped=12). The PR is stacked on the PR #39 branch, so the workflow was dispatched on the branch rather than by the pull_request event.",
+    "ci_provisioning": "verified in GitHub Actions run 48744978916 on the pre-remediation Phase A branch head 147dbb9 (2026-12-11T08:27Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification, passed generate_nas_proto.py --check and validate_nas_rules.py --check-coverage, and ran 118 NAS tests (116 passed + 2 external-DOCX skips); the registry job passed 217 tests (skipped=12). The PR is stacked on the PR #39 branch, so the workflow was dispatched on the branch rather than by the pull_request event. The remediation head (schema 2.1.0, registry v4, 101 rules) is validated by a separate workflow_dispatch run whose id, URL and head SHA are recorded in PR #40 and the delivery report.",
+    "remediation_2026_12_11": {
+      "scope": "Phase A independent-review remediation: P1-01 TMGI length model, P1-02 recursive layout validation, P1-03 Non-3GPP delay budget packet filter list layout, P2-01 spec conflict semantics, P2-02 fixed bit regions, P2-03 IEI/encoding order completeness",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787",
+      "descriptor_bytes": 164051,
+      "external_docx_reverified": {
+        "file": "upstream/openamsm/lib/nas/5gs/support/r19.6.2/24501-j62-ch8-ch9.docx",
+        "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
+        "bytes": 421924,
+        "verified_locally_at_execution": true
+      },
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK",
+        "rule_validator": "OK; 101/101 reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "150 tests OK (skipped=0) with the pinned protoc and the external DOCX",
+        "full_suite": "249 tests OK (skipped=6: pre-existing optional external-source gates)",
+        "registry_validator": "PASS",
+        "pyright_local_only": "1.1.414, 9 files, 0 errors / 0 warnings"
+      },
+      "note": "Local authoring results; CI for the remediation head is a workflow_dispatch run recorded in PR #40 and the delivery report, not a pull_request automatic check."
+    },
     "descriptor_identity": "evidence/nas_schema.descriptor.identity.json (SHA-256 of the canonical descriptor artifact, schema/registry versions, schema file hashes, generator/protoc identity; the digest is never stored inside the descriptor)",
     "rule_validator": "scripts/validate_nas_rules.py --check-coverage (validates every rule payload and reference, then byte-compares evidence/rule-coverage-0xc9.json)",
     "check_artifacts": [

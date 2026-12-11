@@ -20,7 +20,7 @@ Environment notes:
   and the `registry` job passed the full test suite (189 tests, 10 skipped:
   6 pre-existing external-source skips + 2 protoc-dependent + 2 external-DOCX),
   the registry/package gates and the portal build.
-  The commands/results in sections 1–4 below are local authoring results; section
+  The commands/results in sections 1鈥? below are local authoring results; section
   1a records the CI run and section 1b records the local-only table-backed
   comparisons, so CI and local results are never conflated.
 - Pyright is **not** part of repository CI in this round. Its report is a local
@@ -288,13 +288,18 @@ package; `test_no_nas_encoder_or_decoder_symbol_exists` fails if one is added.
   decision options and the owner's Rights option B decision.
 - `evidence/toolchain.json` records the official TS 24.501 V19.6.2 archive
   publication date (2026-03-23, 3GPP FTP `24501-j62.zip`, sha256
-  `ac94ed96…757d9d`) separately from the OpenAMSM internal snapshot import date
-  (2026-11-16, sha256 `c9529ab7…ebcbcc`); the two artefacts have different
+  `ac94ed96鈥?57d9d`) separately from the OpenAMSM internal snapshot import date
+  (2026-11-16, sha256 `c9529ab7鈥bcbcc`); the two artefacts have different
   bytes.
 - `docs/registry-protobuf-extension.md` records the minimal registry extension
   proposal. The package is still not registered, not released and not tagged.
 
-## 8. Phase A executable-rule validation (2026-12-11)
+## 8. Phase A executable-rule validation, pre-remediation head 147dbb9 (2026-12-11)
+
+This section is kept as history for the first Phase A head. The independent
+review found defects in it (TMGI length model, recursive layout validation,
+Non-3GPP packet filter list layout, spec-conflict/fixed-bit/IEI validation);
+section 9 records the remediation results for the current head.
 
 All commands below were executed on Windows with the pinned official protoc 37.0
 and protobuf runtime 7.37.0. CI runs the same generator/validator gates with the
@@ -334,3 +339,99 @@ CI evidence for the same gates (2026-12-11):
   external-DOCX skips), `registry` SUCCESS (217 tests, 12 skips, registry,
   catalog, lock and portal gates). Local and CI results agree; the CI counts are
   the authoritative ones for the PR.
+
+## 9. Phase A independent-review remediation (2026-12-11)
+
+P1-01 (TMGI length model), P1-02 (recursive layout validation), P1-03 (Non-3GPP
+delay budget packet filter list layout) and P2-01..P2-03 (spec-conflict
+semantics, fixed bit regions, IEI/encoding-order completeness) were addressed.
+The schema version is 2.1.0 and the embedded rule registry version is 4
+(101 rules). The commands below were executed on Windows with the pinned
+official protoc 37.0 (win64 asset sha256
+`52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54`),
+protobuf runtime 7.37.0 and CPython 3.14.6, with the hash-pinned external DOCX
+available for the local-only table comparisons. The DOCX SHA-256 was verified
+at execution time:
+
+```console
+$ python -c "import hashlib; print(hashlib.sha256(open(r'24501-j62-ch8-ch9.docx','rb').read()).hexdigest())"
+c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc
+```
+
+Regeneration and drift gates:
+
+```console
+$ python scripts/generate_nas_proto.py --protoc <protoc-37.0>
+libprotoc 37.0: regenerated 4 proto files
+descriptor set: packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+descriptor identity: packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
+python output:  packages/ca/protocol/nas/v1/generated/python
+rule registry:  packages/ca/protocol/nas/v1/conditional-rules.json
+
+$ python scripts/generate_nas_proto.py --protoc <protoc-37.0> --check
+OK: generated artifacts, descriptor set, descriptor identity and conditional-rules.json match the .proto sources
+
+$ python scripts/validate_nas_rules.py --write-coverage
+wrote packages\ca\protocol\nas\v1\evidence\rule-coverage-0xc9.json
+
+$ python scripts/validate_nas_rules.py --check-coverage
+OK: rule metadata is internally consistent; 101/101 rules are reachable from 0xC9.
+KNOWN INCOMPLETE RULES: R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT
+0xC9 known wire metadata complete: NO
+```
+
+The remaining `KNOWN INCOMPLETE` rule is the Non-3GPP delay budget entry layout:
+the packet filter list wrapper is now modelled correctly, but neither a
+packet-filter count nor a per-entry length exists, so the entry boundary is not
+derivable when entries are concatenated. The TMGI rule family is no longer
+INCOMPLETE: the embedded TS 24.008 length octet makes the outer framing
+executable. The second INCOMPLETE rule in the readiness counts is the
+forward-compatibility `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`, reported
+separately and also fail-closed.
+
+Tests and local gates:
+
+```console
+$ NAS_PROTOC=<protoc-37.0>/bin/protoc \
+  CA_NAS_SPEC_SOURCE_DOCX=<OpenAMSM>/.../24501-j62-ch8-ch9.docx \
+  python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness
+Ran 150 tests in 2.8s
+OK
+
+$ NAS_PROTOC=<protoc-37.0>/bin/protoc \
+  CA_NAS_SPEC_SOURCE_DOCX=<OpenAMSM>/.../24501-j62-ch8-ch9.docx \
+  python -m unittest discover -s tests
+Ran 249 tests in 37.2s
+OK (skipped=6)
+
+$ python scripts/validate_registry.py
+PASS: 5 package manifest(s), 3 capability inventory payload(s), catalog consistency, Source Bundle Locks, Git blob identities, declared files, cross-package standardRef uniqueness, and inventory document/version agreement
+
+$ python -m pyright -p packages/ca/protocol/nas/v1 --pythonpath <python with protobuf 7.37.0> --outputjson
+{ "summary": { "filesAnalyzed": 9, "errorCount": 0, "warningCount": 0, "informationCount": 0 } }
+```
+
+The two external-DOCX comparisons were executed in this local run
+(`SpecDerivedComparisonTests`, 8 tests OK, all 21 table rows compared); CI
+skips them by design because the 3GPP source is not provisioned. The skip count
+in the full local suite (6) covers the pre-existing optional external-source
+gates only.
+
+Evidence files regenerated or updated by the remediation:
+
+- `evidence/nas_schema.descriptor.pb` 鈥?descriptor SHA-256
+  `8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787`
+  (164,051 bytes), recorded in the side-car
+  `evidence/nas_schema.descriptor.identity.json`.
+- `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` 鈥?generated,
+  byte-checked projections of the embedded registry.
+- `evidence/pyright-report.json` / `evidence/pyright-raw.json` 鈥?local-only
+  Pyright result, not a CI result.
+- `evidence/conformance.json`, `evidence/toolchain.json` and this file 鈥?the
+  remediation evidence, with local and CI results kept separate.
+
+CI for the remediation head is a `workflow_dispatch` run on
+`feat/nas-phase-a-executable-rules-20261211` (the PR is stacked on the PR #39
+branch, so the `pull_request` trigger for `main` does not fire). Its run id,
+run URL and head SHA are recorded in PR #40 and in the delivery report; it is
+not described as a `pull_request` automatic check.

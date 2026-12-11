@@ -552,10 +552,14 @@ class MulticastMbsSessionInformation(_message.Message):
     def __init__(self, mbs_operation: _Optional[_Union[_nas_5gsm_common_pb2.MbsOperation, str]] = ..., type_of_multicast_mbs_session_id: _Optional[_Union[_nas_5gsm_common_pb2.MulticastMbsSessionIdType, str]] = ..., tmgi: _Optional[_Union[Tmgi, _Mapping[_Any, _Any]]] = ..., source_specific_ip_multicast_address_ipv4: _Optional[_Union[SourceSpecificIpMulticastAddressIpv4, _Mapping[_Any, _Any]]] = ..., source_specific_ip_multicast_address_ipv6: _Optional[_Union[SourceSpecificIpMulticastAddressIpv6, _Mapping[_Any, _Any]]] = ...) -> None: ...
 
 class Tmgi(_message.Message):
-    __slots__ = ("tmgi",)
-    TMGI_FIELD_NUMBER: _ClassVar[int]
-    tmgi: bytes
-    def __init__(self, tmgi: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("length_of_tmgi_contents", "mbms_service_id", "mcc_mnc")
+    LENGTH_OF_TMGI_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    MBMS_SERVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    MCC_MNC_FIELD_NUMBER: _ClassVar[int]
+    length_of_tmgi_contents: int
+    mbms_service_id: bytes
+    mcc_mnc: bytes
+    def __init__(self, length_of_tmgi_contents: _Optional[int] = ..., mbms_service_id: _Optional[bytes] = ..., mcc_mnc: _Optional[bytes] = ...) -> None: ...
 
 class SourceSpecificIpMulticastAddressIpv4(_message.Message):
     __slots__ = ("source_ipv4_address", "destination_ipv4_address")

@@ -77,6 +77,46 @@ def file_metadata(descriptor_set: descriptor_pb2.FileDescriptorSet):
     return file_proto, file_proto.options.Extensions[options.nas_file]
 
 
+def descriptor_message(
+    descriptor_set: descriptor_pb2.FileDescriptorSet, full_name: str
+) -> descriptor_pb2.DescriptorProto:
+    """Return a DescriptorProto from the descriptor set by fully-qualified name."""
+    for file_proto in descriptor_set.file:
+        prefix = file_proto.package
+        stack: list[tuple[str, list[descriptor_pb2.DescriptorProto]]] = [
+            (prefix, list(file_proto.message_type))
+        ]
+        while stack:
+            message_prefix, messages = stack.pop()
+            for message in messages:
+                name = f"{message_prefix}.{message.name}" if message_prefix else message.name
+                if name == full_name:
+                    return message
+                stack.append((name, list(message.nested_type)))
+    raise KeyError(full_name)
+
+
+def rule_by_id(meta, rule_id: str):  # noqa: ANN001, ANN201
+    for rule in meta.rules:
+        if rule.id == rule_id:
+            return rule
+    raise KeyError(rule_id)
+
+
+def layout_rule(descriptor_set: descriptor_pb2.FileDescriptorSet, rule_id: str):  # noqa: ANN201
+    _, meta = file_metadata(descriptor_set)
+    return rule_by_id(meta, rule_id)
+
+
+def validate_error(descriptor_set: descriptor_pb2.FileDescriptorSet) -> str:
+    """Return the validator error text, failing the test if it accepts the input."""
+    try:
+        VALIDATOR.validate(descriptor_set)
+    except VALIDATOR.ValidationError as exc:
+        return str(exc)
+    raise AssertionError("validator accepted the mutated descriptor set")
+
+
 def protoc_path():
     env = os.environ.get("NAS_PROTOC")
     if env and Path(env).is_file():
@@ -106,9 +146,9 @@ class DescriptorDeterminismTests(unittest.TestCase):
     def test_identity_records_schema_identity_and_generator(self):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
-        self.assertEqual(schema["schema_version"], "2.0.0")
+        self.assertEqual(schema["schema_version"], "2.1.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 3)
+        self.assertEqual(schema["rules_registry_version"], 4)
         self.assertEqual(
             set(schema["schema_identities"]),
             {"nas_options.proto", "nas_5gsm.proto", "nas_5gsm_ies.proto", "nas_5gsm_common.proto"},
@@ -149,7 +189,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 3)
+        self.assertEqual(meta.rules_registry_version, 4)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -164,7 +204,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 3)
+        self.assertEqual(registry.meta.rules_registry_version, 4)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)
@@ -252,14 +292,14 @@ class ProjectionConsistencyTests(unittest.TestCase):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         self.assertEqual(coverage["descriptor_sha256"], identity["descriptor_sha256"])
-        self.assertEqual(coverage["schema_version"], "2.0.0")
+        self.assertEqual(coverage["schema_version"], "2.1.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
         self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"],
                          coverage["summary"]["rules_total"])
 
     def test_inventory_projection_still_matches_descriptor(self):
-        self.assertEqual(INVENTORY["schema_version"], "2.0.0")
+        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
         self.assertEqual(len(INVENTORY["entries"]), 21)
 
 
@@ -403,23 +443,48 @@ class C09MetadataCoverageTests(unittest.TestCase):
         _file, meta = file_metadata(descriptor_set)
         self.assertEqual(summary["rules_total"], len(meta.rules))
         self.assertEqual(summary["rules_referenced_by_0xc9"], summary["rules_total"])
+        # Final Phase A counts after the independent-review remediation. They are
+        # recomputed from the descriptor on every run, never copied from a report.
+        self.assertEqual(summary["rules_total"], 101)
+        self.assertEqual(
+            summary["readiness"],
+            {
+                "NAS_RULE_READINESS_EXECUTABLE": 68,
+                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 17,
+                "NAS_RULE_READINESS_DELEGATED": 14,
+                "NAS_RULE_READINESS_INCOMPLETE": 2,
+            },
+        )
         self.assertEqual(
             set(summary["known_incomplete_rules"]),
-            {
-                "R-DELEGATED-TMGI",
-                "R-MBS-TMGI-SESSION-ID-LAYOUT",
-                "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
-            },
+            {"R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"},
+        )
+        self.assertIn(
+            "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT",
+            summary["forward_compatibility_rules"],
         )
         self.assertFalse(summary["known_wire_metadata_complete"])
         self.assertEqual(len(coverage["ie_coverage"]), 17)
         incomplete_ies = {
             row["field"] for row in coverage["ie_coverage"] if row["status"] == "incomplete"
         }
-        self.assertEqual(incomplete_ies, {"requested_mbs_container", "non_3gpp_delay_budget"})
+        self.assertEqual(incomplete_ies, {"non_3gpp_delay_budget"})
         for rule in coverage["known_incomplete_rules"]:
             self.assertTrue(rule["readiness_note"])
             self.assertTrue(rule["referenced_by"])
+
+    def test_tmgi_is_no_longer_an_incomplete_rule_family(self):
+        coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
+        self.assertNotIn(
+            "R-MBS-TMGI-SESSION-ID-LAYOUT",
+            coverage["summary"]["known_incomplete_rules"],
+        )
+        self.assertNotIn(
+            "R-DELEGATED-TMGI",
+            coverage["summary"]["known_incomplete_rules"],
+        )
+        rows = {row["field"]: row for row in coverage["ie_coverage"]}
+        self.assertNotEqual(rows["requested_mbs_container"]["status"], "incomplete")
 
     def test_forward_compatibility_gaps_fail_closed(self):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
@@ -441,6 +506,433 @@ class C09MetadataCoverageTests(unittest.TestCase):
         for entry in coverage["rules"]:
             self.assertIn(entry["readiness"], valid)
             self.assertTrue(entry["referenced_by"])
+
+
+class TmgiLengthModelTests(unittest.TestCase):
+    """P1-01: the embedded TMGI length model is executable, not INCOMPLETE."""
+
+    TMGI = "ca.protocol.nas.v1.Tmgi"
+
+    def setUp(self):
+        self.descriptor_set = committed_descriptor_set()
+        _file, self.meta = file_metadata(self.descriptor_set)
+        self.message = descriptor_message(self.descriptor_set, self.TMGI)
+        wire = self.message.options.Extensions[options.nas_wire]
+        self.layout = rule_by_id(self.meta, wire.layout_rule_id)
+        self.steps = {step.id: step for step in self.layout.element_layout.steps}
+        self.fields = {
+            field.name: field.options.Extensions[options.nas]
+            for field in self.message.field
+        }
+        length_step = self.steps["length-of-tmgi-contents"]
+        self.derivation = rule_by_id(
+            self.meta, length_step.length_derivation_rule_id
+        ).length_derivation
+        self.condition = rule_by_id(
+            self.meta, self.steps["mcc-mnc"].condition_rule_id
+        ).condition.bindings[0].expression.operand
+        self.length_octets = {
+            "NAS_LENGTH_INDICATOR_ONE_OCTET": 1,
+            "NAS_LENGTH_INDICATOR_TWO_OCTETS": 2,
+        }[options.NasLengthIndicator.Name(length_step.length_width)]
+        self.service_octets = self.fields["mbms_service_id"].bit_width // 8
+        self.mcc_octets = self.fields["mcc_mnc"].bit_width // 8
+        self.mcc_condition_length = int(self.condition.integer_values[0])
+
+    def test_outer_framing_is_executable_and_inner_values_are_delegated(self):
+        self.assertEqual(
+            options.NasRuleReadiness.Name(self.layout.readiness),
+            "NAS_RULE_READINESS_EXECUTABLE",
+        )
+        kinds = [
+            options.NasLayoutStepKind.Name(step.kind)
+            for step in self.layout.element_layout.steps
+        ]
+        self.assertEqual(
+            kinds,
+            [
+                "NAS_LAYOUT_STEP_KIND_LENGTH_FIELD",
+                "NAS_LAYOUT_STEP_KIND_FIELD",
+                "NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK",
+                "NAS_LAYOUT_STEP_KIND_END",
+            ],
+        )
+        self.assertEqual(
+            options.NasLengthMeasure.Name(self.derivation.default_measure),
+            "NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT",
+        )
+        for field_name in ("mbms_service_id", "mcc_mnc"):
+            rule = rule_by_id(self.meta, self.fields[field_name].delegation_rule_id)
+            with self.subTest(field=field_name):
+                self.assertEqual(
+                    options.NasRuleReadiness.Name(rule.readiness),
+                    "NAS_RULE_READINESS_DELEGATED",
+                )
+                self.assertTrue(rule.delegated.boundary_known)
+                self.assertEqual(
+                    options.NasDelegationBoundary.Name(rule.delegated.boundary),
+                    "NAS_DELEGATION_BOUNDARY_FIXED_OCTETS",
+                )
+                self.assertEqual(rule.delegated.fixed_octets, 3)
+
+    def test_contents_length_is_three_or_six_octets(self):
+        # Derived from the descriptor, not copied from the specification text.
+        self.assertEqual(self.service_octets, 3)
+        self.assertEqual(self.mcc_octets, 3)
+        self.assertEqual(
+            self.mcc_condition_length,
+            self.service_octets + self.mcc_octets,
+        )
+        self.assertEqual({self.service_octets, self.mcc_condition_length}, {3, 6})
+        length_meta = self.fields["length_of_tmgi_contents"]
+        self.assertEqual(length_meta.value_min, 3)
+        self.assertEqual(length_meta.value_max, 6)
+
+    def _frame(self, payload: bytes):
+        """Frame one embedded TMGI strictly from the descriptor metadata."""
+        if len(payload) < self.length_octets:
+            return None, "truncated length octet"
+        length = int.from_bytes(payload[: self.length_octets], "big")
+        legal_lengths = {self.service_octets, self.mcc_condition_length}
+        if length not in legal_lengths:
+            return None, f"illegal TMGI contents length {length}"
+        if len(payload) < self.length_octets + length:
+            return None, "truncated TMGI contents"
+        has_mcc = length == self.mcc_condition_length
+        expected = self.service_octets + (self.mcc_octets if has_mcc else 0)
+        if length != expected:
+            return None, "length disagrees with the framed content"
+        return self.length_octets + length, None
+
+    def test_three_octet_contents_frame(self):
+        payload = bytes([self.service_octets]) + b"\x01\x02\x03"
+        self.assertEqual(self._frame(payload), (4, None))
+
+    def test_six_octet_contents_frame_and_mcc_mnc_completeness(self):
+        payload = (
+            bytes([self.mcc_condition_length]) + b"\x01\x02\x03" + b"\x04\x05\x06"
+        )
+        self.assertEqual(self._frame(payload), (7, None))
+        # A 6-octet length with an incomplete MCC/MNC block must fail closed.
+        consumed, error = self._frame(payload[:-1])
+        self.assertIsNone(consumed)
+        self.assertIn("truncated", error)
+
+    def test_illegal_length_values_fail_closed(self):
+        for length in (0, 1, 2, 4, 5, 7, 8, 9, 255):
+            with self.subTest(length=length):
+                payload = bytes([length]) + bytes(max(length, 6))
+                consumed, error = self._frame(payload)
+                self.assertIsNone(consumed)
+                self.assertIn("illegal", error)
+
+    def test_length_field_must_match_the_framed_content(self):
+        payload = bytes([6]) + b"\x01\x02\x03"
+        consumed, error = self._frame(payload)
+        self.assertIsNone(consumed)
+        self.assertIn("truncated", error)
+
+    def test_next_multicast_mbs_session_starts_after_the_length_boundary(self):
+        first = bytes([self.service_octets]) + b"\x01\x02\x03"
+        second = (
+            bytes([self.mcc_condition_length]) + b"\x04\x05\x06" + b"\x07\x08\x09"
+        )
+        next_session_octet = b"\xE0"
+        payload = first + second + next_session_octet
+        self.assertEqual(self._frame(payload), (4, None))
+        self.assertEqual(payload[4:], second + next_session_octet)
+        self.assertEqual(self._frame(payload[4:]), (7, None))
+        self.assertEqual(payload[4 + 7 :], next_session_octet)
+
+
+class LayoutRecursionNegativeTests(unittest.TestCase):
+    """P1-02: nested and referenced layout steps are validated, fail closed."""
+
+    ENTRY = "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+    WRAPPER = "R-PACKET-FILTER-LIST-LAYOUT"
+
+    def _mutated(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        return descriptor_set, meta
+
+    def _find_step(self, rule, step_id):  # noqa: ANN001, ANN202
+        for step in VALIDATOR.iter_layout_steps(rule.element_layout.steps):
+            if step.id == step_id:
+                return step
+        raise KeyError(step_id)
+
+    def test_nested_field_must_exist(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(rule_by_id(meta, self.ENTRY), "packet-filter-list")
+        step.field = "not_a_real_field"
+        self.assertIn("not_a_real_field", validate_error(descriptor_set))
+
+    def test_optional_message_cannot_be_declared_as_repeated_element(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(rule_by_id(meta, self.ENTRY), "packet-filter-list")
+        step.kind = options.NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        self.assertIn("is not repeated", validate_error(descriptor_set))
+
+    def test_repeated_element_must_match_the_element_message(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(rule_by_id(meta, self.WRAPPER), "packet-filters")
+        step.element_layout_rule_id = "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT"
+        message = validate_error(descriptor_set)
+        self.assertIn("encodes ca.protocol.nas.v1.QosFlowIdentifierValue", message)
+
+    def test_nested_condition_reference_must_resolve(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(
+            rule_by_id(meta, self.ENTRY), "packet-filter-block"
+        )
+        step.condition_rule_id = "R-NOT-REGISTERED"
+        self.assertIn("R-NOT-REGISTERED", validate_error(descriptor_set))
+
+    def test_nested_layout_reference_must_resolve(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(rule_by_id(meta, self.ENTRY), "packet-filter-list")
+        step.element_layout_rule_id = "R-NOT-REGISTERED"
+        self.assertIn("R-NOT-REGISTERED", validate_error(descriptor_set))
+
+    def test_executable_layout_cannot_depend_on_incomplete_variant(self):
+        descriptor_set, meta = self._mutated()
+        rule = rule_by_id(meta, "R-MBS-TMGI-SESSION-ID-LAYOUT")
+        rule.readiness = options.NAS_RULE_READINESS_INCOMPLETE
+        rule.readiness_note = "synthetic regression: an executable parent must fail"
+        message = validate_error(descriptor_set)
+        self.assertIn("depends on INCOMPLETE rule", message)
+        self.assertIn("R-MBS-SESSION-INFORMATION-LAYOUT", message)
+
+    def test_unknown_delegated_boundary_cannot_be_executable(self):
+        descriptor_set, meta = self._mutated()
+        rule = rule_by_id(meta, "R-DELEGATED-TMGI-MCC-MNC")
+        rule.delegated.boundary_known = False
+        rule.readiness = options.NAS_RULE_READINESS_EXECUTABLE
+        self.assertIn("unknown boundary", validate_error(descriptor_set))
+
+    def test_non_3gpp_entry_layout_stays_incomplete(self):
+        descriptor_set = committed_descriptor_set()
+        meta = file_metadata(descriptor_set)[1]
+        rule = rule_by_id(meta, self.ENTRY)
+        self.assertEqual(
+            options.NasRuleReadiness.Name(rule.readiness),
+            "NAS_RULE_READINESS_INCOMPLETE",
+        )
+        wrapper_step = self._find_step(rule, "packet-filter-list")
+        self.assertEqual(
+            options.NasLayoutStepKind.Name(wrapper_step.kind),
+            "NAS_LAYOUT_STEP_KIND_FIELD",
+        )
+        self.assertEqual(wrapper_step.element_layout_rule_id, self.WRAPPER)
+        wrapper = rule_by_id(meta, self.WRAPPER)
+        self.assertEqual(
+            wrapper.element_layout.element_message,
+            "ca.protocol.nas.v1.PacketFilterList",
+        )
+        self.assertEqual(
+            options.NasLayoutTermination.Name(
+                wrapper.element_layout.steps[0].termination
+            ),
+            "NAS_LAYOUT_TERMINATION_CONTAINER_END",
+        )
+
+
+class SpecConflictSemanticTests(unittest.TestCase):
+    """P2-01: recorded spec conflicts have validated semantics, not just fields."""
+
+    PF_CONFLICT = "C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY"
+
+    def _mutated(self):
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.Non3gppDelayBudget"
+        )
+        conflicts = message.options.Extensions[options.nas_ie].spec_conflicts
+        return descriptor_set, conflicts
+
+    def _conflict(self, conflicts, conflict_id):  # noqa: ANN001, ANN202
+        return next(item for item in conflicts if item.id == conflict_id)
+
+    def test_conflict_ids_are_unique(self):
+        descriptor_set, conflicts = self._mutated()
+        requested = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.RequestedMbsContainer"
+        )
+        duplicate = requested.options.Extensions[options.nas_ie].spec_conflicts.add()
+        duplicate.CopyFrom(self._conflict(conflicts, self.PF_CONFLICT))
+        self.assertIn("duplicate spec conflict id", validate_error(descriptor_set))
+
+    def test_conflict_rule_references_must_resolve(self):
+        descriptor_set, conflicts = self._mutated()
+        self._conflict(conflicts, self.PF_CONFLICT).rule_ids.append("R-NOT-REGISTERED")
+        self.assertIn("R-NOT-REGISTERED", validate_error(descriptor_set))
+
+    def test_conflict_rule_must_be_used_by_the_information_element(self):
+        descriptor_set, conflicts = self._mutated()
+        self._conflict(conflicts, self.PF_CONFLICT).rule_ids.append(
+            "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"
+        )
+        self.assertIn("is not used by", validate_error(descriptor_set))
+
+    def test_incomplete_rule_must_use_fail_closed_treatment(self):
+        descriptor_set, conflicts = self._mutated()
+        self._conflict(
+            conflicts, self.PF_CONFLICT
+        ).validator_treatment = options.NAS_SPEC_CONFLICT_TREATMENT_ENFORCE
+        self.assertIn("fail-closed treatment", validate_error(descriptor_set))
+
+    def test_unspecified_treatment_is_rejected(self):
+        descriptor_set, conflicts = self._mutated()
+        self._conflict(
+            conflicts, self.PF_CONFLICT
+        ).validator_treatment = options.NAS_SPEC_CONFLICT_TREATMENT_UNSPECIFIED
+        self.assertIn("unspecified", validate_error(descriptor_set))
+
+    def test_conflict_requires_all_semantic_fields(self):
+        descriptor_set, conflicts = self._mutated()
+        self._conflict(conflicts, self.PF_CONFLICT).ClearField("clause_assertion")
+        self.assertIn("empty clause_assertion", validate_error(descriptor_set))
+
+    def test_incomplete_rule_must_be_named_by_a_conflict(self):
+        descriptor_set, conflicts = self._mutated()
+        conflict = self._conflict(conflicts, self.PF_CONFLICT)
+        remaining = [
+            rule_id
+            for rule_id in conflict.rule_ids
+            if rule_id != "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+        ]
+        del conflict.rule_ids[:]
+        conflict.rule_ids.extend(remaining)
+        self.assertIn(
+            "not named by any recorded spec conflict", validate_error(descriptor_set)
+        )
+
+
+class FixedBitRegionTests(unittest.TestCase):
+    """P2-02: fixed bit regions are validated, not just stored."""
+
+    ENTRY = "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+
+    def _regions(self):
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(descriptor_set, self.ENTRY)
+        regions = message.options.Extensions[options.nas_wire].fixed_bit_regions
+        return descriptor_set, regions
+
+    def test_octet_and_bit_ranges_are_validated(self):
+        descriptor_set, regions = self._regions()
+        regions[0].bit_octet = 0
+        self.assertIn("1-based", validate_error(descriptor_set))
+        descriptor_set, regions = self._regions()
+        regions[0].bit_msb = 9
+        self.assertIn("outside 1..8", validate_error(descriptor_set))
+        descriptor_set, regions = self._regions()
+        regions[0].bit_width = 9
+        self.assertIn("exceeds one octet", validate_error(descriptor_set))
+        descriptor_set, regions = self._regions()
+        regions[0].bit_msb = 2
+        regions[0].bit_width = 4
+        self.assertIn("extends below bit 1", validate_error(descriptor_set))
+
+    def test_region_value_must_fit_the_declared_width(self):
+        descriptor_set, regions = self._regions()
+        regions[0].bit_width = 6
+        regions[0].value = 64
+        self.assertIn("cannot be expressed", validate_error(descriptor_set))
+
+    def test_overlapping_regions_are_rejected(self):
+        descriptor_set, regions = self._regions()
+        duplicate = regions.add()
+        duplicate.CopyFrom(regions[0])
+        self.assertIn("overlapping fixed bit regions", validate_error(descriptor_set))
+
+    def test_fixed_region_cannot_overlap_a_modelled_field(self):
+        descriptor_set, regions = self._regions()
+        overlapping = regions.add()
+        overlapping.bit_octet = 1
+        overlapping.bit_msb = 8
+        overlapping.bit_width = 1
+        overlapping.value = 0
+        self.assertIn(
+            "modelled bit overlaps a fixed region", validate_error(descriptor_set)
+        )
+
+
+class IeiEncodingOrderTests(unittest.TestCase):
+    """P2-03: IEI and encoding-order completeness inside the message scope."""
+
+    ROOT = VALIDATOR.MESSAGE_NAME
+
+    def _root(self):
+        descriptor_set = committed_descriptor_set()
+        return descriptor_set, descriptor_message(descriptor_set, self.ROOT)
+
+    def _field(self, message, name):  # noqa: ANN001, ANN202
+        return next(field for field in message.field if field.name == name)
+
+    def _meta(self, message, name):  # noqa: ANN001, ANN202
+        return self._field(message, name).options.Extensions[options.nas]
+
+    def test_iei_values_are_unique_within_a_message(self):
+        descriptor_set, message = self._root()
+        capability = self._meta(message, "five_gsm_capability")
+        capability.iei = self._meta(message, "five_gsm_cause").iei
+        self.assertIn("duplicates", validate_error(descriptor_set))
+
+    def test_iei_value_must_fit_its_declared_width(self):
+        descriptor_set, message = self._root()
+        meta = self._meta(message, "always_on_pdu_session_requested")
+        self.assertEqual(meta.iei_width_bits, 4)
+        meta.iei = 0x1B
+        self.assertIn("does not fit 4 bits", validate_error(descriptor_set))
+
+    def test_encoding_order_is_unique_within_a_message(self):
+        descriptor_set, message = self._root()
+        capability = self._meta(message, "five_gsm_capability")
+        capability.encoding_order = self._meta(
+            message, "five_gsm_cause"
+        ).encoding_order
+        self.assertIn("duplicates", validate_error(descriptor_set))
+
+    def test_optional_ie_metadata_requires_condition_rule(self):
+        descriptor_set, message = self._root()
+        self._meta(message, "five_gsm_capability").ClearField("condition_rule_id")
+        self.assertIn(
+            "optional IE without condition rule", validate_error(descriptor_set)
+        )
+
+    def test_iei_uniqueness_is_per_message_not_global(self):
+        descriptor_set = committed_descriptor_set()
+        file_proto = next(
+            item for item in descriptor_set.file if item.name == "nas_options.proto"
+        )
+        for name in ("SyntheticIeiMessageA", "SyntheticIeiMessageB"):
+            synthetic = file_proto.message_type.add()
+            synthetic.name = name
+            field = synthetic.field.add()
+            field.name = "synthetic_ie"
+            field.number = 1
+            field.label = descriptor_pb2.FieldDescriptorProto.LABEL_OPTIONAL
+            field.type = descriptor_pb2.FieldDescriptorProto.TYPE_UINT32
+            meta = field.options.Extensions[options.nas]
+            meta.iei = 0x0B
+            meta.iei_width_bits = 8
+            meta.format = options.NAS_IE_FORMAT_TV
+            meta.category = options.NAS_IE_CATEGORY_TYPE_3
+            meta.presence = options.NAS_IE_PRESENCE_MANDATORY
+            meta.encoding_order = 1
+            meta.value_min_octets = 1
+            meta.value_max_octets = 1
+        # The same IEI in two different messages is legal NAS practice.
+        VALIDATOR.validate(descriptor_set)
+        # The same IEI twice inside one message is not.
+        synthetic = file_proto.message_type[-1]
+        duplicate = synthetic.field.add()
+        duplicate.CopyFrom(synthetic.field[0])
+        duplicate.name = "synthetic_ie_duplicate"
+        duplicate.number = 2
+        self.assertIn("duplicates", validate_error(descriptor_set))
 
 
 class GeneratedArtifactSourceOfTruthTests(unittest.TestCase):

@@ -26,7 +26,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nas_file) = {
-  schema_version: "2.0.0"
+  schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm_ies"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -1195,8 +1195,16 @@ message PacketFilterIdentifier {
   }];
 }
 
-// Packet filter list used by create / add / replace operations.
+// Packet filter list used by create / add / replace operations and by the
+// non-3GPP delay budget entry. The wrapper carries no length and no count of its
+// own: the repeated packet filters end with the enclosing container, which is a
+// QoS rule with its own length in the QoS rule case but has no per-entry length
+// in the non-3GPP delay budget case.
 message PacketFilterList {
+  option (nas_wire) = {
+    layout_rule_id: "R-PACKET-FILTER-LIST-LAYOUT"
+    notes: "Wrapper-only structure: the list is a concatenation of PacketFilter elements terminated by the enclosing container. It carries no count; a caller context that does not provide an enclosing boundary must fail closed."
+  };
   repeated PacketFilter packet_filters = 1 [(nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
@@ -2286,15 +2294,7 @@ message RequestedMbsContainer {
     value_min_octets: 5
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    spec_conflicts {
-      id: "C-MBS-TMGI-LENGTH"
-      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, table 9.11.4.30.1"
-      clause_assertion: "When the type of multicast MBS session ID is TMGI, the multicast MBS session ID contains the TMGI (octet 5 to octet i) coded as described in TS 24.008 clause 10.5.6.13 starting from octet 2."
-      table: "3GPP TS 24.501 V19.6.2 figure 9.11.4.30.2 and figure 9.11.4.30.3"
-      table_assertion: "The multicast MBS session information has no per-session length and no session count; the TMGI is octet 5 to octet i. TS 24.008 clause 10.5.6.13 defines a TMGI value of 3 or 6 octets (MBMS service ID, optional MCC/MNC), so a concatenated list has no derivable TMGI boundary."
-      schema_resolution: "The schema records the TMGI width as a delegated variant set {3,6} and classifies the MBS TMGI session-ID layout as INCOMPLETE; a strict engine must fail closed for TMGI-typed sessions rather than guess."
-      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
-    }
+    notes: "TS 24.501 clause 9.11.4.30 codes the TMGI as described in TS 24.008 clause 10.5.6.13 starting from octet 2, so the embedded TMGI itself starts with the 1-octet length of TMGI contents. That length octet delimits the TMGI; there is no TMGI width ambiguity to record as a specification conflict."
   };
 
   repeated MulticastMbsSessionInformation multicast_mbs_session_information = 1 [(nas) = {
@@ -2379,18 +2379,67 @@ message MulticastMbsSessionInformation {
   }
 }
 
+// TMGI embedded in the multicast MBS session ID, TS 24.501 clause 9.11.4.30
+// figure 9.11.4.30.3. TS 24.501 states that the TMGI is coded as described in
+// TS 24.008 clause 10.5.6.13 "starting from octet 2", so the embedded structure
+// begins with the TS 24.008 octet 2 "length of TMGI contents" octet. That octet
+// is part of the embedded TMGI and therefore delimits it even when another
+// multicast MBS session information entry follows.
 message Tmgi {
   option (nas_wire) = {
     layout_rule_id: "R-MBS-TMGI-SESSION-ID-LAYOUT"
-    notes: "TMGI structure and width delegated to TS 24.008 clause 10.5.6.13 / TS 23.003; the boundary is recorded as not derivable (R-DELEGATED-TMGI, INCOMPLETE)"
+    notes: "TS 24.008 clause 10.5.6.13 figure 10.5.154 starts at octet 2 inside this IE: 1-octet length of TMGI contents, 3-octet MBMS Service ID, and the optional 3-octet MCC/MNC. The length octet (3 or 6) gives the TMGI boundary, so the TMGI framing is executable; only the MBMS Service ID and MCC/MNC value domains are delegated."
   };
-  bytes tmgi = 1 [(nas) = {
+
+  // TS 24.008 octet 2: length of TMGI contents. It counts the octets after
+  // this length octet: 3 (MBMS Service ID only) or 6 (MBMS Service ID and
+  // MCC/MNC). Any other value contradicts the encoded content and must be
+  // rejected.
+  uint32 length_of_tmgi_contents = 1 [(nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 3
+    value_max: 6
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.154"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-TMGI-CONTENTS"
+    notes: "TS 24.008 octet 2: 3 octets of TMGI contents (MBMS Service ID) or 6 octets (MBMS Service ID and MCC/MNC)"
+  }];
+
+  // TS 24.008 octets 3..5: the 3-octet MBMS Service ID. The NAS descriptor fixes
+  // the width; the value domain is delegated to TS 23.003 and the allocating
+  // administration.
+  bytes mbms_service_id = 2 [(nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 24
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.168"
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-TMGI"
-    spec_clause: "TS 24.501 9.11.4.30"
-    spec_table: "9.11.4.30.1"
-    notes: "the TMGI octets follow the TS 24.008 coding; the inner MCC/MNC/service-ID split is owned by TS 23.003 and is not a 5GSM IE structure"
+    notes: "MBMS Service ID is 3 octets; bit 8 of octet 3 is the most significant bit"
+  }];
+
+  // TS 24.008 octets 6..8: optional MCC and MNC. If octet 6 is included then
+  // octets 7 and 8 shall also be included, so the block is exactly 3 octets and
+  // is present if and only if the length of TMGI contents is 6.
+  optional bytes mcc_mnc = 3 [(nas) = {
+    encoding_order: 3
+    bit_octet: 5
+    bit_msb: 8
+    bit_width: 24
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-TMGI-MCC-MNC-PRESENCE"
+    condition_spec_ref: "3GPP TS 24.008 10.5.6.13 figure 10.5.154"
+    spec_clause: "3GPP TS 24.008 10.5.6.13"
+    spec_table: "10.5.168"
+    value_source: "delegated"
+    delegation_rule_id: "R-DELEGATED-TMGI-MCC-MNC"
+    notes: "3 octets: MCC in octet 6 and octet 7 bits 1..4; MNC in octet 7 bits 5..8 and octet 8 (BCD, 2 or 3 digits; bits 5..8 of octet 7 are 1111 for a 2-digit MNC)"
   }];
 }
 message SourceSpecificIpMulticastAddressIpv4 {
@@ -2845,8 +2894,10 @@ message Non3gppDelayBudget {
       clause_assertion: "The packet filter list is present if PFPI is set to 1 and its encoding follows figure 9.11.4.13.4 and table 9.11.4.13.1."
       table: "3GPP TS 24.501 V19.6.2 figure 9.11.4.37.2"
       table_assertion: "The non-3GPP delay budget entry provides neither a packet filter count nor a per-entry length, while the referenced QoS rule packet filter list takes its element count from the QoS rule operation octet, which this IE does not carry."
-      schema_resolution: "The schema models the packet filter list as a repeated list terminated by the enclosing entry and classifies R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT as INCOMPLETE; with more than one delay budget entry the boundary is not derivable and a strict engine must fail closed when a packet filter list is present."
+      schema_resolution: "The schema models the packet filter list as an optional PacketFilterList wrapper whose repeated PacketFilter elements are framed by R-PACKET-FILTER-LIST-LAYOUT. Because neither the wrapper nor the entry carries a count or a per-entry length, the end of the list is not derivable when more than one delay budget entry is concatenated. R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT therefore stays INCOMPLETE and a strict engine must fail closed when a delay budget entry carries a packet filter list."
       validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+      rule_ids: "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+      rule_ids: "R-PACKET-FILTER-LIST-LAYOUT"
     }
   };
 

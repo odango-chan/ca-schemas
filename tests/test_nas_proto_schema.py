@@ -435,7 +435,9 @@ class OneofTests(unittest.TestCase):
         parameter.service_level_device_id.device_id = "device-1"
         self.assertEqual(parameter.WhichOneof("value"), "service_level_device_id")
         session = ies.MulticastMbsSessionInformation()
-        session.tmgi.tmgi = b"\x01\x02"
+        session.tmgi.length_of_tmgi_contents = 6
+        session.tmgi.mbms_service_id = b"\x01\x02\x03"
+        session.tmgi.mcc_mnc = b"\x04\x05\x06"
         self.assertEqual(session.WhichOneof("multicast_mbs_session_id"), "tmgi")
         session.source_specific_ip_multicast_address_ipv4.source_ipv4_address = bytes([1, 2, 3, 4])
         self.assertEqual(session.WhichOneof("multicast_mbs_session_id"), "source_specific_ip_multicast_address_ipv4")
@@ -485,7 +487,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "2.0.0")
+        self.assertEqual(file_meta.schema_version, "2.1.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -948,8 +950,8 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "2.0.0")
-        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertEqual(meta.schema_version, "2.1.0")
+        self.assertEqual(meta.rules_registry_version, 4)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1242,6 +1244,13 @@ class SpecConflictTests(unittest.TestCase):
             options.NasSpecConflictTreatment.Name(boundary_conflict.validator_treatment),
             "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
         )
+        self.assertEqual(
+            set(boundary_conflict.rule_ids),
+            {
+                "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+                "R-PACKET-FILTER-LIST-LAYOUT",
+            },
+        )
         # A strict validator must not report the disputed minimum as an
         # unconditional normative conclusion.
         self.assertNotEqual(
@@ -1256,7 +1265,6 @@ class SpecConflictTests(unittest.TestCase):
     def test_conflicts_are_recorded_only_where_they_are_modelled(self):
         expected = {
             "Non3gppDelayBudget": 2,
-            "RequestedMbsContainer": 1,
         }
         for message in ies.DESCRIPTOR.message_types_by_name.values():
             options_value = message.GetOptions()
@@ -1264,6 +1272,18 @@ class SpecConflictTests(unittest.TestCase):
                 continue
             conflicts = options_value.Extensions[options.nas_ie].spec_conflicts
             self.assertEqual(len(conflicts), expected.get(message.name, 0), message.name)
+        # The former TMGI width conflict was wrong and must not come back: the
+        # embedded TMGI carries the TS 24.008 length octet, so its boundary is
+        # derivable.
+        self.assertNotIn(
+            "C-MBS-TMGI-LENGTH",
+            {
+                conflict.id
+                for message in ies.DESCRIPTOR.message_types_by_name.values()
+                for conflict in message.GetOptions().Extensions[options.nas_ie].spec_conflicts
+                if message.GetOptions().HasExtension(options.nas_ie)
+            },
+        )
 
 
 class MandatoryHeaderPresenceTests(unittest.TestCase):
@@ -1408,15 +1428,15 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "2.0.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "2.0.0")
+            self.assertEqual(meta.schema_version, "2.1.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "2.0.0")
-        self.assertEqual(RULES["schema_version"], "2.0.0")
+        self.assertEqual(conformance["schema_version"], "2.1.0")
+        self.assertEqual(RULES["schema_version"], "2.1.0")
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertEqual(meta.rules_registry_version, 4)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

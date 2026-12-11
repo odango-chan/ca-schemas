@@ -74,7 +74,8 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    operation code（create/delete/modify 的多种子操作），schema 只声明
    `condition_rule_id`/`condition_spec_ref`；是否合法由未来 generator/validator 按
    TS 24.501 Table 9.11.4.13.1 实现。
-8. **规则注册表是 schema 的组成部分。** 55 条规则定义在 `nas_options.proto` 的
+8. **规则注册表是 schema 的组成部分。** 101 条规则（schema 2.1.0、registry
+   version 4）定义在 `nas_options.proto` 的
    `(nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
    descriptor 一个输入。`conditional-rules.json` 由
    `scripts/generate_nas_proto.py` 从 descriptor 确定性生成并在 `--check` 中逐字节
@@ -105,9 +106,9 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
 | Requested QoS flow descriptions | `QosFlowDescription` + `QosFlowParameter` oneof | 参数 5QI / GFBR UL/DL / MFBR UL/DL / Averaging window / EPS bearer identity 全部 typed；共享 `QosFlowBitRate` 结构避免重复定义 |
 | Mapped EPS bearer contexts | 完整外层容器 + typed parameter identifier + delegated contents | EBI/长度/operation/E bit/参数个数/EPS parameter list 全部建模；parameter contents 由 TS 24.301/24.008 定义，作为显式 delegation（不是静默简化） |
 | ePCO | 完整容器 + 两类 list | configuration protocol（3 bit，bits 3..1）、PCO units（2-octet protocol id + 1-octet length + contents）、additional parameters（2-octet container id + 1/2-octet length + contents）；QoS rules/QoS flow descriptions/Service-level-AA 容器复用已定义 IE message；其他容器进入 Unknown variant |
-| MBS container | 完整容器 + session ID oneof | MBS operation/type 为 bit field；TMGI 结构按规范委托给 TS 24.008/23.003；IPv4/IPv6 source-specific multicast 地址完整建模 |
+| MBS container | 完整容器 + session ID oneof | MBS operation/type 为 bit field；TMGI 外层框架按 TS 24.501 §9.11.4.30（figure 9.11.4.30.3）引用 TS 24.008 §10.5.6.13（figure 10.5.154）表达：内嵌 1-octet length of TMGI contents（3 或 6）+ 3-octet MBMS Service ID + 可选 3-octet MCC/MNC，因此 framing 可执行（`R-MBS-TMGI-SESSION-ID-LAYOUT`）；仅 MBMS Service ID / MCC-MNC 值域按 TS 24.008/23.003 委托且边界已知；IPv4/IPv6 source-specific multicast 地址完整建模 |
 | Service-level-AA container | 完整容器 + 7 个嵌入 IE message | type 字段即嵌入 IE 的 IEI；length 宽度按嵌入 IE 的 type 决定（rule）；7 种嵌入 IE 的结构分别建模 |
-| Non-3GPP delay budget | 完整容器 + entry | 2-octet 数值、PFPI/QFIPI、QFI list、packet filter list（复用 §9.11.4.13 结构） |
+| Non-3GPP delay budget | 完整容器 + entry | 2-octet 数值、PFPI/QFIPI、QFI list；可选 packet filter list 的 wrapper 由 `R-PACKET-FILTER-LIST-LAYOUT` 结构化表达为 repeated `PacketFilter` + container-end；entry 布局 `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` 仍为 INCOMPLETE/fail-closed（既无 packet filter count 也无 per-entry length，多个 entry 拼接时边界不可推导） |
 | URSP reports | 容器 + report | connection capability identifier 的编码由 TS 24.526 定义，显式 delegation |
 | Non-3GPP device information | 容器 + device + connection oneof | PDU session type 3 bit（bits 3..1，码点 1/2/3/5）；device entry 长度/identifier 长度/identifier；connection information 按 PDU session type 四选一，字段出现条件用 rule id 表达；缺失表示 suspend |
 
@@ -308,8 +309,9 @@ generator 不得解析 notes、summary 或字段名。
 
 ### 13.2 P1-03 规则定义统一
 
-- 规则注册表不再只存在于 `conditional-rules.json`：55 条规则定义在
-  `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`；
+- 规则注册表不再只存在于 `conditional-rules.json`：当时 55 条规则定义在
+  `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`
+  （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0，见 §16）；
   `conditional-rules.json` 是生成投影，带 `schema_version`、
   `registry_version`、`authoritative_source` 与 `generation` 信息。
 - 漂移门禁：`scripts/generate_nas_proto.py --check` 同时校验 generated
@@ -407,7 +409,9 @@ generator 不得解析 notes、summary 或字段名。
 
 - `element-layout` 规则仍只有 free-form summary，没有结构化 element-size/framing
   payload（URSP connection-capability identifiers、TMGI 等需要 generator 解析规则
-  文本）。这属于下一阶段 codec generator 的设计范围，本轮记录为已知限制。
+  文本）。这属于下一阶段 codec generator 的设计范围，本轮记录为已知限制；
+  **Phase A（§16）已关闭该限制**：element-layout 现在携带结构化 payload，TMGI 与
+  URSP connection-capability identifier 的 framing 均由结构化规则表达。
 - `spec-bit-expectations.json` 的位/枚举期望仍是 CA 维护的静态文件，只与 descriptor
   对拍；把它也改为从 DOCX 派生属于验证框架扩展，本轮不做，作为已知限制记录。
 - 复评审（2026-12-11）：协议规范复核与工程/治理复核均给出 **PASS**；复评审发现的唯一残余 P2 是本轮整改引入的错误子条款引用（24.008 没有 10.5.6.3A.1/.2，正确为 clause 10.5.6.3A、table/figure 10.5.6.3A.1），已在提交 `4f1c58d` 更正并重新生成 descriptor/pb2；无 wire 或断言变化。
@@ -438,7 +442,7 @@ NAS Codec 的条件。本轮改造与验证结果见
 
 1. `nas_options.proto` 新增 4 类结构化规则（count、length-derivation、consistency、
    delegated-structure）以及 condition / element-layout / placement 的机器可解释
-   payload；规则注册表从 55 条扩展到 97 条（registry version 3，schema 2.0.0）。
+   payload；规则注册表从 55 条扩展到 101 条（registry version 4，schema 2.1.0）。
 2. 每个 field/message option 引用的规则都必须是已注册、kind 匹配且 payload 完整的规则；
    条件规则必须为引用它的字段提供 binding；布局步骤必须解析到真实字段、oneof、嵌套
    布局规则和 count/length 规则；计数与长度推导必须给出计算来源和方式；delegated
@@ -450,11 +454,39 @@ NAS Codec 的条件。本轮改造与验证结果见
 5. `evidence/nas_schema.descriptor.identity.json` 记录 descriptor 的规范化 SHA-256、
    schema/registry 版本、schema 身份、每个 `.proto` 的 SHA-256 与生成器身份；摘要
    存放在 side-car 中，避免自引用。
-6. 0xC9 结论：97/97 规则均有结构化元数据并可从 0xC9 到达；其中 64 executable、
-   17 executable-with-context、12 delegated-with-known-boundary、4 incomplete。
-   3 条 known incomplete（TMGI 边界 2 条 + non-3GPP delay budget packet filter
-   list 边界 1 条）使 `known_wire_metadata_complete = false`；另 1 条为
-   forward-compatibility unknown component。因此本阶段**不能**声称仅凭
-   descriptor 即可完整表达 0xC9 的全部合法 wire 值；剩余差距见 Phase A 文档。
+6. 0xC9 结论：101/101 规则均有结构化元数据并可从 0xC9 到达；其中 68 executable、
+   17 executable-with-context、14 delegated-with-known-boundary、2 incomplete。
+   2 条 incomplete 中只有 1 条是 known wire gap（non-3GPP delay budget packet
+   filter list 边界，`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`），
+   `known_wire_metadata_complete = false` 仅由它决定；另 1 条为
+   forward-compatibility 的 unknown packet filter component。因此本阶段**不能**
+   声称仅凭 descriptor 即可完整表达 0xC9 的全部合法 wire 值；剩余差距见 Phase A
+   文档。
+7. Phase A 独立复核整改（P1-01/P1-02/P1-03、P2-01/P2-02/P2-03）后的最终形态：
+   - **TMGI（P1-01）**：此前"TMGI 边界不可判定"的结论有误。TS 24.501 §9.11.4.30
+     （figure 9.11.4.30.3）规定 TMGI 按 TS 24.008 §10.5.6.13 "从 octet 2 开始"
+     编码，figure 10.5.154 的 1-octet "length of TMGI contents" 因此位于内嵌
+     TMGI 的 octet 2，后接 3-octet MBMS Service ID 与可选 3-octet MCC/MNC
+     （octets 6..8；octet 6 出现则 octets 7、8 必须出现），contents 长度为 3 或
+     6。`R-MBS-TMGI-SESSION-ID-LAYOUT` 变为 EXECUTABLE，`R-DELEGATED-TMGI` 为
+     MBMS Service ID 值域的已知边界 DELEGATED 规则，新增
+     `R-LENGTH-TMGI-CONTENTS`、`R-TMGI-MCC-MNC-PRESENCE`、
+     `R-DELEGATED-TMGI-MCC-MNC`，删除错误的 TMGI 长度冲突记录。0x70 Requested
+     MBS container 因此不再 incomplete，仅 MBMS/PLMN 值域委托。
+   - **Non-3GPP delay budget（P1-03）**：不再把单数可选 wrapper 字段
+     `packet_filters` 声明为 REPEATED_ELEMENT；新增 EXECUTABLE 规则
+     `R-PACKET-FILTER-LIST-LAYOUT` 表达 `PacketFilterList` wrapper（repeated
+     `PacketFilter` + container-end），entry 布局的 conditional block 以 FIELD
+     step 引用之；`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` 仍为
+     INCOMPLETE/fail-closed（无 packet-filter count、无 per-entry length，多个
+     entry 拼接时边界不可推导），冲突
+     `C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY` 记录受影响规则 id 并保持
+     `DO_NOT_ENFORCE_PENDING_REVIEW`。
+   - **验证器（P1-02、P2-01/P2-02/P2-03）**：嵌套 layout step 在正确的 message
+     context 中递归校验（字段存在性、repeated 语义、element message 类型、嵌套
+     condition/layout/count/length/delegation 引用、readiness 约束）；
+     `NasSpecConflict` 新增 `repeated string rule_ids` 并校验冲突语义；
+     fixed bit region、per-message IEI 与 encoding-order 元数据均作为 hard
+     failure 校验。
 
 本轮仍不实现 NAS Decode/Encode，也不把 ProtoBuf 序列化称为 NAS Codec。

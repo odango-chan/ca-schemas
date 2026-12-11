@@ -13,7 +13,7 @@
       "pyright": "1.1.414 (local only, not in repository CI)"
     },
     "ci_environment": {
-      "python": "3.12.13",
+      "python": "3.12.16",
       "protobuf_runtime": "7.37.0",
       "protoc": "37.0 (pinned asset protoc-37.0-linux-x86_64.zip, sha256 verified in the workflow)",
       "protoc_in_ci": true,
@@ -21,19 +21,18 @@
       "workflow": ".github/workflows/validate.yml (job nas-proto-schema)",
       "commands": [
         "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
-        "python -m unittest tests.test_nas_proto_schema -v"
+        "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v"
       ],
       "observed_ci_run": {
         "status": "SUCCESS",
-        "run_id": 48530205903,
-        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48530205903",
-        "commit": "a83c939",
-        "started_at": "2026-12-10T10:56:22Z",
+        "run_id": 48694353595,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48694353595",
+        "commit": "68533fab36baca48347a7d7647c666159470b6b9",
         "jobs": {
-          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed with sha256 check, generate_nas_proto.py --check passed, NAS schema gates passed",
-          "registry": "SUCCESS: full test suite, workflow validation and registry validation passed"
+          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 83 tests ran, 81 passed and 2 external-DOCX table comparisons skipped as designed.",
+          "registry": "SUCCESS: registry validation, package/release safety gates and portal build passed."
         },
-        "note": "this is an observed GitHub Actions run, separate from the local authoring results recorded in evidence/commands.md; Pyright was not part of it"
+        "note": "latest observed PR validation after Rights option B implementation; no external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only."
       }
     }
   },
@@ -50,7 +49,7 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48530205903 (job nas-proto-schema, commit a83c939): pinned protoc 37.0 installed, compile and --check drift gate passed",
+    "protobuf_compile_in_ci": "VERIFIED in latest GitHub Actions run 48694353595 (job nas-proto-schema, commit 68533fab): pinned protoc 37.0 installed, compile and --check drift gate passed.",
     "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",

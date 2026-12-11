@@ -27,7 +27,7 @@ metadata catalogue.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in CI run 48530205903 (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in latest PR CI run 48694353595 (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |
@@ -86,7 +86,7 @@ python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc
 python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc --check
 
 # run the package gates
-NAS_PROTOC=/path/to/protoc-37.0/bin/protoc python -m unittest tests.test_nas_proto_schema -v
+NAS_PROTOC=/path/to/protoc-37.0/bin/protoc python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
 
 # run the typed example
 python packages/ca/protocol/nas/v1/examples/pdu_session_modification_request_example.py

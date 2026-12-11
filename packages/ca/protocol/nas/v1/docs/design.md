@@ -359,4 +359,5 @@ generator 不得解析 notes、summary 或字段名。
 - 生成物是临时 JSON，只允许写到仓库目录之外；脚本不下载、复制或保存外部 DOCX。
 - `CA_NAS_SPEC_SOURCE_DOCX` 未设置时，两个依赖该表的测试跳过；IE inventory/descriptor、bit/enum、结构规则及其他 schema 测试仍照常运行。
 - `rights_status` 继续为 `review-required`。删除当前树中的文件不等于权利批准，也不清除先前公开 commit、PR refs、fork 或缓存中的历史字节。
+- 最新 CI run `48694353595` 的 `nas-proto-schema` 与 `registry` job 均 PASS；83 项测试中 81 项通过、2 项外部 DOCX 对拍按设计跳过。
 - 本轮不改写公开历史、不改变仓库可见性、不合并、不转 Ready、不发布、不打 Tag。

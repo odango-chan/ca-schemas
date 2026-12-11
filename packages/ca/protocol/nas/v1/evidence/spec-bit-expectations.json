@@ -1,0 +1,115 @@
+{
+  "expectations_version": 1,
+  "specification": "3GPP TS 24.501 V19.6.2",
+  "purpose": "Independent, spec-derived expectations used by tests/test_nas_proto_schema.py. These values were read from the 3GPP figures/tables listed per item, not generated from the ProtoBuf schema; they are the reference the descriptor is compared against.",
+  "fields": [
+    {"message": "FiveGsmCapability", "field": "reflective_qos", "spec": "figure 9.11.4.1.1", "bit_octet": 1, "bit_msb": 1, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "multi_homed_ipv6_pdu_session", "spec": "figure 9.11.4.1.1", "bit_octet": 1, "bit_msb": 2, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "ethernet_pdn_type_in_s1_mode", "spec": "figure 9.11.4.1.1", "bit_octet": 1, "bit_msb": 3, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "atsss_steering", "spec": "figure 9.11.4.1.1", "bit_octet": 1, "bit_msb": 7, "bit_width": 4},
+    {"message": "FiveGsmCapability", "field": "transfer_of_port_management_information_containers", "spec": "figure 9.11.4.1.1", "bit_octet": 1, "bit_msb": 8, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "access_performance_measurements_per_qos_flow_rule", "spec": "figure 9.11.4.1.1", "bit_octet": 2, "bit_msb": 1, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "srtp_multiplexed_media_identification_information", "spec": "figure 9.11.4.1.1", "bit_octet": 2, "bit_msb": 3, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "atsss_ll_support", "spec": "figure 9.11.4.1.1", "bit_octet": 2, "bit_msb": 5, "bit_width": 2},
+    {"message": "FiveGsmCapability", "field": "mptcp_any_steering_mode", "spec": "figure 9.11.4.1.1", "bit_octet": 2, "bit_msb": 6, "bit_width": 1},
+    {"message": "FiveGsmCapability", "field": "mpquic_e_any_steering_mode", "spec": "figure 9.11.4.1.1", "bit_octet": 3, "bit_msb": 1, "bit_width": 1},
+    {"message": "MaxNumberOfSupportedPacketFilters", "field": "maximum_number_of_supported_packet_filters", "spec": "figure 9.11.4.9.1", "bit_octet": 1, "bit_msb": 8, "bit_width": 11, "value_min": 17, "value_max": 1024},
+    {"message": "IntegrityProtectionMaximumDataRate", "field": "uplink", "spec": "figure 9.11.4.7.1", "bit_octet": 1, "bit_msb": 8, "bit_width": 8},
+    {"message": "QosRule", "field": "rule_operation_code", "spec": "figure 9.11.4.13.2", "bit_octet": 4, "bit_msb": 8, "bit_width": 3},
+    {"message": "QosRule", "field": "dqr", "spec": "figure 9.11.4.13.2", "bit_octet": 4, "bit_msb": 5, "bit_width": 1},
+    {"message": "QosRule", "field": "number_of_packet_filters", "spec": "figure 9.11.4.13.2", "bit_octet": 4, "bit_msb": 4, "bit_width": 4},
+    {"message": "PacketFilter", "field": "direction", "spec": "figure 9.11.4.13.4", "bit_octet": 1, "bit_msb": 6, "bit_width": 2},
+    {"message": "PacketFilter", "field": "identifier", "spec": "figure 9.11.4.13.4", "bit_octet": 1, "bit_msb": 4, "bit_width": 4},
+    {"message": "QosFlowDescription", "field": "qos_flow_identifier", "spec": "figure 9.11.4.12.2", "bit_octet": 1, "bit_msb": 6, "bit_width": 6},
+    {"message": "QosFlowDescription", "field": "operation_code", "spec": "figure 9.11.4.12.2", "bit_octet": 2, "bit_msb": 8, "bit_width": 3},
+    {"message": "QosFlowDescription", "field": "e_bit", "spec": "figure 9.11.4.12.2", "bit_octet": 3, "bit_msb": 7, "bit_width": 1},
+    {"message": "QosFlowDescription", "field": "number_of_parameters", "spec": "figure 9.11.4.12.2", "bit_octet": 3, "bit_msb": 6, "bit_width": 6},
+    {"message": "MappedEpsBearerContext", "field": "eps_bearer_identity", "spec": "figure 9.11.4.8.2", "bit_octet": 1, "bit_msb": 8, "bit_width": 4},
+    {"message": "MappedEpsBearerContext", "field": "operation_code", "spec": "figure 9.11.4.8.2", "bit_octet": 4, "bit_msb": 8, "bit_width": 2},
+    {"message": "MappedEpsBearerContext", "field": "e_bit", "spec": "figure 9.11.4.8.2", "bit_octet": 4, "bit_msb": 5, "bit_width": 1},
+    {"message": "MappedEpsBearerContext", "field": "number_of_eps_parameters", "spec": "figure 9.11.4.8.2", "bit_octet": 4, "bit_msb": 4, "bit_width": 4},
+    {"message": "IpHeaderCompressionConfiguration", "field": "rohc_profile_0x0002_udp_ip", "spec": "figure 9.11.4.24.1", "bit_octet": 1, "bit_msb": 1, "bit_width": 1},
+    {"message": "IpHeaderCompressionConfiguration", "field": "max_cid", "spec": "table 9.11.4.24.1", "bit_octet": 2, "bit_msb": 8, "bit_width": 16, "value_min": 1, "value_max": 16383},
+    {"message": "EthernetHeaderCompressionConfiguration", "field": "cid_length", "spec": "figure 9.11.4.28.1", "bit_octet": 1, "bit_msb": 2, "bit_width": 2},
+    {"message": "ExtendedProtocolConfigurationOptions", "field": "configuration_protocol", "spec": "TS 24.008 figure 10.5.136", "bit_octet": 1, "bit_msb": 3, "bit_width": 3},
+    {"message": "MulticastMbsSessionInformation", "field": "mbs_operation", "spec": "figure 9.11.4.30.2", "bit_octet": 1, "bit_msb": 4, "bit_width": 2},
+    {"message": "MulticastMbsSessionInformation", "field": "type_of_multicast_mbs_session_id", "spec": "figure 9.11.4.30.2", "bit_octet": 1, "bit_msb": 2, "bit_width": 2},
+    {"message": "Non3gppDelayBudgetEntry", "field": "packet_filter_present", "spec": "figure 9.11.4.37.2", "bit_octet": 3, "bit_msb": 1, "bit_width": 1},
+    {"message": "Non3gppDelayBudgetEntry", "field": "qfi_present", "spec": "figure 9.11.4.37.2", "bit_octet": 3, "bit_msb": 2, "bit_width": 1},
+    {"message": "Non3gppDeviceInformation", "field": "pdu_session_type", "spec": "figure 9.11.4.41.1 / table 9.11.4.41.1", "bit_octet": 1, "bit_msb": 3, "bit_width": 3},
+    {"message": "RtpMultiplexedMediaIdentificationInformationEntry", "field": "length_of_value_part", "spec": "figure 9.11.4.13.5", "bit_octet": 1, "bit_msb": 8, "bit_width": 8},
+    {"message": "RtpMultiplexedMediaIdentificationInformationEntry", "field": "ssrc_present", "spec": "figure 9.11.4.13.6", "bit_octet": 2, "bit_msb": 1, "bit_width": 1}
+  ],
+  "enums": {
+    "Non3gppPduSessionType": {
+      "NON_3GPP_PDU_SESSION_TYPE_IPV4": 1,
+      "NON_3GPP_PDU_SESSION_TYPE_IPV6": 2,
+      "NON_3GPP_PDU_SESSION_TYPE_IPV4V6": 3,
+      "NON_3GPP_PDU_SESSION_TYPE_ETHERNET": 5
+    },
+    "PacketFilterComponentType": {
+      "PACKET_FILTER_COMPONENT_TYPE_MATCH_ALL": 1,
+      "PACKET_FILTER_COMPONENT_TYPE_IPV4_REMOTE_ADDRESS": 16,
+      "PACKET_FILTER_COMPONENT_TYPE_IPV4_LOCAL_ADDRESS": 17,
+      "PACKET_FILTER_COMPONENT_TYPE_IPV6_REMOTE_ADDRESS_PREFIX_LENGTH": 33,
+      "PACKET_FILTER_COMPONENT_TYPE_IPV6_LOCAL_ADDRESS_PREFIX_LENGTH": 35,
+      "PACKET_FILTER_COMPONENT_TYPE_PROTOCOL_IDENTIFIER_NEXT_HEADER": 48,
+      "PACKET_FILTER_COMPONENT_TYPE_SINGLE_LOCAL_PORT": 64,
+      "PACKET_FILTER_COMPONENT_TYPE_LOCAL_PORT_RANGE": 65,
+      "PACKET_FILTER_COMPONENT_TYPE_SINGLE_REMOTE_PORT": 80,
+      "PACKET_FILTER_COMPONENT_TYPE_REMOTE_PORT_RANGE": 81,
+      "PACKET_FILTER_COMPONENT_TYPE_SECURITY_PARAMETER_INDEX": 96,
+      "PACKET_FILTER_COMPONENT_TYPE_TYPE_OF_SERVICE_TRAFFIC_CLASS": 112,
+      "PACKET_FILTER_COMPONENT_TYPE_FLOW_LABEL": 128,
+      "PACKET_FILTER_COMPONENT_TYPE_DESTINATION_MAC_ADDRESS": 129,
+      "PACKET_FILTER_COMPONENT_TYPE_SOURCE_MAC_ADDRESS": 130,
+      "PACKET_FILTER_COMPONENT_TYPE_802_1Q_C_TAG_VID": 131,
+      "PACKET_FILTER_COMPONENT_TYPE_802_1Q_S_TAG_VID": 132,
+      "PACKET_FILTER_COMPONENT_TYPE_802_1Q_C_TAG_PCP_DEI": 133,
+      "PACKET_FILTER_COMPONENT_TYPE_EXTENDED_802_1Q_C_TAG_PCP_DEI": 138,
+      "PACKET_FILTER_COMPONENT_TYPE_802_1Q_S_TAG_PCP_DEI": 134,
+      "PACKET_FILTER_COMPONENT_TYPE_EXTENDED_802_1Q_S_TAG_PCP_DEI": 139,
+      "PACKET_FILTER_COMPONENT_TYPE_ETHERTYPE": 135,
+      "PACKET_FILTER_COMPONENT_TYPE_DESTINATION_MAC_ADDRESS_RANGE": 136,
+      "PACKET_FILTER_COMPONENT_TYPE_SOURCE_MAC_ADDRESS_RANGE": 137,
+      "PACKET_FILTER_COMPONENT_TYPE_S_RTP_MULTIPLEXED_MEDIA_IDENTIFICATION_INFORMATION": 145
+    }
+  },
+  "message_level_condition_rules": [
+    "R-MODREQ-5GSM-CAPABILITY",
+    "R-MODREQ-5GSM-CAUSE",
+    "R-MODREQ-MAX-PACKET-FILTERS",
+    "R-MODREQ-ALWAYS-ON-REQUESTED",
+    "R-MODREQ-INTEGRITY-MAX-DATA-RATE",
+    "R-MODREQ-REQUESTED-QOS-RULES",
+    "R-MODREQ-REQUESTED-QOS-FLOW-DESCRIPTIONS",
+    "R-MODREQ-MAPPED-EPS-BEARER-CONTEXTS",
+    "R-MODREQ-EPCO",
+    "R-MODREQ-PORT-MGMT-CONTAINER",
+    "R-MODREQ-IP-HEADER-COMPRESSION",
+    "R-MODREQ-ETHERNET-HEADER-COMPRESSION",
+    "R-MODREQ-REQUESTED-MBS-CONTAINER",
+    "R-MODREQ-SERVICE-LEVEL-AA",
+    "R-MODREQ-NON-3GPP-DELAY-BUDGET",
+    "R-MODREQ-URSP-REPORTS",
+    "R-MODREQ-NON-3GPP-DEVICE-INFO"
+  ],
+  "structural_rules": {
+    "R-QOSRULE-PACKET-FILTER-LIST-VARIANT": {
+      "spec": "table 9.11.4.13.1",
+      "must_mention": ["Delete existing QoS rule", "empty", "modify-existing-and-delete-filters"]
+    },
+    "R-EPCO-CONTAINER-LENGTH-WIDTH": {
+      "spec": "TS 24.008 NOTE to figure 10.5.136",
+      "must_mention": ["MS-to-network", "0023H", "0041H"]
+    },
+    "R-RTP-MMII-ENTRY-LAYOUT": {
+      "spec": "figures 9.11.4.13.5/9.11.4.13.6",
+      "must_mention": ["length of its value part", "presence-indicator"]
+    },
+    "R-QFD-EPS-BEARER-IDENTITY-MO": {
+      "spec": "table 9.11.4.12.1",
+      "must_mention": ["mobile originated", "must never"]
+    }
+  }
+}

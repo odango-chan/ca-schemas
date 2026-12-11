@@ -1,0 +1,222 @@
+{
+  "mapping_version": 1,
+  "implementation": {
+    "module": "github.com/free5gc/nas",
+    "version": "v1.3.1",
+    "source": "Go module cache: github.com/free5gc/nas@v1.3.1",
+    "message_file": "message/pdu_session_modification_request.go",
+    "role": "implementation reference only; not the normative authority"
+  },
+  "requirements": {
+    "3gpp_ts": "3GPP TS 24.501 V19.6.2",
+    "3gpp_table": "8.3.7.1.1",
+    "information_elements": 21,
+    "mandatory": 4,
+    "optional": 17
+  },
+  "observed_message_struct": {
+    "type": "message.PDUSessModReq",
+    "declared_ie_fields": 14,
+    "missing_ie_fields": 3,
+    "declared_ieis": [
+      "0x28",
+      "0x59",
+      "0x55",
+      "0xB0",
+      "0x13",
+      "0x7A",
+      "0x79",
+      "0x75",
+      "0x7B",
+      "0x74",
+      "0x66",
+      "0x1F",
+      "0x70",
+      "0x72"
+    ],
+    "notes": [
+      "Always-on PDU session requested is stored as IEI constant 0xB0 because the type 1 IE shares the high half octet with its value.",
+      "The struct covers 14 of the 17 optional IEs of table 8.3.7.1.1; the 3 Rel-19 IEs 0x73, 0x36 and 0x7C are absent.",
+      "Absence from the struct is an implementation gap, not a protocol gap: all three IEs are normative in TS 24.501 V19.6.2."
+    ]
+  },
+  "entries": [
+    {
+      "order": 5,
+      "iei_hex": "28",
+      "name": "5GSM capability",
+      "f5gc_field": "Capability5GSM",
+      "f5gc_type": "ie.Capability5GSM",
+      "coverage": "PARTIAL",
+      "notes": "models octet 1 (TPMIC, ATSSS-ST, EPT-S1, MH6-PDU, RQoS) and octet 2 bit 1 (APMQF); omits RTPMMII, ATSSS-LL, MPTCP, MPQUIC-UDP/IP, MPQUIC-E and E8PCPDEI, and all spare octets"
+    },
+    {
+      "order": 6,
+      "iei_hex": "59",
+      "name": "5GSM cause",
+      "f5gc_field": "Cause5GSM",
+      "f5gc_type": "ie.Cause5GSM",
+      "coverage": "STRUCTURAL",
+      "notes": "one-octet cause value"
+    },
+    {
+      "order": 7,
+      "iei_hex": "55",
+      "name": "Maximum number of supported packet filters",
+      "f5gc_field": "MaxNumOfSupportedPktFilters",
+      "f5gc_type": "ie.MaxNumOfSupportedPktFilters",
+      "coverage": "PARTIAL",
+      "defects": [
+        {
+          "direction": "DECODE",
+          "source": "github.com/free5gc/nas@v1.3.1/ie/maximum_number_of_supported_packet_filters.go",
+          "detail": "UnmarshalBinary reads the value with Get3Bits86(b[0]), i.e. only bits 8..6 of the first value octet, and never reads the second value octet. TS 24.501 defines an 11-bit field spanning both value octets with range 17..1024; the implementation therefore loses the second octet and cannot represent the defined range."
+        },
+        {
+          "direction": "ENCODE",
+          "source": "github.com/free5gc/nas@v1.3.1/ie/maximum_number_of_supported_packet_filters.go",
+          "detail": "MarshalBinary returns one value octet only (make([]byte, 1), then Set3Bits86), while TS 24.501 table 9.11.4.9.1 requires two value octets for the 11-bit field (the first value octet plus bits 8..6 of the second value octet). The struct field is uint8, so it cannot represent the 17..1024 range either. An encoded IE from this implementation is one octet short and not spec-conformant."
+        }
+      ],
+      "notes": "Free5GC has both a decode defect and an encode defect for this IE: it reads and writes only the first value octet (and only 3 bits of it) although TS 24.501 defines an 11-bit field across two value octets. The struct field is uint8, which cannot represent the defined 17..1024 range."
+    },
+    {
+      "order": 8,
+      "iei_hex": "B",
+      "name": "Always-on PDU session requested",
+      "f5gc_field": "AlwaysonPDUSessReq",
+      "f5gc_type": "ie.AlwaysonPDUSessReq",
+      "coverage": "STRUCTURAL",
+      "notes": "type 1 IE"
+    },
+    {
+      "order": 9,
+      "iei_hex": "13",
+      "name": "Integrity protection maximum data rate",
+      "f5gc_field": "IntegrityProtectionMaxDataRate",
+      "f5gc_type": "ie.IntegrityProtectionMaxDataRate",
+      "coverage": "STRUCTURAL",
+      "notes": "two rate codepoints"
+    },
+    {
+      "order": 10,
+      "iei_hex": "7A",
+      "name": "Requested QoS rules",
+      "f5gc_field": "ReqQosRules",
+      "f5gc_type": "ie.QosRules",
+      "coverage": "STRUCTURAL",
+      "notes": "QoS rule, packet filter list and packet filter component identifiers modelled in Go; the implementation carries an in-code TODO for the one-occurrence-per-component-type rule"
+    },
+    {
+      "order": 11,
+      "iei_hex": "79",
+      "name": "Requested QoS flow descriptions",
+      "f5gc_field": "ReqQosFlowDescs",
+      "f5gc_type": "ie.QosFlowDescs",
+      "coverage": "STRUCTURAL",
+      "notes": "QoS flow description and parameter model present"
+    },
+    {
+      "order": 12,
+      "iei_hex": "75",
+      "name": "Mapped EPS bearer contexts",
+      "f5gc_field": "MappedEPSBearerCtxs",
+      "f5gc_type": "ie.MappedEPSBearerCtxs",
+      "coverage": "OPAQUE",
+      "notes": "value carried as []byte; the 24.501 container structure (EBI, operation, E bit, EPS parameter list) is not decoded"
+    },
+    {
+      "order": 13,
+      "iei_hex": "7B",
+      "name": "Extended protocol configuration options",
+      "f5gc_field": "ExtendedProtCfgOpts",
+      "f5gc_type": "ie.ExtendedProtCfgOpts",
+      "coverage": "PARTIAL",
+      "notes": "typed subset of the TS 24.008 PCO contents; other protocol/container identifiers are not represented"
+    },
+    {
+      "order": 14,
+      "iei_hex": "74",
+      "name": "Port management information container",
+      "f5gc_field": "PortMgmtInfoCntr",
+      "f5gc_type": "ie.PortMgmtInfoCntr",
+      "coverage": "OPAQUE",
+      "notes": "container carried as []byte; the TS 24.539 message structure is delegated by specification"
+    },
+    {
+      "order": 15,
+      "iei_hex": "66",
+      "name": "IP header compression configuration",
+      "f5gc_field": "IPHdrCompressionCfg",
+      "f5gc_type": "ie.IPHdrCompressionCfg",
+      "coverage": "STRUCTURAL",
+      "notes": "ROHC profile bits, MAX_CID, optional context parameters"
+    },
+    {
+      "order": 16,
+      "iei_hex": "1F",
+      "name": "Ethernet header compression configuration",
+      "f5gc_field": "EthHdrCompressionCfg",
+      "f5gc_type": "ie.EthHdrCompressionCfg",
+      "coverage": "NOT_IMPLEMENTED",
+      "notes": "empty struct; decoder returns IEToDo"
+    },
+    {
+      "order": 17,
+      "iei_hex": "70",
+      "name": "Requested MBS container",
+      "f5gc_field": "ReqMBSCntr",
+      "f5gc_type": "ie.ReqMBSCntr",
+      "coverage": "NOT_IMPLEMENTED",
+      "notes": "placeholder octet fields; decoder returns IEToDo"
+    },
+    {
+      "order": 18,
+      "iei_hex": "72",
+      "name": "Service-level-AA container",
+      "f5gc_field": "SvcLvlAACntr",
+      "f5gc_type": "ie.SvcLvlAACntr",
+      "coverage": "NOT_IMPLEMENTED",
+      "notes": "empty struct; decoder returns IEToDo"
+    },
+    {
+      "order": 19,
+      "iei_hex": "73",
+      "name": "Non-3GPP delay budget",
+      "f5gc_field": null,
+      "f5gc_type": null,
+      "coverage": "ABSENT",
+      "notes": "not present in the message struct or the IE package"
+    },
+    {
+      "order": 20,
+      "iei_hex": "36",
+      "name": "URSP rule enforcement reports",
+      "f5gc_field": null,
+      "f5gc_type": null,
+      "coverage": "ABSENT",
+      "notes": "not present in the message struct or the IE package"
+    },
+    {
+      "order": 21,
+      "iei_hex": "7C",
+      "name": "Non-3GPP device information",
+      "f5gc_field": null,
+      "f5gc_type": null,
+      "coverage": "ABSENT",
+      "notes": "not present in the message struct or the IE package"
+    }
+  ],
+  "summary": {
+    "structural": 6,
+    "partial": 3,
+    "opaque": 2,
+    "not_implemented": 3,
+    "absent": 3
+  },
+  "reproduction": [
+    "rg -n 'type PDUSessModReq struct' <module>/message/pdu_session_modification_request.go",
+    "rg -n 'IEToDo' <module>/ie/mapped_eps_bearer_contexts.go <module>/ie/requested_mbs_container.go <module>/ie/service_level_aa_container.go <module>/ie/ethernet_header_compression_configuration.go",
+    "rg -n 'type Capability5GSM struct' -A 7 <module>/ie/5gsm_capability.go"
+  ]
+}

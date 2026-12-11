@@ -1,0 +1,501 @@
+{
+  "registry_version": 2,
+  "schema_version": "1.1.0",
+  "description": "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Each rule is a stable identifier plus a normative reference; the parameters a generator needs are structured (length_width, alternate_iei). conditional-rules.json is a generated, byte-checked projection of this option, not an independent source.",
+  "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules; serialized into evidence/nas_schema.descriptor.pb",
+  "generation": {
+    "script": "scripts/generate_nas_proto.py",
+    "check": "python scripts/generate_nas_proto.py --check"
+  },
+  "rules": [
+    {
+      "id": "R-EPCO-PROTOCOL-OPTION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "Each configuration protocol option unit is a 2-octet protocol identifier, a 1-octet length of the protocol identifier contents (declared by R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH), and the contents. Units are concatenated with no outer count; the list ends when the next 2-octet identifier is a container identifier (additional parameters list) or the enclosing value ends."
+    },
+    {
+      "id": "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "Each additional parameter is a 2-octet container identifier, a container length field whose width is declared by R-EPCO-CONTAINER-LENGTH-WIDTH, and the contents. The boundary between this list and the configuration protocol options list is semantic: the first unit whose 2-octet identifier equals a container identifier starts this list."
+    },
+    {
+      "id": "R-EPCO-CONTAINER-LENGTH-WIDTH",
+      "kind": "length-width",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, NOTE to figure 10.5.136",
+      "summary": "The container length field width is selected by the container identifier and the message direction, as declared by the structured length_width cases (default 1 octet). In network-to-MS direction 0023H, 0024H, 0030H, 0031H, 0032H, 0041H, 0051H and 0056H use 2 octets. In MS-to-network direction only 0041H, 0051H and 0056H use 2 octets. PDU SESSION MODIFICATION REQUEST is MS-to-network, so 0023H and 0024H use 1 octet and 0041H, 0051H and 0056H use 2 octets.",
+      "length_width": {
+        "default_width": "one-octet",
+        "cases": [
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 35,
+            "width": "one-octet",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 36,
+            "width": "one-octet",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 48,
+            "width": "one-octet",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 49,
+            "width": "one-octet",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 50,
+            "width": "one-octet",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 65,
+            "width": "two-octets",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 81,
+            "width": "two-octets",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 86,
+            "width": "two-octets",
+            "direction": "ms-to-network"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 35,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 36,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 48,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 49,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 50,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 65,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 81,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          },
+          {
+            "discriminator_field": "container_identifier",
+            "when_value": 86,
+            "width": "two-octets",
+            "direction": "network-to-ms"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH",
+      "kind": "length-width",
+      "spec_ref": "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154",
+      "summary": "The length of the protocol identifier contents field of a configuration protocol option unit is always one octet. The structured length_width rule therefore has no cases and a one-octet default.",
+      "length_width": {
+        "default_width": "one-octet",
+        "cases": []
+      }
+    },
+    {
+      "id": "R-IPHC-ADDITIONAL-PARAMETERS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1",
+      "summary": "The additional IP header compression context setup parameters type octet and the container are either both present or both absent; the profile-specific container structure is defined per ROHC profile."
+    },
+    {
+      "id": "R-MAPPED-EPS-CONTEXT-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.2",
+      "summary": "Each mapped EPS bearer context starts with a 1-octet EPS bearer identity field, followed by a 2-octet length of the mapped EPS bearer context, then the operation octet and the optional EPS parameter list. Contexts are concatenated."
+    },
+    {
+      "id": "R-MAPPED-EPS-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.3",
+      "summary": "Each EPS parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents."
+    },
+    {
+      "id": "R-MAPPED-EPS-LEGACY-IEI-7F",
+      "kind": "alternate-iei",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 table 8.3.7.1.1 NOTE",
+      "summary": "A UE compliant with version 15.2.1 or earlier of the specification may encode the Mapped EPS bearer contexts IE with IEI 7F in this message. A decoder must treat IEI 7F as the same information element as IEI 75 for this message only.",
+      "alternate_iei": {
+        "primary_iei": 117,
+        "alternate_iei": 127,
+        "iei_width_bits": 8,
+        "message_type_code": 201,
+        "message_name": "PDU SESSION MODIFICATION REQUEST"
+      }
+    },
+    {
+      "id": "R-MBS-SESSION-INFORMATION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.30, figure 9.11.4.30.2",
+      "summary": "Each multicast MBS session information element starts with one octet carrying the MBS operation and the type of multicast MBS session ID, followed by the session ID variant selected by that type. Entries are concatenated with no outer count."
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, figure 9.11.4.37.2",
+      "summary": "Each delay budget entry is a 2-octet delay value, one flag octet (PFPI, QFIPI), then the optional number of QFIs and QFI list, then the optional packet filter list. Entries are concatenated with no outer count or per-entry length."
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "The packet filter list is present if and only if PFPI is set to 1; its encoding follows figure 9.11.4.13.4 and table 9.11.4.13.1."
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "Each QFI in the list of QFIs is one octet; values other than 1..63 are spare."
+    },
+    {
+      "id": "R-NON-3GPP-DELAY-BUDGET-QFI-LIST",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.37, table 9.11.4.37.1",
+      "summary": "The number of QFIs octet and the list of QFIs are present if and only if QFIPI is set to 1; the number of QFIs gives the number of QFI octets."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6",
+      "summary": "The VLAN tag ID is present if and only if VTPI is set to 1; the MAC address is always present for the Ethernet connection information."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV4-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.3",
+      "summary": "The IPv4 address is present if I4API is 1; the number of port ranges and the port range list are present if I4PRPI is 1. Field order follows the figure."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5",
+      "summary": "IPv4 address, IPv4 port range list, IPv6 address or prefix and IPv6 port range list are each present according to I4API, I4PRPI, I6APPI and I6PRPI; field order follows the figure."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-IPV6-CONNECTION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.4",
+      "summary": "Exactly one of the IPv6 address and the IPv6 prefix is present, selected by I6ATI; the number of port ranges and the port range list are present if I6PRPI is 1."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.2",
+      "summary": "Each non-3GPP device entry is a 1-octet length of the entry, one octet carrying the 6-bit length of the non-3GPP device identifier, the identifier, and the optional connection information selected by the PDU session type of the containing IE. Entries are concatenated."
+    },
+    {
+      "id": "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figures 9.11.4.41.3/4/5",
+      "summary": "Each port range is a 2-octet low limit followed by a 2-octet high limit."
+    },
+    {
+      "id": "R-PACKET-FILTER-COMPONENT-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "Each packet filter component is a 1-octet component type identifier followed by a component value whose length is fixed by the component type (except for the (S)RTP multiplexed media identification information type, whose value has its own length structure)."
+    },
+    {
+      "id": "R-PACKET-FILTER-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.4",
+      "summary": "Each packet filter is one octet carrying the 2-bit direction and the 4-bit identifier, a 1-octet length of the packet filter contents, and the contents. Packet filters are concatenated; the number of packet filters is given by the QoS rule operation octet."
+    },
+    {
+      "id": "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.7/9.11.4.13.8",
+      "summary": "The PCP field is meaningful only when the PCP indicator bit is 1; the DEI field is meaningful only when the DEI indicator bit is 1."
+    },
+    {
+      "id": "R-PACKET-FILTER-IDENTIFIER-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.3",
+      "summary": "Each packet filter identifier is one octet with a 4-bit spare field and a 4-bit packet filter identifier."
+    },
+    {
+      "id": "R-QOS-FLOW-DESCRIPTION-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figures 9.11.4.12.1/9.11.4.12.2",
+      "summary": "Each QoS flow description is three octets followed by the parameters list: QFI octet, operation octet, parameter count octet, then the parameters. Descriptions are concatenated with no outer count or per-description length."
+    },
+    {
+      "id": "R-QOS-FLOW-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, figure 9.11.4.12.4",
+      "summary": "Each QoS flow parameter is a 1-octet parameter identifier, a 1-octet length of the parameter contents, and the contents."
+    },
+    {
+      "id": "R-QOSRULE-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
+      "summary": "Each QoS rule is a 1-octet QoS rule identifier, a 2-octet length of the QoS rule, one operation octet, the packet filter list, and the optional precedence and QFI trailer octets. Rules are concatenated with no outer count."
+    },
+    {
+      "id": "R-QOSRULE-PACKET-FILTER-LIST-VARIANT",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "Delete existing QoS rule: the packet filter list is empty and the number of packet filters is zero (length of QoS rule is set to one). Modify-existing-and-delete-filters: the list contains packet filter identifiers only. Create and modify-existing-and-add/replace: the list contains full packet filters. Modify-existing-without-modifying: no list and zero packet filters."
+    },
+    {
+      "id": "R-QOSRULE-PRECEDENCE",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The QoS rule precedence octet is included for create and modify operations and is excluded for the delete existing QoS rule operation."
+    },
+    {
+      "id": "R-QOSRULE-QFI-OCTET",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, table 9.11.4.13.1",
+      "summary": "The segregation bit and QoS flow identifier octet is included for create and modify operations and is excluded for the delete existing QoS rule operation. The octet cannot be included without the precedence octet."
+    },
+    {
+      "id": "R-QOSRULE-TRAILER-OCTETS",
+      "kind": "placement",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.2",
+      "summary": "The precedence and QFI octets follow the packet filter list; their absolute octet offset depends on the encoded packet filter list length."
+    },
+    {
+      "id": "R-RTP-MMII-ENTRY-FIELD-ORDER",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.6",
+      "summary": "In a (S)RTP multiplexed media identification information entry, the SSRC, payload type, MID identification-tag, RTP SDES header extension id for MID and RTCP packet type fields are present according to their presence indicators and are placed immediately after the last present preceding field."
+    },
+    {
+      "id": "R-RTP-MMII-ENTRY-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figures 9.11.4.13.5/9.11.4.13.6",
+      "summary": "The (S)RTP multiplexed media identification information value part starts with a 1-octet number of entries followed by that many entries. Each entry starts with a 1-octet length of its value part, then the presence-indicator octet, then the conditional fields."
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10",
+      "summary": "The parameter type is the IEI of the embedded information element. The length and value parts follow the embedded IE's own format; the embedded length field width (0, 1 or 2 octets) is declared by R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH and is not inferred from this summary."
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH",
+      "kind": "length-width",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.10, figures 9.11.2.10.3/9.11.2.10.4/9.11.2.10.6",
+      "summary": "The embedded length field width is selected by the embedded IE type carried in the parameter type, as declared by the structured length_width cases: 1 octet for the type 4 embedded IEs 10H, 20H, 30H, 40H and 50H; 2 octets for the type 6 embedded IE 70H; absent for the type 1 embedded IE A- (0AH), whose value shares the parameter type octet.",
+      "length_width": {
+        "default_width": "one-octet",
+        "cases": [
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 16,
+            "width": "one-octet",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 32,
+            "width": "one-octet",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 48,
+            "width": "one-octet",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 64,
+            "width": "one-octet",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 80,
+            "width": "one-octet",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 112,
+            "width": "two-octets",
+            "direction": "unspecified"
+          },
+          {
+            "discriminator_field": "parameter_type",
+            "when_value": 10,
+            "width": "none",
+            "direction": "unspecified"
+          }
+        ]
+      }
+    },
+    {
+      "id": "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 table 9.11.2.10.1 NOTE",
+      "summary": "A Service-level-AA payload type parameter is always followed by the associated Service-level-AA payload parameter. The pair must be validated by a generator or validator, not by a ProtoBuf type."
+    },
+    {
+      "id": "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38 and 3GPP TS 24.526 table 5.2.1",
+      "summary": "Connection capability identifiers have no per-element length octet in this IE; the identifier coding and size are defined by TS 24.526 table 5.2.1 and must be supplied by the generator."
+    },
+    {
+      "id": "R-URSP-RULE-ENFORCEMENT-REPORT-LAYOUT",
+      "kind": "element-layout",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2",
+      "summary": "Each report starts with a 1-octet number of connection capability identifiers followed by that many identifiers. Reports are concatenated."
+    },
+    {
+      "id": "R-QFD-EPS-BEARER-IDENTITY-MO",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.12, table 9.11.4.12.1",
+      "summary": "The UE shall not include the EPS bearer identity parameter in any mobile originated 5GSM message. PDU SESSION MODIFICATION REQUEST is UE to network, so parameter identifier 07H must never appear in a Requested QoS flow descriptions IE of this message."
+    },
+    {
+      "id": "R-MODREQ-5GSM-CAPABILITY",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.2",
+      "summary": "Included in the message when the UE needs to indicate the 5GSM capability as defined in clause 6.4.2.2."
+    },
+    {
+      "id": "R-MODREQ-5GSM-CAUSE",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.3",
+      "summary": "Included to indicate the reason for the deletion of one or more non-default QoS rules, QoS flow descriptions or mapped EPS bearer contexts."
+    },
+    {
+      "id": "R-MODREQ-MAX-PACKET-FILTERS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.4",
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, the PDU session type is IPv4/IPv6/IPv4v6/Ethernet and the UE supports more than 16 packet filters."
+    },
+    {
+      "id": "R-MODREQ-ALWAYS-ON-REQUESTED",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.5",
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, the capability was not provided before, and the UE requests an always-on PDU session."
+    },
+    {
+      "id": "R-MODREQ-INTEGRITY-MAX-DATA-RATE",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.6",
+      "summary": "Shall be included for a PDN connection established in S1 mode after an inter-system change from S1 mode to N1 mode, when the UE is single-registration, N26 is supported, and the capability was not provided before."
+    },
+    {
+      "id": "R-MODREQ-REQUESTED-QOS-RULES",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.7",
+      "summary": "Included when the UE requests a specific QoS handling."
+    },
+    {
+      "id": "R-MODREQ-REQUESTED-QOS-FLOW-DESCRIPTIONS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.8",
+      "summary": "Included when the UE requests specific QoS flow descriptions."
+    },
+    {
+      "id": "R-MODREQ-MAPPED-EPS-BEARER-CONTEXTS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.10",
+      "summary": "Included when the UE requests to delete one or more mapped EPS bearer contexts."
+    },
+    {
+      "id": "R-MODREQ-EPCO",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.9",
+      "summary": "Included when the UE needs to transmit (protocol) data such as configuration parameters, error codes or messages/events to the network."
+    },
+    {
+      "id": "R-MODREQ-PORT-MGMT-CONTAINER",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.11",
+      "summary": "Shall be included when the UE needs to convey a port management information container."
+    },
+    {
+      "id": "R-MODREQ-IP-HEADER-COMPRESSION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.12",
+      "summary": "Included when the UE wishes to re-negotiate IP header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and IP header compression, or to negotiate it after an S1-to-N1 inter-system change under the stated conditions."
+    },
+    {
+      "id": "R-MODREQ-ETHERNET-HEADER-COMPRESSION",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.13",
+      "summary": "Included when the UE wishes to re-negotiate Ethernet header compression for the PDU session and both UE and network support control plane CIoT 5GS optimization and Ethernet header compression, or to negotiate it after an S1-to-N1 inter-system change."
+    },
+    {
+      "id": "R-MODREQ-REQUESTED-MBS-CONTAINER",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.14",
+      "summary": "Included when the UE requests to join or leave one or more multicast MBS sessions associated with the PDU session."
+    },
+    {
+      "id": "R-MODREQ-SERVICE-LEVEL-AA",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.15",
+      "summary": "Shall be included when the UE needs to modify an established PDU session for C2 communication."
+    },
+    {
+      "id": "R-MODREQ-NON-3GPP-DELAY-BUDGET",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.16",
+      "summary": "Included when the UE requests a specific QoS handling for the PDU session established for PIN."
+    },
+    {
+      "id": "R-MODREQ-URSP-REPORTS",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.17",
+      "summary": "Included when the UE sends one or more URSP rule enforcement reports to the network."
+    },
+    {
+      "id": "R-MODREQ-NON-3GPP-DEVICE-INFO",
+      "kind": "conditional",
+      "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.3.7.18",
+      "summary": "Shall be included when the UE requests QoS differentiation of traffic or requests suspend of QoS differentiation of traffic from one or more non-3GPP devices connecting through the UE."
+    }
+  ]
+}

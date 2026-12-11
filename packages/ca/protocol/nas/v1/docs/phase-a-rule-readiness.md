@@ -176,8 +176,14 @@ existing schema tests):
 
 CI (GitHub Actions `Validate Registry`) installs the pinned protoc, runs the
 descriptor/identity/registry drift gates, `validate_nas_rules.py
---check-coverage`, the NAS gates and the full test suite. The concrete run URL
-and commit are recorded in `evidence/conformance.json` once the run completes.
+--check-coverage`, the NAS gates and the full test suite. Because this PR is
+stacked on the PR #39 branch, the workflow was dispatched on the branch:
+
+- Run **48744978916**, branch `feat/nas-phase-a-executable-rules-20261211`,
+  commit `147dbb9`: `nas-proto-schema` **SUCCESS** (generator/identity/registry
+  drift, rule validator + coverage gate, 118 NAS tests with 2 external-DOCX
+  skips) and `registry` **SUCCESS** (217 tests, 12 skips; registry/catalog/locks
+  and portal gates). Links are recorded in `evidence/conformance.json`.
 
 ## 7. Known gaps and remaining risks
 

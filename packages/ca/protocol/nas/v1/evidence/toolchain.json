@@ -33,7 +33,7 @@
     "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
     "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
     "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
-    "ci_provisioning": "verified in GitHub Actions run 48708179689 (commit 4f1c58d, 2026-12-11T03:45Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification and passed the compile, generate_nas_proto.py --check and NAS schema gates (90 tests: 88 passed, 2 external-DOCX table comparisons skipped by design); registry job passed 189 tests. Local evidence in evidence/commands.md is recorded separately",
+    "ci_provisioning": "verified in GitHub Actions run 48744978916 (Phase A branch feat/nas-phase-a-executable-rules-20261211, commit 147dbb9, 2026-12-11T08:27Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification, passed generate_nas_proto.py --check and validate_nas_rules.py --check-coverage, and ran 118 NAS tests (116 passed + 2 external-DOCX skips); the registry job passed 217 tests (skipped=12). The PR is stacked on the PR #39 branch, so the workflow was dispatched on the branch rather than by the pull_request event.",
     "descriptor_identity": "evidence/nas_schema.descriptor.identity.json (SHA-256 of the canonical descriptor artifact, schema/registry versions, schema file hashes, generator/protoc identity; the digest is never stored inside the descriptor)",
     "rule_validator": "scripts/validate_nas_rules.py --check-coverage (validates every rule payload and reference, then byte-compares evidence/rule-coverage-0xc9.json)",
     "check_artifacts": [

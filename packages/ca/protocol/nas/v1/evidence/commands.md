@@ -324,3 +324,13 @@ PASS: 5 package manifest(s), 3 capability inventory payload(s), catalog consiste
 byte-checked by them. `known_wire_metadata_complete` is **false** because three
 known rules are explicitly `INCOMPLETE`; the coverage artifact names the
 affected fields and rule ids. This is a metadata result, not a NAS Codec.
+
+CI evidence for the same gates (2026-12-11):
+
+- Run **48744978916** on branch `feat/nas-phase-a-executable-rules-20261211`
+  (commit `147dbb9`), dispatched because the PR is stacked on the PR #39 branch:
+  `nas-proto-schema` SUCCESS (protoc 37.0 sha256-verified; generator/identity/
+  registry drift gate; rule validator + coverage gate; 118 NAS tests, 2
+  external-DOCX skips), `registry` SUCCESS (217 tests, 12 skips, registry,
+  catalog, lock and portal gates). Local and CI results agree; the CI counts are
+  the authoritative ones for the PR.

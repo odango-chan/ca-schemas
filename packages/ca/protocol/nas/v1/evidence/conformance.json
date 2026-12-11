@@ -42,7 +42,8 @@
       "workflow": ".github/workflows/validate.yml (job nas-proto-schema)",
       "commands": [
         "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
-        "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v"
+        "python scripts/validate_nas_rules.py --check-coverage",
+        "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness -v"
       ],
       "observed_ci_run": {
         "status": "SUCCESS",
@@ -53,7 +54,19 @@
           "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 90 tests ran, 88 passed and 2 external-DOCX table comparisons skipped as designed.",
           "registry": "SUCCESS: full test suite (189 tests, 10 skipped: 6 pre-existing external-source skips + 2 protoc-dependent + 2 external-DOCX), registry/package gates and portal build passed."
         },
-        "note": "CI run for the 2026-12-11 review-correction code/test state at commit 4f1c58d, which includes the corrected TS 24.008 ePCO citation; later commits on this branch are evidence/documentation only and cannot change the validated artifacts. No external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only. Run 48706406912 on commit 5ed5b24 validated the pre-citation-correction state, and run 48695488331 on commit 8b12230 validated the pre-correction Rights option B state."
+        "note": "CI run for the 2026-12-11 review-correction code/test state at commit 4f1c58d, which includes the corrected TS 24.008 ePCO citation; later commits on this branch are evidence/documentation only and cannot change the validated artifacts. No external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only. Run 48706406912 on commit 5ed5b24 validated the pre-citation-correction state, and run 48695488331 on commit 8b12230 validated the pre-correction Rights option B state.",
+        "phase_a_run": {
+          "status": "SUCCESS",
+          "run_id": 48744978916,
+          "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48744978916",
+          "head_branch": "feat/nas-phase-a-executable-rules-20261211",
+          "commit": "147dbb9",
+          "trigger": "workflow_dispatch on the Phase A branch (the PR is stacked on the PR #39 branch, so the pull_request trigger for main does not fire)",
+          "jobs": {
+            "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity and conditional-rules projections match the .proto sources); validate_nas_rules.py --check-coverage passed (97/97 rules classified, known_wire_metadata_complete=false); 118 NAS tests OK (skipped=2 external-DOCX comparisons as designed).",
+            "registry": "SUCCESS: full suite 217 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, lock, catalog, standardRef gates and portal build passed."
+          }
+        }
       },
       "local_spec_comparison_execution": {
         "local_only": true,

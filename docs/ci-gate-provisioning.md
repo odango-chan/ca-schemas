@@ -124,7 +124,7 @@ repository variable:
 result, not a CI result; the workflow prints a `::notice::` saying so. Adding Pyright to CI is a
 separate explicit decision because it needs a pinned Node/pyright installation in the workflow.
 
-**Observed evidence:** GitHub Actions run `48706406912` (commit `5ed5b24`) shows the job green,
+**Observed evidence:** GitHub Actions run `48708179689` (commit `4f1c58d`) shows the job green,
 including the pinned-protoc install, `generate_nas_proto.py --check` and the NAS schema gates
 (90 tests: 88 passed, the two external-DOCX comparisons skipped by design as reported by the
 job notice). The registry job in the same run is also green (189 tests, 10 skipped as listed in

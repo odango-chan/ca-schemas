@@ -13,8 +13,8 @@ Environment notes:
   verified with `sha256sum --check`), then runs the compile, the
   `generate_nas_proto.py --check` drift gate and the NAS test modules
   (`tests.test_nas_proto_schema tests.test_nas_spec_fixture`).
-  **Observed CI evidence:** GitHub Actions run **48706406912** on commit
-  `5ed5b24` (2026-12-11T03:31Z) completed **success**; job `nas-proto-schema`
+  **Observed CI evidence:** GitHub Actions run **48708179689** on commit
+  `4f1c58d` (2026-12-11T03:45Z) completed **success**; job `nas-proto-schema`
   passed the pinned-protoc install, the drift gate and the NAS schema gates
   (90 tests: 88 passed, 2 external-DOCX table comparisons skipped by design),
   and the `registry` job passed the full test suite (189 tests, 10 skipped:
@@ -33,8 +33,8 @@ Environment notes:
 ## 1a. Observed CI run (separate from the local commands below)
 
 ```console
-$ gh run view 48706406912 --json headSha,conclusion,jobs
-headSha: 5ed5b246943cca06efe494b9a50c837f4010f7fd
+$ gh run view 48708179689 --json headSha,conclusion,jobs
+headSha: 4f1c58d82342452d1049d6e2c9efea92c4c172ec
 conclusion: success
 job nas-proto-schema: success
   - Set up job
@@ -57,16 +57,17 @@ This run executed on the repository CI runner (Linux, CPython 3.12), with the
 pinned protoc downloaded and verified, and therefore is the authoritative
 evidence that the ProtoBuf compile and the `--check` drift gate run in CI and
 pass. It covers the 2026-12-11 review-correction code/test state at commit
-`5ed5b24` (90 NAS tests: 88 passed + 2 external-DOCX skips; registry job 189
+`4f1c58d` (90 NAS tests: 88 passed + 2 external-DOCX skips; registry job 189
 tests with 10 skips as listed above). The workflow does **not** provision the
 external 3GPP DOCX: it prints a `::notice::` that the two table-backed
-comparisons are local-only and skips them. The earlier run 48695488331 on
-commit `8b12230` validated the pre-correction Rights option B state.
+comparisons are local-only and skips them. Run 48706406912 on commit `5ed5b24`
+validated the pre-citation-correction state; run 48695488331 on commit
+`8b12230` validated the pre-correction Rights option B state.
 
 ## 1b. Local-only table-backed comparison against the external DOCX
 
 The two comparisons that were previously skipped were executed locally at the
-2026-12-11 correction code/test commit `5ed5b24` against the exact OpenAMSM
+2026-12-11 correction code/test commit `4f1c58d` against the exact OpenAMSM
 snapshot named by `evidence/toolchain.json`:
 
 ```console
@@ -224,13 +225,17 @@ CI-equivalent form (CPython 3.12 with `requirements.txt`; the CI job installs th
 pinned protoc but no external DOCX, so the four external-source tests skip):
 
 ```console
-$ python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+$ NAS_PROTOC=<protoc> python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
 Ran 90 tests
 OK (skipped=2)     # exactly the two external-DOCX table comparisons
 
 $ python -m unittest discover -s tests        # no NAS_PROTOC / no external DOCX
 Ran 189 tests
 OK (skipped=10)   # +2 protoc-dependent tests, +2 external-DOCX table comparisons
+
+$ NAS_PROTOC=<protoc> python -m unittest discover -s tests   # protoc installed, no external DOCX
+Ran 189 tests
+OK (skipped=8)    # +2 external-DOCX table comparisons
 
 $ python scripts/validate_registry.py
 PASS: 5 package manifest(s), ...

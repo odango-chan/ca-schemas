@@ -549,7 +549,7 @@ python -c "import pathlib; p=pathlib.Path('packages/ca/protocol/nas/v1'); print(
 
 ## 11. Owner 选择方案 B 后的实施记录（2026-12-11）
 
-Owner 已明确选择方案 B。本节记录本轮实现边界；GitHub Actions run 48694353595（commit `68533fab`）与 run 48695488331（commit `8b12230`）已验证 Rights B 整改；2026-12-11 独立复核整改后的 PR head `5ed5b24` 上 run `48706406912` 亦为 SUCCESS：`nas-proto-schema`（90 tests，2 项外部 DOCX 对拍按设计 skip）与 `registry`（189 tests）两个 job 均 PASS。两项 table-backed 对拍另在 `5ed5b24` 上以外部 SHA-256 固定的 DOCX 本地实际执行通过（`evidence/commands.md` §1b），该结果不是 CI 结果。
+Owner 已明确选择方案 B。本节记录本轮实现边界；GitHub Actions run 48694353595（commit `68533fab`）与 run 48695488331（commit `8b12230`）已验证 Rights B 整改；2026-12-11 独立复核整改后的 PR head `4f1c58d` 上 run `48708179689` 亦为 SUCCESS：`nas-proto-schema`（90 tests，2 项外部 DOCX 对拍按设计 skip）与 `registry`（189 tests）两个 job 均 PASS。两项 table-backed 对拍另在 `4f1c58d` 上以外部 SHA-256 固定的 DOCX 本地实际执行通过（`evidence/commands.md` §1b），该结果不是 CI 结果。
 
 - 当前版本删除 `packages/ca/protocol/nas/v1/evidence/spec-table-8.3.7.1.1.txt`。
 - 新增本地工具 `scripts/generate_nas_spec_fixture.py`，仅接受 `toolchain.json` 中记录的 OpenAMSM snapshot SHA-256；table index、17 行数量和首尾 IE 名称均有固定校验。

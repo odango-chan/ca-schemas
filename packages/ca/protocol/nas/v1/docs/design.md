@@ -252,11 +252,13 @@ ProtoBuf **能够**作为 NAS 结构的权威 schema：结构、presence、嵌�
 8. **QoS flow description EPS bearer identity 方向禁令**：增加规则
    `R-QFD-EPS-BEARER-IDENTITY-MO`（UE 不得在 MO 5GSM 消息中包含该参数），示例
    不再使用该参数。
-9. **测试可信度**：新增由规范文本/图表独立编码的 fixture
-   `evidence/spec-table-8.3.7.1.1.txt` 与 `evidence/spec-bit-expectations.json`，
-   测试直接把 descriptor 与 fixture 对拍；同时新增 reserved 字段号复用失败、
-   generated-code/descriptor 字节级漂移、`.gitattributes` 二进制保护等测试。
-   测试总数由 42 增至 52。
+9. **测试可信度**：当时新增由规范文本/图表独立编码的整表 fixture
+   `evidence/spec-table-8.3.7.1.1.txt` 与 `evidence/spec-bit-expectations.json`；
+   按 owner 选择的 Rights 方案 B，整表 fixture 已从当前树删除。
+   `spec-bit-expectations.json` 仍保留为 CA 维护的位/枚举期望并在 CI 对拍。
+   两项 table-backed 对拍改为本地从 SHA-256 固定的外部 DOCX 临时生成，CI 无外部源时跳过；
+   reserved 字段号复用失败、generated-code/descriptor 字节级漂移、
+   `.gitattributes` 二进制保护等测试继续保留.
 10. **工程/治理修正**：reserved 区间语义改为"永久退役、新 IE 从 200 起"（protoc
     会拒绝复用）；补充 rights/license 声明、未注册例外说明、provisional 目录说明；
     Pyright/CI 环境声明分离；移除绝对路径；补充 `.gitattributes` 二进制保护。
@@ -321,9 +323,9 @@ generator 不得解析 notes、summary 或字段名。
 
 ### 13.3 P1-01 / P1-04 权利与 Registry
 
-- `rights_status` 保持 `review-required`；新增 `docs/nas-rights-risk.md`
-  记录 `spec-table-8.3.7.1.1.txt` 与"不复制规范正文"声明之间的张力、三种处理
-  方案与 owner 决策清单；未声称任何权利已获批准。
+- `rights_status` 保持 `review-required`；owner 已选择 Rights 方案 B：当前树删除整表 fixture，
+  本地从 SHA-256 固定的外部 DOCX 生成临时对照数据，CI 跳过两项依赖该外部源的测试。
+  旧 fixture 仍存在于此前公开提交历史；本次未改写历史，也未声称任何权利已获批准.
 - 新增 `docs/registry-protobuf-extension.md`：在现有
   `catalog/schema-package.schema.yaml`、`package-artifact-lock.schema.yaml`
   上给出 protobuf contract kind / document kind / artifact lock / drift gate
@@ -341,10 +343,20 @@ generator 不得解析 notes、summary 或字段名。
   把争议值当作无条件结论。
 - Mandatory header 的 ProtoBuf presence 策略写入 `(nas_message)` 并加测试：
   4 个头字段是 proto3 implicit presence，generator 必须无条件编码。
-- Spec Table 测试新增 Type/Reference 列到 schema clause 的映射断言。
+- Type/Reference 到 schema clause 的映射断言保留为本地可选测试：只有提供哈希匹配的外部 DOCX 时执行；CI 不配置外部源时明确跳过。`spec-bit-expectations.json` 中的位/枚举断言仍在 CI 执行.
 - Free5GC mapping 增加 Maximum number of supported packet filters 的
   **Encode 缺陷**：`MarshalBinary` 只输出一个 value octet 且 struct 字段为
   `uint8`，无法表示 17..1024，规范要求两个 value octet。
 - CI 固定 protoc 37.0（下载 + sha256 校验），执行 ProtoBuf 编译、
   `generate_nas_proto.py --check` 与 NAS 测试；Pyright 仍为本地门禁，文档与
   conformance 明确区分"本地结果"与"CI 结果"。
+
+
+## 14. Rights 方案 B 的落实边界（2026-12-11）
+
+- 当前 Git 树不再包含 `evidence/spec-table-8.3.7.1.1.txt`，不提交由该规范表格生成的 JSON/TXT 对照文件。
+- `scripts/generate_nas_spec_fixture.py` 从外部提供的 OpenAMSM pinned DOCX 提取 table 45；必须先匹配 `toolchain.json` 中的 SHA-256，并校验 17 个 optional IE 行及首尾名称。
+- 生成物是临时 JSON，只允许写到仓库目录之外；脚本不下载、复制或保存外部 DOCX。
+- `CA_NAS_SPEC_SOURCE_DOCX` 未设置时，两个依赖该表的测试跳过；IE inventory/descriptor、bit/enum、结构规则及其他 schema 测试仍照常运行。
+- `rights_status` 继续为 `review-required`。删除当前树中的文件不等于权利批准，也不清除先前公开 commit、PR refs、fork 或缓存中的历史字节。
+- 本轮不改写公开历史、不改变仓库可见性、不合并、不转 Ready、不发布、不打 Tag。

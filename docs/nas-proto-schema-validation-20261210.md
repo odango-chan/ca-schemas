@@ -23,9 +23,9 @@
    `scripts/generate_nas_proto.py --check`；GitHub Actions run **48530205903**
    （commit `a83c939`）的 `nas-proto-schema` job 已成功跑通 protoc 安装、漂移门禁与
    NAS 门禁。Pyright 仍为本地门禁，不作为 CI 结果。
-   测试包含从规范文本/图表独立编码的 fixture（`evidence/spec-table-8.3.7.1.1.txt`、
-   `evidence/spec-bit-expectations.json`），直接与 descriptor 对拍，而不是只做
-   inventory 与 descriptor 的自洽比对。
+   `spec-bit-expectations.json` 仍作为 CA 维护的独立位/枚举期望与 descriptor 对拍；
+   整表 fixture 已按 Rights 方案 B 从当前树删除。两项依赖整表的对拍测试仅在本地提供
+   SHA-256 匹配的外部 DOCX 时运行，CI 明确跳过；CI 不再声称独立核验了表 8.3.7.1.1。
 3. 独立复核（协议规范复核 + 工程/治理复核）后修正了真实缺陷：ePCO configuration
    protocol 3 bit、Non-3GPP device PDU session type 3 bit/码点 1/2/3/5、maximum
    packet filters 11 bit、QoS rule delete 空 packet filter list、(S)RTP MMII entry
@@ -41,18 +41,18 @@
    discriminator 来源、独立 `length_width_rule_id`（ePCO 1/2 字节、Service-level-AA
    0/1/2 字节）、规则注册表嵌入 Custom Options 并随 FileDescriptorSet 序列化、
    Non-3GPP delay budget 最小长度冲突结构化记录、Mandatory Header presence 策略、
-   Spec Table Type/Reference 条款映射断言、Free5GC Max packet filters Encode 缺陷、
-   CI 固定 protoc 并执行漂移门禁。详见
+   Type/Reference 条款映射断言保留为本地可选测试（需要外部 DOCX）；Free5GC Max packet filters
+   Encode 缺陷、CI 固定 protoc 并执行漂移门禁。详见
    [设计文档 §13](../packages/ca/protocol/nas/v1/docs/design.md#13-第二轮独立复核整改2026-12-10)。
    仍保持 OPEN/Draft，未合并、未发布、未打 Tag。
 
 ## 权利状态
 
-本验证包为 CA-authored、基于 3GPP TS 24.501 条款/事实表格的派生 schema：不复制规范
-正文；committed 的 `evidence/spec-table-8.3.7.1.1.txt` 是对表 8.3.7.1.1 行与列的事实
-抽取，其权利状态同样为 `review-required`，分析与 owner 决策选项见
-[`docs/nas-rights-risk.md`](nas-rights-risk.md)。在仓库 owner 记录权利决定前，不得
-注册、发布、打 Tag 或再分发。
+本验证包为 CA-authored、基于 3GPP TS 24.501 条款/事实的派生 schema。按 owner 选择的 Rights 方案 B，
+当前树不再提交表 8.3.7.1.1 的整表抽取；本地可从 SHA-256 固定的外部 DOCX 生成临时对照数据，
+CI 不配置外部源并跳过两项依赖该表的测试。`rights_status` 仍为 `review-required`；此前公开提交中的
+旧文件字节未通过本次删除而清除。分析与决策记录见
+[`docs/nas-rights-risk.md`](nas-rights-risk.md)。不得据此声称权利已批准，也不得注册、发布、打 Tag 或再分发。
 
 ## 治理说明（重要）
 

@@ -4,7 +4,7 @@
   "schema_version": "1.1.0",
   "specification": "3GPP TS 24.501 V19.6.2",
   "message": "PDU SESSION MODIFICATION REQUEST",
-  "rights_status": "review-required; CA-authored derived schema. The committed evidence/spec-table-8.3.7.1.1.txt fixture is a factual extraction of the rows and columns of a 3GPP table and carries the same review-required status; no 3GPP specification prose is reproduced. No publication or redistribution is authorized by this validation. See docs/nas-rights-risk.md for the risk analysis and the owner decision options.",
+  "rights_status": "review-required; no 3GPP/ETSI rights or redistribution permission is approved. The committed full-table extract has been removed from the current tree. A hash-pinned local-only comparison fixture may be generated from the external OpenAMSM DOCX and must be written outside the repository. This change does not erase the earlier public commit containing the extract. See docs/nas-rights-risk.md.",
   "runtime_scope": {
     "authoring_environment": {
       "python": "3.14.6",
@@ -58,7 +58,8 @@
     "ide_type_checking": "VERIFIED locally with pyright (0 errors / 0 warnings); not part of repository CI",
     "protoc_version": "37.0 (official release)",
     "python_runtime": "3.12.13 (CI form) and 3.14.6 (authoring)",
-    "protobuf_runtime": "7.37.0"
+    "protobuf_runtime": "7.37.0",
+    "specification_table_comparison": "LOCAL_ONLY; two table-backed tests run only when CA_NAS_SPEC_SOURCE_DOCX points to the exact hash-pinned external DOCX; skipped in CI because the external source is not provisioned."
   },
   "explicit_non_claims": [
     "Passing ProtoBuf SerializeToString / ParseFromString does not prove NAS binary encoding.",
@@ -67,6 +68,7 @@
     "No Provider v3 JSON/YAML contract, ca-client-tools Codec, ca-agent-next Runtime or Owner contract is changed by this package.",
     "No package release, tag or merge is part of this validation. The package is not registered in the release catalog.",
     "No rights are approved: rights_status remains review-required.",
-    "The rule registry is part of the schema and travels in the FileDescriptorSet; conditional-rules.json is a byte-checked projection, not a second protocol model."
+    "The rule registry is part of the schema and travels in the FileDescriptorSet; conditional-rules.json is a byte-checked projection, not a second protocol model.",
+    "The table-derived local comparison fixture is not committed; its prior appearance in public branch history is not erased by the deletion commit."
   ]
 }

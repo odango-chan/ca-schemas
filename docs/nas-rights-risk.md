@@ -16,12 +16,11 @@
 >   计数（复核命令：`git show f70d902:<path>`）。若 PR head 后续前进（扩展 schema、新增测试/生成物、
 >   改写 fixture 等），§2 的计数与部分行号需按新 commit 重新核对；§3.1 的声明冲突与 §4 的方案结论
 >   不因新增事实而改变，但方案 C 的实现细节须按当时的测试调整（见 §3.2、§9）。
-> - **整改后状态（PR #39 当前分支工作区，2026-12-10）**：本文件初版基于 `f70d902`；随后该分支完成了
->   第二轮独立复核整改（见 `packages/ca/protocol/nas/v1/docs/design.md` §13）。整改改写了 §3.1 的
->   声明措辞、fixture 头部、descriptor 内容（规则注册表嵌入）与测试（新增 Type/Reference 映射断言），
->   因此 §2 的计数/行号与 §3.3 的“descriptor 不含规则摘要”结论已过时；**§10 给出整改后的实测状态与
->   更新后的结论**。核心权利结论不变：`rights_status` 仍为 `review-required`，整表 fixture 仍是最高
->   风险单项，owner 决策清单见 §5；整改不构成任何权利批准。
+> - **后续决策与实施状态（2026-12-11）**：在上述独立整改后，owner 已明确选择 Rights 方案 B，并授权在
+>   PR #39 内以普通 fast-forward commit 删除当前树中的整表 fixture、改造本地对拍工具/测试和同步文档。
+>   旧 fixture 曾存在于公开提交 `f70d902`；本次普通提交不改写历史，因此历史 commit、PR refs、fork
+>   或缓存中的旧字节仍可能存在。当前树删除不等于撤回历史披露，也不构成权利批准；`rights_status`
+>   继续为 `review-required`.
 
 ## 1. 结论摘要
 
@@ -30,15 +29,12 @@
 1. **没有任何权利已被批准。** 仓库内不存在把 NAS 包标为 `rights_status: approved` 的文件；全部 3 处
    出现均为 `review-required`。`LICENSES/README.md:3` 明确“没有面向仓库所有文件的 blanket license”，
    `LICENSES/README.md:7` 明确“public visibility 不等于复用许可”。
-2. **最高风险单项是 `packages/ca/protocol/nas/v1/evidence/spec-table-8.3.7.1.1.txt`。** 该文件是
-   3GPP TS 24.501 V19.6.2 表 8.3.7.1.1 的**逐行抽取**：27 行（5 行注释 + 1 行表头 + 21 行数据），
-   6 列（IEI / Information Element / Type/Reference / Presence / Format / Length），行顺序与消息 IE
-   顺序一致；覆盖该表全部 21 行。测试代码自己称其为 “literal excerpt of table 8.3.7.1.1”
-   （`tests/test_nas_proto_schema.py:614`）。表格的**选择、顺序、列结构**属于表达/汇编层面，可能被
-   主张为 3GPP/ETSI 版权或若干法域下的数据库/汇编保护的对象，即使每个单元格数值本身是事实。
-3. **该 fixture 已经公开暴露。** 仓库可见性为 PUBLIC，fixture 位于已推送的分支 `f70d902` 和 PR #39
-   中，任何人均可下载；因此“不再分发”在事实层面已无法通过措辞实现，只能靠删除/改写来限制**今后**
-   的分发面。`f70d902` 上 `conformance.json:7` 的 “no 3GPP specification text is redistributed”
+2. **历史最高风险项是整表 fixture。** 初始公开提交 `f70d902` 曾包含
+   `packages/ca/protocol/nas/v1/evidence/spec-table-8.3.7.1.1.txt`：它逐行抽取 TS 24.501
+   表 8.3.7.1.1 的 21 行及六列结构。该文件现已按 owner 选择的方案 B 从当前树删除；
+   表格的选择、顺序与列结构仍可能涉及 3GPP/ETSI 版权或数据库/汇编权，删除不构成法律结论。
+3. **历史公开暴露仍然存在。** 仓库为 PUBLIC，旧文件曾存在于公开分支和 PR #39；本次普通提交只
+   限制当前版本的后续分发面，不会删除历史 commit、PR refs、fork 或缓存中的旧字节.`f70d902` 上 `conformance.json:7` 的 “no 3GPP specification text is redistributed”
    曾与该暴露冲突；**整改后**该宽口径声明已改为“不复制规范正文 + fixture 是 review-required 事实
    抽取”，措辞冲突已消除，但公开暴露与权利风险本身不变（见 §10）。
 4. **其余资产以 CA 自有表达 + 事实元数据为主，风险低到中。** `.proto` 中的 IEI/格式/长度/位坐标/
@@ -350,32 +346,39 @@ extract 与包同享 `review-required`、权利待 owner 决定”并链接本�
 | 已发生的公开披露 | 不撤回 | 不撤回（除历史改写） | 不撤回（除历史改写） |
 | CI 独立对照 | 保留（全部字段） | 失去（本地可复现） | 保留（IEI/格式/长度） |
 | 测试/CI 改动量 | 0 | 大（1 skip + 加载方式 + 新工具/文档） | 小（1 测试 + fixture + 措辞） |
-| 残余权利风险 | 高 | 低 | 中（需 owner 接受） |
-| 可继续 OPEN Draft | 可以（需措辞修正） | 可以（需授权删除） | 可以（需授权改写） |
+| 残余权利风险 | 高 | 低（当前树已删除；历史披露仍存） | 中（需 owner 接受） |
+| 可继续 OPEN Draft | 可以（需措辞修正） | 可以（owner 已授权并实施） | 可以（需授权改写） |
 
-## 5. 推荐方案与负责人决策项
+## 5. Owner 决策与剩余事项
 
-**推荐：方案 C（最小事实集）**，理由：
+**Owner 决策：采用方案 B（2026-12-11）。** 本节原先对 C 的推荐已被该决定取代。
 
-1. 它移除了争议最大的表格表达/汇编层（列结构、Type/Reference 整列、整表外观），同时保留工程量
-   最大、最容易出错的数值事实的独立 CI 对照，直接对应此前独立复核实际修正过的缺陷类型。
-2. 改动最小、不引入外部依赖与 CI skip，不会因为“证据缺失”让当前 Draft 的验证叙事断裂；比方案 B
-   更少改动文档与测试。
-3. 权利余量留给了 owner：若法务认为任何整表事实抽取仍不可接受，可随时升级到方案 B（删文件、本地
-   生成），C 的测试重构（去掉名称/Presence 独立断言）也不会浪费。
+落实要求：
 
-**有条件推荐**：在 C 落地前，必须同时做到：
+1. 从当前 Git 树删除整表 fixture，不保留由该表生成的仓库内副本。
+2. 本地对拍只接受 `toolchain.json` 指定的 OpenAMSM 内部快照，先校验完整 SHA-256，再从固定 table index 45 生成临时数据。
+3. 临时 fixture 必须写到仓库目录之外；CI 不配置外部 DOCX，因此跳过两项表格依赖测试。
+4. 保留 `ie-inventory.json` 与 `spec-bit-expectations.json` 的既有 schema/descriptor 检查；不得将它们描述为外部来源在 CI 中重新核验的证据。
+5. `rights_status` 继续为 `review-required`；不增加 license、不改为 approved/not-applicable、不注册、不发布、不打 Tag。
 
-- `rights_status` 保持 `review-required`（不得改为 `approved` 或 `not-applicable`）；
-- 修正 §3.1 中四处不一致声明（README:198、conformance.json:7、fixture 注释、仓库级索引:39），
-  不再声称“不复制规范文本/未再分发”；
-- 在 owner 决策记录中写明对“最小事实集仍可能涉及汇编/数据库权”的残余风险接受；
-- 继续 Draft、不 merge、不 release、不打 tag、不改仓库可见性、不删分支。
+方案 B 的限制：删除当前树中的文件只限制今后当前版本的分发面，**不会撤回此前公开提交、PR refs、fork 或缓存中的字节**。本轮不执行 force-push 或历史改写；如需历史清理，必须另行明确授权并评估公开仓库的影响。
 
-**若 owner/法务不能接受任何整表事实的抽取，则直接采用方案 B**；**若已取得 3GPP/ETSI 的书面
-许可，或仓库转为私有并接受内部使用定位，才考虑方案 A**。本分析不执行任何删除/重写/提交操作。
+### 仍待处理的权利事项
 
-### 负责人必须回答的决策清单
+- 由 owner/法务确认 3GPP/ETSI 对 schema 派生事实、descriptor 内嵌组件及未来发布的权利要求。
+- 补充适用的 third-party notices / license 说明，尤其是 Google `descriptor.proto`。
+- 在任何注册、发布、tag 或再分发前，完成书面权利批准；本次选择 B 不等于批准。
+
+### 负责人决策状态
+
+- #2 再分发：已选择 B；当前 Git 树删除整表 fixture。
+- #3 历史暴露：本轮不授权改写公开历史；旧字节仍可能存在于 commit、PR refs、fork 与缓存。
+- #4 表现状处置：已授权按 B 删除当前树文件并改造测试。
+- #6 状态值：确认继续 `review-required`。
+- #8 书面结论：本次选择记录在本文件 §5、§11；这不是法律许可或权利批准。
+- #1 权利/许可、#5 未来发布条件、#7 第三方通知仍待后续权利审阅。
+
+### 仍待负责人/权利审阅者决定的事项
 
 1. **权利/许可**：是否已取得 3GPP/ETSI 的书面许可，或法务意见认定该抽取属于不受保护的事实/可
    接受的引用？决定与依据记录在哪个受控文件（参考 `docs/first-release-approval.md` 的书面签署
@@ -401,7 +404,7 @@ extract 与包同享 `review-required`、权利待 owner 决定”并链接本�
 
 - PR #39 必须保持 **OPEN + Draft**；不 merge、不 close、不 release、不打 tag。
 - 不改变仓库可见性（当前 PUBLIC）；不删除分支。
-- 不推送、不改写历史（本分析只写 `docs/nas-rights-risk.md`，不执行任何 git 写操作）。
+- 允许经 owner 选择的方案 B 以普通 fast-forward commit 更新当前 PR 分支；不 force-push、不改写历史。
 
 **已核验的 PR/仓库快照（2026-12-10）**
 
@@ -412,15 +415,12 @@ extract 与包同享 `review-required`、权利待 owner 决定”并链接本�
   一致；`git tag` 为空；fixture 不在 `main`（`git cat-file -e main:…spec-table…` 失败）——fixture
   目前只通过该 Draft 分支/PR 暴露。
 
-**新增本文件后的影响**
+**本轮方案 B 实施的影响**
 
-- 本文件是 docs-only 变更（新增 `docs/nas-rights-risk.md`），不触碰 `f70d902` 的 34 个文件、不触碰
-  测试，不改变 PR Draft 状态，也不使该包进入 registry/release 流程（该包无 manifest/catalog 条目，
-  且发布门禁要求 `approved`）。
-- 本文件应在 PR #39 的评审讨论中被引用，作为“权利待决、不得放行”的记录；不得被用来暗示
-  “rights cleared”。
-- 若采用方案 B 或 C，需要在**新的、经 owner 授权的提交**中修改 fixture/测试/文档；这些修改会改变
-  PR 的 diff 与验证叙事，必须单独评审，不能由本文件代替。
+- 本次变更不再是 docs-only：会删除当前树中的整表 fixture，并修改测试、工具、CI 与说明文档。
+- PR #39 仍保持 OPEN / Draft；不因此转 Ready、不合并、不注册、不发布、不打 Tag。
+- 当前树删除 fixture 不等于撤回历史公开披露；本轮不 force-push、不改写公开历史。
+- 本文件仍只记录风险与决策，不得被用来暗示 “rights cleared”。
 - 任何针对历史暴露的清理（改写公开分支、联系 GitHub、清理 forks）都属于高风险且需 owner 明确
   授权的操作，不在本轮的允许范围内。
 
@@ -534,16 +534,17 @@ extract 与包同享 `review-required`、权利待 owner 决定”并链接本�
 
 ### 10.3 风险结论（更新后）
 
-1. **定级不变：中高**。最高风险单项仍是整表抽取 fixture；整改只是修正了宽口径声明，
-   没有移除或改写该 fixture，也没有改变仓库 PUBLIC / PR OPEN+Draft 的暴露事实。
+1. **定级仍为中高（历史披露风险尚存）**。原先的整表 fixture 已从当前树删除，但此前公开 commit 的字节没有被撤回；因此只能降低今后当前版本的分发面，不能声称公开暴露已消失。
+
 2. **未新增风险类型**：整改新增的是 CA 自有结构化元数据与规则摘要（非规范原文），但
    descriptor 的派生文本面扩大，需在权利审阅中一并评估。
 3. **发布路径仍不存在**：包未注册、无 manifest/source.lock、catalog 无条目；registry 的
    protobuf 扩展仍只是提案（`docs/registry-protobuf-extension.md`）。权利确认前不得注册/发布。
-4. **owner 决策清单（§5）不变**；方案 A/B/C 的取舍仍由 owner 书面决定。整改后的推荐顺序仍是：
-   优先 C（最小事实集）或 B（删除 fixture），A 仅在取得书面许可或仓库转私有后考虑。
+4. **Owner 已选择 B**；当前实施边界与历史披露限制见 §5、§11。方案 A 不考虑，除非另行取得书面许可或改变仓库可见性并完成权利审阅。
 
-### 10.4 整改后可复核命令
+### 10.4 历史快照可复核命令
+
+以下命令针对本分析形成时的旧快照；当前树的 Rights B 状态以 §11 为准。
 
 ```console
 # 1) rights_status 仍为 review-required，无 approved
@@ -557,3 +558,15 @@ python -c "import sys; sys.path.insert(0,'packages/ca/protocol/nas/v1/generated/
 # 5) 包仍未注册、未发布
 python -c "import pathlib; p=pathlib.Path('packages/ca/protocol/nas/v1'); print((p/'manifest.yaml').exists(), (p/'source.lock.yaml').exists())"
 ```
+
+
+## 11. Owner 选择方案 B 后的实施记录（2026-12-11）
+
+Owner 已明确选择方案 B。本节记录本轮实现边界；实际 CI 结果以对应 GitHub Actions run 为准。
+
+- 当前版本删除 `packages/ca/protocol/nas/v1/evidence/spec-table-8.3.7.1.1.txt`。
+- 新增本地工具 `scripts/generate_nas_spec_fixture.py`，仅接受 `toolchain.json` 中记录的 OpenAMSM snapshot SHA-256；table index、17 行数量和首尾 IE 名称均有固定校验。
+- 本地测试通过 `CA_NAS_SPEC_SOURCE_DOCX` 提供外部 DOCX；临时 fixture 写入系统临时目录，脚本拒绝仓库内输出。
+- 两项 table-backed tests 在无外部源的 CI 中显式 skip；其余 schema/descriptor/bit/enum 测试仍执行。CI 不下载或缓存 3GPP 文档。
+- `rights_status` 保持 `review-required`，不注册、不发布、不打 Tag。
+- 历史边界：旧文件仍存在于之前公开提交 `f70d902` 及其后续祖先历史中；本轮不改写历史，因此不能声称已经撤回历史公开披露。

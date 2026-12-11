@@ -6,8 +6,8 @@
 > binary codec, does not replace the Free5GC-based Codec, and does not modify any
 > published contract. See [Boundaries and non-claims](#boundaries-and-non-claims).
 > Rights are **not** approved: `rights_status` remains `review-required` and the
-> owner decision options are recorded in
-> [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
+> owner has selected Rights option B; current-tree implementation and historical
+> exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
 
 ## Purpose
 
@@ -28,7 +28,7 @@ metadata catalogue.
 | Requirement | Result | Evidence |
 |---|---|---|
 | ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in CI run 48530205903 (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
-| Complete IE inventory of the message | PASS | 21 IEs: 4 mandatory header fields + 17 optional IEs, re-derived from table 8.3.7.1.1; `ie-inventory.json`, `docs/ie-inventory.md` |
+| Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |
 | Rule registry is part of the schema | PASS | 55 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` is a byte-checked projection (`generate_nas_proto.py --check`) |
@@ -38,10 +38,10 @@ metadata catalogue.
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
 | Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
 | Conditional appearance rules (message level and nested) | PASS (declared as stable rule IDs; not executable in ProtoBuf) | 17 message-level `R-MODREQ-*` rules + nested layout/placement rules in the embedded registry; `SpecDerivedComparisonTests` |
-| Table Type/Reference to schema clause mapping | PASS | `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause` |
+| Table Type/Reference to schema clause mapping | LOCAL ONLY (hash-pinned external source required; skipped in CI) | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause` |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
-| IEI / format / length / presence / order metadata completeness | PASS | descriptor compared with `evidence/spec-table-8.3.7.1.1.txt`, `ie-inventory.json` and TS 24.501 |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency; independent table comparison is LOCAL ONLY | `IeiCompletenessTests`; optional hash-pinned comparison from external DOCX; no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
 | Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
@@ -96,6 +96,32 @@ Pinned toolchain and specification provenance: `evidence/toolchain.json`.
 Actual commands and outputs: `evidence/commands.md`. The repository CI
 provisions the pinned protoc (`nas-proto-schema` job); Pyright is a local gate
 only and is not run by CI.
+
+### Optional local comparison with the external 3GPP source
+
+The two table-backed comparisons are intentionally **not run in CI**. No 3GPP
+table extract is committed. To run them locally, obtain the exact OpenAMSM
+snapshot listed in `evidence/toolchain.json`, install the optional parser
+dependency, and point the test at that external file:
+
+```sh
+python -m pip install -r requirements-nas-spec.txt
+CA_NAS_SPEC_SOURCE_DOCX=/absolute/path/24501-j62-ch8-ch9.docx python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v
+```
+
+PowerShell:
+
+```powershell
+python -m pip install -r requirements-nas-spec.txt
+$env:CA_NAS_SPEC_SOURCE_DOCX = "C:\path\to\24501-j62-ch8-ch9.docx"
+python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v
+```
+
+The generator verifies the exact SHA-256 before parsing table 45 and writes a
+temporary JSON fixture only to a path outside this repository. It does not
+download the source, retain a copy, or alter the committed schema. Without the
+environment variable, the two table-backed tests are skipped; the remaining
+descriptor, inventory, bit-field, enum and structural tests continue to run.
 
 ## Design in one page
 
@@ -225,7 +251,7 @@ spans), not only against a plain-text conversion:
 9. **Maximum number of supported packet filters is 11 bits.** Eight bits of the
    first value octet plus bits 8..6 of the second value octet; bits 5..1 of the
    second octet are spare. The earlier "ten-bit" phrasing was wrong and is
-   corrected in the IE comment, the inventory and the evidence fixture.
+   corrected in the IE comment, the inventory and `spec-bit-expectations.json`.
 10. **The official specification date and the internal snapshot date are
     different facts.** TS 24.501 V19.6.2 was published in the 3GPP FTP archive
     as `24501-j62.zip` on 2026-03-23; the OpenAMSM internal snapshot used to
@@ -242,13 +268,10 @@ spans), not only against a plain-text conversion:
 ## Rights, provenance and publication status
 
 - This package is **CA-authored, derived from 3GPP TS 24.501 clause references**
-  and factual IE tables. The independent rights analysis is
-  [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md): it records
-  the ownership question for the committed table extract
-  `evidence/spec-table-8.3.7.1.1.txt`, the owner decision options (keep and
-  annotate, remove and regenerate from an external source, or reduce to
-  uncontroversial facts) and the exact decisions only the repository owner can
-  make.
+  and factual IE metadata. The independent rights analysis is
+  [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md): owner selected
+  option B, so the full-table extract is removed from the current tree and the
+  two table-backed comparisons use a hash-pinned external DOCX locally only.
 - `rights_status` is **review-required**. No license is granted, no
   redistribution or publication is authorized, and the package must not be
   registered, released or tagged until the repository owner records a rights

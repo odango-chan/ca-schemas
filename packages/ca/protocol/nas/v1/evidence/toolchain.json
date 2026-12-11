@@ -60,7 +60,10 @@
         "file": "upstream/openamsm/lib/nas/5gs/support/r19.6.2/24501-j62-ch8-ch9.docx",
         "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
         "bytes": 421924,
-        "chapters": ["8", "9"],
+        "chapters": [
+          "8",
+          "9"
+        ],
         "imported_at": "2026-11-16T15:45:35+08:00",
         "imported_at_source": "env-openamsm/upstream.lock.yaml: openamsm.imported_at (archive imported 2026-11-16T15:45:35+08:00)",
         "document_properties": {
@@ -99,5 +102,18 @@
       ],
       "note": "public 3GPP FTP archive; no repository-held hash, external re-downloadable evidence"
     }
+  },
+  "local_spec_fixture": {
+    "script": "scripts/generate_nas_spec_fixture.py",
+    "source_environment_variable": "CA_NAS_SPEC_SOURCE_DOCX",
+    "source": "source_specifications.3GPP TS 24.501.internal_snapshot",
+    "source_sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
+    "table_index": 45,
+    "expected_optional_ie_rows": 17,
+    "expected_first_name": "5GSM capability",
+    "expected_last_name": "Non-3GPP device information",
+    "parser": "python-docx==1.2.0 (optional local-only dependency; requirements-nas-spec.txt)",
+    "output_policy": "temporary JSON outside the repository; never commit the generated fixture",
+    "ci_policy": "skip the two table-backed comparison tests when CA_NAS_SPEC_SOURCE_DOCX is not provisioned"
   }
 }

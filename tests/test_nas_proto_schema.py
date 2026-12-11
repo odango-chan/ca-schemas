@@ -20,6 +20,7 @@ No test in this file claims that a 5GS NAS encoder or decoder exists.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -43,7 +44,7 @@ INVENTORY = json.loads((PKG / "ie-inventory.json").read_text(encoding="utf-8"))
 MAPPING = json.loads((PKG / "free5gc-mapping.json").read_text(encoding="utf-8"))
 RULES = json.loads((PKG / "conditional-rules.json").read_text(encoding="utf-8"))
 SPEC_EXPECTATIONS = json.loads((PKG / "evidence/spec-bit-expectations.json").read_text(encoding="utf-8"))
-SPEC_TABLE = (PKG / "evidence/spec-table-8.3.7.1.1.txt").read_text(encoding="utf-8")
+SPEC_SOURCE_ENV = "CA_NAS_SPEC_SOURCE_DOCX"
 
 if str(GEN) not in sys.path:
     sys.path.insert(0, str(GEN))
@@ -651,32 +652,48 @@ class NasCodecBoundaryTests(unittest.TestCase):
 
 
 class SpecDerivedComparisonTests(unittest.TestCase):
-    """Compare the schema against a spec-derived fixture, independent of ie-inventory.json.
+    """Independent specification comparisons.
 
-    The fixture is a literal excerpt of table 8.3.7.1.1 plus bit/enum expectations
-    read from the TS 24.501 figures and TS 24.007/24.008 rules. These tests do not
-    read the ProtoBuf schema to build the expectation, so a shared misreading of
-    the inventory cannot silently pass both sides.
+    Bit/enum expectations remain in the reviewed CA expectation file and run in CI.
+    The two table-backed comparisons require the hash-pinned external DOCX source;
+    they generate a temporary fixture outside the repository and are skipped in CI
+    when CA_NAS_SPEC_SOURCE_DOCX is not provisioned.
     """
 
-    @staticmethod
-    def spec_rows():
-        rows = []
-        for line in SPEC_TABLE.splitlines():
-            if not line or line.startswith("#") or line.startswith("IEI |"):
-                continue
-            cells = [cell.strip() for cell in line.split("|")]
-            if len(cells) != 6:
-                continue
-            rows.append(cells)
-        return rows
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.spec_rows_data = None
+        cls._spec_fixture_tempdir = None
+        source = os.environ.get(SPEC_SOURCE_ENV)
+        if source:
+            cls._spec_fixture_tempdir = tempfile.TemporaryDirectory(prefix="ca-nas-spec-")
+            output = Path(cls._spec_fixture_tempdir.name) / "nas-spec-fixture.json"
+            subprocess.run(
+                [sys.executable, str(ROOT / "scripts/generate_nas_spec_fixture.py"),
+                 "--source-docx", source, "--output", str(output)],
+                check=True,
+            )
+            cls.spec_rows_data = json.loads(output.read_text(encoding="utf-8"))["rows"]
 
+    @classmethod
+    def tearDownClass(cls):
+        if cls._spec_fixture_tempdir is not None:
+            cls._spec_fixture_tempdir.cleanup()
+        super().tearDownClass()
+
+    def spec_rows(self):
+        return self.spec_rows_data or []
+
+    @unittest.skipUnless(os.environ.get(SPEC_SOURCE_ENV),
+        "requires CA_NAS_SPEC_SOURCE_DOCX pointing to the hash-pinned external TS 24.501 DOCX")
     def test_spec_table_fixture_matches_descriptor(self):
         rows = self.spec_rows()
-        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(rows), 17)
         by_field = {entry["proto_field"]: entry for entry in INVENTORY["entries"]}
         descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
-        for index, (iei_token, name, _reference, presence, fmt, length) in enumerate(rows, start=1):
+        for index, row in enumerate(rows, start=5):
+            iei_token, name, presence, fmt, length = row["iei"], row["name"], row["presence"], row["format"], row["length"]
             with self.subTest(row=name):
                 field = [f for f in descriptor.fields if f.number == index][0]
                 entry = by_field[field.name]
@@ -772,12 +789,15 @@ class SpecDerivedComparisonTests(unittest.TestCase):
         "Header compression configuration": "IP header compression configuration",
     }
 
+    @unittest.skipUnless(os.environ.get(SPEC_SOURCE_ENV),
+        "requires CA_NAS_SPEC_SOURCE_DOCX pointing to the hash-pinned external TS 24.501 DOCX")
     def test_type_reference_column_maps_to_schema_clause(self):
         rows = self.spec_rows()
-        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(rows), 17)
         by_field = {entry["proto_field"]: entry for entry in INVENTORY["entries"]}
         descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
-        for index, (iei_token, name, reference, _presence, _fmt, _length) in enumerate(rows, start=1):
+        for index, row in enumerate(rows, start=5):
+            iei_token, name, reference = row["iei"], row["name"], row["reference"]
             with self.subTest(row=name):
                 match = re.match(r"^(?P<type>.+?)\s+(?P<clause>\d+(?:\.\d+)+)$", reference)
                 self.assertIsNotNone(match, reference)
@@ -1185,8 +1205,7 @@ class MandatoryHeaderPresenceTests(unittest.TestCase):
 
 class RightsProvenanceTests(unittest.TestCase):
     def test_rights_status_stays_review_required(self):
-        header = "\n".join(SPEC_TABLE.splitlines()[:12])
-        self.assertIn("rights_status: review-required", header)
+        self.assertFalse((PKG / "evidence/spec-table-8.3.7.1.1.txt").exists())
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
         self.assertTrue(conformance["rights_status"].startswith("review-required"))
         readme = (PKG / "README.md").read_text(encoding="utf-8")
@@ -1206,6 +1225,16 @@ class RightsProvenanceTests(unittest.TestCase):
                 continue
             self.assertNotIn("rights_status: approved", text, path)
             self.assertNotIn('"rights_status": "approved"', text, path)
+
+    def test_local_spec_fixture_policy_is_hash_pinned_and_local_only(self):
+        toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
+        spec = toolchain["source_specifications"]["3GPP TS 24.501"]
+        local = toolchain["local_spec_fixture"]
+        self.assertEqual(local["source_sha256"], spec["internal_snapshot"]["sha256"])
+        self.assertEqual(local["source_environment_variable"], SPEC_SOURCE_ENV)
+        self.assertEqual(local["expected_optional_ie_rows"], 17)
+        self.assertIn("outside the repository", local["output_policy"])
+        self.assertIn("skip", local["ci_policy"])
 
     def test_official_version_date_and_internal_snapshot_are_recorded_separately(self):
         toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
@@ -1235,6 +1264,8 @@ class CiProvisioningTests(unittest.TestCase):
         self.assertIn("afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88", workflow)
         self.assertIn("generate_nas_proto.py --check", workflow)
         self.assertIn("tests.test_nas_proto_schema", workflow)
+        self.assertIn("tests.test_nas_spec_fixture", workflow)
+        self.assertIn("CA_NAS_SPEC_SOURCE_DOCX", workflow)
         self.assertIn("NAS_PROTOC", workflow)
 
     def test_pyright_is_documented_as_not_part_of_ci(self):

@@ -43,7 +43,9 @@ jobs:
       - name: Verify proto compilation and generated-artifact drift
         run: python scripts/generate_nas_proto.py --check
       - name: Run the ProtoBuf NAS schema gates
-        run: python -m unittest tests.test_nas_proto_schema -v
+        run: python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+      - name: Report local-only specification comparison scope
+        run: echo '::notice::The two table-backed NAS specification comparisons require the external hash-pinned DOCX via CA_NAS_SPEC_SOURCE_DOCX and are intentionally skipped in CI; no 3GPP source document or generated table fixture is downloaded or retained.'
       - name: Report Pyright scope honestly
         run: |
           echo '::notice::Pyright is not part of repository CI in this round. evidence/pyright-report.json is a local authoring result and is not a CI result; adding Pyright to CI is a separate explicit decision.'

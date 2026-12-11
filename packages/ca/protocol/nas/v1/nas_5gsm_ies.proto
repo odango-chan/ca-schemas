@@ -635,9 +635,9 @@ message ProtocolConfigurationOption {
 }
 
 message AdditionalParameter {
-  // Two-octet container identifier, e.g. 0x0023 (QoS rules with two-octet
-  // length), 0x0024 (QoS flow descriptions with two-octet length),
-  // 0x0041 (Service-level-AA container with two-octet length).
+  // Two-octet container identifier, e.g. 0x0023 and 0x0024 (two-octet-length
+  // QoS rules / QoS flow descriptions support indicators in the MS-to-network
+  // direction) or 0x0041 (Service-level-AA container with two-octet length).
   uint32 container_identifier = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
@@ -662,10 +662,17 @@ message AdditionalParameter {
     notes: "the length_width_rule_id cases select the width by container identifier and direction; in this MS-to-network message 0023H/0024H are one octet and 0041H/0051H/0056H are two octets"
   }];
 
-  // Typed container value for container identifiers that map onto a 24.501
-  // value part; unknown containers stay representable.
+  // Typed container value for container identifiers that this UE-to-network
+  // message can carry with a modelled structure; unknown containers stay
+  // representable. Direction matters: in the MS-to-network direction (the
+  // direction of PDU SESSION MODIFICATION REQUEST) container IDs 0023H/0024H
+  // are support indicators with empty contents, while the same IDs in the
+  // network-to-MS direction would carry QoS rules / QoS flow descriptions
+  // value parts (TS 24.008 clause 10.5.6.3A.1/10.5.6.3A.2). This schema models
+  // the UE-to-network message only, so the network-to-MS value form is not
+  // declared and would be preserved by the UnknownAdditionalParameter fallback.
   oneof value {
-    RequestedQosRules qos_rules = 3 [(nas) = {
+    EpcoSupportIndicator qos_rules_two_octet_length_support = 3 [(nas) = {
       encoding_order: 3
       discriminator: 0x0023
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
@@ -674,10 +681,10 @@ message AdditionalParameter {
       discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
-      notes: "contains the value part of the QoS rules IE (TS 24.501 9.11.4.13)"
+      notes: "MS-to-network 'QoS rules with the length of two octets support indicator': container contents empty and length zero (TS 24.008 10.5.6.3A.2). Not the network-to-MS QoS rules value form."
     }];
 
-    RequestedQosFlowDescriptions qos_flow_descriptions = 4 [(nas) = {
+    EpcoSupportIndicator qos_flow_descriptions_two_octet_length_support = 4 [(nas) = {
       encoding_order: 3
       discriminator: 0x0024
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
@@ -686,7 +693,7 @@ message AdditionalParameter {
       discriminator_source_message: "ca.protocol.nas.v1.AdditionalParameter"
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
-      notes: "contains the value part of the QoS flow descriptions IE (TS 24.501 9.11.4.12)"
+      notes: "MS-to-network 'QoS flow descriptions with the length of two octets support indicator': container contents empty and length zero (TS 24.008 10.5.6.3A.2). Not the network-to-MS QoS flow descriptions value form."
     }];
 
     ServiceLevelAaContainer service_level_aa_container = 5 [(nas) = {
@@ -711,6 +718,15 @@ message AdditionalParameter {
       notes: "preserves any container identifier that this schema does not type"
     }];
   }
+}
+
+// Empty container contents of an ePCO additional-parameter support indicator.
+// In the MS-to-network direction (the direction modelled by this package)
+// container IDs 0023H and 0024H only signal that the sender supports receiving
+// the two-octet-length form: the contents field is empty and the length field
+// is zero (TS 24.008 clause 10.5.6.3A.2). The message is intentionally empty;
+// the presence of the selected oneof member carries the information.
+message EpcoSupportIndicator {
 }
 
 message UnknownAdditionalParameter {
@@ -2890,20 +2906,39 @@ message Ipv6ConnectionInformation {
     notes: "I6PRPI"
   }];
 
-  optional bytes ipv6_address = 3 [(nas) = {
-    encoding_order: 3
-    presence: NAS_IE_PRESENCE_CONDITIONAL
-    condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
-    condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
-  }];
+  // Exactly one of the IPv6 address and the IPv6 prefix is present; the I6ATI
+  // bit in ipv6_prefix_present selects which form (0 = address, 1 = prefix).
+  oneof ipv6_address_or_prefix {
+    bytes ipv6_address = 3 [(nas) = {
+      encoding_order: 3
+      discriminator: 0
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "ipv6_prefix_present"
+      discriminator_source_message: "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+      condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
+      condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
+      spec_clause: "TS 24.501 9.11.4.41"
+      spec_table: "9.11.4.41.4"
+      value_source: "wire"
+      notes: "I6ATI = 0: one 128-bit IPv6 address"
+    }];
 
-  optional Ipv6AddressAndPrefix ipv6_prefix = 4 [(nas) = {
-    encoding_order: 4
-    presence: NAS_IE_PRESENCE_CONDITIONAL
-    condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
-    condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-  }];
+    Ipv6AddressAndPrefix ipv6_prefix = 4 [(nas) = {
+      encoding_order: 4
+      discriminator: 1
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "ipv6_prefix_present"
+      discriminator_source_message: "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+      condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
+      condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
+      spec_clause: "TS 24.501 9.11.4.41"
+      spec_table: "9.11.4.41.4"
+      value_source: "wire"
+      notes: "I6ATI = 1: 128-bit prefix followed by the 8-bit prefix length"
+    }];
+  }
 
   optional uint32 number_of_ipv6_port_ranges = 5 [(nas) = {
     encoding_order: 5
@@ -3009,20 +3044,39 @@ message Ipv4v6ConnectionInformation {
     count_source_field: "number_of_ipv4_port_ranges"
   }];
 
-  optional bytes ipv6_address = 8 [(nas) = {
-    encoding_order: 8
-    presence: NAS_IE_PRESENCE_CONDITIONAL
-    condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
-    condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
-  }];
+  // Exactly one IPv6 form is present; I6APPI selects it
+  // (1 = IPv6 address included, 2 = IPv6 prefix included).
+  oneof ipv6_address_or_prefix {
+    bytes ipv6_address = 8 [(nas) = {
+      encoding_order: 8
+      discriminator: 1
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "ipv6_address_or_prefix_presence"
+      discriminator_source_message: "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+      condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+      condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
+      spec_clause: "TS 24.501 9.11.4.41"
+      spec_table: "9.11.4.41.5"
+      value_source: "wire"
+      notes: "I6APPI = 1: one 128-bit IPv6 address"
+    }];
 
-  optional Ipv6AddressAndPrefix ipv6_prefix = 9 [(nas) = {
-    encoding_order: 9
-    presence: NAS_IE_PRESENCE_CONDITIONAL
-    condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
-    condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-  }];
+    Ipv6AddressAndPrefix ipv6_prefix = 9 [(nas) = {
+      encoding_order: 9
+      discriminator: 2
+      discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "ipv6_address_or_prefix_presence"
+      discriminator_source_message: "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+      condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+      condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
+      spec_clause: "TS 24.501 9.11.4.41"
+      spec_table: "9.11.4.41.5"
+      value_source: "wire"
+      notes: "I6APPI = 2: 128-bit prefix followed by the 8-bit prefix length"
+    }];
+  }
 
   optional uint32 number_of_ipv6_port_ranges = 10 [(nas) = {
     encoding_order: 10

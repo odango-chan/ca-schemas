@@ -17,13 +17,16 @@
    Custom Options 能够完整描述 21 个 IE（4 M + 17 O）及其嵌套结构（QoS rule、
    packet filter、QoS flow description、mapped EPS、ePCO、MBS、Service-level-AA、
    Non-3GPP delay budget、URSP reports、Non-3GPP device information）。
-2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；最新 PR CI run **48694353595**
-   （commit `68533fab`）的 `nas-proto-schema` job 成功完成编译与漂移门禁，并执行 83 项 NAS
+2. 使用官方 protoc 37.0 生成 Python `_pb2.py` + `.pyi`；PR CI run **48695488331**
+   （commit `8b12230`）的 `nas-proto-schema` job 成功完成编译与漂移门禁，并执行 83 项 NAS
    测试：81 项通过、2 项依赖外部 DOCX 的表格对拍按设计跳过；`registry` job 也 PASS。
    CI 安装固定 protoc 37.0（sha256 校验）；Pyright 仍为本地门禁，不作为 CI 结果。
    `spec-bit-expectations.json` 仍作为 CA 维护的独立位/枚举期望与 descriptor 对拍；
-   整表 fixture 已按 Rights 方案 B 从当前树删除。两项依赖整表的对拍测试仅在本地提供
-   SHA-256 匹配的外部 DOCX 时运行，CI 明确跳过；CI 不再声称独立核验了表 8.3.7.1.1。
+   整表 fixture 已按 Rights 方案 B 从当前树删除。两项依赖整表的对拍已在本地对
+   SHA-256 固定的 OpenAMSM DOCX 实际执行并通过（17 个 optional IE 与 descriptor 一致、
+   Type/Reference 条款与 schema clause 一致，见
+   [commands.md §1b](../packages/ca/protocol/nas/v1/evidence/commands.md)）；CI 不配置
+   外部源、明确跳过，且不声称独立核验了表 8.3.7.1.1。
 3. 独立复核（协议规范复核 + 工程/治理复核）后修正了真实缺陷：ePCO configuration
    protocol 3 bit、Non-3GPP device PDU session type 3 bit/码点 1/2/3/5、maximum
    packet filters 11 bit、QoS rule delete 空 packet filter list、(S)RTP MMII entry
@@ -40,9 +43,23 @@
    0/1/2 字节）、规则注册表嵌入 Custom Options 并随 FileDescriptorSet 序列化、
    Non-3GPP delay budget 最小长度冲突结构化记录、Mandatory Header presence 策略、
    Type/Reference 条款映射断言保留为本地可选测试（需要外部 DOCX）；Free5GC Max packet filters
-   Encode 缺陷、CI 固定 protoc 并执行漂移门禁。最新 run 48694353595 中两项外部源测试按设计 skip。详见
+   Encode 缺陷、CI 固定 protoc 并执行漂移门禁。CI run 48695488331（commit `8b12230`）中
+   两项外部源测试按设计 skip，本地对同一外部 DOCX 实际执行通过（commands.md §1b）。详见
    [设计文档 §13](../packages/ca/protocol/nas/v1/docs/design.md#13-第二轮独立复核整改2026-12-10)。
    仍保持 OPEN/Draft，未合并、未发布、未打 Tag。
+7. 规范来源已重新核验：官方 3GPP 归档 `24501-j62.zip` 重新下载后 sha256
+   `ac94ed96…757d9d`、内层 `24501-j62.docx` sha256 `b21fa8f2…819eaa` 均与
+   `toolchain.json` 记录一致；官方 DOCX 中由标题定位的表 8.3.7.1.1 的 22 行
+   与 OpenAMSM 快照（table 45）逐行完全相同。因此本地表格对拍所依据的快照可追溯到
+   官方 TS 24.501 V19.6.2 字节，而不是由其他实现反推。见
+   [commands.md §1c](../packages/ca/protocol/nas/v1/evidence/commands.md)。
+8. 第三轮独立复核（协议规范 + 工程/治理，2026-12-11）发现并整改了 1 个 P1 与 3 个 P2：
+   ePCO container `0023H`/`0024H` 在 MS-to-network 方向应为空 support indicator（原模型
+   误建模为 QoS rules / QoS flow descriptions value）；Non-3GPP device IPv6 address/prefix
+   改为由 I6ATI/I6APPI 选择的 oneof；DOCX 对拍扩展到 4 M + 17 O 共 21 行并按标题定位表格；
+   新增 mandatory 值域字段断言。`element-layout` 结构化 payload 与 bit/enum 期望的 DOCX
+   派生作为已知限制记录、本轮不实施。详见
+   [设计文档 §15](../packages/ca/protocol/nas/v1/docs/design.md#15-第三轮独立复核与整改2026-12-11)。
 
 ## 权利状态
 

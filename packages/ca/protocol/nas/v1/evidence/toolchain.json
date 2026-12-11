@@ -33,7 +33,7 @@
     "command": "python scripts/generate_nas_proto.py --protoc <pinned protoc>",
     "check_command": "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
     "rule_registry_projection": "conditional-rules.json (generated from the embedded (nas_file).rules option; byte-checked by --check)",
-    "ci_provisioning": "verified in GitHub Actions run 48530205903 (commit a83c939, 2026-12-10T10:56:22Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification and passed the compile, generate_nas_proto.py --check and NAS schema gates; local evidence in evidence/commands.md is recorded separately"
+    "ci_provisioning": "verified in GitHub Actions run 48695488331 (commit 8b12230, 2026-12-11T02:06:15Z): job nas-proto-schema installed the pinned protoc 37.0 with sha256 verification and passed the compile, generate_nas_proto.py --check and NAS schema gates (83 tests: 81 passed, 2 external-DOCX table comparisons skipped by design); local evidence in evidence/commands.md is recorded separately"
   },
   "type_checking": {
     "pyright_in_ci": false,
@@ -53,7 +53,15 @@
         "inner_docx": "24501-j62.docx",
         "docx_sha256": "b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa",
         "docx_bytes": 5204818,
-        "note": "official 3GPP archive; the archive itself is external evidence and is not committed"
+        "note": "official 3GPP archive; the archive itself is external evidence and is not committed",
+        "reverified_2026_12_11": {
+          "archive_sha256_matches": true,
+          "inner_docx_sha256_matches": true,
+          "zip_entry_date": "2026-03-23 14:14",
+          "table_8_3_7_1_1_rows_identical_to_internal_snapshot": true,
+          "method": "official 24501-j62.zip re-downloaded; table 8.3.7.1.1 located by caption and all 22 rows compared with table index 45 of the internal chapters 8-9 snapshot",
+          "evidence": "evidence/commands.md section 1c"
+        }
       },
       "internal_snapshot": {
         "system": "OpenAMSM 2.8.0 pinned upstream snapshot (env-openamsm archive import)",
@@ -108,7 +116,11 @@
     "source_environment_variable": "CA_NAS_SPEC_SOURCE_DOCX",
     "source": "source_specifications.3GPP TS 24.501.internal_snapshot",
     "source_sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
-    "table_index": 45,
+    "table_caption": "Table 8.3.7.1.1: PDU SESSION MODIFICATION REQUEST message content",
+    "expected_total_rows": 21,
+    "expected_mandatory_rows": 4,
+    "expected_first_mandatory_name": "Extended protocol discriminator",
+    "expected_last_mandatory_name": "PDU SESSION MODIFICATION REQUEST message identity",
     "expected_optional_ie_rows": 17,
     "expected_first_name": "5GSM capability",
     "expected_last_name": "Non-3GPP device information",

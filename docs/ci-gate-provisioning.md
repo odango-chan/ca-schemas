@@ -114,13 +114,17 @@ repository variable:
 - it runs `python scripts/generate_nas_proto.py --check`, which byte-compares the generated
   Python/`.pyi` modules, the `FileDescriptorSet` and the generated `conditional-rules.json` with the
   `.proto` sources in the same run;
-- it runs `python -m unittest tests.test_nas_proto_schema -v` with `NAS_PROTOC` pointing at the pinned
-  binary, so the compile and reserved-field-number tests execute instead of skipping.
+- it runs `python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v` with
+  `NAS_PROTOC` pointing at the pinned binary, so the compile and reserved-field-number tests
+  execute instead of skipping. The two table-backed specification comparisons require the
+  external hash-pinned DOCX (`CA_NAS_SPEC_SOURCE_DOCX`) which is deliberately not provisioned
+  in CI, so those two tests skip by design and a `::notice::` states that scope explicitly.
 
 **Pyright is deliberately not part of this job.** `evidence/pyright-report.json` is a local authoring
 result, not a CI result; the workflow prints a `::notice::` saying so. Adding Pyright to CI is a
 separate explicit decision because it needs a pinned Node/pyright installation in the workflow.
 
-**Observed evidence:** GitHub Actions run `48530205903` (commit `a83c939`) shows the job green,
-including the pinned-protoc install, `generate_nas_proto.py --check` and the NAS schema gates. The
-registry job in the same run is also green.
+**Observed evidence:** GitHub Actions run `48695488331` (commit `8b12230`) shows the job green,
+including the pinned-protoc install, `generate_nas_proto.py --check` and the NAS schema gates
+(83 tests: 81 passed, the two external-DOCX comparisons skipped by design as reported by the
+job notice). The registry job in the same run is also green.

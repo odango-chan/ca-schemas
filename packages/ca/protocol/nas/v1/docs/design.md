@@ -355,9 +355,61 @@ generator 不得解析 notes、summary 或字段名。
 ## 14. Rights 方案 B 的落实边界（2026-12-11）
 
 - 当前 Git 树不再包含 `evidence/spec-table-8.3.7.1.1.txt`，不提交由该规范表格生成的 JSON/TXT 对照文件。
-- `scripts/generate_nas_spec_fixture.py` 从外部提供的 OpenAMSM pinned DOCX 提取 table 45；必须先匹配 `toolchain.json` 中的 SHA-256，并校验 17 个 optional IE 行及首尾名称。
+- `scripts/generate_nas_spec_fixture.py` 从外部提供的 OpenAMSM pinned DOCX 中按标题 `Table 8.3.7.1.1:` 定位表格（不使用硬编码 table index），先匹配 `toolchain.json` 中的 SHA-256，再校验 4 个 mandatory + 17 个 optional 共 21 行及首尾名称。
 - 生成物是临时 JSON，只允许写到仓库目录之外；脚本不下载、复制或保存外部 DOCX。
 - `CA_NAS_SPEC_SOURCE_DOCX` 未设置时，两个依赖该表的测试跳过；IE inventory/descriptor、bit/enum、结构规则及其他 schema 测试仍照常运行。
 - `rights_status` 继续为 `review-required`。删除当前树中的文件不等于权利批准，也不清除先前公开 commit、PR refs、fork 或缓存中的历史字节。
-- 最新 CI run `48694353595` 的 `nas-proto-schema` 与 `registry` job 均 PASS；83 项测试中 81 项通过、2 项外部 DOCX 对拍按设计跳过。
+- PR CI run `48695488331`（commit `8b12230`）的 `nas-proto-schema` 与 `registry` job 均 PASS；该 commit 的 CI 形态为 83 项测试（81 passed + 2 项外部 DOCX 对拍按设计跳过）。第三轮规范复核整改后的本地结果为 90 项 NAS 测试 / 全仓 189 项（见 §15）；该整改 commit 的 CI 结果记录在 `evidence/conformance.json`。
+- 表格对拍已在本地用 SHA-256 固定的 OpenAMSM DOCX 实际执行并通过（`SpecDerivedComparisonTests`：8 tests OK，覆盖 21 行 = 4 M + 17 O 与 descriptor 的一致性、21 行 Type/Reference 条款映射），证据见 `evidence/commands.md` §1b；该结果标注为本地结果，不是 CI 结果。
+- 规范来源核验（2026-12-11）：官方 3GPP `24501-j62.zip` 重新下载后 sha256 `ac94ed96…757d9d`、内层 `24501-j62.docx` sha256 `b21fa8f2…819eaa` 均与 `toolchain.json` 一致；官方 DOCX 中由标题定位的表 8.3.7.1.1 的 22 行与 OpenAMSM 快照 table 45 逐行相同（`evidence/commands.md` §1c）。
 - 本轮不改写公开历史、不改变仓库可见性、不合并、不转 Ready、不发布、不打 Tag。
+
+## 15. 第三轮独立复核与整改（2026-12-11）
+
+在 Rights 方案 B 实施后的 head `8b12230` 上进行了两次独立复核（协议规范复核、
+工程/治理复核），复核以真实 DOCX、descriptor、代码与 CI 为依据，不直接采信实现者文档。
+
+### 15.1 复核结论
+
+- 协议规范复核：**CHANGES_REQUIRED**。P1：ePCO additional-parameter container ID
+  `0023H`/`0024H` 在 MS-to-network 方向（本消息方向）是"two-octet length support
+  indicator"（contents 为空、length 为 0），原模型却无条件把它们建模为 QoS rules /
+  QoS flow descriptions 的 value part。其余检查（21 行 IE 对照、Type/Reference 条款、
+  bit/枚举与嵌套结构）均通过；另有 P2 项：Non-3GPP device 的 IPv6 address/prefix 未用
+  oneof 表达互斥、DOCX 对拍只覆盖 17 个 optional 行、mandatory 值域字段缺少断言、
+  bit/enum 期望仍为 CA 静态文件、element-layout 规则缺少结构化 payload。
+- 工程/治理复核：工具链能力 **PASS**（真实编译、真实漂移门禁、无 mock/skip 造假、
+  CI 真实执行、PR OPEN+Draft、rights 状态与范围未变）；但 head 上的 evidence 未指向
+  最新 CI run/commit 且存在过期计数，属 **CHANGES_REQUIRED** 的证据可追溯性问题。
+
+### 15.2 本轮整改
+
+1. **ePCO 方向性（P1）**：`AdditionalParameter` 的 `0023H`/`0024H` 改为显式的空
+   `EpcoSupportIndicator` oneof 成员（MS-to-network support indicator，contents 空、
+   length 0）；network-to-MS 的 value 形式不再被误声明，未建模的 container 由
+   `UnknownAdditionalParameter` 保真。见 README §"Specification facts" 12。
+2. **Non-3GPP device IPv6 互斥（P2）**：`Ipv6ConnectionInformation` 与
+   `Ipv4v6ConnectionInformation` 的 IPv6 address / prefix 改为由 `I6ATI` / `I6APPI`
+   sibling 字段选择的 oneof，新增结构化 discriminator kind
+   `NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX`；新增互斥 round-trip 测试。
+3. **DOCX 对拍覆盖（P2）**：fixture 生成器改为按标题定位表格，并校验 4 M + 17 O
+   共 21 行；两项 table-backed 测试现在覆盖全部 21 行（含 4 个 mandatory header 字段的
+   Type/Reference 条款），不再只覆盖 17 个 optional 行。
+4. **mandatory 值域断言（P2）**：新增测试断言 Integrity protection maximum data rate
+   的两个值域八位组虽用 proto3 optional 承载，但 `(nas).presence` 必须为 MANDATORY。
+5. **证据可追溯性**：CI run/commit、测试计数（90 NAS / 189 全仓）、本地 DOCX 对拍结果、
+   已删除 fixture 的引用、官方归档重校验（§1c）统一更新；见 `evidence/commands.md`、
+   `evidence/conformance.json`、`evidence/toolchain.json`。
+6. **Pyright 证据**：整改后重新运行 pyright 1.1.414（9 files，0 error / 0 warning），
+   更新 `evidence/pyright-report.json` 与 `evidence/pyright-raw.json`（仍为本地 gate）。
+
+### 15.3 记录但本轮不实施的限制（超出本轮可信性验证范围）
+
+- `element-layout` 规则仍只有 free-form summary，没有结构化 element-size/framing
+  payload（URSP connection-capability identifiers、TMGI 等需要 generator 解析规则
+  文本）。这属于下一阶段 codec generator 的设计范围，本轮记录为已知限制。
+- `spec-bit-expectations.json` 的位/枚举期望仍是 CA 维护的静态文件，只与 descriptor
+  对拍；把它也改为从 DOCX 派生属于验证框架扩展，本轮不做，作为已知限制记录。
+- 上述限制不改变本轮结论：结构、IEI/format/length/presence/clause 与高风险嵌套位域
+  已由真实 DOCX 对拍与独立复核覆盖；ProtoBuf 仍不是 NAS codec。
+

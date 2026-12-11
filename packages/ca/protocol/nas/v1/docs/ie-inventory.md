@@ -29,7 +29,7 @@
 | 10 | Requested QoS rules | 7A | TLV-E | 7–65538 | O | `QoS rule*`：QRI(1)+长度(2)+操作码/DQR/过滤器数(1)+packet filter list（按操作码 3 种变体）+ 可选 precedence + 可选 segregation/QFI；每个 packet filter：direction(2bit)+identifier(4bit)+长度(1)+components；每个 component：type(1)+定长 value；25 种 component type 全部建模 | §9.11.4.13；§8.3.7.7；§6.2.5.1.1.2 | `RequestedQosRules` → `QosRule` → `PacketFilter*`/`PacketFilterComponent` |
 | 11 | Requested QoS flow descriptions | 79 | TLV-E | 6–65538 | O | `QoS flow description*`：QFI(6bit)+操作码(3bit)+E bit+参数个数；每个 parameter：identifier(1)+length(1)+contents；参数类型 5QI/GFBR UL/DL/MFBR UL/DL/Averaging window/EPS bearer identity 全部建模 | §9.11.4.12；§8.3.7.8；§6.2.5.1.1.4 | `RequestedQosFlowDescriptions` → `QosFlowDescription` → `QosFlowParameter` |
 | 12 | Mapped EPS bearer contexts | 75（兼容 7F） | TLV-E | 7–65538 | O | `Mapped EPS bearer context*`：EBI(4bit)+长度(2)+operation(2bit)/E bit/参数个数(4bit)+EPS parameter list；每个参数 identifier(1)+length(1)+contents；contents 由 TS 24.301/24.008 定义（显式委托边界）；legacy IEI 7F 以 `alternate_iei` 结构化记录 | §9.11.4.8；§8.3.7.10；Table 8.3.7.1.1 NOTE | `MappedEpsBearerContexts` → `MappedEpsBearerContext` → `EpsParameter` |
-| 13 | Extended protocol configuration options | 7B | TLV-E | 4–65538 | O | configuration protocol(1)+PCO units（protocol ID(2)+len(1)+contents）*+additional parameters（container ID(2)+len(1/2)+contents）*；两处内部长度宽度分别由 `R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH`（恒 1 字节）与 `R-EPCO-CONTAINER-LENGTH-WIDTH`（按 container ID 与方向 1/2 字节）声明；value 结构由 TS 24.008 §10.5.6.3A 定义 | §9.11.4.6；§8.3.7.9；TS 24.008 §10.5.6.3/§10.5.6.3A | `ExtendedProtocolConfigurationOptions` → `ProtocolConfigurationOption` / `AdditionalParameter` |
+| 13 | Extended protocol configuration options | 7B | TLV-E | 4–65538 | O | configuration protocol(1)+PCO units（protocol ID(2)+len(1)+contents）*+additional parameters（container ID(2)+len(1/2)+contents）*；两处内部长度宽度分别由 `R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH`（恒 1 字节）与 `R-EPCO-CONTAINER-LENGTH-WIDTH`（按 container ID 与方向 1/2 字节）声明；value 结构由 TS 24.008 §10.5.6.3A 定义。本消息为 MS-to-network：container `0023H`/`0024H` 是空 contents 的二字节长度 support indicator（`EpcoSupportIndicator`），不是 QoS rules / QoS flow descriptions value；`0041H` 为 Service-level-AA container | §9.11.4.6；§8.3.7.9；TS 24.008 §10.5.6.3/§10.5.6.3A | `ExtendedProtocolConfigurationOptions` → `ProtocolConfigurationOption` / `AdditionalParameter` |
 | 14 | Port management information container | 74 | TLV-E | 4–65538 | O | 容器内容为 TS 24.539 §8 的 port management service message（显式委托） | §9.11.4.27；§8.3.7.11 | `PortManagementInformationContainer` |
 | 15 | IP header compression configuration | 66 | TLV | 5–257 | O | ROHC profile 7 个 bit + spare + MAX_CID（2 octets，值域 1–16383）+可选 additional parameters type/container | §9.11.4.24；§8.3.7.12 | `IpHeaderCompressionConfiguration` |
 | 16 | Ethernet header compression configuration | 1F | TLV | 3 | O | CID length 2 bit（00 未使用/01 7bit/10 15bit，11 解释为 7bit）；其余 spare | §9.11.4.28；§8.3.7.13 | `EthernetHeaderCompressionConfiguration` |
@@ -68,10 +68,11 @@
 8. **消息级条件出现规则**：17 个 optional IE 均带 `R-MODREQ-*` 条件规则，对应
    TS 24.501 8.3.7.2～8.3.7.18 的 "shall be included … if/when" 条件；规则只以
    id + 规范引用表达，不在 ProtoBuf 中实现逻辑。
-9. **测试与证据**：`evidence/spec-table-8.3.7.1.1.txt` 与
-   `evidence/spec-bit-expectations.json` 是从规范文本/图表独立编码的期望值 fixture；
-   `tests/test_nas_proto_schema.py` 的 `SpecDerivedComparisonTests` 用它直接与
-   descriptor 对拍（含 Type/Reference 列到 schema clause 的映射断言）。
+9. **测试与证据**：`evidence/spec-bit-expectations.json` 是 CA 维护的、从规范文本/图表
+   独立编码的位/枚举期望 fixture，`tests/test_nas_proto_schema.py` 的
+   `SpecDerivedComparisonTests` 用它直接与 descriptor 对拍。整表抽取已按 Rights 方案 B
+   从当前树删除；两项依赖整表的对拍（17 个 optional IE 行、Type/Reference 到 schema
+   clause 的映射）只在本地指向 SHA-256 固定的外部 DOCX 时执行，CI 按设计跳过。
 10. **规则注册表是 schema 的组成部分**：55 条规则定义在 `nas_options.proto` 的
     `(nas_file).rules` 中，随 `evidence/nas_schema.descriptor.pb` 序列化；
     `conditional-rules.json` 是由 `scripts/generate_nas_proto.py` 从 descriptor

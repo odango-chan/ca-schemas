@@ -110,6 +110,11 @@ enum NasDiscriminatorKind {
   NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE = 7;
   // Service-level-AA server address type (TS 24.501 table 9.11.2.12.1).
   NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE = 8;
+  // IPv6 address-or-prefix selector of the Non-3GPP device information IE:
+  // I6ATI in figure 9.11.4.41.4 and I6APPI in figure 9.11.4.41.5. The member
+  // selected by the bit/2-bit value is exclusive; the selector is a sibling
+  // field of the connection-information message.
+  NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX = 9;
 }
 
 // Where the value of a oneof discriminator comes from. This is a structured

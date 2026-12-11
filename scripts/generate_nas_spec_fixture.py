@@ -9,6 +9,10 @@ import re
 import sys
 from pathlib import Path
 
+from docx.oxml.ns import qn
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "packages/ca/protocol/nas/v1"
 TOOLCHAIN = PACKAGE / "evidence/toolchain.json"
@@ -49,53 +53,109 @@ def ensure_source_outside_repo(source):
 def normalize_cells(cells):
     return [" ".join((cell or "").replace("\u00a0", " ").split()) for cell in cells]
 
-def parse_table_rows(raw_rows, *, expected_rows, expected_first_name, expected_last_name):
+def locate_table(document, caption):
+    """Locate the table whose immediately preceding paragraph is the caption."""
+    last_paragraph = ""
+    for child in document.element.body.iterchildren():
+        if child.tag == qn("w:p"):
+            text = " ".join(Paragraph(child, document).text.split())
+            if text:
+                last_paragraph = text
+        elif child.tag == qn("w:tbl"):
+            if last_paragraph.startswith(caption):
+                return Table(child, document)
+            last_paragraph = ""
+    raise ValueError(f"no table found whose caption starts with {caption!r}")
+
+def parse_table_rows(
+    raw_rows,
+    *,
+    expected_mandatory_rows,
+    expected_optional_rows,
+    expected_total_rows,
+    expected_first_mandatory_name,
+    expected_last_mandatory_name,
+    expected_first_name,
+    expected_last_name,
+):
     rows = []
-    message_type_seen = False
+    header_seen = False
     for row_number, raw_cells in enumerate(raw_rows, start=1):
         cells = normalize_cells(raw_cells)
         if len(cells) < 6:
             continue
-        if not message_type_seen:
-            if re.search(r"\bmessage\s+type\b", cells[2], flags=re.IGNORECASE):
-                message_type_seen = True
+        if not header_seen:
+            if cells[0] == "IEI" and cells[1] == "Information Element":
+                header_seen = True
             continue
         if len(cells) != 6:
             raise ValueError(f"table row {row_number} has {len(cells)} cells; expected exactly 6")
         iei, name, reference, presence, fmt, length = cells
         if presence not in {"M", "O"}:
-            continue
-        if presence != "O":
-            raise ValueError(f"unexpected non-optional row after message type: {presence!r}")
-        if not all((iei, name, reference, fmt, length)):
-            raise ValueError(f"table row {row_number} is missing a required cell")
+            raise ValueError(f"unexpected presence {presence!r} in table row {row_number}")
         if fmt not in {"V", "TV", "TLV", "TLV-E"}:
             raise ValueError(f"unsupported NAS format: {fmt!r}")
+        if not all((name, reference, length)):
+            raise ValueError(f"table row {row_number} is missing a required cell")
         if not re.search(r"\d+(?:\.\d+)+$", reference):
             raise ValueError(f"unrecognized Type/Reference: {reference!r}")
+        if presence == "M" and iei:
+            raise ValueError(f"mandatory row {row_number} unexpectedly has IEI {iei!r}")
+        if presence == "O" and not iei:
+            raise ValueError(f"optional row {row_number} has no IEI")
         name = re.sub(r"\s*\([^)]*\)", "", name).strip()
-        rows.append({"iei": iei, "name": name, "reference": reference, "presence": presence, "format": fmt, "length": length})
-    if not message_type_seen:
-        raise ValueError("table 45 has no Message type row")
-    if len(rows) != expected_rows:
-        raise ValueError(f"table 45 yielded {len(rows)} optional IE rows; expected {expected_rows}")
-    if rows[0]["name"] != expected_first_name or rows[-1]["name"] != expected_last_name:
-        raise ValueError(f"table 45 boundary rows differ: {rows[0]['name']!r} ... {rows[-1]['name']!r}")
+        rows.append(
+            {
+                "iei": iei,
+                "name": name,
+                "reference": reference,
+                "presence": presence,
+                "format": fmt,
+                "length": length,
+            }
+        )
+    if not header_seen:
+        raise ValueError("table header row (IEI | Information Element | ...) not found")
+    if len(rows) != expected_total_rows:
+        raise ValueError(
+            f"table yielded {len(rows)} IE rows; expected {expected_total_rows}"
+        )
+    mandatory = [row for row in rows if row["presence"] == "M"]
+    optional = [row for row in rows if row["presence"] == "O"]
+    if len(mandatory) != expected_mandatory_rows:
+        raise ValueError(
+            f"table yielded {len(mandatory)} mandatory IE rows; expected {expected_mandatory_rows}"
+        )
+    if len(optional) != expected_optional_rows:
+        raise ValueError(
+            f"table yielded {len(optional)} optional IE rows; expected {expected_optional_rows}"
+        )
+    if rows[: len(mandatory)] != mandatory:
+        raise ValueError("mandatory IE rows are not the leading rows of the table")
+    if mandatory[0]["name"] != expected_first_mandatory_name:
+        raise ValueError(f"first mandatory row differs: {mandatory[0]['name']!r}")
+    if mandatory[-1]["name"] != expected_last_mandatory_name:
+        raise ValueError(f"last mandatory row differs: {mandatory[-1]['name']!r}")
+    if optional[0]["name"] != expected_first_name or optional[-1]["name"] != expected_last_name:
+        raise ValueError(
+            f"optional boundary rows differ: {optional[0]['name']!r} ... {optional[-1]['name']!r}"
+        )
     return rows
 
 def extract_rows_from_docx(source, config):
     try:
         from docx import Document
-    except ImportError as exc:
+    except ImportError as exc:  # pragma: no cover - guarded by the CLI error path
         raise RuntimeError("python-docx is required; install requirements-nas-spec.txt") from exc
     document = Document(str(source))
-    table_index = config["table_index"]
-    if len(document.tables) <= table_index:
-        raise ValueError(f"pinned DOCX has {len(document.tables)} tables; table index {table_index} unavailable")
-    table = document.tables[table_index]
+    table = locate_table(document, config["table_caption"])
     return parse_table_rows(
         [[cell.text for cell in row.cells] for row in table.rows],
-        expected_rows=config["expected_optional_ie_rows"],
+        expected_mandatory_rows=config["expected_mandatory_rows"],
+        expected_optional_rows=config["expected_optional_ie_rows"],
+        expected_total_rows=config["expected_total_rows"],
+        expected_first_mandatory_name=config["expected_first_mandatory_name"],
+        expected_last_mandatory_name=config["expected_last_mandatory_name"],
         expected_first_name=config["expected_first_name"],
         expected_last_name=config["expected_last_name"],
     )
@@ -109,11 +169,20 @@ def generate(source, output):
     digest = verify_source_sha256(source, source_meta["sha256"])
     rows = extract_rows_from_docx(source, config)
     result = {
-        "fixture_version": 1,
+        "fixture_version": 2,
         "specification": "3GPP TS 24.501 V19.6.2",
-        "source": {"kind": "OpenAMSM pinned upstream snapshot", "file_name": source.name,
-                   "sha256": digest, "table_index": config["table_index"]},
+        "source": {
+            "kind": "OpenAMSM pinned upstream snapshot",
+            "file_name": source.name,
+            "sha256": digest,
+            "table_caption": config["table_caption"],
+        },
         "message": "PDU SESSION MODIFICATION REQUEST",
+        "counts": {
+            "total": len(rows),
+            "mandatory": sum(1 for row in rows if row["presence"] == "M"),
+            "optional": sum(1 for row in rows if row["presence"] == "O"),
+        },
         "rows": rows,
         "generated_by": "scripts/generate_nas_spec_fixture.py",
         "local_only": True,

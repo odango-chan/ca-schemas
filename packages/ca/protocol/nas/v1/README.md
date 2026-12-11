@@ -27,7 +27,7 @@ metadata catalogue.
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in latest PR CI run 48694353595 (`.github/workflows/validate.yml`, job `nas-proto-schema`) |
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in PR CI run 48695488331 (commit `8b12230`, `.github/workflows/validate.yml`, job `nas-proto-schema`) |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |
@@ -38,10 +38,10 @@ metadata catalogue.
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
 | Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
 | Conditional appearance rules (message level and nested) | PASS (declared as stable rule IDs; not executable in ProtoBuf) | 17 message-level `R-MODREQ-*` rules + nested layout/placement rules in the embedded registry; `SpecDerivedComparisonTests` |
-| Table Type/Reference to schema clause mapping | LOCAL ONLY (hash-pinned external source required; skipped in CI) | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause` |
+| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at commit `8b12230`; skipped in CI | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/commands.md` §1b |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
-| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency; independent table comparison is LOCAL ONLY | `IeiCompletenessTests`; optional hash-pinned comparison from external DOCX; no table extract is committed |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at commit `8b12230` | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/commands.md` §1b); no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
 | Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
@@ -264,6 +264,19 @@ spans), not only against a plain-text conversion:
     uses two octets. This is declared by the structured
     `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` length-width rule; it is not
     inferred from a note or from the embedded IE name.
+12. **ePCO container IDs 0023H/0024H are direction-dependent.** In the
+    MS-to-network direction (the direction of PDU SESSION MODIFICATION REQUEST)
+    TS 24.008 clause 10.5.6.3A.2 defines them as "QoS rules / QoS flow
+    descriptions with the length of two octets support indicator": the container
+    contents are empty and the length is zero. They are modelled as an explicitly
+    empty `EpcoSupportIndicator` oneof member, not as QoS rules / QoS flow
+    description values; the network-to-MS value form is outside this
+    UE-to-network message and is preserved by the unknown-container fallback.
+13. **Non-3GPP device IPv6 address and prefix are mutually exclusive.** The
+    `I6ATI` bit (9.11.4.41.4) and the `I6APPI` two-bit field (9.11.4.41.5)
+    select exactly one of an IPv6 address or an IPv6 prefix. Both connection
+    information messages model this as a oneof with a structured sibling-field
+    discriminator, not as two independently optional fields.
 
 ## Rights, provenance and publication status
 

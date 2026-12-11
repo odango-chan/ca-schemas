@@ -20,10 +20,12 @@
 >   job，按 win64/linux 资产 sha256 固定 protoc 37.0，并执行
 >   `scripts/generate_nas_proto.py --check` 校验 generated Python/.pyi、descriptor 与
 >   `conditional-rules.json`；GitHub Actions run `48530205903`（commit `a83c939`）已观察到该 job
->   成功；
+>   成功，PR head `8b12230` 上的 run `48695488331` 亦为 SUCCESS（83 tests：81 passed，
+>   2 项外部 DOCX 对拍按设计 skip）；
 > - `evidence/toolchain.json` 已补 linux 资产 sha256（架构不同哈希不同，不得复用 win64 哈希），
 >   并分开记录 TS 24.501 官方档案日期与 OpenAMSM 内部快照日期；
-> - NAS package 测试由 52 增至 77（全仓 176）；规则注册表（55 条规则）已嵌入
+> - NAS package 测试由 52 增至 78（NAS schema 模块；与 `tests/test_nas_spec_fixture.py`
+>   合计 83，全仓 182）；规则注册表（55 条规则）已嵌入
 >   `(nas_file).rules` 并随 descriptor 序列化，因此 `contract.proto.sources`/
 >   `descriptor_set`/`generated` 的文件清单与哈希需按新 HEAD 重算；
 > - 本文中所有 `f70d902` / `1.0.0` / `52 tests` 引用都是**写作基线**；当前分支以本段与 §8
@@ -534,9 +536,9 @@ packages/ca/protocol/nas-5gsm-modification-request/     # <namespace>/<domain>/<
     toolchain.json                  # protoc/protobuf runtime/规范 pin
     conformance.json                # nas_binary_encoding: NOT_IMPLEMENTED 的诚实声明
     pyright-report.json             # 类型检查证据（本地 gate）
-    spec-bit-expectations.json      # 规范派生对拍 fixture
-    spec-table-8.3.7.1.1.txt
-    commands.md
+    spec-bit-expectations.json      # CA 维护的规范派生期望（CI 对拍）
+    commands.md                     # 命令与证据（含本地-only DOCX 对拍记录）
+  # 注：整表 fixture 已按 Rights 方案 B 从当前树删除；不进入未来包布局。
   rules/                            # 机器可读的规则/清单元数据（JSON）
     conditional-rules.json
     ie-inventory.json
@@ -1026,6 +1028,12 @@ V16/V17 的 `schema_version`/`52 tests` 已变化：CI 现在安装固定 protoc
 | V18 | `python scripts/validate_registry.py` | 写作时 `PASS: 5 package manifest(s), 3 capability inventory payload(s), ...`；两个可选 gate `NOT_RUN`（Registry schema 未变，故该结果应与工作树修订无关） |
 | V19 | 逐文件 YAML 解析实验（见下） | `.proto` → `ScannerError`；`_pb2.py` → `ParserError`；`.pyi` → `ScannerError`；`.pb` → `UnicodeDecodeError` |
 | V20 | `git status --short \| grep "registry-protobuf-extension"` | 本提案只新增 `docs/registry-protobuf-extension.md`（`??` 状态）；`git status` 中其它 modified/untracked 文件来自并行修订，不是本文产出；本文不修改任何 Registry/NAS 文件 |
+
+注：V12、V16、V17 的计数是提案写作时（`f70d902`/`a83c939`）的历史记录。最终 PR head
+`8b12230` 上的实测为：`tests.test_nas_proto_schema tests.test_nas_spec_fixture` 共 83
+项（本地带外部 DOCX 时 83 passed；CI 形态 81 passed + 2 skipped by design），全仓
+`unittest discover -s tests` 共 182 项（本地带外部源 `skipped=6`）。命令与结果见
+`packages/ca/protocol/nas/v1/evidence/commands.md` §1a/§1b/§3。
 
 V19 的可复现实验（与 `scripts/validate_registry.py` 第 141 行同语义）：
 

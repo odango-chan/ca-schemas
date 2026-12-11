@@ -373,10 +373,54 @@ class OneofTests(unittest.TestCase):
     def test_additional_parameter_container_oneof(self):
         parameter = ies.AdditionalParameter()
         parameter.container_identifier = 0x0023
-        parameter.qos_rules.qos_rules.add().qos_rule_identifier = 7
-        self.assertEqual(parameter.WhichOneof("value"), "qos_rules")
+        parameter.qos_rules_two_octet_length_support.SetInParent()
+        self.assertEqual(parameter.WhichOneof("value"), "qos_rules_two_octet_length_support")
         parameter.unknown.contents = b"\x01"
         self.assertEqual(parameter.WhichOneof("value"), "unknown")
+
+    def test_epco_two_octet_length_containers_are_ms_to_network_support_indicators(self):
+        # TS 24.008 10.5.6.3A.2: in the MS-to-network direction (this message's
+        # direction) container IDs 0023H/0024H are empty support indicators with
+        # length zero; they do not carry QoS rules / QoS flow descriptions values.
+        cases = (
+            (0x0023, "qos_rules_two_octet_length_support"),
+            (0x0024, "qos_flow_descriptions_two_octet_length_support"),
+        )
+        for container_identifier, member in cases:
+            with self.subTest(container_identifier=hex(container_identifier)):
+                parameter = ies.AdditionalParameter()
+                parameter.container_identifier = container_identifier
+                getattr(parameter, member).SetInParent()
+                self.assertEqual(parameter.WhichOneof("value"), member)
+                self.assertEqual(parameter.length, 0)
+                self.assertEqual(getattr(parameter, member).SerializeToString(), b"")
+                # The network-to-MS value form is deliberately not declared for
+                # this UE-to-network message; an unsupported form is preserved
+                # by the unknown fallback rather than mis-typed.
+                self.assertFalse(parameter.DESCRIPTOR.fields_by_name.get("qos_rules"))
+                self.assertFalse(parameter.DESCRIPTOR.fields_by_name.get("qos_flow_descriptions"))
+
+    def test_non3gpp_ipv6_address_or_prefix_is_exclusive(self):
+        information = ies.Ipv6ConnectionInformation()
+        information.ipv6_address = bytes(range(16))
+        self.assertEqual(information.WhichOneof("ipv6_address_or_prefix"), "ipv6_address")
+        information.ipv6_prefix.ipv6_address = bytes(range(16))
+        information.ipv6_prefix.prefix_length = 64
+        self.assertEqual(information.WhichOneof("ipv6_address_or_prefix"), "ipv6_prefix")
+        self.assertFalse(information.HasField("ipv6_address"))
+        parsed = ies.Ipv6ConnectionInformation()
+        parsed.ParseFromString(information.SerializeToString())
+        self.assertEqual(parsed.WhichOneof("ipv6_address_or_prefix"), "ipv6_prefix")
+        self.assertEqual(parsed.ipv6_prefix.prefix_length, 64)
+
+    def test_non3gpp_ipv4v6_ipv6_address_or_prefix_is_exclusive(self):
+        information = ies.Ipv4v6ConnectionInformation()
+        information.ipv6_address = bytes([1] * 16)
+        self.assertEqual(information.WhichOneof("ipv6_address_or_prefix"), "ipv6_address")
+        information.ipv6_prefix.ipv6_address = bytes([2] * 16)
+        information.ipv6_prefix.prefix_length = 48
+        self.assertEqual(information.WhichOneof("ipv6_address_or_prefix"), "ipv6_prefix")
+        self.assertFalse(information.HasField("ipv6_address"))
 
     def test_service_level_aa_and_mbs_oneofs(self):
         parameter = ies.ServiceLevelAaParameter()
@@ -511,6 +555,8 @@ class CustomOptionTests(unittest.TestCase):
             ies.AdditionalParameter.DESCRIPTOR,
             ies.QosRule.DESCRIPTOR,
             ies.ServiceLevelAaServerAddress.DESCRIPTOR,
+            ies.Ipv6ConnectionInformation.DESCRIPTOR,
+            ies.Ipv4v6ConnectionInformation.DESCRIPTOR,
         ):
             for oneof in descriptor.oneofs:
                 values = []
@@ -689,10 +735,12 @@ class SpecDerivedComparisonTests(unittest.TestCase):
         "requires CA_NAS_SPEC_SOURCE_DOCX pointing to the hash-pinned external TS 24.501 DOCX")
     def test_spec_table_fixture_matches_descriptor(self):
         rows = self.spec_rows()
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 21)
+        self.assertEqual(sum(1 for row in rows if row["presence"] == "M"), 4)
+        self.assertEqual(sum(1 for row in rows if row["presence"] == "O"), 17)
         by_field = {entry["proto_field"]: entry for entry in INVENTORY["entries"]}
         descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
-        for index, row in enumerate(rows, start=5):
+        for index, row in enumerate(rows, start=1):
             iei_token, name, presence, fmt, length = row["iei"], row["name"], row["presence"], row["format"], row["length"]
             with self.subTest(row=name):
                 field = [f for f in descriptor.fields if f.number == index][0]
@@ -793,10 +841,10 @@ class SpecDerivedComparisonTests(unittest.TestCase):
         "requires CA_NAS_SPEC_SOURCE_DOCX pointing to the hash-pinned external TS 24.501 DOCX")
     def test_type_reference_column_maps_to_schema_clause(self):
         rows = self.spec_rows()
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 21)
         by_field = {entry["proto_field"]: entry for entry in INVENTORY["entries"]}
         descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
-        for index, row in enumerate(rows, start=5):
+        for index, row in enumerate(rows, start=1):
             iei_token, name, reference = row["iei"], row["name"], row["reference"]
             with self.subTest(row=name):
                 match = re.match(r"^(?P<type>.+?)\s+(?P<clause>\d+(?:\.\d+)+)$", reference)
@@ -981,6 +1029,8 @@ class DiscriminatorSourceTests(unittest.TestCase):
             ies.Non3gppDevice.DESCRIPTOR,
             ies.QosRule.DESCRIPTOR,
             ies.ServiceLevelAaServerAddress.DESCRIPTOR,
+            ies.Ipv6ConnectionInformation.DESCRIPTOR,
+            ies.Ipv4v6ConnectionInformation.DESCRIPTOR,
         ):
             for oneof_name, field, meta in self.oneof_members(descriptor):
                 with self.subTest(message=descriptor.name, oneof=oneof_name, field=field.name):
@@ -1004,6 +1054,10 @@ class DiscriminatorSourceTests(unittest.TestCase):
              "pdu_session_type", "ca.protocol.nas.v1.Non3gppDeviceInformation"),
             (ies.QosRule.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
              "rule_operation_code", "ca.protocol.nas.v1.QosRule"),
+            (ies.Ipv6ConnectionInformation.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "ipv6_prefix_present", "ca.protocol.nas.v1.Ipv6ConnectionInformation"),
+            (ies.Ipv4v6ConnectionInformation.DESCRIPTOR, "NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD",
+             "ipv6_address_or_prefix_presence", "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"),
         ]
         for descriptor, expected_kind, source_field, source_message in cases:
             for oneof_name, field, meta in self.oneof_members(descriptor):
@@ -1187,6 +1241,20 @@ class MandatoryHeaderPresenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     message.HasField(name)
 
+    def test_mandatory_value_part_fields_declare_mandatory_metadata(self):
+        # The integrity protection maximum data rate value part is always two
+        # octets and each rate octet is mandatory. proto3 optional presence is
+        # used only to keep "unset" distinguishable from the enum zero value
+        # during authoring; the schema metadata must still say MANDATORY.
+        descriptor = ies.IntegrityProtectionMaximumDataRate.DESCRIPTOR
+        for name in ("uplink", "downlink"):
+            field = descriptor.fields_by_name[name]
+            meta = field_option(field)
+            with self.subTest(field=name):
+                self.assertTrue(field.has_presence)
+                self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+                self.assertEqual(meta.bit_width, 8)
+
     def test_default_zero_is_not_a_valid_encoded_header_value(self):
         descriptor = message_pb2.PduSessionModificationRequest.DESCRIPTOR
         epd_values = {value.number for value in common.ExtendedProtocolDiscriminator.DESCRIPTOR.values}
@@ -1232,7 +1300,10 @@ class RightsProvenanceTests(unittest.TestCase):
         local = toolchain["local_spec_fixture"]
         self.assertEqual(local["source_sha256"], spec["internal_snapshot"]["sha256"])
         self.assertEqual(local["source_environment_variable"], SPEC_SOURCE_ENV)
+        self.assertEqual(local["expected_total_rows"], 21)
+        self.assertEqual(local["expected_mandatory_rows"], 4)
         self.assertEqual(local["expected_optional_ie_rows"], 17)
+        self.assertIn("8.3.7.1.1", local["table_caption"])
         self.assertIn("outside the repository", local["output_policy"])
         self.assertIn("skip", local["ci_policy"])
 

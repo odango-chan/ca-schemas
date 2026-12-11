@@ -11,13 +11,16 @@ Environment notes:
   (`protoc-37.0-linux-x86_64.zip`, sha256
   `afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88`,
   verified with `sha256sum --check`), then runs the compile, the
-  `generate_nas_proto.py --check` drift gate and the NAS test module.
-  **Observed CI evidence:** GitHub Actions run **48530205903** on commit
-  `a83c939` (2026-12-10T10:56:22Z) completed **success**; job `nas-proto-schema`
-  passed the pinned-protoc install, the drift gate and the NAS schema gates, and
-  the `registry` job passed the full test suite and registry validation.
+  `generate_nas_proto.py --check` drift gate and the NAS test modules
+  (`tests.test_nas_proto_schema tests.test_nas_spec_fixture`).
+  **Observed CI evidence:** GitHub Actions run **48695488331** on commit
+  `8b12230` (2026-12-11T02:06:15Z) completed **success**; job `nas-proto-schema`
+  passed the pinned-protoc install, the drift gate and the NAS schema gates
+  (83 tests: 81 passed, 2 external-DOCX table comparisons skipped by design),
+  and the `registry` job passed the registry/package gates and portal build.
   The commands/results in sections 1–4 below are local authoring results; section
-  1a records the CI run so the two are never conflated.
+  1a records the CI run and section 1b records the local-only table-backed
+  comparisons, so CI and local results are never conflated.
 - Pyright is **not** part of repository CI in this round. Its report is a local
   authoring result and is labelled as such in `evidence/pyright-report.json`
   and `evidence/conformance.json`.
@@ -28,8 +31,8 @@ Environment notes:
 ## 1a. Observed CI run (separate from the local commands below)
 
 ```console
-$ gh run view 48530205903 --json headSha,conclusion,jobs
-headSha: a83c9397f2c9593befe9f5102f769e11318c36a4
+$ gh run view 48695488331 --json headSha,conclusion,jobs
+headSha: 8b12230eff43531ff2f2acd385db7dd727077f72
 conclusion: success
 job nas-proto-schema: success
   - Set up job
@@ -39,6 +42,7 @@ job nas-proto-schema: success
   - Install pinned official protoc 37.0
   - Verify proto compilation and generated-artifact drift
   - Run the ProtoBuf NAS schema gates
+  - Report local-only specification comparison scope
   - Report Pyright scope honestly
 job registry: success
   - Test package and release safety gates
@@ -50,8 +54,84 @@ job registry: success
 This run executed on the repository CI runner (Linux, CPython 3.12), with the
 pinned protoc downloaded and verified, and therefore is the authoritative
 evidence that the ProtoBuf compile and the `--check` drift gate run in CI and
-pass. The commands in the following sections document the local authoring
-environment and are not CI results.
+pass. It covers the pre-correction Rights option B state at commit `8b12230`
+(83 tests: 81 passed + 2 external-DOCX skips). The 2026-12-11 independent-review
+correction (ePCO direction, Non-3GPP IPv6 oneofs, 21-row DOCX comparison) is
+validated by the CI run on the correction commit; that run id/commit is filled
+in by the evidence-only follow-up commit, which cannot change the validated
+artifacts. The workflow does **not** provision the external 3GPP DOCX: it prints
+a `::notice::` that the two table-backed comparisons are local-only and skips
+them.
+
+## 1b. Local-only table-backed comparison against the external DOCX
+
+The two comparisons that were previously skipped were executed locally at the
+2026-12-11 correction commit (sha recorded by the evidence-only follow-up
+commit) against the exact OpenAMSM snapshot named by
+`evidence/toolchain.json`:
+
+```console
+$ python -c "import hashlib; print(hashlib.sha256(open(r'<OpenAMSM>/.../24501-j62-ch8-ch9.docx','rb').read()).hexdigest())"
+c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc
+
+$ CA_NAS_SPEC_SOURCE_DOCX=<OpenAMSM>/.../24501-j62-ch8-ch9.docx \
+  NAS_PROTOC=<protoc-37.0>/bin/protoc \
+  python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v
+OK: generated 21 local-only rows from sha256:c9529ab7...ebcbcc
+test_spec_table_fixture_matches_descriptor ... ok
+test_type_reference_column_maps_to_schema_clause ... ok
+...
+Ran 8 tests in 1.296s
+OK
+```
+
+- `test_spec_table_fixture_matches_descriptor` compares all 21 IE rows (4
+  mandatory header rows + 17 optional rows) extracted from table 8.3.7.1.1 of
+  the DOCX (name, IEI, presence, format, length, order) with the committed
+  ProtoBuf descriptor and the inventory.
+- `test_type_reference_column_maps_to_schema_clause` compares each of the 21
+  rows' Type/Reference clause with the schema `(nas_ie).clause` / field
+  `spec_clause`.
+- The table is located by its caption (`Table 8.3.7.1.1: PDU SESSION
+  MODIFICATION REQUEST message content`), not by a hard-coded index; the
+  extraction fails closed if the row counts or boundary names differ.
+- The fixture is generated to a temporary path outside the repository from the
+  SHA-256-verified DOCX; no table extract is committed.
+- **This is a local authoring result, not a CI result.** It is recorded here
+  because the Rights option B decision forbids provisioning or committing the
+  3GPP source in CI; the test code is the same code CI runs, and CI reports the
+  two comparisons as explicitly skipped.
+
+
+## 1c. Official 3GPP archive re-verification (local, 2026-12-11)
+
+To confirm that the internal OpenAMSM snapshot used for authoring really
+corresponds to official TS 24.501 V19.6.2 (and is not a re-derived or modified
+copy), the official archive was re-downloaded and compared locally:
+
+```console
+$ Invoke-WebRequest -Uri 'https://www.3gpp.org/ftp/Specs/archive/24_series/24.501/24501-j62.zip' -OutFile 24501-j62.zip
+$ (Get-FileHash 24501-j62.zip -Algorithm SHA256).Hash
+AC94ED9674F1DA9125EE00D530A56A46ACAFAADBEDB11C883E1D71A514757D9D   (5,060,763 bytes)
+
+$ python -c "import zipfile; z=zipfile.ZipFile('24501-j62.zip'); z.extract('24501-j62.docx', 'official')"
+$ python -c "import hashlib; print(hashlib.sha256(open('official/24501-j62.docx','rb').read()).hexdigest())"
+b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa   (5,204,818 bytes)
+```
+
+- Both hashes match `evidence/toolchain.json` (`official_archive.sha256` and
+  `official_archive.docx_sha256`); the ZIP entry date is 2026-03-23 14:14,
+  matching the recorded official version date (2026-03-23).
+- Table 8.3.7.1.1 was located in the official DOCX by its caption
+  `Table 8.3.7.1.1: PDU SESSION MODIFICATION REQUEST message content` (not by a
+  hard-coded index) and has 22 rows (header + 4 M + 17 O).
+- All 22 rows (IEI, information element, Type/Reference, presence, format,
+  length) were compared with table index 45 of the OpenAMSM chapters 8-9
+  snapshot: **the rows are identical**. The snapshot is a faithful chapters 8-9
+  excerpt for the table used by the schema, so the schema authoring traces to
+  official V19.6.2 bytes.
+- The official archive/DOCX are external evidence only; they are not committed
+  and no table content is redistributed by this repository.
 
 ## 2. Compile the schema with the pinned official protoc
 
@@ -114,21 +194,22 @@ from that descriptor and byte-checked.
 
 ## 3. Automated tests
 
-The package gates are in `tests/test_nas_proto_schema.py`. The full repository
-gate is `python -m unittest discover -s tests`.
+The package gates are in `tests/test_nas_proto_schema.py` and
+`tests/test_nas_spec_fixture.py`. The full repository gate is
+`python -m unittest discover -s tests`.
+
+Local form with the pinned protoc and the hash-pinned external DOCX (all package
+tests actually execute, no skips):
 
 ```console
-$ NAS_PROTOC=<protoc> python -m unittest tests.test_nas_proto_schema -v
-Ran 77 tests
+$ NAS_PROTOC=<protoc> CA_NAS_SPEC_SOURCE_DOCX=<docx> \
+  python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+Ran 90 tests
 OK
 
-$ NAS_PROTOC=<protoc> python -m unittest discover -s tests -v
-Ran 176 tests
+$ NAS_PROTOC=<protoc> CA_NAS_SPEC_SOURCE_DOCX=<docx> python -m unittest discover -s tests
+Ran 189 tests
 OK (skipped=6)
-
-$ python -m unittest discover -s tests        # no NAS_PROTOC: protoc tests skip
-Ran 176 tests
-OK (skipped=8)
 
 $ python scripts/validate_registry.py
 PASS: 5 package manifest(s), 3 capability inventory payload(s), catalog consistency,
@@ -136,25 +217,34 @@ Source Bundle Locks, Git blob identities, declared files, cross-package standard
 uniqueness, and inventory document/version agreement
 ```
 
-The skip difference is exactly the two protoc-dependent tests
-(`test_protos_compile_with_official_protoc` and
-`test_reserved_field_numbers_reject_reuse`). The remaining six skips are
-pre-existing skips for separately acquired pinned 3GPP source documents
-(`CA_OPENAMSM_SOURCE_ROOT`) and optional local fixtures.
+The six remaining skips are pre-existing skips for separately acquired pinned
+3GPP source documents (`CA_OPENAMSM_SOURCE_ROOT`) and optional local fixtures;
+they are unrelated to the NAS table comparisons.
 
-CI-equivalent form (CPython 3.12 with `requirements.txt`; the CI job additionally
-installs the pinned protoc and therefore does not skip the two compile/drift
-tests):
+CI-equivalent form (CPython 3.12 with `requirements.txt`; the CI job installs the
+pinned protoc but no external DOCX, so the four external-source tests skip):
 
 ```console
-$ python -m unittest discover -s tests
-Ran 176 tests
-OK (skipped=8)
+$ python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+Ran 90 tests
+OK (skipped=2)     # exactly the two external-DOCX table comparisons
+
+$ python -m unittest discover -s tests        # no NAS_PROTOC / no external DOCX
+Ran 189 tests
+OK (skipped=10)   # +2 protoc-dependent tests, +2 external-DOCX table comparisons
+
 $ python scripts/validate_registry.py
 PASS: 5 package manifest(s), ...
 $ python scripts/generate_nas_proto.py --check
 OK: generated artifacts, descriptor set and conditional-rules.json match the .proto sources
 ```
+
+The skip difference is exactly the four external-source tests: the two
+protoc-dependent tests (`test_protos_compile_with_official_protoc`,
+`test_reserved_field_numbers_reject_reuse`) and the two table-backed comparisons
+(`test_spec_table_fixture_matches_descriptor`,
+`test_type_reference_column_maps_to_schema_clause`). Section 1b records the
+external-DOCX run where the latter two actually execute.
 
 ## 4. Generated Python import and typed example
 
@@ -186,11 +276,12 @@ package; `test_no_nas_encoder_or_decoder_symbol_exists` fails if one is added.
 
 ## 7. Rights and provenance evidence
 
-- `rights_status` is `review-required` in the package README, the committed
-  table-extract fixture and `evidence/conformance.json`; no artefact records an
-  approved rights state.
-- `docs/nas-rights-risk.md` records the independent rights analysis and the
-  owner decision options.
+- `rights_status` is `review-required` in the package README and
+  `evidence/conformance.json`; no artefact records an approved rights state. The
+  full-table extract is no longer in the current tree (Rights option B); its
+  earlier appearance in public branch history is not erased by the deletion.
+- `docs/nas-rights-risk.md` records the independent rights analysis, the owner
+  decision options and the owner's Rights option B decision.
 - `evidence/toolchain.json` records the official TS 24.501 V19.6.2 archive
   publication date (2026-03-23, 3GPP FTP `24501-j62.zip`, sha256
   `ac94ed96…757d9d`) separately from the OpenAMSM internal snapshot import date

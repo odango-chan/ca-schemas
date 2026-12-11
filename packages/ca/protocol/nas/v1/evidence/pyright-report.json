@@ -10,5 +10,7 @@
     "warnings": 0,
     "information": 0
   },
-  "interpretation": "Local-only verification: Pyright is not installed by requirements.txt and does not run in repository CI, so this is NOT a CI result. The generated .pyi stubs provide field completion and type checking for the typed example module. This proves IDE/Pyright usability of the generated Python types; it does not prove runtime NAS codec behaviour."
+  "interpretation": "Local-only verification: Pyright is not installed by requirements.txt and does not run in repository CI, so this is NOT a CI result. The generated .pyi stubs provide field completion and type checking for the typed example module. This proves IDE/Pyright usability of the generated Python types; it does not prove runtime NAS codec behaviour.",
+  "revalidated_at": "2026-12-11",
+  "revalidation_note": "Re-run after the 2026-12-11 review remediation (ePCO support-indicator direction, Non-3GPP device IPv6 address/prefix oneofs). Still a local authoring result, not a CI result."
 }

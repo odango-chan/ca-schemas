@@ -1,5 +1,5 @@
 {
-  "evidence_version": 2,
+  "evidence_version": 3,
   "schema_identity": "ca.protocol.nas.v1",
   "schema_version": "1.1.0",
   "specification": "3GPP TS 24.501 V19.6.2",
@@ -25,14 +25,34 @@
       ],
       "observed_ci_run": {
         "status": "SUCCESS",
-        "run_id": 48694353595,
-        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48694353595",
-        "commit": "68533fab36baca48347a7d7647c666159470b6b9",
+        "run_id": 48695488331,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48695488331",
+        "commit": "8b12230eff43531ff2f2acd385db7dd727077f72",
         "jobs": {
           "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 83 tests ran, 81 passed and 2 external-DOCX table comparisons skipped as designed.",
           "registry": "SUCCESS: registry validation, package/release safety gates and portal build passed."
         },
-        "note": "latest observed PR validation after Rights option B implementation; no external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only."
+        "note": "this run covers the pre-correction Rights option B state at commit 8b12230. The 2026-12-11 independent-review correction (ePCO direction, IPv6 oneofs, 21-row DOCX comparison) is validated by the CI run on the correction commit; that run id/commit is filled in by the evidence-only follow-up commit, which cannot change the validated artifacts."
+      },
+      "local_spec_comparison_execution": {
+        "local_only": true,
+        "not_a_ci_result": true,
+        "executed_at_commit": null,
+        "command": "CA_NAS_SPEC_SOURCE_DOCX=<external DOCX> NAS_PROTOC=<pinned protoc> python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v",
+        "source": {
+          "kind": "OpenAMSM pinned upstream snapshot",
+          "file_name": "24501-j62-ch8-ch9.docx",
+          "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc"
+        },
+        "result": {
+          "tests_run": 8,
+          "outcome": "OK",
+          "table_backed_tests_executed": [
+            "test_spec_table_fixture_matches_descriptor (all 21 rows: 4 mandatory + 17 optional, vs descriptor/inventory)",
+            "test_type_reference_column_maps_to_schema_clause (all 21 Type/Reference clauses vs schema clauses)"
+          ]
+        },
+        "note": "executed against the correction commit (sha recorded by the evidence-only follow-up commit); the fixture was generated to a temporary path outside the repository from the SHA-256-verified DOCX, and no table extract is committed"
       }
     }
   },
@@ -49,16 +69,16 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "VERIFIED in latest GitHub Actions run 48694353595 (job nas-proto-schema, commit 68533fab): pinned protoc 37.0 installed, compile and --check drift gate passed.",
+    "protobuf_compile_in_ci": "VERIFIED in CI: pinned protoc 37.0 installed, compile and --check drift gate passed. Run 48695488331 (commit 8b12230) verified the pre-correction state; the run for the 2026-12-11 correction commit is recorded by the evidence-only follow-up commit.",
     "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",
     "nas_codec_round_trip": "NOT_CLAIMED",
     "ide_type_checking": "VERIFIED locally with pyright (0 errors / 0 warnings); not part of repository CI",
     "protoc_version": "37.0 (official release)",
-    "python_runtime": "3.12.13 (CI form) and 3.14.6 (authoring)",
+    "python_runtime": "3.12.16 (CI form) and 3.14.6 (authoring)",
     "protobuf_runtime": "7.37.0",
-    "specification_table_comparison": "LOCAL_ONLY; two table-backed tests run only when CA_NAS_SPEC_SOURCE_DOCX points to the exact hash-pinned external DOCX; skipped in CI because the external source is not provisioned."
+    "specification_table_comparison": "LOCAL_ONLY; the two table-backed tests compare all 21 rows (4 mandatory + 17 optional) and were executed locally against the exact hash-pinned external DOCX (8 tests OK, including the 21-row descriptor/inventory comparison and the 21-row Type/Reference clause mapping) and are skipped in CI because the external source is not provisioned. This is recorded as a local result, never as a CI result."
   },
   "explicit_non_claims": [
     "Passing ProtoBuf SerializeToString / ParseFromString does not prove NAS binary encoding.",

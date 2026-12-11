@@ -126,20 +126,24 @@ class ProtocolConfigurationOption(_message.Message):
     def __init__(self, protocol_identifier: _Optional[int] = ..., length: _Optional[int] = ..., contents: _Optional[bytes] = ...) -> None: ...
 
 class AdditionalParameter(_message.Message):
-    __slots__ = ("container_identifier", "length", "qos_rules", "qos_flow_descriptions", "service_level_aa_container", "unknown")
+    __slots__ = ("container_identifier", "length", "qos_rules_two_octet_length_support", "qos_flow_descriptions_two_octet_length_support", "service_level_aa_container", "unknown")
     CONTAINER_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
     LENGTH_FIELD_NUMBER: _ClassVar[int]
-    QOS_RULES_FIELD_NUMBER: _ClassVar[int]
-    QOS_FLOW_DESCRIPTIONS_FIELD_NUMBER: _ClassVar[int]
+    QOS_RULES_TWO_OCTET_LENGTH_SUPPORT_FIELD_NUMBER: _ClassVar[int]
+    QOS_FLOW_DESCRIPTIONS_TWO_OCTET_LENGTH_SUPPORT_FIELD_NUMBER: _ClassVar[int]
     SERVICE_LEVEL_AA_CONTAINER_FIELD_NUMBER: _ClassVar[int]
     UNKNOWN_FIELD_NUMBER: _ClassVar[int]
     container_identifier: int
     length: int
-    qos_rules: RequestedQosRules
-    qos_flow_descriptions: RequestedQosFlowDescriptions
+    qos_rules_two_octet_length_support: EpcoSupportIndicator
+    qos_flow_descriptions_two_octet_length_support: EpcoSupportIndicator
     service_level_aa_container: ServiceLevelAaContainer
     unknown: UnknownAdditionalParameter
-    def __init__(self, container_identifier: _Optional[int] = ..., length: _Optional[int] = ..., qos_rules: _Optional[_Union[RequestedQosRules, _Mapping[_Any, _Any]]] = ..., qos_flow_descriptions: _Optional[_Union[RequestedQosFlowDescriptions, _Mapping[_Any, _Any]]] = ..., service_level_aa_container: _Optional[_Union[ServiceLevelAaContainer, _Mapping[_Any, _Any]]] = ..., unknown: _Optional[_Union[UnknownAdditionalParameter, _Mapping[_Any, _Any]]] = ...) -> None: ...
+    def __init__(self, container_identifier: _Optional[int] = ..., length: _Optional[int] = ..., qos_rules_two_octet_length_support: _Optional[_Union[EpcoSupportIndicator, _Mapping[_Any, _Any]]] = ..., qos_flow_descriptions_two_octet_length_support: _Optional[_Union[EpcoSupportIndicator, _Mapping[_Any, _Any]]] = ..., service_level_aa_container: _Optional[_Union[ServiceLevelAaContainer, _Mapping[_Any, _Any]]] = ..., unknown: _Optional[_Union[UnknownAdditionalParameter, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class EpcoSupportIndicator(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
 
 class UnknownAdditionalParameter(_message.Message):
     __slots__ = ("length_field_octets", "length", "contents")

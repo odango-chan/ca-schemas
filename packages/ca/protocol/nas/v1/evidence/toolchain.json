@@ -159,7 +159,19 @@
         "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
         "workflow_validator": "OK: 1 workflow file structurally valid"
       },
-      "ci_run": "recorded after the workflow_dispatch run on this content head; see the follow-up evidence commit and the PR #41 comment for the exact run id and commit."
+      "ci_run": {
+        "status": "SUCCESS",
+        "run_id": 49232579686,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/49232579686",
+        "head_branch": "feat/nas-qos-flow-bitrate-presence-20261214",
+        "commit": "2d31ebdfc7157f27525d50dbc388474c32918e53",
+        "trigger": "workflow_dispatch on the P1 follow-up branch (the repository validate.yml pull_request trigger only targets main; this PR is based on the PR #40 branch)",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned official protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity, generated Python modules and conditional-rules.json match the .proto sources); validate_nas_rules.py --check-coverage passed (101/101 rules reachable, known_wire_metadata_complete=false, only known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT); 173 NAS tests OK (skipped=2: the two external-DOCX table comparisons, which CI does not provision by design).",
+          "registry": "SUCCESS: full suite 272 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, catalog, lock, standardRef and portal gates passed; RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN because their inputs are not provisioned, not PASS."
+        },
+        "note": "CI run for the unit=0 receive-semantics content head. The follow-up evidence commit that records this run changes documentation/evidence only and does not change the descriptor, generated artifacts, validator or tests."
+      }
     }
   },
   "type_checking": {

@@ -866,5 +866,32 @@ relative to the PR #40 head.
 The Codec Engine regression against this descriptor (unit=0 receive positive
 case, shortened/oversized negative cases, golden vectors, ProtoBuf round trip)
 lives in `ca-client-tools` PR #62 and is not claimed as a result of this
-repository. CI run ids for the final head of this branch are recorded in the
-follow-up evidence commit and in the PR #41 self-review comment.
+repository.
+
+CI run for the correction content head `2d31ebd` (`workflow_dispatch` because
+the follow-up PR is based on the PR #40 branch and the repository
+`validate.yml` pull_request trigger only targets `main`):
+
+```
+workflow: Validate Registry
+run:      49232579686
+url:      https://github.com/odango-chan/ca-schemas/actions/runs/49232579686
+commit:   2d31ebdfc7157f27525d50dbc388474c32918e53 (branch feat/nas-qos-flow-bitrate-presence-20261214)
+job nas-proto-schema: SUCCESS
+  - pinned official protoc 37.0 installed with sha256 verification
+  - generate_nas_proto.py --check: OK (corrected descriptor and identity)
+  - validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable
+  - 173 NAS tests OK (skipped=2: the external-DOCX table comparisons, which CI
+    does not provision by design)
+job registry: SUCCESS
+  - full suite 272 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX +
+    8 optional gate/provisioning skips)
+  - registry, catalog, lock, standardRef and portal gates passed
+  - RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN (inputs not
+    provisioned), not PASS
+```
+
+The follow-up evidence commit that records this run changes documentation and
+evidence files only; it does not change the descriptor, generated artifacts,
+validator or tests. The final evidence head's own CI run is reported in the
+PR #41 self-review comment.

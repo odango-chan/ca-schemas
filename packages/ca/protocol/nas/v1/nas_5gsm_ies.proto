@@ -2218,8 +2218,23 @@ message FiveQi {
 // octets: the unit octet and the 16-bit value. Both parts are mandatory on the
 // wire, so the parameter contents can never be shorter than three octets; a
 // strict decoder must reject a shortened parameter instead of silently skipping
-// a field that starts beyond the available contents. Table 9.11.4.12.1 states
-// that unit coding 0 is not used, while a value of 0 remains a legal bit rate.
+// a field that starts beyond the available contents.
+//
+// Unit coding 0 needs a direction-aware reading. Table 9.11.4.12.1 marks unit
+// coding 0 as a value that is not used for sending, but NOTE 2 of the current
+// Release says that when that value is nevertheless received it is interpreted
+// as a unit of 1 Kbps. The receiver rule is therefore not "reject": a full
+// three-octet parameter with unit 0 is valid input and the raw 0 is preserved
+// in the ProtoBuf message; normalization of 0 to the 1 Kbps unit is a
+// consumer-level interpretation, not a wire rejection.
+//
+// A generic value_min cannot express that split: it would reject the value in
+// both directions. This schema therefore declares no value range on unit. The
+// encode-side "not used" constraint is not expressed by registry v4 metadata
+// (no direction-scoped value-domain rule exists); an encoder driven only by
+// this descriptor may emit unit 0 and must not claim full conformance on that
+// point. This limitation is recorded in evidence/conformance.json and
+// evidence/commands.md.
 message QosFlowBitRate {
   uint32 unit = 1 [(nas) = {
     encoding_order: 1
@@ -2227,11 +2242,10 @@ message QosFlowBitRate {
     bit_msb: 8
     bit_width: 8
     presence: NAS_IE_PRESENCE_MANDATORY
-    value_min: 1
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
-    notes: "unit coding per table 9.11.4.12.1: 0 not used, 1 = 1 Kbps, 2 = 4 Kbps, ..."
+    notes: "unit coding per table 9.11.4.12.1: 0 not used for sending, received 0 means 1 Kbps per NOTE 2; 1 = 1 Kbps, 2 = 4 Kbps, ..."
   }];
   uint32 value = 2 [(nas) = {
     encoding_order: 2
@@ -2242,7 +2256,7 @@ message QosFlowBitRate {
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
-    notes: "16-bit bit-rate value; value 0 is legal, only the unit coding 0 is not used"
+    notes: "16-bit bit-rate value; value 0 is legal; the unit 0 receive interpretation is applied to the unit field"
   }];
 }
 

@@ -155,22 +155,26 @@ New typed option fields: `count_rule_id`, `length_derivation_rule_id`,
 
 ## 5. DescriptorSet identity
 
-- Descriptor: `evidence/nas_schema.descriptor.pb` (164,051 bytes)
+- Descriptor: `evidence/nas_schema.descriptor.pb` (164,213 bytes)
 - Identity: `evidence/nas_schema.descriptor.identity.json`
 - Schema version `2.1.0`, rules registry version `4`, specification
   `3GPP TS 24.501 V19.6.2`, 101 rules, 4 schema identities.
 - SHA-256 of the canonical descriptor artifact (pinned protoc 37.0,
   `--include_imports`):
-  `fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3`
-  (164,140 bytes). The identity file is the authoritative record; the value
+  `fc032a71e96dab7a2268b8d28cce2550d2c0da20561e97d7df7994ea520461fa`
+  (164,213 bytes). The identity file is the authoritative record; the value
   changes whenever the schema changes.
-  - This round's descriptor differs from the previous head (`8139ade6…022787`)
-    solely because the two IPv6 oneof members now share one `encoding_order`
-    (4→3 and 9→8) and the coordinate-semantics comment in `nas_options.proto`
-    changed; the encoded byte length is unchanged (164,051) and no message/field
-    structure, rule payload or wire value was altered. The descriptor identity
-    file, `rule-coverage-0xc9.json` and `conditional-rules.json` were
-    regenerated from the edited `.proto` sources with the pinned protoc.
+  - Two Phase B P1 follow-ups changed this identity after the Phase A rounds.
+    The first follow-up (`fc17a210…f9d3`, 164,140 bytes) declared the mandatory
+    presence of both `QosFlowBitRate` fields plus `value_min: 1` on `unit`. The
+    correction round removes that generic `value_min` while keeping both fields
+    mandatory, so a complete three-octet parameter with unit 0 is accepted on
+    receive and interpreted as 1 Kbps per TS 24.501 9.11.4.12 NOTE 2; the
+    descriptor is `fc032a71…61fa` (164,213 bytes). No field, type, rule, wire
+    position or registry entry changed in either round; the descriptor identity
+    file and `rule-coverage-0xc9.json` were regenerated from the edited `.proto`
+    sources with the pinned protoc, and `conditional-rules.json` stayed
+    unchanged (verified by `--check`).
 - The digest is deliberately **not** stored inside the descriptor set; the
   identity file is a side-car, so there is no self-referential digest.
 - The identity record also pins the generator script SHA-256, the protoc

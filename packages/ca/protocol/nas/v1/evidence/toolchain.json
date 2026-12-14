@@ -135,7 +135,31 @@
         "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
         "workflow_validator": "OK: 1 workflow file structurally valid"
       },
-      "ci_run": "SUCCESS: GitHub Actions run 49227082846 (https://github.com/odango-chan/ca-schemas/actions/runs/49227082846) on commit f1b028115f0018c05d121c2001758dc563a7cc91, workflow_dispatch on feat/nas-qos-flow-bitrate-presence-20261214 (stacked PR); nas-proto-schema job passed the pinned protoc install, the drift gate, the rule validator (101/101) and 173 NAS tests (2 external-DOCX skips); registry job passed 272 tests (12 skips) plus the registry/catalog/lock/standardRef/portal gates."
+      "ci_run": "SUCCESS: GitHub Actions run 49227082846 (https://github.com/odango-chan/ca-schemas/actions/runs/49227082846) on commit f1b028115f0018c05d121c2001758dc563a7cc91, workflow_dispatch on feat/nas-qos-flow-bitrate-presence-20261214 (stacked PR); nas-proto-schema job passed the pinned protoc install, the drift gate, the rule validator (101/101) and 173 NAS tests (2 external-DOCX skips); registry job passed 272 tests (12 skips) plus the registry/catalog/lock/standardRef/portal gates.",
+      "superseded_by": "phase_b_p1_qos_flow_bit_rate_receive_semantics_2026_12_14: the generic value_min: 1 on unit was removed because it also rejected a legal three-octet unit=0 receive parameter required by TS 24.501 9.11.4.12 table 9.11.4.12.1 NOTE 2."
+    },
+    "phase_b_p1_qos_flow_bit_rate_receive_semantics_2026_12_14": {
+      "scope": "Correction of the ca-client-tools Phase B P1 follow-up. TS 24.501 V19.6.2 9.11.4.12 table 9.11.4.12.1 marks unit coding 0 as not used for sending, but NOTE 2 of the current Release requires a receiver that receives unit 0 to interpret it as 1 Kbps. A generic value_min is evaluated in both directions, so value_min: 1 rejected a complete three-octet unit=0 receive parameter with VALUE_RANGE.",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "fc032a71e96dab7a2268b8d28cce2550d2c0da20561e97d7df7994ea520461fa",
+      "descriptor_bytes": 164213,
+      "schema_change": "nas_5gsm_ies.proto QosFlowBitRate.unit keeps presence: NAS_IE_PRESENCE_MANDATORY and loses value_min: 1 (no value range); QosFlowBitRate.value keeps presence: NAS_IE_PRESENCE_MANDATORY (value 0 stays legal). No field number, type, cardinality, bit coordinate, message, rule, rule readiness or registry change. The unit/value notes now record the NOTE 2 1 Kbps receive interpretation.",
+      "version_decision": "Schema version stays 2.1.0 and the rule registry stays version 4: no message/field/type/enum/rule and no wire position changed, the branch records schema_version as validation metadata rather than a released contract version, and the descriptor identity side-car pins the exact bytes. Precedent for option-metadata corrections without a version bump: commit 4f1c58d. No new rule kind or direction-scoped value rule is introduced.",
+      "sender_side_limitation": "Registry v4 has no direction-scoped value-domain constraint, so an encoder driven only by this descriptor may emit unit 0. The receive path is corrected; the encode-side 'not used' restriction is NOT implemented and is not claimed as conformant. No GFBR/MFBR-specific parser or Parameter ID branch may compensate in the engine.",
+      "python_bindings": "generated/python/nas_5gsm_ies_pb2.py is regenerated because field options are serialized into the descriptor; no .pyi change because no field/type changed. No Python NAS codec, wrapper, CLI or service is added.",
+      "new_tests": "tests/test_nas_proto_schema.py::QosFlowBitRateMandatoryTests asserts both fields stay metadata-mandatory, unit has no value_min/value_max, the notes retain the NOTE 2 1 Kbps receive interpretation, and the contents stay exactly three contiguous octets (8+16 bits).",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+        "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "173 tests OK (skipped=2: the two external-DOCX comparisons were not provisioned in this local run)",
+        "full_suite": "272 tests OK (skipped=8: 2 external-DOCX + 6 pre-existing optional external-source gates)",
+        "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+        "workflow_validator": "OK: 1 workflow file structurally valid"
+      },
+      "ci_run": "recorded after the workflow_dispatch run on this content head; see the follow-up evidence commit and the PR #41 comment for the exact run id and commit."
     }
   },
   "type_checking": {

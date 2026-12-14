@@ -1357,27 +1357,37 @@ class QosFlowBitRateMandatoryTests(unittest.TestCase):
     octets. A DescriptorSet-driven decoder can only reject shortened contents
     when the schema declares this; an implicit-presence scalar that starts
     beyond the received contents would otherwise be skipped.
+
+    Unit coding 0 is a receive/transmit split: table 9.11.4.12.1 marks it as not
+    used for sending, but NOTE 2 of the current Release says a receiver must
+    interpret a received 0 as a 1 Kbps unit. A generic value_min rejects in both
+    directions, so the schema must not carry one on unit; the raw 0 stays in the
+    ProtoBuf message and the 1 Kbps interpretation is a consumer concern.
     """
 
-    def test_unit_is_mandatory_and_zero_is_not_a_used_coding(self):
+    def test_unit_is_mandatory_and_receives_coding_zero(self):
         field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["unit"]
         meta = field_option(field)
         self.assertIsNotNone(meta)
         self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
-        self.assertTrue(meta.HasField("value_min"))
-        self.assertEqual(meta.value_min, 1)
+        # No value range: the same metadata is used by Decode and Encode, so a
+        # value_min would also reject a full three-octet unit=0 receive
+        # parameter that NOTE 2 requires the receiver to interpret as 1 Kbps.
+        self.assertFalse(meta.HasField("value_min"))
         self.assertFalse(meta.HasField("value_max"))
         # Metadata-only change: no field number/type/cardinality change.
         self.assertEqual(field.number, 1)
         self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_UINT32)
         self.assertFalse(field.has_presence, "unit must stay a plain proto3 scalar")
+        self.assertIn("NOTE 2", meta.notes)
+        self.assertIn("1 Kbps", meta.notes)
 
     def test_value_is_mandatory_16_bit_and_zero_is_legal(self):
         field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["value"]
         meta = field_option(field)
         self.assertIsNotNone(meta)
         self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
-        # value 0 is a legal bit rate; only the unit coding 0 is not used.
+        # value 0 is a legal bit rate; the unit coding is a separate field.
         self.assertFalse(meta.HasField("value_min"))
         self.assertFalse(meta.HasField("value_max"))
         self.assertEqual(field.number, 2)

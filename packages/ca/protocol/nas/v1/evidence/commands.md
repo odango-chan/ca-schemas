@@ -641,6 +641,11 @@ used to overstate the other.
 
 ## 11. ca-client-tools Phase B P1 follow-up (2026-12-14)
 
+> Historical record. The `value_min: 1` strict-reject decision in this section was
+> superseded by §12 after the independent re-review confirmed TS 24.501
+> 9.11.4.12 table 9.11.4.12.1 NOTE 2: a receiver must interpret a received unit 0
+> as 1 Kbps. The mandatory-presence part of this section remains in force.
+
 Scope: close the independent-review P1 finding where a GFBR/MFBR parameter with
 short contents could be accepted. The fix is schema-side only: declare the
 mandatory presence (and the unit coding constraint) of the two
@@ -725,9 +730,9 @@ accepted and encoded as three octets, both golden vectors still byte-identical)
 lives in `ca-client-tools` PR #62; it is executed against the exact descriptor
 digest above and is not claimed as a result of this repository.
 
-CI run for the follow-up content head (`workflow_dispatch` because the PR is
-stacked on the PR #39 branch; the repository `validate.yml` pull_request trigger
-only targets `main`):
+CI run for the follow-up content head (`workflow_dispatch` because the follow-up
+PR is based on the PR #40 branch and the repository `validate.yml` pull_request
+trigger only targets `main`):
 
 ```
 workflow: Validate Registry
@@ -756,3 +761,110 @@ checkout are LF) without changing the descriptor, generated Python,
 conditional-rules.json or rule coverage; the same content then passed. This is a
 line-ending/tooling provenance fact, not a schema change.
 
+
+## 12. P1 receive-semantics correction: GFBR/MFBR unit=0 (2026-12-14)
+
+Scope: correct the §11 strict-reject decision for unit coding 0. TS 24.501
+V19.6.2 §9.11.4.12 (figure 9.11.4.12.4, table 9.11.4.12.1, NOTE 2) marks unit 0
+as a coding that is not used for sending, but requires a receiver that receives
+it to interpret it as a **1 Kbps** unit. The generic `value_min: 1` introduced in
+§11 is evaluated by a DescriptorSet-driven codec in both directions, so it
+rejected a complete three-octet receive parameter (`02 03 00 00 00`) that the
+current Release requires the receiver to accept. The correction is schema-side
+only: no Codec Engine, rule, rule kind, message, field number, type, bit
+coordinate or registry entry changed.
+
+Schema edit (`packages/ca/protocol/nas/v1/nas_5gsm_ies.proto`, `QosFlowBitRate`):
+
+- `unit` (octet 1, 8 bits): keep `presence: NAS_IE_PRESENCE_MANDATORY`, remove
+  the generic `value_min: 1`, and record in `notes` that coding 0 is not used
+  for sending and that a received 0 means 1 Kbps per NOTE 2.
+- `value` (octets 2-3, 16 bits): keep `presence: NAS_IE_PRESENCE_MANDATORY`;
+  value 0 remains legal; the note points at the unit-field receive
+  interpretation.
+
+Decode/Encode split recorded explicitly:
+
+- **Decode**: a complete three-octet parameter with unit 0 is accepted; the raw
+  `unit=0` is preserved in the ProtoBuf message; the 1 Kbps interpretation is a
+  consumer/normalization concern, not a wire rejection.
+- **Encode**: the "not used for sending" restriction is **not implemented**.
+  Registry v4 has no direction-scoped value-domain constraint and no new rule
+  kind is introduced for one field. An encoder driven only by this descriptor
+  may emit unit 0; this sender-side conformance gap is recorded and not claimed
+  as conformant.
+- **Length**: both fields stay metadata-mandatory, so contents of 0/1 octets
+  still fail with a missing-mandatory error, 2 octets with a truncation error
+  and 4 octets with a trailing-octets error. The repair does not reopen the
+  original short-parameter defect.
+
+Schema version / registry: unchanged at 2.1.0 / registry v4, same rationale as
+§11 (option-metadata only, no model/wire/rule change; the descriptor identity
+side-car pins the exact bytes). No new rule kind and no direction-scoped rule
+framework was added.
+
+Generated artifacts (pinned official protoc 37.0, Python 3.14.6, protobuf
+runtime 7.37.0):
+
+- `evidence/nas_schema.descriptor.pb`: 164,140 → **164,213 bytes**;
+  SHA-256 `fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3`
+  → **`fc032a71e96dab7a2268b8d28cce2550d2c0da20561e97d7df7994ea520461fa`**;
+- `evidence/nas_schema.descriptor.identity.json`: digest, byte count and
+  `nas_5gsm_ies.proto` SHA-256 updated by the generator;
+- `generated/python/nas_5gsm_ies_pb2.py`: regenerated (serialized field options
+  changed); no `.pyi` change because no field/type changed;
+- `evidence/rule-coverage-0xc9.json`: descriptor digest updated by
+  `validate_nas_rules.py --write-coverage`; rule coverage unchanged (101/101);
+- `conditional-rules.json`: unchanged (no rule changed), verified by `--check`;
+- `evidence/spec-bit-expectations.json`: the unit entry keeps the bit
+  coordinates but no `value_min`, with the NOTE 2 receive wording.
+
+Commands and local results (Windows 11):
+
+```
+python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0>
+python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0> --check
+python scripts/validate_nas_rules.py --write-coverage
+python scripts/validate_nas_rules.py --check-coverage
+python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness
+python -m unittest discover -s tests
+python scripts/validate_registry.py
+python scripts/validate_workflows.py .github/workflows/validate.yml
+```
+
+- generate_nas_proto.py (write): OK, 4 proto files regenerated
+- generate_nas_proto.py --check: OK
+- validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable;
+  known_wire_metadata_complete=false; known incomplete rule
+  R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT
+- NAS schema/rule test modules: 173 tests OK (skipped=2: the two external-DOCX
+  comparisons were not provisioned in this local run)
+- full test suite: 272 tests OK (skipped=8: 2 external-DOCX + 6 pre-existing
+  optional external-source gates)
+- validate_registry.py: PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN
+  because their inputs are not provisioned
+- validate_workflows.py: OK
+
+New gates protecting the correction:
+
+- `tests/test_nas_proto_schema.py::QosFlowBitRateMandatoryTests` asserts both
+  fields stay metadata-mandatory, unit has no `value_min`/`value_max`, the
+  notes retain the NOTE 2 1 Kbps receive interpretation, and the contents are
+  exactly three contiguous octets (8 + 16 bits).
+- `evidence/spec-bit-expectations.json` no longer carries a unit `value_min`, so
+  the descriptor-level expectation check cannot silently reintroduce the
+  bidirectional reject.
+
+PR base correction (P2): PR #41's GitHub base was
+`feat/nas-proto-schema-validation-20261210` (the PR #39 branch) although the
+commits are based on the PR #40 head `ca77838eec86ca7e130afec888aa9285a4ed7be6`.
+The base was retargeted to `feat/nas-phase-a-executable-rules-20261211` (the
+PR #40 branch) without rewriting commits, without force-push and without
+touching PR #39/#40. The PR diff then contains only the follow-up changes
+relative to the PR #40 head.
+
+The Codec Engine regression against this descriptor (unit=0 receive positive
+case, shortened/oversized negative cases, golden vectors, ProtoBuf round trip)
+lives in `ca-client-tools` PR #62 and is not claimed as a result of this
+repository. CI run ids for the final head of this branch are recorded in the
+follow-up evidence commit and in the PR #41 self-review comment.

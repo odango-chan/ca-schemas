@@ -135,7 +135,7 @@
         "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
         "workflow_validator": "OK: 1 workflow file structurally valid"
       },
-      "ci_run": "recorded in evidence/conformance.json runtime_scope.ci_environment.observed_ci_run.phase_b_p1_followup_run"
+      "ci_run": "SUCCESS: GitHub Actions run 49227082846 (https://github.com/odango-chan/ca-schemas/actions/runs/49227082846) on commit f1b028115f0018c05d121c2001758dc563a7cc91, workflow_dispatch on feat/nas-qos-flow-bitrate-presence-20261214 (stacked PR); nas-proto-schema job passed the pinned protoc install, the drift gate, the rule validator (101/101) and 173 NAS tests (2 external-DOCX skips); registry job passed 272 tests (12 skips) plus the registry/catalog/lock/standardRef/portal gates."
     }
   },
   "type_checking": {

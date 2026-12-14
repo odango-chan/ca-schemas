@@ -96,7 +96,7 @@
           "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
           "workflow_validator": "OK: 1 workflow file structurally valid"
         },
-        "note": "Local authoring results for the P1 follow-up. The CI run was dispatched with workflow_dispatch because the PR is stacked on the PR #39 branch, so the pull_request trigger for main does not fire; see runtime_scope.ci_environment.observed_ci_run.phase_b_p1_followup_run."
+        "note": "Local authoring results for the P1 follow-up. The CI run was dispatched with workflow_dispatch because the PR is stacked on the PR #39 branch; see runtime_scope.ci_environment.observed_ci_run.phase_b_p1_followup_run (run 49227082846, commit f1b0281)."
       }
     },
     "ci_environment": {
@@ -160,6 +160,19 @@
             "registry": "SUCCESS: full suite 269 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, catalog, lock, standardRef and portal gates passed; RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN because their inputs are not provisioned."
           },
           "note": "First CI run of the second-round remediation code head. CI skips the two external-DOCX comparisons and does not run Pyright; the local execution of those comparisons is recorded separately and is not claimed as a CI result. The follow-up evidence-only commit that records this run does not change descriptor, generated artifacts, validator or tests."
+        },
+        "phase_b_p1_followup_run": {
+          "status": "SUCCESS",
+          "run_id": 49227082846,
+          "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/49227082846",
+          "head_branch": "feat/nas-qos-flow-bitrate-presence-20261214",
+          "commit": "f1b028115f0018c05d121c2001758dc563a7cc91",
+          "trigger": "workflow_dispatch on the P1 follow-up branch (the PR is stacked on the PR #39 branch, so the pull_request trigger for main does not fire); this is not a pull_request automatic check",
+          "jobs": {
+            "nas-proto-schema": "SUCCESS: pinned official protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity, generated Python modules and conditional-rules.json match the .proto sources); validate_nas_rules.py --check-coverage passed (101/101 rules reachable, known_wire_metadata_complete=false, only known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT); 173 NAS tests OK (skipped=2: the two external-DOCX table comparisons, which CI does not provision by design).",
+            "registry": "SUCCESS: full suite 272 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, catalog, lock, standardRef and portal gates passed; RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN because their inputs are not provisioned, not PASS."
+          },
+          "note": "First CI run of the P1 follow-up content head. The earlier run 49226337993 on commit e1f4693 failed the drift gate only because that commit's identity side-car recorded the CRLF-normalized generator-script hash of the Windows authoring worktree; f1b0281 regenerated the identity from the LF checkout and the same content passed. Descriptor bytes, generated Python, conditional-rules.json and rule coverage are identical between e1f4693 and f1b0281 (descriptor sha256 fc17a210...f9d3). The evidence-only commit that records this run does not change the descriptor, generated artifacts, validator or tests."
         }
       },
       "local_spec_comparison_execution": {
@@ -321,7 +334,7 @@
   },
   "validation_scope": {
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
-    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48762852104 (job nas-proto-schema, commit fb2bafd) for the Phase A remediation head: pinned protoc 37.0 installed with sha256 verification, compile and --check drift gate passed, validator 101/101, 150 NAS tests with the 2 external-DOCX comparisons skipped by design. Run 48708179689 validated the earlier PR #39 state. The second-round remediation code head 28c05db was validated by GitHub Actions run 49203914047 (workflow_dispatch): job nas-proto-schema SUCCESS with pinned protoc 37.0, drift gate, validator 101/101 and 170 NAS tests (2 external-DOCX skips by design); job registry SUCCESS with 269 tests (12 skips).",
+    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48762852104 (job nas-proto-schema, commit fb2bafd) for the Phase A remediation head: pinned protoc 37.0 installed with sha256 verification, compile and --check drift gate passed, validator 101/101, 150 NAS tests with the 2 external-DOCX comparisons skipped by design. Run 48708179689 validated the earlier PR #39 state. The second-round remediation code head 28c05db was validated by GitHub Actions run 49203914047 (workflow_dispatch): job nas-proto-schema SUCCESS with pinned protoc 37.0, drift gate, validator 101/101 and 170 NAS tests (2 external-DOCX skips by design); job registry SUCCESS with 269 tests (12 skips). The ca-client-tools Phase B P1 follow-up was validated by GitHub Actions run 49227082846 (workflow_dispatch on branch feat/nas-qos-flow-bitrate-presence-20261214, commit f1b0281): job nas-proto-schema passed the pinned-protoc install, the drift gate, the rule validator (101/101) and 173 NAS tests (2 external-DOCX skips by design); job registry passed 272 tests (12 skips) plus the registry, catalog, lock, standardRef and portal gates.",
     "rule_registry_consistency": "VERIFIED by tests and by scripts/validate_nas_rules.py: the embedded (nas_file).rules registry, its conditional-rules.json projection and the 0xC9 coverage artifact agree",
     "executable_rule_metadata": "VERIFIED structurally by scripts/validate_nas_rules.py --check-coverage and tests/test_nas_rule_readiness.py: condition expressions, recursive element layouts, placements, counts, length derivations, delegated boundaries, spec conflicts, fixed bit regions and consistency rules are typed payloads inside the FileDescriptorSet; every reference resolves; unsupported versions/kinds and nested readiness violations are rejected; every reachable rule is classified. INCOMPLETE rules are reported explicitly; this is not an Encode/Decode implementation. The second round additionally validates cross-octet bit occupancy for multi-octet fields and fixed regions, IEI width vs TS 24.007 format/category, conditional-block vs field condition consistency, and one-shared-position oneof encoding order; all are hard validation failures, not warnings.",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",

@@ -725,3 +725,34 @@ accepted and encoded as three octets, both golden vectors still byte-identical)
 lives in `ca-client-tools` PR #62; it is executed against the exact descriptor
 digest above and is not claimed as a result of this repository.
 
+CI run for the follow-up content head (`workflow_dispatch` because the PR is
+stacked on the PR #39 branch; the repository `validate.yml` pull_request trigger
+only targets `main`):
+
+```
+workflow: Validate Registry
+run:      49227082846
+url:      https://github.com/odango-chan/ca-schemas/actions/runs/49227082846
+commit:   f1b028115f0018c05d121c2001758dc563a7cc91 (branch feat/nas-qos-flow-bitrate-presence-20261214)
+job nas-proto-schema: SUCCESS
+  - pinned official protoc 37.0 installed with sha256 verification
+  - generate_nas_proto.py --check: OK
+  - validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable
+  - 173 NAS tests OK (skipped=2: the external-DOCX table comparisons, which CI
+    does not provision by design)
+job registry: SUCCESS
+  - full suite 272 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX +
+    8 optional gate/provisioning skips)
+  - registry, catalog, lock, standardRef and portal gates passed
+  - RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN (inputs not
+    provisioned), not PASS
+```
+
+The first dispatched run 49226337993 on commit `e1f4693` failed the drift gate
+because that commit's identity side-car recorded the CRLF-normalized
+generator-script hash of the Windows authoring worktree. Commit `f1b0281`
+regenerated the identity from the LF checkout (the committed blob and the CI
+checkout are LF) without changing the descriptor, generated Python,
+conditional-rules.json or rule coverage; the same content then passed. This is a
+line-ending/tooling provenance fact, not a schema change.
+

@@ -24,6 +24,8 @@
     {"message": "QosFlowDescription", "field": "operation_code", "spec": "figure 9.11.4.12.2", "bit_octet": 2, "bit_msb": 8, "bit_width": 3},
     {"message": "QosFlowDescription", "field": "e_bit", "spec": "figure 9.11.4.12.2", "bit_octet": 3, "bit_msb": 7, "bit_width": 1},
     {"message": "QosFlowDescription", "field": "number_of_parameters", "spec": "figure 9.11.4.12.2", "bit_octet": 3, "bit_msb": 6, "bit_width": 6},
+    {"message": "QosFlowBitRate", "field": "unit", "spec": "table 9.11.4.12.1 (GFBR/MFBR parameter, octet 1; code 0 = value not used)", "bit_octet": 1, "bit_msb": 8, "bit_width": 8, "value_min": 1},
+    {"message": "QosFlowBitRate", "field": "value", "spec": "table 9.11.4.12.1 (GFBR/MFBR parameter, octets 2-3; value 0 is legal)", "bit_octet": 2, "bit_msb": 8, "bit_width": 16},
     {"message": "MappedEpsBearerContext", "field": "eps_bearer_identity", "spec": "figure 9.11.4.8.2", "bit_octet": 1, "bit_msb": 8, "bit_width": 4},
     {"message": "MappedEpsBearerContext", "field": "operation_code", "spec": "figure 9.11.4.8.2", "bit_octet": 4, "bit_msb": 8, "bit_width": 2},
     {"message": "MappedEpsBearerContext", "field": "e_bit", "spec": "figure 9.11.4.8.2", "bit_octet": 4, "bit_msb": 5, "bit_width": 1},

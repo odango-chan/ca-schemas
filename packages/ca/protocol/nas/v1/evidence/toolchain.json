@@ -115,7 +115,28 @@
       "evidence/nas_schema.descriptor.pb",
       "evidence/nas_schema.descriptor.identity.json",
       "conditional-rules.json"
-    ]
+    ],
+    "phase_b_p1_qos_flow_bit_rate_followup_2026_12_14": {
+      "scope": "P1 follow-up for ca-client-tools Phase B: QosFlowBitRate.unit/.value are the mandatory GFBR/MFBR parameter contents defined by TS 24.501 9.11.4.12 (figure 9.11.4.12.4; table 9.11.4.12.1). Declaring the mandatory presence lets a DescriptorSet-driven decoder reject shortened contents instead of skipping a field that starts beyond the available octets.",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3",
+      "descriptor_bytes": 164140,
+      "schema_change": "nas_5gsm_ies.proto QosFlowBitRate.unit gains presence: NAS_IE_PRESENCE_MANDATORY and value_min: 1; QosFlowBitRate.value gains presence: NAS_IE_PRESENCE_MANDATORY (value 0 stays legal). No field number, type, cardinality, bit coordinate, message, rule, rule readiness or registry change.",
+      "version_decision": "Schema version stays 2.1.0 and the rule registry stays version 4. This unreleased technical-validation branch records schema_version as validation metadata, not a released contract version; this change adds no message/field/type/enum/rule and changes no wire position, and the descriptor identity side-car pins the exact bytes (digest plus per-proto SHA-256). The precedent for an option-metadata correction without a version bump is commit 4f1c58d.",
+      "python_bindings": "generated/python/nas_5gsm_ies_pb2.py is regenerated because field options are serialized into the descriptor; no .pyi change because no field/type changed. No Python NAS codec, wrapper, CLI or service is added.",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+        "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "173 tests OK (skipped=6: the pre-existing optional external-source gates; no new skips)",
+        "full_suite": "272 tests OK (skipped=12: the pre-existing optional external-source gates; no new skips)",
+        "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+        "workflow_validator": "OK: 1 workflow file structurally valid"
+      },
+      "ci_run": "recorded in evidence/conformance.json runtime_scope.ci_environment.observed_ci_run.phase_b_p1_followup_run"
+    }
   },
   "type_checking": {
     "pyright_in_ci": false,

@@ -161,8 +161,8 @@ New typed option fields: `count_rule_id`, `length_derivation_rule_id`,
   `3GPP TS 24.501 V19.6.2`, 101 rules, 4 schema identities.
 - SHA-256 of the canonical descriptor artifact (pinned protoc 37.0,
   `--include_imports`):
-  `3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658`
-  (164,051 bytes). The identity file is the authoritative record; the value
+  `fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3`
+  (164,140 bytes). The identity file is the authoritative record; the value
   changes whenever the schema changes.
   - This round's descriptor differs from the previous head (`8139ade6…022787`)
     solely because the two IPv6 oneof members now share one `encoding_order`

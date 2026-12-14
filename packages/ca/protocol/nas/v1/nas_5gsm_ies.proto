@@ -2214,12 +2214,20 @@ message FiveQi {
 }
 
 // GFBR/MFBR parameter: one-octet unit followed by a two-octet value.
+// TS 24.501 figure 9.11.4.12.4 defines the parameter contents as exactly three
+// octets: the unit octet and the 16-bit value. Both parts are mandatory on the
+// wire, so the parameter contents can never be shorter than three octets; a
+// strict decoder must reject a shortened parameter instead of silently skipping
+// a field that starts beyond the available contents. Table 9.11.4.12.1 states
+// that unit coding 0 is not used, while a value of 0 remains a legal bit rate.
 message QosFlowBitRate {
   uint32 unit = 1 [(nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
     bit_width: 8
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min: 1
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
@@ -2230,9 +2238,11 @@ message QosFlowBitRate {
     bit_octet: 2
     bit_msb: 8
     bit_width: 16
+    presence: NAS_IE_PRESENCE_MANDATORY
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
+    notes: "16-bit bit-rate value; value 0 is legal, only the unit coding 0 is not used"
   }];
 }
 

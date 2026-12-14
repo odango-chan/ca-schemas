@@ -1,5 +1,5 @@
 {
-  "evidence_version": 5,
+  "evidence_version": 6,
   "schema_identity": "ca.protocol.nas.v1",
   "schema_version": "2.1.0",
   "specification": "3GPP TS 24.501 V19.6.2",
@@ -72,6 +72,31 @@
           "descriptor_identity": "evidence/nas_schema.descriptor.identity.json records descriptor sha256 3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658 (164,051 bytes)"
         },
         "note": "Local authoring results for the second-round remediation. The external-DOCX table comparisons were executed locally; CI skips them by design. This block is not a CI result."
+      },
+      "phase_b_p1_followup_execution": {
+        "phase": "ca-client-tools Phase B P1 follow-up (QosFlowBitRate mandatory contents metadata)",
+        "protoc": "37.0 (official release, pinned win64 asset sha256 52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54)",
+        "python": "3.14.6",
+        "protobuf_runtime": "7.37.0",
+        "commands": [
+          "python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0>",
+          "python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0> --check",
+          "python scripts/validate_nas_rules.py --write-coverage",
+          "python scripts/validate_nas_rules.py --check-coverage",
+          "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness",
+          "python -m unittest discover -s tests",
+          "python scripts/validate_registry.py",
+          "python scripts/validate_workflows.py .github/workflows/validate.yml"
+        ],
+        "results": {
+          "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+          "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "nas_modules": "173 tests OK (skipped=6: the pre-existing optional external-source gates; no new skips)",
+          "full_suite": "272 tests OK (skipped=12: the pre-existing optional external-source gates; no new skips)",
+          "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+          "workflow_validator": "OK: 1 workflow file structurally valid"
+        },
+        "note": "Local authoring results for the P1 follow-up. The CI run was dispatched with workflow_dispatch because the PR is stacked on the PR #39 branch, so the pull_request trigger for main does not fire; see runtime_scope.ci_environment.observed_ci_run.phase_b_p1_followup_run."
       }
     },
     "ci_environment": {
@@ -210,6 +235,32 @@
     },
     "note": "Local authoring results for the second-round remediation. The CI run for the resulting code head is recorded under runtime_scope.ci_environment.observed_ci_run.phase_a_round2_run (run 49203914047, commit 28c05db); CI skips the two external-DOCX comparisons by design and Pyright is not a CI gate."
   },
+  "phase_b_p1_followup": {
+    "phase": "ca-client-tools Phase B P1 follow-up (2026-12-14): mandatory GFBR/MFBR parameter contents. Schema and evidence only; no Codec Engine lives in this repository.",
+    "finding": "The pinned DescriptorSet declared no mandatory presence for QosFlowBitRate.unit/value, so a DescriptorSet-driven decoder could accept a GFBR/MFBR parameter whose contents were shorter than the three octets required by TS 24.501 clause 9.11.4.12 (figure 9.11.4.12.4; table 9.11.4.12.1) and silently skip the fields that start beyond the available octets. The Engine follows the descriptor and must not invent this from message-specific logic, so the schema declares it.",
+    "schema_change": "nas_5gsm_ies.proto QosFlowBitRate.unit gains presence: NAS_IE_PRESENCE_MANDATORY and value_min: 1; QosFlowBitRate.value gains presence: NAS_IE_PRESENCE_MANDATORY (value 0 stays legal). No field number, type, cardinality, bit coordinate, message, rule, rule readiness or registry change.",
+    "spec_basis": "TS 24.501 V19.6.2 clause 9.11.4.12: a GFBR/MFBR parameter contents field is one unit octet followed by two value octets (three octets in total) and both parts are mandatory. Table 9.11.4.12.1 codes unit 0 as 'value is not used' and NOTE 2 records the historical receive interpretation; the strict schema follows the table (value_min 1) and rejects 0 in both directions. If tolerant reception of the historical 0 codepoint is ever required it must be modelled explicitly (for example a direction-scoped rule), not by relaxing the mandatory presence.",
+    "schema_version": "2.1.0 (unchanged; see version_decision)",
+    "rules_registry_version": 4,
+    "rule_count": 101,
+    "descriptor_sha256": "fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3",
+    "descriptor_bytes": 164140,
+    "version_decision": "Schema version stays 2.1.0 and the rule registry stays version 4. This unreleased technical-validation branch records schema_version as validation metadata, not a released contract version; this change adds no message/field/type/enum/rule and changes no wire position, and the descriptor identity side-car pins the exact bytes (digest plus per-proto SHA-256). The precedent for an option-metadata correction without a version bump is commit 4f1c58d.",
+    "python_bindings": "generated/python/nas_5gsm_ies_pb2.py is regenerated because field options are serialized into the descriptor; no .pyi change because no field/type changed. No Python NAS codec, wrapper, CLI or service is added.",
+    "new_tests": [
+      "QosFlowBitRateMandatoryTests: unit presence MANDATORY + value_min 1 with unchanged field number/type/cardinality; value presence MANDATORY with no value_min (value 0 stays legal); contents are exactly three contiguous octets (8+16 bits)",
+      "evidence/spec-bit-expectations.json now carries QosFlowBitRate.unit/value and is checked against the descriptor by test_expected_bit_fields_match_descriptor"
+    ],
+    "local_gate_results": {
+      "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+      "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "nas_modules": "173 tests OK (skipped=6: the pre-existing optional external-source gates; no new skips)",
+      "full_suite": "272 tests OK (skipped=12: the pre-existing optional external-source gates; no new skips)",
+      "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+      "workflow_validator": "OK: 1 workflow file structurally valid"
+    },
+    "note": "Schema-only follow-up authorized by the ca-client-tools owner to close Phase B P1. The Codec Engine regression against this descriptor lives in ca-client-tools PR #62; PR #39/#40 were not modified, and the follow-up branch is based on the PR #40 head ca77838eec86ca7e130afec888aa9285a4ed7be6."
+  },
   "rule_registry": {
     "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules, serialized into evidence/nas_schema.descriptor.pb",
     "projection": "packages/ca/protocol/nas/v1/conditional-rules.json",
@@ -237,8 +288,8 @@
   },
   "descriptor_identity": {
     "identity_file": "evidence/nas_schema.descriptor.identity.json",
-    "descriptor_sha256": "3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658",
-    "descriptor_bytes": 164051,
+    "descriptor_sha256": "fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3",
+    "descriptor_bytes": 164140,
     "sha256_policy": "SHA-256 over the exact FileDescriptorSet bytes produced by the pinned protoc with --include_imports. The digest lives in the side-car identity file and never inside the descriptor set, so there is no self-referential digest.",
     "descriptor_generation": "scripts/generate_nas_proto.py with protoc 37.0; the identity record also pins the generator script SHA-256 and each source .proto SHA-256"
   },

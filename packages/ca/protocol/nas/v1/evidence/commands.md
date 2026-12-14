@@ -638,3 +638,90 @@ tests. The local and CI NAS module counts refer to the same 170 tests; the
 difference is only the two external-DOCX comparisons (executed locally, skipped
 in CI) and the protoc-dependent tests in the registry job. Neither result is
 used to overstate the other.
+
+## 11. ca-client-tools Phase B P1 follow-up (2026-12-14)
+
+Scope: close the independent-review P1 finding where a GFBR/MFBR parameter with
+short contents could be accepted. The fix is schema-side only: declare the
+mandatory presence (and the unit coding constraint) of the two
+`QosFlowBitRate` fields so a DescriptorSet-driven decoder can reject shortened
+parameter contents instead of skipping a field that starts beyond the available
+octets. No Codec Engine, rule kind, message, field number, wire bit position or
+registry entry changed; PR #39/#40 were not modified.
+
+Schema edit (`packages/ca/protocol/nas/v1/nas_5gsm_ies.proto`, `QosFlowBitRate`):
+
+- `unit`: `presence: NAS_IE_PRESENCE_MANDATORY`, `value_min: 1`
+  (TS 24.501 table 9.11.4.12.1 codes unit 0 as "value is not used"; NOTE 2
+  records the historical receive interpretation, modelled as a strict reject
+  here).
+- `value`: `presence: NAS_IE_PRESENCE_MANDATORY` (value 0 remains legal; no
+  `value_min`).
+
+Schema version / registry: unchanged at 2.1.0 / registry v4. No message, field,
+type, enum, rule or wire position changed; this unreleased validation branch
+records `schema_version` as validation metadata rather than a released contract
+version, and the descriptor identity side-car pins the exact bytes. Precedent for
+an option-metadata correction without a version bump: commit `4f1c58d`.
+
+Generated artifacts: descriptor set, descriptor identity and
+`generated/python/nas_5gsm_ies_pb2.py` regenerated with the pinned official
+protoc 37.0; `evidence/rule-coverage-0xc9.json` rewritten by
+`validate_nas_rules.py --write-coverage` (descriptor digest changed only); no
+`.pyi` change because no field/type changed. `conditional-rules.json` is
+unchanged because no rule changed.
+
+Descriptor identity:
+
+```
+schema:            2.1.0
+registry:          4 (101 rules)
+descriptor bytes:  164140
+descriptor sha256: fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3
+previous sha256:   3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658
+```
+
+Commands and local results (Windows 11, Python 3.14.6, protobuf runtime 7.37.0,
+pinned protoc 37.0):
+
+```
+python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0>
+python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0> --check
+python scripts/validate_nas_rules.py --write-coverage
+python scripts/validate_nas_rules.py --check-coverage
+python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness
+python -m unittest discover -s tests
+python scripts/validate_registry.py
+python scripts/validate_workflows.py .github/workflows/validate.yml
+```
+
+- generate_nas_proto.py (write): OK, 4 proto files regenerated
+- generate_nas_proto.py --check: OK (descriptor, identity, Python modules and
+  conditional-rules.json match the .proto sources)
+- validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable;
+  known_wire_metadata_complete=false; known incomplete rule
+  R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT
+- NAS schema/rule test modules: 173 tests OK (skipped=6: the pre-existing
+  optional external-source gates; no new skips)
+- full test suite: 272 tests OK (skipped=12: pre-existing optional external-source
+  gates; no new skips)
+- validate_registry.py: PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN
+  because their inputs are not provisioned
+- validate_workflows.py: OK
+
+New gates protecting the finding:
+
+- `tests/test_nas_proto_schema.py::QosFlowBitRateMandatoryTests` asserts unit and
+  value are metadata-mandatory, unit carries `value_min: 1`, value carries no
+  `value_min` (0 legal), field number/type/cardinality are unchanged, and the
+  contents are exactly three contiguous octets (8 + 16 bits).
+- `evidence/spec-bit-expectations.json` now carries the two `QosFlowBitRate`
+  bit fields, checked against the descriptor by
+  `SpecDerivedComparisonTests.test_expected_bit_fields_match_descriptor`.
+
+The Codec Engine regression against this descriptor (GFBR/MFBR shortened
+contents rejected with explicit error codes, `unit=0` rejected, `unit=1/value=0`
+accepted and encoded as three octets, both golden vectors still byte-identical)
+lives in `ca-client-tools` PR #62; it is executed against the exact descriptor
+digest above and is not claimed as a result of this repository.
+

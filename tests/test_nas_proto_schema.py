@@ -1349,6 +1349,51 @@ class MandatoryHeaderPresenceTests(unittest.TestCase):
             self.assertNotIn(0, {value.number for value in enum.DESCRIPTOR.values} - {0})
 
 
+class QosFlowBitRateMandatoryTests(unittest.TestCase):
+    """P1 closure: TS 24.501 9.11.4.12, figure 9.11.4.12.4 / table 9.11.4.12.1.
+
+    A GFBR/MFBR parameter contains one unit octet followed by a 16-bit value.
+    Both parts are mandatory, so the parameter contents are exactly three
+    octets. A DescriptorSet-driven decoder can only reject shortened contents
+    when the schema declares this; an implicit-presence scalar that starts
+    beyond the received contents would otherwise be skipped.
+    """
+
+    def test_unit_is_mandatory_and_zero_is_not_a_used_coding(self):
+        field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["unit"]
+        meta = field_option(field)
+        self.assertIsNotNone(meta)
+        self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        self.assertTrue(meta.HasField("value_min"))
+        self.assertEqual(meta.value_min, 1)
+        self.assertFalse(meta.HasField("value_max"))
+        # Metadata-only change: no field number/type/cardinality change.
+        self.assertEqual(field.number, 1)
+        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_UINT32)
+        self.assertFalse(field.has_presence, "unit must stay a plain proto3 scalar")
+
+    def test_value_is_mandatory_16_bit_and_zero_is_legal(self):
+        field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["value"]
+        meta = field_option(field)
+        self.assertIsNotNone(meta)
+        self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        # value 0 is a legal bit rate; only the unit coding 0 is not used.
+        self.assertFalse(meta.HasField("value_min"))
+        self.assertFalse(meta.HasField("value_max"))
+        self.assertEqual(field.number, 2)
+        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_UINT32)
+        self.assertFalse(field.has_presence, "value must stay a plain proto3 scalar")
+
+    def test_contents_are_exactly_three_contiguous_octets(self):
+        unit = field_option(ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["unit"])
+        value = field_option(ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["value"])
+        self.assertEqual((unit.bit_octet, unit.bit_msb, unit.bit_width), (1, 8, 8))
+        self.assertEqual((value.bit_octet, value.bit_msb, value.bit_width), (2, 8, 16))
+        self.assertEqual(unit.bit_width + value.bit_width, 24)
+        # The two fields are adjacent: unit covers bits 0..7, value bits 8..23.
+        self.assertEqual((value.bit_octet - 1) * 8, unit.bit_width)
+
+
 class RightsProvenanceTests(unittest.TestCase):
     def test_rights_status_stays_review_required(self):
         self.assertFalse((PKG / "evidence/spec-table-8.3.7.1.1.txt").exists())

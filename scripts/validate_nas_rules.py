@@ -501,6 +501,52 @@ def check_nested_layout_reference(
         )
 
 
+def check_conditional_block_field_conditions(
+    registry: Registry,
+    rule_id: str,
+    step,  # noqa: ANN001
+    element_message: str,
+    block_bindings: set[tuple[str, str]],
+    errors: Errors,
+) -> None:
+    """Check a conditional block against the conditions of the fields it gates.
+
+    ``NasLayoutStep.condition_rule_id`` and the field's own
+    ``(nas).condition_rule_id`` are allowed to differ when they are independent
+    constraints: a block may contain a field whose presence has its own,
+    separate rule. They describe the *same existence constraint* when the
+    block's condition rule directly binds the field that a child step encodes;
+    in that case the field must name exactly the block rule.
+
+    The descriptor model cannot prove that two different condition rules are
+    semantically equivalent, so no such equivalence is inferred here and no
+    global "one rule per field" requirement is introduced. Only the structural
+    overlap is enforced. The traversal covers the block's whole subtree,
+    including nested conditional blocks: a field nested inside another block is
+    still checked against every enclosing block condition that binds it, while
+    each nested block is also checked by its own recursion.
+    """
+    for child in iter_layout_steps(step.steps):
+        if not child.field:
+            continue
+        field = registry.index.field(element_message, child.field)
+        if field is None:
+            continue
+        meta = field_option(field)
+        if meta is None or not meta.condition_rule_id:
+            continue
+        if (element_message, child.field) not in block_bindings:
+            continue
+        if meta.condition_rule_id != step.condition_rule_id:
+            fail(
+                errors,
+                f"{rule_id}: conditional block {step.id} condition "
+                f"{step.condition_rule_id} gates field {child.field}, whose "
+                f"condition_rule_id is {meta.condition_rule_id}; the same existence "
+                "constraint must use one rule",
+            )
+
+
 def check_layout_steps(
     registry: Registry,
     rule_id: str,
@@ -731,6 +777,15 @@ def check_layout_steps(
                         errors,
                         f"{rule_id}: conditional block {step.id} condition rule "
                         f"{step.condition_rule_id} has no binding in {element_message}",
+                    )
+                else:
+                    check_conditional_block_field_conditions(
+                        registry,
+                        rule_id,
+                        step,
+                        element_message,
+                        bindings,
+                        errors,
                     )
             if not step.steps:
                 fail(errors, f"{rule_id}: conditional block {step.id} without steps")
@@ -1103,6 +1158,51 @@ def check_spec_conflicts(
             )
 
 
+def check_iei_width_matches_category(
+    message_name: str,
+    field_name: str,
+    meta,  # noqa: ANN001
+    label: str,
+    errors: Errors,
+) -> None:
+    """Check a declared IEI width against the IE format/category pair.
+
+    TS 24.007 clause 11.2.1.1.3: an IE whose IEI is a half octet has format TV
+    and a half-octet value part. Clause 11.2.1.1.4 assigns those IEs to type 1.
+    Therefore a 4-bit IEI is only valid together with format TV and category
+    TYPE_1, and a type 1 IE must declare the half-octet (4-bit) IEI. Other IE
+    categories cannot carry a 4-bit IEI.
+
+    The declared width is the *occurrence's* IEI width; the field's format and
+    category are the normative metadata for that occurrence (and for an
+    alternate IEI, the alternate codepoint shares the occurrence's format).
+    """
+    width = meta.iei_width_bits
+    category = meta.category
+    if width == 4:
+        if category != options.NAS_IE_CATEGORY_TYPE_1:
+            fail(
+                errors,
+                f"{message_name}.{field_name}: {label} width 4 is a type 1 "
+                "half-octet IEI, so the category must be TYPE_1 "
+                "(TS 24.007 11.2.1.1.3/11.2.1.1.4)",
+            )
+        if meta.format != options.NAS_IE_FORMAT_TV:
+            fail(
+                errors,
+                f"{message_name}.{field_name}: {label} width 4 is a type 1 "
+                "half-octet IEI, so the format must be TV "
+                "(TS 24.007 11.2.1.1.3)",
+            )
+    elif category == options.NAS_IE_CATEGORY_TYPE_1:
+        fail(
+            errors,
+            f"{message_name}.{field_name}: {label} is TYPE_1 but its width is "
+            f"{width} bits; type 1 IEs use a 4-bit half-octet IEI "
+            "(TS 24.007 11.2.1.1.4)",
+        )
+
+
 def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
     """Validate IEI and encoding-order metadata inside each message scope.
 
@@ -1146,6 +1246,9 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
                     fail(errors, f"{message_name}.{field.name}: IEI without format")
                 if meta.category == options.NAS_IE_CATEGORY_UNSPECIFIED:
                     fail(errors, f"{message_name}.{field.name}: IEI without category")
+                check_iei_width_matches_category(
+                    message_name, field.name, meta, "IEI", errors
+                )
                 if meta.presence == options.NAS_IE_PRESENCE_UNSPECIFIED:
                     fail(errors, f"{message_name}.{field.name}: IEI without presence")
                 if (
@@ -1174,6 +1277,32 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
                         "alternate IEI",
                         field.name,
                     )
+                    # The alternate codepoint replaces the IEI of this same
+                    # occurrence, so it must be encodable with that occurrence's
+                    # format/category: a half-octet (4-bit) alternate is only a
+                    # type 1 TV IEI, and a type 1 occurrence always uses one.
+                    if alternate.iei_width_bits == 4:
+                        if meta.category != options.NAS_IE_CATEGORY_TYPE_1:
+                            fail(
+                                errors,
+                                f"{message_name}.{field.name}: alternate IEI width 4 "
+                                "is a type 1 half-octet IEI but the category is not "
+                                "TYPE_1 (TS 24.007 11.2.1.1.3/11.2.1.1.4)",
+                            )
+                        if meta.format != options.NAS_IE_FORMAT_TV:
+                            fail(
+                                errors,
+                                f"{message_name}.{field.name}: alternate IEI width 4 "
+                                "is a type 1 half-octet IEI but the format is not TV "
+                                "(TS 24.007 11.2.1.1.3)",
+                            )
+                    elif meta.category == options.NAS_IE_CATEGORY_TYPE_1:
+                        fail(
+                            errors,
+                            f"{message_name}.{field.name}: TYPE_1 alternate IEI width "
+                            f"{alternate.iei_width_bits} is not a 4-bit half octet "
+                            "(TS 24.007 11.2.1.1.4)",
+                        )
                     rule = registry.get(alternate.condition_rule_id)
                     if rule is not None and rule.HasField("alternate_iei"):
                         if rule.alternate_iei.iei_width_bits != alternate.iei_width_bits:
@@ -1182,8 +1311,50 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
                                 f"{message_name}.{field.name}: alternate IEI width "
                                 "disagrees with the alternate-IEI rule",
                             )
+        # A non-synthetic oneof is a single wire-level position whose members are
+        # mutually exclusive alternatives: exactly one of them is encoded, so all
+        # members must declare that position and must agree on it. Synthetic
+        # oneofs (the proto3 `optional` representation) are ordinary fields and
+        # take part in the per-message slot map below like any other field.
+        oneof_orders: dict[str, int] = {}
+        oneof_owner: dict[str, str] = {}
+        for field in message.field:
+            meta = field_option(field)
+            if meta is None or meta.decoder_only:
+                continue
+            if not field.HasField("oneof_index"):
+                continue
+            oneof_name = message.oneof_decl[field.oneof_index].name
+            if oneof_name.startswith("_"):
+                continue
+            oneof_owner.setdefault(oneof_name, field.name)
+            if not meta.HasField("encoding_order"):
+                fail(
+                    errors,
+                    f"{message_name}.{field.name}: member of oneof {oneof_name} "
+                    "without encoding_order",
+                )
+                continue
+            if meta.encoding_order < 1:
+                fail(
+                    errors,
+                    f"{message_name}.{field.name}: encoding_order must be 1-based",
+                )
+                continue
+            if oneof_name in oneof_orders:
+                if oneof_orders[oneof_name] != meta.encoding_order:
+                    fail(
+                        errors,
+                        f"{message_name}: mutually exclusive members of oneof "
+                        f"{oneof_name} must share one encoding position; "
+                        f"{field.name} declares {meta.encoding_order} but "
+                        f"{oneof_owner[oneof_name]} declares "
+                        f"{oneof_orders[oneof_name]}",
+                    )
+                continue
+            oneof_orders[oneof_name] = meta.encoding_order
+
         non_oneof_orders: dict[int, str] = {}
-        oneof_orders: dict[str, set[int]] = {}
         for field in message.field:
             meta = field_option(field)
             if meta is None or meta.decoder_only:
@@ -1191,11 +1362,7 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
             if not meta.HasField("encoding_order"):
                 continue
             if field.HasField("oneof_index"):
-                oneof_name = message.oneof_decl[field.oneof_index].name
-                if not oneof_name.startswith("_"):
-                    oneof_orders.setdefault(oneof_name, set()).add(
-                        meta.encoding_order
-                    )
+                if not message.oneof_decl[field.oneof_index].name.startswith("_"):
                     continue
             if meta.encoding_order < 1:
                 fail(
@@ -1214,23 +1381,15 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
         slot_owner = {
             order: f"field {name}" for order, name in non_oneof_orders.items()
         }
-        for oneof_name, oneof_order_values in oneof_orders.items():
-            for order in sorted(oneof_order_values):
-                if order < 1:
-                    fail(
-                        errors,
-                        f"{message_name}: oneof {oneof_name} declares "
-                        "non-positive encoding_order",
-                    )
-                    continue
-                if order in slot_owner:
-                    fail(
-                        errors,
-                        f"{message_name}: oneof {oneof_name} encoding_order {order} "
-                        f"collides with {slot_owner[order]}",
-                    )
-                    continue
-                slot_owner[order] = f"oneof {oneof_name}"
+        for oneof_name, order in oneof_orders.items():
+            if order in slot_owner:
+                fail(
+                    errors,
+                    f"{message_name}: oneof {oneof_name} encoding_order {order} "
+                    f"collides with {slot_owner[order]}",
+                )
+                continue
+            slot_owner[order] = f"oneof {oneof_name}"
 
 
 
@@ -1428,36 +1587,82 @@ def walk_reachable_messages(
     return reachable
 
 
+def bit_positions(bit_octet: int, bit_msb: int, bit_width: int) -> list[tuple[int, int]]:
+    """Return every ``(octet, bit)`` coordinate a bit range occupies.
+
+    Coordinate semantics (the TS 24.007 field mapping that every existing field
+    and fixed region in this schema already uses):
+
+    * ``bit_octet`` is the 1-based octet in which the range starts;
+    * ``bit_msb`` is the 1-based bit number of the range's most significant bit
+      inside that first octet (1 = least significant bit of the octet, 8 = most
+      significant bit); an absent ``bit_msb`` means bit 8;
+    * ``bit_width`` bits are consumed from that most significant bit towards bit
+      1 of the first octet and, when the range is wider than the bits left in
+      the first octet, from bit 8 towards bit 1 of every following octet.
+
+    This is the mapping the existing 20-bit IPv6 flow label, 12-bit VLAN VID,
+    11-bit packet filter count, 16-bit length/value and 24/32/48/128-bit
+    address fields rely on. Using it for both modelled fields and fixed bit
+    regions is what makes a multi-octet field overlap a fixed region in its
+    second or later octet detectable; mapping a field to a single octet would
+    silently miss that.
+    """
+    msb = bit_msb or 8
+    start = (bit_octet - 1) * 8 + (8 - msb)
+    return [
+        ((index // 8) + 1, 8 - (index % 8))
+        for index in range(start, start + bit_width)
+    ]
+
+
 def fixed_region_errors(
     index: SchemaIndex, message_name: str, message: descriptor_pb2.DescriptorProto, errors: Errors
 ) -> None:
-    """Validate the message-level fixed bit regions and their overlap rules."""
+    """Validate the message-level fixed bit regions and their overlap rules.
+
+    Two distinct structural errors are enforced:
+
+    * two fixed regions may not claim the same bit;
+    * a modelled field may not claim a bit that a fixed region declares as
+      spare/reserved/extension bits.
+
+    Both checks use :func:`bit_positions`, so a multi-octet field is compared
+    over every octet it actually occupies rather than only its starting octet.
+    """
     wire_meta = wire_option(message)
     if wire_meta is None:
         return
     occupied: dict[tuple[int, int], str] = {}
     for ordinal, region in enumerate(wire_meta.fixed_bit_regions):
         label = f"{message_name}: fixed bit region #{ordinal + 1}"
+        valid = True
         if region.bit_octet < 1:
             fail(errors, f"{label}: bit_octet must be 1-based and positive")
+            valid = False
         if region.bit_width == 0:
             fail(errors, f"{label}: region has zero width")
+            valid = False
         if region.bit_width > 8:
             fail(errors, f"{label}: bit_width {region.bit_width} exceeds one octet")
+            valid = False
         if not 1 <= region.bit_msb <= 8:
             fail(errors, f"{label}: bit_msb {region.bit_msb} is outside 1..8")
+            valid = False
         if region.bit_width and region.bit_msb and region.bit_width > region.bit_msb:
             fail(
                 errors,
                 f"{label}: bit_width {region.bit_width} from bit_msb {region.bit_msb} "
                 "extends below bit 1 of the octet",
             )
+            valid = False
         if region.bit_width and region.value >= (1 << region.bit_width):
             fail(
                 errors,
                 f"{label}: value {region.value} cannot be expressed in "
                 f"{region.bit_width} bits",
             )
+            valid = False
         if (
             wire_meta.HasField("value_octets")
             and region.bit_octet > wire_meta.value_octets
@@ -1467,32 +1672,59 @@ def fixed_region_errors(
                 f"{label}: bit_octet {region.bit_octet} is outside the declared "
                 f"value_octets {wire_meta.value_octets}",
             )
-        if region.bit_octet < 1 or not 1 <= region.bit_msb <= 8 or not 1 <= region.bit_width <= 8:
+            valid = False
+        if not valid:
             continue
-        if region.bit_width > region.bit_msb:
-            continue
-        for bit in range(region.bit_msb - region.bit_width + 1, region.bit_msb + 1):
-            key = (region.bit_octet, bit)
+        for key in bit_positions(region.bit_octet, region.bit_msb, region.bit_width):
             if key in occupied:
                 fail(
                     errors,
                     f"{message_name}: overlapping fixed bit regions at octet "
-                    f"{region.bit_octet} bit {bit}",
+                    f"{key[0]} bit {key[1]}",
                 )
             occupied.setdefault(key, label)
     for field in message.field:
         meta = field_option(field)
-        if meta is None or not meta.HasField("bit_width") or meta.bit_width == 0:
+        if meta is None or not meta.HasField("bit_octet"):
+            # A field may declare bit_width without bit_octet when its position
+            # is given by encoding_order/placement rather than octet/bit
+            # coordinates (for example the RTP MMII entry fields). Only partial
+            # coordinates (bit_octet without a width) are inconsistent.
             continue
-        if not meta.HasField("bit_msb") or not meta.HasField("bit_octet"):
+        if not meta.HasField("bit_width") or meta.bit_width == 0:
+            fail(
+                errors,
+                f"{message_name}.{field.name}: bit_octet without a positive bit_width",
+            )
             continue
-        for bit in range(meta.bit_msb - meta.bit_width + 1, meta.bit_msb + 1):
-            if (meta.bit_octet, bit) in occupied:
+        valid = True
+        if meta.bit_octet < 1:
+            fail(
+                errors,
+                f"{message_name}.{field.name}: bit_octet must be 1-based and positive",
+            )
+            valid = False
+        if meta.HasField("bit_msb") and not 1 <= meta.bit_msb <= 8:
+            fail(
+                errors,
+                f"{message_name}.{field.name}: bit_msb {meta.bit_msb} is outside 1..8",
+            )
+            valid = False
+        if not valid:
+            continue
+        if meta.variable_position:
+            # bit_octet is relative to the start of this field's own trailer
+            # segment, not to the message value part, so it cannot be compared
+            # with the message-level fixed bit regions.
+            continue
+        for key in bit_positions(meta.bit_octet, meta.bit_msb, meta.bit_width):
+            if key in occupied:
                 fail(
                     errors,
                     f"{message_name}.{field.name}: modelled bit overlaps a fixed region "
-                    f"at octet {meta.bit_octet} bit {bit}",
+                    f"at octet {key[0]} bit {key[1]}",
                 )
+                break
 
 
 def check_message_graph(registry: Registry, index: SchemaIndex, errors: Errors) -> None:

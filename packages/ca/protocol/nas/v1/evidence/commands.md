@@ -460,3 +460,145 @@ The local and CI NAS module counts refer to the same 150 tests; the difference
 is only the two external-DOCX comparisons (executed locally, skipped in CI) and
 the protoc-dependent tests in the registry job. Neither result is used to
 overstate the other.
+
+## 10. Second-round Phase A remediation (2026-12-14)
+
+The second independent Phase A review of PR #40 returned CHANGES_REQUIRED with
+five remaining items: multi-octet bit-field overlap validation (P2-01), IEI
+format/category consistency (P2-02), conditional-block/field condition
+consistency (P2-03), oneof encoding-order consistency (P2-04) and TMGI
+specification-source/documentation consistency (P2-05). This section records the
+local execution of the remediation; the CI run for the resulting head is
+recorded after the push (its run id/commit are added to
+`evidence/toolchain.json` and `evidence/conformance.json` when available).
+
+The commands below were executed on Windows with the pinned official protoc 37.0
+(win64 asset sha256
+`52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54`), protobuf
+runtime 7.37.0 and CPython 3.14.6, with the hash-pinned external DOCX available
+for the local-only table comparisons. The sandbox temp directory is not
+writable for `protoc`, so `TEMP`/`TMP` were pointed at a writable workspace
+directory (environment quirk only; CI has no such restriction).
+
+Regeneration and drift gates:
+
+```console
+$ python scripts/generate_nas_proto.py --protoc <protoc-37.0>
+libprotoc 37.0: regenerated 4 proto files
+descriptor set: packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+descriptor identity: packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
+python output:  packages/ca/protocol/nas/v1/generated/python
+rule registry:  packages/ca/protocol/nas/v1/conditional-rules.json
+
+$ python scripts/generate_nas_proto.py --protoc <protoc-37.0> --check
+OK: generated artifacts, descriptor set, descriptor identity and conditional-rules.json match the .proto sources
+
+$ python scripts/validate_nas_rules.py --write-coverage
+wrote packages\ca\protocol\nas\v1\evidence\rule-coverage-0xc9.json
+
+$ python scripts/validate_nas_rules.py --check-coverage
+OK: rule metadata is internally consistent; 101/101 rules are reachable from 0xC9.
+KNOWN INCOMPLETE RULES: R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT
+0xC9 known wire metadata complete: NO
+```
+
+DescriptorSet SHA-256 changed from
+`8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787` (164,051
+bytes) to
+`3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658` (still
+164,051 bytes). The only semantic change is that the two mutually exclusive
+IPv6 address/prefix members in `Ipv6ConnectionInformation` and
+`Ipv4v6ConnectionInformation` now share one encoding position (4→3 and 9→8);
+`nas_options.proto` additionally clarifies the existing bit-coordinate
+semantics in comments. Comments are not part of the descriptor bytes, and the
+field/message structure, rule payloads and encoded widths are unchanged. The
+coverage artifact and identity record were regenerated accordingly.
+
+Tests and local gates:
+
+```console
+$ NAS_PROTOC=<protoc-37.0>/bin/protoc \
+  CA_NAS_SPEC_SOURCE_DOCX=<OpenAMSM>/.../24501-j62-ch8-ch9.docx \
+  python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness
+Ran 170 tests in 4.1s
+OK
+
+$ NAS_PROTOC=<protoc-37.0>/bin/protoc \
+  CA_NAS_SPEC_SOURCE_DOCX=<OpenAMSM>/.../24501-j62-ch8-ch9.docx \
+  python -m unittest discover -s tests
+Ran 269 tests in 38.1s
+OK (skipped=6)
+
+$ python scripts/validate_registry.py
+PASS: 5 package manifest(s), 3 capability inventory payload(s), catalog consistency, Source Bundle Locks, Git blob identities, declared files, cross-package standardRef uniqueness, and inventory document/version agreement
+RESOLUTION: NOT_RUN - no --source-root supplied, so standardRef pointers were not resolved against the source documents
+CAPABILITY_CALLABLE: NOT_RUN - no --capability-contracts supplied, so the one-to-one rule was not measured
+```
+
+The 20 new tests are the positive/negative cases described in
+`docs/phase-a-rule-readiness.md` section 6. The two external-DOCX comparisons
+were executed locally (`170 tests OK`, no skips) and remain skipped in CI by
+design; the full local suite reported 6 skips, all pre-existing optional
+external-source gates. `RESOLUTION`/`CAPABILITY_CALLABLE` are NOT_RUN, not PASS,
+because their inputs were not provisioned.
+
+Specification re-verification for the TMGI source list (P2-05). The official
+3GPP FTP archives were re-downloaded on 2026-12-14 and hashed locally; the
+documents are external evidence and are not committed:
+
+```console
+$ curl -O https://www.3gpp.org/ftp/Specs/archive/24_series/24.007/24007-j50.zip
+24007-j50.zip  1,674,152 bytes  sha256 2d9950fe4c289cbc97bd5a75c81a4f6500794acbff24e13d38f1a4c86ab7ac4b
+  inner 24007-j50.docx  1,776,889 bytes  sha256 8e2371ba2ee18a17d7546f6f55fa5e5256d357f3a0303a8b381510e95306c742
+
+$ curl -O https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip
+24008-j50.zip  4,139,574 bytes  sha256 8f207733d33bd93111d00800ac76941fb2cabcd5850b3486e3e2e5467298cca0
+  inner 24008-j50.docx  4,208,662 bytes  sha256 3ef48f2870a5716723f9ca1d94b12e93dfc476d63b056fe7f5eab8dfb4398162
+
+$ curl -O https://www.3gpp.org/ftp/Specs/archive/23_series/23.003/23003-j80.zip
+23003-j80.zip  1,062,334 bytes  sha256 25c53264d422085b586a23a50d93505853a5ee763edfc5541a85a82fb8e6fd10
+  inner 23003-j80.docx  1,117,344 bytes  sha256 6de959080ac4df2b9649ccccb5b76356829dfd1b5bd8b1cf68bf2bd3f18573a1
+```
+
+The 2026-12-14 downloads of `24007-j50.zip` and `24008-j50.zip` have the same
+SHA-256 as the copies downloaded on 2026-12-10, so the recorded hashes are
+reproducible from the 3GPP FTP. The official TS 24.501 V19.6.2 archive was also
+re-downloaded and its inner docx hash matched the recorded
+`b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`. The TS
+23.003 archive is the **Release 19** `j80` revision: its title table reads
+`3GPP TS 23.003 V19.8.0 (2026-09) ... (Release 19)`. The similarly named
+`23003-i80.zip` is a different document (`V18.8.0 (2026-06)`, Release 18) and is
+**not** used as the Release 19 source. Clause checks performed on the official
+DOCX files:
+
+```console
+$ python <locate TMGI clauses with python-docx>
+# TS 24.501 V19.6.2, table 9.11.4.30.1:
+#   "... the multicast MBS session ID contains the TMGI (octet 5 to i) and is
+#    coded as described in clause 10.5.6.13 in 3GPP TS 24.008 [12] starting
+#    from octet 2. The structure of the TMGI is defined in 3GPP TS 23.003 [4]."
+# TS 24.008 V19.5.0, clause 10.5.6.13:
+#   "The content of the TMGI element is shown in Figure 10.5.154/3GPP TS 24.008
+#    and table 10.5.168/3GPP TS 24.008."
+# TS 23.003 V19.8.0, clause 30.2 "Structure of TMGI" (5GS MBS):
+#   MBS Service ID = three octets / 6 hexadecimal digits; MCC = three digits;
+#   MNC = two or three digits. NOTE: the 5GS structure is similar to the EPS
+#   MBMS structure defined in clause 15.2.
+```
+
+Interpretation boundaries kept explicit:
+
+- The **official specification versions** (24.501 V19.6.2, 24.007 V19.5.0,
+  24.008 V19.5.0, 23.003 V19.8.0), the **OpenAMSM internal DOCX snapshot**
+  (imported 2026-11-16) and the **schema authoring date** (2026-12-10 /
+  remediation 2026-12-14) remain separate provenance facts.
+- The two table-backed tests are **local-only** results (they were executed with
+  the hash-pinned snapshot); CI skips them and the CI run must never be
+  described as having run them.
+- `RESOLUTION` and `CAPABILITY_CALLABLE` are **NOT_RUN** (their inputs are not
+  provisioned), not PASS.
+- No hash is claimed for ITU-T Rec. E.212 Annex A, which `R-DELEGATED-TMGI-MCC-MNC`
+  cites for the MCC/MNC value assignment; that document was not obtained or
+  verified in this round.
+- No NAS Encoder/Decoder exists or is claimed; Pyright remains a local-only gate
+  and is **not** run by repository CI.

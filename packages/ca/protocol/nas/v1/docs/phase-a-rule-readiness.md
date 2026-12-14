@@ -38,6 +38,10 @@ implementation exists; this round only proves schema readiness.
 | Specification conflicts | free-form record | `NasSpecConflict.rule_ids`; conflict-id uniqueness, required semantic fields, rule resolution and IE usage, treatment values and INCOMPLETE↔fail-closed consistency are validated |
 | Fixed bit regions / IEI / encoding order | prose notes only | fixed-bit region ranges/overlap/fit and per-message IEI plus encoding-order metadata are validated as hard failures |
 | TMGI framing | recorded as undecidable/`INCOMPLETE` | executable from the embedded TS 24.008 length octet; MBMS Service ID and MCC/MNC value domains delegated with known boundaries |
+| Cross-octet bit fields (second round, P2-01) | single-octet mapping only | `bit_positions()` maps every field and fixed region over all occupied bits; a multi-octet field (20-bit flow label, 12-bit VID, 11-bit filter count, 16-bit length/value) is legal and overlap in any octet is a hard failure; incomplete field coordinates are rejected |
+| IEI ↔ format/category (second round, P2-02) | IEI values checked, format/category only presence-checked | 4-bit IEI ⇔ format `TV` ⇔ category `TYPE_1` (TS 24.007 11.2.1.1.3/11.2.1.1.4), including alternate IEIs; IEI uniqueness stays per message |
+| Conditional block ↔ field condition (second round, P2-03) | nested references resolved | when the block rule directly binds a field encoded in the block, the field must name the same condition; independent conditions remain legal and no semantic equivalence between different rule ids is inferred |
+| Oneof encoding order (second round, P2-04) | set of orders per oneof | all non-synthetic oneof members must declare `encoding_order` and share one wire position, which must not collide with normal fields or another oneof |
 
 ## 2. Audit method
 
@@ -61,14 +65,14 @@ The machine-readable matrix is generated, not hand-maintained:
 | Audit item | Result |
 |---|---|
 | 1. ProtoBuf message ↔ IE mapping | 21/21 occurrences (4 header + 17 optional) carry `(nas)` occurrence metadata; checked by tests |
-| 2. IEI, IE format, IE length and length width | all optional IEs declare IEI, IEI width, format, category, length indicator and value bounds; TLV-E/TLV widths explicit |
-| 3. Mandatory / optional / conditional presence | 4 header fields metadata-mandatory; 17 optional IEs each reference an executable conditional rule (17 context-key rules) |
-| 4. Encoding order and IE placement | `encoding_order` 1..21; QosRule trailer octets use a structured placement rule |
+| 2. IEI, IE format, IE length and length width | all optional IEs declare IEI, IEI width, format, category, length indicator and value bounds; TLV-E/TLV widths explicit; a 4-bit IEI is only accepted with format TV and category TYPE_1 (TS 24.007 11.2.1.1.3/11.2.1.1.4) |
+| 3. Mandatory / optional / conditional presence | 4 header fields metadata-mandatory; 17 optional IEs each reference an executable conditional rule (17 context-key rules); a conditional block and a field it directly gates must name the same existence rule |
+| 4. Encoding order and IE placement | `encoding_order` 1..21; QosRule trailer octets use a structured placement rule; a non-synthetic oneof occupies exactly one encoding position shared by all of its mutually exclusive members |
 | 5. Oneof ↔ protocol discriminator | every non-synthetic oneof member declares discriminator kind, value and source (wire type octet / sibling / ancestor / embedded IEI) |
-| 6. Bit field position, width and value | bit coordinates + fixed/spare bit regions; fixed bit regions are validated (range, value fit under the declared width, no overlap within an octet or with modelled bits); two carrier-width defects corrected (VLAN VID 16→12 bits, IPv6 flow label 24→20 bits) |
+| 6. Bit field position, width and value | bit coordinates + fixed/spare bit regions; every field/region is mapped over all occupied bits using the TS 24.007 order (`bit_octet`, `bit_msb` default 8, multi-octet continuation), so fixed regions are validated (range, value fit under the declared width, no overlap within an octet, across octets, or with modelled bits); two carrier-width defects were previously corrected (VLAN VID 16→12 bits, IPv6 flow label 24→20 bits) |
 | 7. Nested structure and repeated element layout | 26 element-layout rules cover every repeated element reachable from 0xC9 (QoS rule, packet filter/component, packet filter list wrapper, QoS flow description/parameter, mapped EPS context/parameter, ePCO unit/container, MBS session and TMGI, SLAA parameter, non-3GPP device/port range, delay budget entry/QFI, URSP report/identifier, RTP MMII entry/MID tag) |
 | 8. Length derivation, element count, list count | 13 length-derivation rules and 10 count rules state what is measured/how the count is derived, including operation-dependent cases |
-| 9. Alternate IEI and direction rules | legacy IEI `0x7F` structured on the mapped EPS field; per-message IEI uniqueness, IEI width fit and encoding-order slot uniqueness (including oneof variant slots) are validated; QFD EPS-bearer-identity MO prohibition expressed as a message-direction condition |
+| 9. Alternate IEI and direction rules | legacy IEI `0x7F` structured on the mapped EPS field; per-message IEI uniqueness, IEI width fit, 4-bit-IEI/type-1 consistency and encoding-order slot uniqueness (including one shared position per oneof) are validated; QFD EPS-bearer-identity MO prohibition expressed as a message-direction condition |
 | 10. Explicit references to other specifications | 14 delegated-structure rules with owning spec/clause, boundary kind and `boundary_known`; no free-form delegation strings remain in the executable path |
 
 ## 3. 0xC9 rule coverage matrix
@@ -157,9 +161,16 @@ New typed option fields: `count_rule_id`, `length_derivation_rule_id`,
   `3GPP TS 24.501 V19.6.2`, 101 rules, 4 schema identities.
 - SHA-256 of the canonical descriptor artifact (pinned protoc 37.0,
   `--include_imports`):
-  `8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787`.
-  The identity file is the authoritative record; the value changes whenever the
-  schema changes.
+  `3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658`
+  (164,051 bytes). The identity file is the authoritative record; the value
+  changes whenever the schema changes.
+  - This round's descriptor differs from the previous head (`8139ade6…022787`)
+    solely because the two IPv6 oneof members now share one `encoding_order`
+    (4→3 and 9→8) and the coordinate-semantics comment in `nas_options.proto`
+    changed; the encoded byte length is unchanged (164,051) and no message/field
+    structure, rule payload or wire value was altered. The descriptor identity
+    file, `rule-coverage-0xc9.json` and `conditional-rules.json` were
+    regenerated from the edited `.proto` sources with the pinned protoc.
 - The digest is deliberately **not** stored inside the descriptor set; the
   identity file is a side-car, so there is no self-referential digest.
 - The identity record also pins the generator script SHA-256, the protoc
@@ -177,19 +188,26 @@ Python 3.14.6, hash-pinned external DOCX available):
 |---|---|
 | `python scripts/generate_nas_proto.py --check` | OK (generated Python/.pyi, descriptor set, identity file, `conditional-rules.json` all match the `.proto` sources) |
 | `python scripts/validate_nas_rules.py --check-coverage` | OK; 101/101 rules classified and reachable, `known_wire_metadata_complete: false`; the only known `INCOMPLETE` rule is `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` (2 `INCOMPLETE` rules in total including the forward-compatibility one) |
-| `python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness` | 150 tests OK, 0 skipped (with the hash-pinned external DOCX) |
-| `python -m unittest discover -s tests` | 249 tests OK (skipped=6: the pre-existing optional external-source gates) |
+| `python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness` | 170 tests OK, 0 skipped (with the hash-pinned external DOCX) |
+| `python -m unittest discover -s tests` | 269 tests OK (skipped=6: the pre-existing optional external-source gates) |
 | `python scripts/validate_registry.py` | PASS (registry, locks, catalog, standardRef gates) |
 | `python -m pyright` (1.1.414, local-only) | 9 files, 0 errors / 0 warnings |
 
 In CI the two external-DOCX table comparisons are still skipped by design (no
 3GPP source is provisioned in CI), so CI test counts differ from the local
-150/249 counts; local and CI results are never conflated. The external
+170/269 counts; local and CI results are never conflated. The external
 specification comparison was re-executed locally against the hash-pinned
 OpenAMSM chapters 8–9 snapshot `24501-j62-ch8-ch9.docx` (SHA-256
 `c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc`): 21/21 IE
 rows were compared and `SpecDerivedComparisonTests` passed (8 tests OK). That is
 a local authoring result, not a CI result.
+
+The second round added 20 tests: multi-octet bit occupancy and cross-octet
+fixed-region overlap (`FixedBitRegionTests`), IEI-width/format/category
+consistency including alternate IEIs (`IeiEncodingOrderTests`), conditional
+block ↔ field condition consistency with an independent-condition positive case
+(`LayoutRecursionNegativeTests`), and oneof encoding-order completeness/shared
+position/collision tests (`OneofEncodingOrderTests`).
 
 Required test coverage (all in `tests/test_nas_rule_readiness.py`, plus the
 existing schema tests):
@@ -207,6 +225,10 @@ existing schema tests):
 11. Specification-conflict semantics (duplicate id, unregistered rule, rule not used by the IE, enforce on an incomplete rule, unspecified treatment, missing semantic field, untraceable incomplete rule): `SpecConflictSemanticTests`.
 12. Fixed bit regions (octet/bit/width range, value fit, overlapping regions, overlap with modelled bits): `FixedBitRegionTests`.
 13. IEI and encoding order (duplicate IEI within a message, IEI width overflow, duplicate encoding-order slot, optional IE without condition rule, per-message rather than global IEI uniqueness): `IeiEncodingOrderTests`.
+14. Multi-octet bit fields (20-bit flow label, 12-bit VID, 11-bit filter count, 16-bit length/value occupancy; fixed region overlapping a later octet of a multi-octet field; missing `bit_width`; `bit_msb` out of range): `FixedBitRegionTests.test_multi_octet_bit_fields_occupy_every_octet` etc.
+15. IEI ↔ format/category (type 1 half-octet IEI must be TV/TYPE_1; non-type-1 4-bit IEI rejected; type 1 8-bit IEI rejected; alternate IEI width consistency): `IeiEncodingOrderTests.test_type_1_*`, `test_non_type_1_*`, `test_alternate_iei_width_*`.
+16. Conditional block ↔ field condition (same existence rule accepted; disagreement rejected; an independent field condition inside a block is allowed; TMGI and Non-3GPP layouts preserved): `LayoutRecursionNegativeTests.test_conditional_block_and_gated_field_share_one_existence_rule` etc.
+17. Oneof encoding order (all members declare one shared position; missing order rejected; differing members rejected; collision with a normal field rejected; different oneofs keep their own positions): `OneofEncodingOrderTests`.
 
 CI (GitHub Actions `Validate Registry`) installs the pinned protoc, runs the
 descriptor/identity/registry drift gates, `validate_nas_rules.py
@@ -276,7 +298,56 @@ conflict record for the TMGI length was deleted. The Requested MBS container
 occurrence (0x70 TLV-E) is therefore no longer incomplete; only its MBMS/PLMN
 value domains are delegated.
 
-### 7.2 Not gaps but engine API requirements
+**TMGI specification sources (second round, P2-05).** `evidence/toolchain.json`
+now records every specification the TMGI framing depends on, with the same
+provenance discipline as TS 24.501:
+
+- TS 24.501 V19.6.2 §9.11.4.30: official archive `24501-j62.zip` (sha256
+  `ac94ed96…757d9d`, inner docx `b21fa8f2…819eaa`). Table 9.11.4.30.1 states the
+  TMGI is coded per TS 24.008 clause 10.5.6.13 "starting from octet 2" and that
+  the TMGI structure is defined in TS 23.003. This was re-checked in the
+  **official** docx on 2026-12-14, separate from the OpenAMSM internal snapshot
+  (`c9529ab7…ebcbcc`) and from the schema authoring date (2026-12-10).
+- TS 24.008 V19.5.0 §10.5.6.13: official archive `24008-j50.zip` (sha256
+  `8f207733…298cca0`, inner docx `3ef48f28…4398162`). The clause, figure
+  10.5.154 and table 10.5.168 were re-checked in the official docx; the rule
+  registry's TMGI rules already cite this exact version.
+- TS 23.003 V19.8.0 (Release 19) §30.2 "Structure of TMGI" (5GS MBS): official
+  archive `23003-j80.zip` (sha256 `25c53264…e6fd10`, inner docx
+  `6de95908…8573a1`; the title table reads `V19.8.0 (2026-09) ... (Release 19)`).
+  MBS Service ID is three octets (6 hexadecimal digits), MCC three digits and
+  MNC two or three digits, matching the delegated value-domain note in the
+  schema; the clause NOTE says the 5GS structure is similar to the EPS MBMS
+  structure in clause 15.2. TS 24.501 cites TS 23.003 without a version
+  synchronisation flag, so V19.8.0 is recorded as the verified Release 19
+  artifact, not as a version pinned by TS 24.501. The similarly named
+  `23003-i80.zip` is `V18.8.0 (2026-06)`, Release 18, and was not used.
+  `R-DELEGATED-TMGI-MCC-MNC` also cites ITU-T Rec. E.212 Annex A; that document
+  is not held here and no hash is claimed for it.
+- The official archive and inner-docx hashes for 24.007/24.008/23.003 were
+  recorded by re-downloading from the 3GPP FTP on 2026-12-14; the source
+  documents themselves remain external evidence and are not committed. The
+  local table-comparison result (run with the hash-pinned external DOCX) and the
+  CI skip of the two table-backed tests remain distinct facts.
+
+### 7.2 Future NAS Codec Engine boundary
+
+The future generic 5GS NAS Codec Engine is defined by `ca-client-tools` Issue
+#60 / PR #61 and is **not** implemented here. Its architecture statement, now
+mirrored in the package README and `docs/design.md`, is:
+
+- the primary implementation is a **DescriptorSet-driven runtime interpreter**
+  that loads the pinned `FileDescriptorSet` and executes the typed options and
+  rule payloads with generic wire primitives;
+- static code generation is only a future optional optimization of the same
+  DescriptorSet-driven engine, never a second schema;
+- **ProtoBuf + Custom Options + `FileDescriptorSet` are the only authoritative
+  schema** — no YAML NAS schema and no second CA Protocol IR;
+- Free5GC remains optional differential-test evidence, not a production/runtime
+  dependency of the future engine; the published Provider 3.0.0, CA-SL 1.6.0,
+  Compiler /2 and Owner 1.6.0 are unchanged by this documentation update.
+
+### 7.3 Not gaps but engine API requirements
 
 - The 17 message-level optional-IE conditions are UE/network state decisions
   that are not present on the wire. They are structured as declared context
@@ -290,7 +361,7 @@ value domains are delegated.
 - The `rights_status` remains `review-required`; no 3GPP specification text is
   copied into this schema beyond the already-reviewed facts.
 
-### 7.3 Semantic validation rules that are not wire-layout rules
+### 7.4 Semantic validation rules that are not wire-layout rules
 
 The descriptor now expresses presence, framing, order, length, count,
 discriminator and derived-value rules. Some 3GPP constraints are protocol
@@ -308,7 +379,7 @@ Phase B validator/engine work. They are not hidden wire rules: an engine can
 frame and decode the octets without them, but must not claim full protocol
 semantic validation until they are implemented.
 
-### 7.4 Out of scope for this phase
+### 7.5 Out of scope for this phase
 
 NAS Decode/Encode implementation, codec vectors, Free5GC replacement, 5GMM,
 security processing, Provider contract changes and mass migration of other

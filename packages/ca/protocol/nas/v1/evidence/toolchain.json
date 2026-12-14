@@ -69,6 +69,33 @@
       },
       "note": "Local authoring results plus the workflow_dispatch CI run for the remediation head; CI skips the two external-DOCX comparisons and does not run Pyright, so those remain local-only results."
     },
+    "remediation_2026_12_14": {
+      "scope": "Phase A second independent-review remediation: P2-01 multi-octet bit-field overlap validation, P2-02 IEI format/category consistency, P2-03 conditional-block/field condition consistency, P2-04 oneof encoding-order consistency, P2-05 TMGI specification sources and documentation consistency",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658",
+      "descriptor_bytes": 164051,
+      "schema_change": "Only Ipv6ConnectionInformation.ipv6_prefix encoding_order 4->3 and Ipv4v6ConnectionInformation.ipv6_prefix encoding_order 9->8 changed, plus bit-coordinate/fixed-region comment clarification in nas_options.proto. No field number, message/field structure, rule payload, readiness or wire encoding changed; the descriptor byte count is unchanged.",
+      "source_specification_reverification": {
+        "3GPP TS 24.007 V19.5.0": "official 24007-j50.zip re-downloaded 2026-12-14; sha256 2d9950fe4c289cbc97bd5a75c81a4f6500794acbff24e13d38f1a4c86ab7ac4b (inner docx 8e2371ba2ee18a17d7546f6f55fa5e5256d357f3a0303a8b381510e95306c742)",
+        "3GPP TS 24.008 V19.5.0": "official 24008-j50.zip re-downloaded 2026-12-14; sha256 8f207733d33bd93111d00800ac76941fb2cabcd5850b3486e3e2e5467298cca0 (inner docx 3ef48f2870a5716723f9ca1d94b12e93dfc476d63b056fe7f5eab8dfb4398162); clause 10.5.6.13 / figure 10.5.154 / table 10.5.168 located",
+        "3GPP TS 23.003 V19.8.0": "official 23003-j80.zip (Release 19, title table 'V19.8.0 (2026-09)') downloaded 2026-12-14; sha256 25c53264d422085b586a23a50d93505853a5ee763edfc5541a85a82fb8e6fd10 (inner docx 6de959080ac4df2b9649ccccb5b76356829dfd1b5bd8b1cf68bf2bd3f18573a1); clause 30.2 TMGI structure (5GS MBS) located, with its NOTE pointing to the EPS counterpart in clause 15.2",
+        "3GPP TS 24.501 V19.6.2": "official 24501-j62.zip re-downloaded 2026-12-14; inner docx sha256 b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa matches the recorded archive; table 9.11.4.30.1 TMGI reference to TS 24.008 10.5.6.13 and TS 23.003 located",
+        "not_verified": "ITU-T Rec. E.212 Annex A (cited by R-DELEGATED-TMGI-MCC-MNC for the MCC/MNC value assignment) was not obtained or verified in this round; no hash is claimed for it.",
+        "evidence": "evidence/commands.md section 10; the official documents are external evidence and are not committed"
+      },
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK",
+        "rule_validator": "OK; 101/101 reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "170 tests OK (skipped=0) with the pinned protoc and the hash-pinned external DOCX",
+        "full_suite": "269 tests OK (skipped=6: pre-existing optional external-source gates)",
+        "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN (inputs not provisioned)",
+        "pyright_local_only": "1.1.414, 9 files, 0 errors / 0 warnings"
+      },
+      "note": "Local authoring results for the second-round remediation. The workflow_dispatch CI run for this head is recorded by the follow-up evidence commit (after the branch is pushed); it is not claimed by this commit. CI skips the two external-DOCX comparisons and does not run Pyright, so those remain local-only results."
+    },
     "descriptor_identity": "evidence/nas_schema.descriptor.identity.json (SHA-256 of the canonical descriptor artifact, schema/registry versions, schema file hashes, generator/protoc identity; the digest is never stored inside the descriptor)",
     "rule_validator": "scripts/validate_nas_rules.py --check-coverage (validates every rule payload and reference, then byte-compares evidence/rule-coverage-0xc9.json)",
     "check_artifacts": [
@@ -104,6 +131,13 @@
           "table_8_3_7_1_1_rows_identical_to_internal_snapshot": true,
           "method": "official 24501-j62.zip re-downloaded; table 8.3.7.1.1 located by caption and all 22 rows compared with table index 45 of the internal chapters 8-9 snapshot",
           "evidence": "evidence/commands.md section 1c"
+        },
+        "tmgi_reference_verified_2026_12_14": {
+          "clause": "9.11.4.30 Requested MBS container",
+          "verified_in": "official 24501-j62.docx (sha256 b21fa8f2...819eaa)",
+          "statement": "Table 9.11.4.30.1 states that the multicast MBS session ID contains the TMGI coded as described in clause 10.5.6.13 in 3GPP TS 24.008 starting from octet 2, and that the structure of the TMGI is defined in 3GPP TS 23.003.",
+          "method": "the official archive was re-downloaded on 2026-12-14, the inner docx sha256 was matched against the recorded value, and the clause text was located in the official docx (evidence/commands.md section 10)",
+          "evidence": "evidence/commands.md section 10"
         }
       },
       "internal_snapshot": {
@@ -126,7 +160,8 @@
       },
       "chapters_used": [
         "8.3.7",
-        "9.1-9.11.4"
+        "9.1-9.11.4",
+        "9.11.4.30 Requested MBS container (TMGI reference to TS 24.008 10.5.6.13 and TS 23.003)"
       ],
       "note": "The official version date (2026-03-23, 3GPP archive publication) and the OpenAMSM internal snapshot date (2026-11-16, archive import) are separate provenance facts and must not be conflated with the schema authoring date (2026-12-10)."
     },
@@ -135,23 +170,83 @@
       "official_version": "V19.5.0",
       "file": "24007-j50.docx",
       "origin": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.007/24007-j50.zip",
+      "official_archive": {
+        "file": "24007-j50.zip",
+        "url": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.007/24007-j50.zip",
+        "sha256": "2d9950fe4c289cbc97bd5a75c81a4f6500794acbff24e13d38f1a4c86ab7ac4b",
+        "bytes": 1674152,
+        "inner_docx": "24007-j50.docx",
+        "docx_sha256": "8e2371ba2ee18a17d7546f6f55fa5e5256d357f3a0303a8b381510e95306c742",
+        "docx_bytes": 1776889,
+        "note": "official 3GPP archive; the archive itself is external evidence and is not committed",
+        "reverified_2026_12_14": {
+          "fresh_download_sha256_matches_local_copy": true,
+          "method": "official 24007-j50.zip re-downloaded from the 3GPP FTP archive on 2026-12-14; its SHA-256 equals the SHA-256 of the 2026-12-10 local copy, and the inner docx hash was recomputed from the archive",
+          "evidence": "evidence/commands.md section 10"
+        }
+      },
       "chapters_used": [
         "11.2.1.1 formats and IE categories",
         "11.2.1.1.3 IEI",
         "11.2.1.1.4 type 1-6"
       ],
-      "note": "public 3GPP FTP archive; no repository-held hash, external re-downloadable evidence"
+      "note": "The cited IEI/format/category rules were re-checked against V19.5.0 for the type 1 half-octet IEI rule enforced by scripts/validate_nas_rules.py (clause 11.2.1.1.3: a half-octet IEI has format TV and a half-octet value part; clause 11.2.1.1.4: those IEs are type 1)."
     },
     "3GPP TS 24.008": {
       "version": "V19.5.0",
       "official_version": "V19.5.0",
       "file": "24008-j50.docx",
       "origin": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip",
+      "official_archive": {
+        "file": "24008-j50.zip",
+        "url": "https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip",
+        "sha256": "8f207733d33bd93111d00800ac76941fb2cabcd5850b3486e3e2e5467298cca0",
+        "bytes": 4139574,
+        "inner_docx": "24008-j50.docx",
+        "docx_sha256": "3ef48f2870a5716723f9ca1d94b12e93dfc476d63b056fe7f5eab8dfb4398162",
+        "docx_bytes": 4208662,
+        "note": "official 3GPP archive; the archive itself is external evidence and is not committed",
+        "reverified_2026_12_14": {
+          "fresh_download_sha256_matches_local_copy": true,
+          "tmgi_clause_present": true,
+          "method": "official 24008-j50.zip re-downloaded from the 3GPP FTP archive on 2026-12-14; its SHA-256 equals the SHA-256 of the 2026-12-10 local copy, the inner docx hash was recomputed from the archive, and clause 10.5.6.13 with figure 10.5.154 and table 10.5.168 was located in the official docx",
+          "evidence": "evidence/commands.md section 10"
+        }
+      },
       "chapters_used": [
         "10.5.6.3 PCO",
-        "10.5.6.3A ePCO"
+        "10.5.6.3A ePCO",
+        "10.5.6.13 Temporary Mobile Group Identity (TMGI) (figure 10.5.154 / table 10.5.168)"
       ],
-      "note": "public 3GPP FTP archive; no repository-held hash, external re-downloadable evidence"
+      "note": "TMGI framing uses the TS 24.008 clause 10.5.6.13 TMGI starting at octet 2 (embedded 1-octet length of TMGI contents, 3-octet MBMS Service ID, optional 3-octet MCC/MNC). The rule registry cites the pinned V19.5.0 version; the clause, figure and table numbers were re-checked in the official V19.5.0 docx on 2026-12-14."
+    },
+    "3GPP TS 23.003": {
+      "version": "V19.8.0",
+      "file": "23003-j80.docx",
+      "origin": "https://www.3gpp.org/ftp/Specs/archive/23_series/23.003/23003-j80.zip",
+      "official_archive": {
+        "file": "23003-j80.zip",
+        "url": "https://www.3gpp.org/ftp/Specs/archive/23_series/23.003/23003-j80.zip",
+        "sha256": "25c53264d422085b586a23a50d93505853a5ee763edfc5541a85a82fb8e6fd10",
+        "bytes": 1062334,
+        "inner_docx": "23003-j80.docx",
+        "docx_sha256": "6de959080ac4df2b9649ccccb5b76356829dfd1b5bd8b1cf68bf2bd3f18573a1",
+        "docx_bytes": 1117344,
+        "note": "official 3GPP archive; the archive itself is external evidence and is not committed",
+        "reverified_2026_12_14": {
+          "downloaded_from_official_archive": true,
+          "release_19_confirmed": "title table reads '3GPP TS 23.003 V19.8.0 (2026-09) ... (Release 19)'",
+          "tmgi_structure_clause_present": true,
+          "method": "official 23003-j80.zip downloaded from the 3GPP FTP archive on 2026-12-14 and hashed; clause 30.2 'Structure of TMGI' (5GS MBS: MBS Service ID of three octets / 6 hexadecimal digits, MCC of three digits, MNC of two or three digits) was located in the official docx; its NOTE states the 5GS structure is similar to the EPS structure in clause 15.2",
+          "evidence": "evidence/commands.md section 10"
+        }
+      },
+      "chapters_used": [
+        "30.2 Structure of TMGI (5GS MBS; three-octet MBS Service ID and MCC/MNC value structure)",
+        "15.2 Structure of TMGI (EPS MBMS counterpart, cited by the 30.2 NOTE)"
+      ],
+      "delegation_scope": "TS 23.003 owns the MBS Service ID and MCC/MNC value structure referenced by TS 24.501 clause 9.11.4.30 (5GS MBS) and by TS 24.008 clause 10.5.6.13 (EPS MBMS). The NAS descriptor fixes the octet widths and the TMGI length octet; it does not encode the TS 23.003 value spaces. R-DELEGATED-TMGI-MCC-MNC additionally cites ITU-T Rec. E.212 Annex A for the MCC/MNC value assignment; that document is not held in this repository and no hash is claimed for it.",
+      "version_note": "TS 24.501 V19.6.2 cites TS 23.003 without a version synchronisation flag. The archive recorded here is the Release 19 j80 revision (V19.8.0, 2026-09) verified on 2026-12-14; it is recorded as the verification artefact for the delegated value-domain reference, not as a claim that TS 24.501 pins V19.8.0. Note the naming convention: the i80 archive is TS 23.003 V18.8.0 (Release 18) and is not used as the Release 19 source."
     }
   },
   "local_spec_fixture": {

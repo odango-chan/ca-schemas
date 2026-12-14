@@ -15,9 +15,10 @@
 ## Purpose
 
 The CA project needs one authoritative, machine-readable source for NAS protocol
-structure that can generate Python today, Go later, and a NAS binary codec after
-that, without maintaining a second protocol model. This package tests that
-hypothesis on the hardest realistic sample: the 3GPP TS 24.501 V19.6.2
+structure that a DescriptorSet-driven runtime interpreter can consume, with
+generated Python/Go types as views of the same descriptors (never a second
+model), and a NAS binary codec after that. This package tests that hypothesis on
+the hardest realistic sample: the 3GPP TS 24.501 V19.6.2
 **PDU SESSION MODIFICATION REQUEST** (clause 8.3.7, table 8.3.7.1.1), including
 its nested QoS rule, packet filter and QoS flow description structures.
 
@@ -25,6 +26,27 @@ The design rule is: **ProtoBuf describes protocol structure; ProtoBuf custom
 options describe 3GPP wire encoding metadata; protoc descriptors are the only
 generator input.** There is no separate CA Protocol IR and no second NAS IE
 metadata catalogue.
+
+## Future NAS Codec Engine boundary (documentation only)
+
+The target consumer of this schema is the future CA-owned generic 5GS NAS Codec
+Engine defined by `ca-client-tools` Issue #60 / PR #61. This branch does **not**
+implement that engine; it only fixes the architecture statement so the schema
+and the engine design do not diverge:
+
+- **The primary implementation is a DescriptorSet-driven runtime interpreter.**
+  The engine loads a pinned `FileDescriptorSet`, indexes messages by EPD /
+  message type / direction, and interprets the typed custom options and rule
+  payloads with generic wire primitives.
+- **Static code generation is only a future optional optimization** of the same
+  DescriptorSet-driven engine. It cannot introduce another schema or model.
+- **ProtoBuf + custom options + `FileDescriptorSet` are the only authoritative
+  schema.** There is no YAML NAS schema, no second CA Protocol IR and no
+  hand-maintained per-message codec structs.
+- Free5GC remains optional differential-test evidence only; it is not a
+  production/runtime dependency of the future engine. The published
+  Provider 3.0.0 is unchanged by this statement, and N2/NGAP remains a separate
+  codec family.
 
 ## What is validated
 
@@ -39,14 +61,14 @@ metadata catalogue.
 | Descriptor identity (version/spec/schema/SHA-256) | PASS | `evidence/nas_schema.descriptor.identity.json`; digest is a side-car, never inside the descriptor set |
 | proto3 optional presence | PASS | `OptionalPresenceTests` |
 | repeated absent / present-empty distinction | PASS for IE presence via optional message wrapper; limitation documented | `RepeatedPresenceTests` |
-| oneof mutual exclusion | PASS | `OneofTests` (packet filter components, QoS rule filter list, ePCO containers, Service-level-AA parameters, MBS session IDs, device connection information) |
+| oneof mutual exclusion | PASS | `OneofTests` (packet filter components, QoS rule filter list, ePCO containers, Service-level-AA parameters, MBS session IDs, device connection information); the validator also requires every non-synthetic oneof to occupy one shared `encoding_order` slot |
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
-| Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
+| Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests`; the validator maps multi-octet fields over every occupied octet (TS 24.007 field order, `bit_msb` default 8) and rejects fixed/spare regions that overlap any of those bits |
 | Conditional appearance rules (message level and nested) | PASS structurally: every conditional rule is a typed expression tree per target field; 17 message-level conditions require caller-supplied context keys | `R-MODREQ-*`, `R-QOSRULE-*`, `R-NON-3GPP-*` etc. in the embedded registry; `validate_nas_rules.py` |
 | Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at the Phase A remediation head (all 21 rows; 8 comparison tests OK); skipped in CI by design | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/conformance.json` (`local_spec_comparison_execution`) |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
-| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at the Phase A remediation head (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/conformance.json` `local_spec_comparison_execution`); no table extract is committed |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at the Phase A remediation head (21 rows) | `IeiCompletenessTests`; the validator also enforces that a 4-bit IEI is a type 1 half-octet IEI with format TV (TS 24.007 11.2.1.1.3/11.2.1.1.4) and that IEI uniqueness is per message; hash-pinned comparison from external DOCX (`evidence/conformance.json` `local_spec_comparison_execution`); no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
 | Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
@@ -286,6 +308,28 @@ spans), not only against a plain-text conversion:
     select exactly one of an IPv6 address or an IPv6 prefix. Both connection
     information messages model this as a oneof with a structured sibling-field
     discriminator, not as two independently optional fields.
+14. **Bit coordinates use the TS 24.007 field mapping, and a field may span
+    octets.** `bit_octet` is the first octet of the field, `bit_msb` is the
+    most-significant bit inside that first octet (default bit 8) and
+    `bit_width` bits are consumed towards bit 1 and then from bit 8 of each
+    following octet. This is why the 20-bit IPv6 flow label, the 12-bit VLAN
+    VID, the 11-bit packet-filter count and 16-bit length/value fields are
+    modelled directly; the validator maps every occupied bit and rejects a
+    fixed/spare region that overlaps any octet of a multi-octet field.
+15. **IEI width is tied to the IE format and category.** A 4-bit IEI is a type 1
+    half-octet IEI, so it is only valid with format `TV` and category `TYPE_1`;
+    other IE categories (and type 1 IEs) cannot declare it (TS 24.007 clauses
+    11.2.1.1.3/11.2.1.1.4). IEI uniqueness remains per message, so the same IEI
+    may be used lawfully in different messages.
+16. **A oneof occupies exactly one encoding position.** All members of a
+    non-synthetic oneof declare `encoding_order` and share the same value,
+    because exactly one member is encoded; the position may not collide with a
+    normal field or another oneof.
+17. **A conditional block and the field it gates name the same existence
+    rule.** When a `CONDITIONAL_BLOCK` condition rule directly binds a field
+    encoded inside that block, the field's own `condition_rule_id` must be the
+    same rule. Independent conditions inside a block remain legal; the
+    validator does not infer semantic equivalence between different rule ids.
 
 ## Rights, provenance and publication status
 
@@ -300,14 +344,17 @@ spans), not only against a plain-text conversion:
   decision (see `docs/publication-and-rights.md` and `CONTRIBUTING.md`). This
   branch does not claim that rights have been approved.
 - The source specifications themselves are **external evidence**, not committed
-  documents: TS 24.501 V19.6.2, TS 24.007 V19.5.0 and TS 24.008 V19.5.0 are
-  identified by version, origin and (where available) hash in
+  documents: TS 24.501 V19.6.2, TS 24.007 V19.5.0, TS 24.008 V19.5.0 and
+  TS 23.003 V19.8.0 are identified by version, origin and SHA-256 in
   `evidence/toolchain.json`. The 24.501 entry records the official 3GPP archive
   publication date (2026-03-23) and the OpenAMSM internal snapshot import date
-  (2026-11-16) as separate provenance facts; the 24.007/24.008 archives are
-  public 3GPP FTP downloads without a repository-held hash, so their provenance
-  is "external, re-downloadable by version/URL", not "reproducible from this
-  repo".
+  (2026-11-16) as separate provenance facts. The 24.007/24.008/23.003 official
+  archives were re-downloaded from the 3GPP FTP on 2026-12-14 and their archive
+  and inner-docx SHA-256 values are recorded; the documents themselves are still
+  external evidence and are not committed. TS 24.008 clause 10.5.6.13 (TMGI) and
+  TS 23.003 clause 30.2 (5GS MBS TMGI structure; its NOTE points to the EPS
+  clause 15.2) were re-checked in the official V19.5.0 / V19.8.0 docx for this
+  round; see `evidence/commands.md` section 10.
 
 ## Boundaries and non-claims
 
@@ -416,12 +463,14 @@ spans), not only against a plain-text conversion:
 The recommended path is in [docs/design.md](docs/design.md#readiness-and-next-steps).
 Short version:
 
-1. Build a **generator** that reads the `FileDescriptorSet` (which now carries
-   structure, encoding metadata *and* the rule registry) and emits (a) a
-   table-driven NAS encoder/decoder for the modelled message and (b) a validator
-   that enforces mandatory/conditional rules. No side-car rule file is needed;
-   `conditional-rules.json` exists only as a checked projection for humans and
-   tooling.
+1. Build the **generic Codec Engine** defined by `ca-client-tools` Issue #60 /
+   PR #61 as a **DescriptorSet-driven runtime interpreter**: load the pinned
+   `FileDescriptorSet` (which now carries structure, encoding metadata *and* the
+   rule registry), index messages by EPD/type/direction, and interpret the typed
+   options and rules with generic wire primitives (no side-car rule file; no
+   YAML schema; no second Protocol IR). Static code generation is only a future
+   optional optimization of the same engine. `conditional-rules.json` exists
+   only as a checked projection for humans and tooling.
 2. Add the **remaining 5GSM lifecycle messages** (Establishment, Release) by
    reusing the IE messages already defined here; the IE structures are the
    expensive part and they are shared.
@@ -444,8 +493,24 @@ Short version:
   - OpenAMSM internal snapshot `24501-j62-ch8-ch9.docx` (sha256
     `c9529ab7…ebcbcc`, chapters 8 and 9), imported from the pinned OpenAMSM
     snapshot on **2026-11-16**, with different bytes from the official docx.
-- 3GPP TS 24.007 V19.5.0 (ETSI/3GPP archive `24007-j50.zip`) for IE formats,
-  categories, IEI and length-indicator rules.
-- 3GPP TS 24.008 V19.5.0 (3GPP archive `24008-j50.zip`) for PCO/ePCO contents.
+- 3GPP TS 24.007 V19.5.0 (3GPP archive `24007-j50.zip`, sha256
+  `2d9950fe…b7ac4b`; inner docx sha256 `8e2371ba…506c742`) for IE formats,
+  categories, IEI and length-indicator rules. The type 1 half-octet IEI rule
+  enforced by the validator is clause 11.2.1.1.3/11.2.1.1.4 of this version.
+- 3GPP TS 24.008 V19.5.0 (3GPP archive `24008-j50.zip`, sha256
+  `8f207733…298cca0`; inner docx sha256 `3ef48f28…4398162`) for PCO/ePCO
+  contents and for the TMGI element (clause 10.5.6.13, figure 10.5.154,
+  table 10.5.168) that the Requested MBS container embeds starting at octet 2.
+- 3GPP TS 23.003 V19.8.0 (Release 19, 3GPP archive `23003-j80.zip`, sha256
+  `25c53264…e6fd10`; inner docx sha256 `6de95908…8573a1`) for the delegated
+  TMGI structure: clause 30.2 "Structure of TMGI" (5GS MBS, MBS Service ID and
+  MCC/MNC value structure) with its NOTE pointing to the EPS counterpart in
+  clause 15.2. The archive was verified on 2026-12-14; TS 24.501 cites
+  TS 23.003 without a version synchronisation flag, so this is the verification
+  artifact for the delegated value-domain reference, not a version pinned by
+  TS 24.501. (The similarly named `23003-i80.zip` is TS 23.003 V18.8.0, Release
+  18, and is not used as the Release 19 source.)
+  `R-DELEGATED-TMGI-MCC-MNC` additionally cites ITU-T Rec. E.212 Annex A; that
+  document is not held here and no hash is claimed for it.
 
 Full pin, version, official date, snapshot date and hashes: `evidence/toolchain.json`.

@@ -737,6 +737,131 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
             "NAS_LAYOUT_TERMINATION_CONTAINER_END",
         )
 
+    # ---- conditional block vs field condition (P2-03) ------------------
+    def test_conditional_block_and_gated_field_share_one_existence_rule(self):
+        descriptor_set = committed_descriptor_set()
+        meta = file_metadata(descriptor_set)[1]
+        tmgi_rule = rule_by_id(meta, "R-MBS-TMGI-SESSION-ID-LAYOUT")
+        tmgi_block = self._find_step(tmgi_rule, "mcc-mnc")
+        tmgi_message = descriptor_message(descriptor_set, "ca.protocol.nas.v1.Tmgi")
+        mcc_mnc = next(
+            field for field in tmgi_message.field if field.name == "mcc_mnc"
+        )
+        self.assertEqual(tmgi_block.condition_rule_id, "R-TMGI-MCC-MNC-PRESENCE")
+        self.assertEqual(
+            mcc_mnc.options.Extensions[options.nas].condition_rule_id,
+            tmgi_block.condition_rule_id,
+        )
+        entry_rule = rule_by_id(meta, self.ENTRY)
+        entry_message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+        )
+        for block_id, field_name in (
+            ("qfi-block", "number_of_qfis"),
+            ("qfi-block", "qfis"),
+            ("packet-filter-block", "packet_filters"),
+        ):
+            block = self._find_step(entry_rule, block_id)
+            field = next(
+                item for item in entry_message.field if item.name == field_name
+            )
+            self.assertEqual(
+                field.options.Extensions[options.nas].condition_rule_id,
+                block.condition_rule_id,
+            )
+        # The normal TMGI and Non-3GPP layouts remain valid.
+        VALIDATOR.validate(descriptor_set)
+
+    def test_block_condition_disagreeing_with_gated_field_condition_is_rejected(self):
+        descriptor_set = committed_descriptor_set()
+        tmgi_message = descriptor_message(descriptor_set, "ca.protocol.nas.v1.Tmgi")
+        mcc_mnc = next(
+            field for field in tmgi_message.field if field.name == "mcc_mnc"
+        )
+        mcc_mnc.options.Extensions[options.nas].condition_rule_id = (
+            "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
+        )
+        self.assertIn(
+            "the same existence constraint must use one rule",
+            validate_error(descriptor_set),
+        )
+
+    def test_independent_field_condition_inside_a_block_is_allowed(self):
+        # A field may carry its own separate condition inside a conditional
+        # block; the block rule does not bind that field, so this is not the
+        # same existence constraint and must not be rejected.
+        descriptor_set = committed_descriptor_set()
+        registry, _coverage = VALIDATOR.validate(descriptor_set)
+        block = options.NasLayoutStep()
+        block.id = "synthetic-block"
+        block.kind = options.NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        block.condition_rule_id = "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
+        gated = block.steps.add()
+        gated.id = "qfi-count"
+        gated.kind = options.NAS_LAYOUT_STEP_KIND_FIELD
+        gated.field = "number_of_qfis"
+        independent = block.steps.add()
+        independent.id = "packet-filters"
+        independent.kind = options.NAS_LAYOUT_STEP_KIND_FIELD
+        independent.field = "packet_filters"
+        errors = VALIDATOR.Errors()
+        VALIDATOR.check_layout_steps(
+            registry,
+            "R-SYNTHETIC-CONDITIONAL-BLOCK",
+            "ca.protocol.nas.v1.Non3gppDelayBudgetEntry",
+            [block],
+            "NAS_RULE_READINESS_EXECUTABLE",
+            errors,
+        )
+        self.assertEqual(errors.items, [])
+
+    def test_nested_field_must_match_an_enclosing_block_that_binds_it(self):
+        # A field nested in a conditional block is still gated by any enclosing
+        # block whose condition rule binds it; it must name that enclosing rule.
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.Non3gppDelayBudgetEntry"
+        )
+        qfis = next(field for field in message.field if field.name == "qfis")
+        qfis.options.Extensions[options.nas].condition_rule_id = (
+            "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
+        )
+        file_proto = next(
+            item for item in descriptor_set.file if item.name == "nas_options.proto"
+        )
+        registry = VALIDATOR.Registry(
+            file_proto.options.Extensions[options.nas_file],
+            VALIDATOR.SchemaIndex(descriptor_set),
+        )
+        outer = options.NasLayoutStep()
+        outer.id = "outer-block"
+        outer.kind = options.NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        outer.condition_rule_id = "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
+        inner = outer.steps.add()
+        inner.id = "inner-block"
+        inner.kind = options.NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        inner.condition_rule_id = "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
+        nested_field = inner.steps.add()
+        nested_field.id = "qfis"
+        nested_field.kind = options.NAS_LAYOUT_STEP_KIND_FIELD
+        nested_field.field = "qfis"
+        errors = VALIDATOR.Errors()
+        VALIDATOR.check_layout_steps(
+            registry,
+            "R-SYNTHETIC-NESTED-CONDITIONAL-BLOCK",
+            "ca.protocol.nas.v1.Non3gppDelayBudgetEntry",
+            [outer],
+            "NAS_RULE_READINESS_EXECUTABLE",
+            errors,
+        )
+        self.assertTrue(
+            any(
+                "the same existence constraint must use one rule" in item
+                for item in errors.items
+            ),
+            errors.items,
+        )
+
 
 class SpecConflictSemanticTests(unittest.TestCase):
     """P2-01: recorded spec conflicts have validated semantics, not just fields."""
@@ -858,6 +983,97 @@ class FixedBitRegionTests(unittest.TestCase):
             "modelled bit overlaps a fixed region", validate_error(descriptor_set)
         )
 
+    # ---- multi-octet bit fields (P2-01) --------------------------------
+    FLOW_LABEL = "ca.protocol.nas.v1.FlowLabelComponent"
+    VLAN_IDENTIFIER = "ca.protocol.nas.v1.VlanIdentifierComponent"
+    MAX_PACKET_FILTERS = "ca.protocol.nas.v1.MaxNumberOfSupportedPacketFilters"
+    MAPPED_EPS = "ca.protocol.nas.v1.MappedEpsBearerContext"
+
+    def _message(self, name):
+        descriptor_set = committed_descriptor_set()
+        return descriptor_set, descriptor_message(descriptor_set, name)
+
+    def _field_meta(self, message, name):
+        field = next(item for item in message.field if item.name == name)
+        return field.options.Extensions[options.nas]
+
+    def test_multi_octet_bit_fields_occupy_every_octet(self):
+        # A multi-octet field is legal; the validator must accept it and map it
+        # over all of its octets instead of only its starting octet.
+        expected = {
+            (self.FLOW_LABEL, "flow_label"): (1, 20, [1, 2, 3]),
+            (self.VLAN_IDENTIFIER, "vid"): (1, 12, [1, 2]),
+            (self.MAX_PACKET_FILTERS, "maximum_number_of_supported_packet_filters"): (
+                1,
+                11,
+                [1, 2],
+            ),
+            (self.MAPPED_EPS, "length"): (2, 16, [2, 3]),
+            ("ca.protocol.nas.v1.Non3gppDelayBudgetEntry", "non_3gpp_delay_budget_value"): (
+                1,
+                16,
+                [1, 2],
+            ),
+        }
+        descriptor_set = committed_descriptor_set()
+        for (message_name, field_name), (octet, width, octets) in expected.items():
+            message = descriptor_message(descriptor_set, message_name)
+            meta = self._field_meta(message, field_name)
+            with self.subTest(message=message_name, field=field_name):
+                self.assertEqual(meta.bit_octet, octet)
+                self.assertEqual(meta.bit_width, width)
+                positions = VALIDATOR.bit_positions(
+                    meta.bit_octet, meta.bit_msb, meta.bit_width
+                )
+                self.assertEqual(len(positions), width)
+                self.assertEqual(sorted({item[0] for item in positions}), octets)
+        # Nothing in that list may be rejected: bit_width > 8 is not an error.
+        VALIDATOR.validate(descriptor_set)
+
+    def test_fixed_region_in_a_later_octet_of_a_multi_octet_field_is_rejected(self):
+        # The 20-bit flow label starts in octet 1 bits 4..1 and continues in
+        # octets 2 and 3; a spare region in octet 2 overlaps it.
+        descriptor_set, message = self._message(self.FLOW_LABEL)
+        regions = message.options.Extensions[options.nas_wire].fixed_bit_regions
+        overlap = regions.add()
+        overlap.bit_octet = 2
+        overlap.bit_msb = 8
+        overlap.bit_width = 1
+        overlap.value = 0
+        self.assertIn(
+            "modelled bit overlaps a fixed region at octet 2 bit 8",
+            validate_error(descriptor_set),
+        )
+
+    def test_fixed_region_in_the_second_octet_of_a_length_field_is_rejected(self):
+        descriptor_set, message = self._message(self.MAPPED_EPS)
+        regions = message.options.Extensions[options.nas_wire].fixed_bit_regions
+        overlap = regions.add()
+        overlap.bit_octet = 3
+        overlap.bit_msb = 8
+        overlap.bit_width = 1
+        overlap.value = 0
+        self.assertIn(
+            "modelled bit overlaps a fixed region at octet 3 bit 8",
+            validate_error(descriptor_set),
+        )
+
+    def test_field_with_bit_octet_but_no_width_is_rejected(self):
+        # Silently skipping partial coordinates would hide the field from every
+        # overlap check.
+        descriptor_set, message = self._message(self.FLOW_LABEL)
+        meta = self._field_meta(message, "flow_label")
+        meta.ClearField("bit_width")
+        self.assertIn(
+            "bit_octet without a positive bit_width", validate_error(descriptor_set)
+        )
+
+    def test_field_bit_msb_outside_the_octet_is_rejected(self):
+        descriptor_set, message = self._message(self.FLOW_LABEL)
+        meta = self._field_meta(message, "flow_label")
+        meta.bit_msb = 9
+        self.assertIn("bit_msb 9 is outside 1..8", validate_error(descriptor_set))
+
 
 class IeiEncodingOrderTests(unittest.TestCase):
     """P2-03: IEI and encoding-order completeness inside the message scope."""
@@ -886,6 +1102,63 @@ class IeiEncodingOrderTests(unittest.TestCase):
         self.assertEqual(meta.iei_width_bits, 4)
         meta.iei = 0x1B
         self.assertIn("does not fit 4 bits", validate_error(descriptor_set))
+
+    def test_type_1_half_octet_iei_is_tv_and_category_type_1(self):
+        # TS 24.007 11.2.1.1.3/11.2.1.1.4: a half-octet IEI has format TV and
+        # belongs to type 1. The committed schema must satisfy this.
+        descriptor_set, message = self._root()
+        meta = self._meta(message, "always_on_pdu_session_requested")
+        self.assertEqual(meta.iei_width_bits, 4)
+        self.assertEqual(meta.format, options.NAS_IE_FORMAT_TV)
+        self.assertEqual(meta.category, options.NAS_IE_CATEGORY_TYPE_1)
+        VALIDATOR.validate(descriptor_set)
+
+    def test_type_1_half_octet_iei_cannot_declare_a_non_type_1_category(self):
+        descriptor_set, message = self._root()
+        self._meta(message, "always_on_pdu_session_requested").category = (
+            options.NAS_IE_CATEGORY_TYPE_3
+        )
+        self.assertIn(
+            "width 4 is a type 1 half-octet IEI, so the category must be TYPE_1",
+            validate_error(descriptor_set),
+        )
+
+    def test_type_1_half_octet_iei_cannot_declare_a_non_tv_format(self):
+        descriptor_set, message = self._root()
+        self._meta(message, "always_on_pdu_session_requested").format = (
+            options.NAS_IE_FORMAT_TLV
+        )
+        self.assertIn(
+            "width 4 is a type 1 half-octet IEI, so the format must be TV",
+            validate_error(descriptor_set),
+        )
+
+    def test_non_type_1_ie_cannot_declare_a_4_bit_iei(self):
+        descriptor_set, message = self._root()
+        self._meta(message, "five_gsm_capability").iei_width_bits = 4
+        self.assertIn(
+            "width 4 is a type 1 half-octet IEI, so the category must be TYPE_1",
+            validate_error(descriptor_set),
+        )
+
+    def test_type_1_ie_must_use_the_half_octet_iei(self):
+        descriptor_set, message = self._root()
+        self._meta(message, "five_gsm_capability").category = (
+            options.NAS_IE_CATEGORY_TYPE_1
+        )
+        self.assertIn(
+            "is TYPE_1 but its width is 8 bits", validate_error(descriptor_set)
+        )
+
+    def test_alternate_iei_width_must_match_the_occurrence_category(self):
+        descriptor_set, message = self._root()
+        mapped = self._meta(message, "mapped_eps_bearer_contexts")
+        mapped.alternate_iei[0].iei_width_bits = 4
+        self.assertIn(
+            "alternate IEI width 4 is a type 1 half-octet IEI but the category "
+            "is not TYPE_1",
+            validate_error(descriptor_set),
+        )
 
     def test_encoding_order_is_unique_within_a_message(self):
         descriptor_set, message = self._root()
@@ -933,6 +1206,101 @@ class IeiEncodingOrderTests(unittest.TestCase):
         duplicate.name = "synthetic_ie_duplicate"
         duplicate.number = 2
         self.assertIn("duplicates", validate_error(descriptor_set))
+
+
+class OneofEncodingOrderTests(unittest.TestCase):
+    """P2-04: a mutually exclusive oneof occupies one encoding position."""
+
+    def _field_meta(self, message, name):  # noqa: ANN001, ANN202
+        field = next(item for item in message.field if item.name == name)
+        return field.options.Extensions[options.nas]
+
+    def test_committed_oneofs_declare_one_shared_encoding_position(self):
+        descriptor_set = committed_descriptor_set()
+        index = VALIDATOR.SchemaIndex(descriptor_set)
+        checked = 0
+        for message_name, message in index.messages.items():
+            for oneof in message.oneof_decl:
+                if oneof.name.startswith("_"):
+                    continue
+                members = index.oneof_members(message_name, oneof.name)
+                if not members or not members[0].options.HasExtension(options.nas):
+                    # A metadata-only message (the option vocabulary itself) is
+                    # not a NAS wire structure and carries no encoding order.
+                    continue
+                orders = set()
+                for member in members:
+                    meta = member.options.Extensions[options.nas]
+                    with self.subTest(
+                        message=message_name, oneof=oneof.name, member=member.name
+                    ):
+                        self.assertTrue(meta.HasField("encoding_order"))
+                    orders.add(meta.encoding_order)
+                with self.subTest(message=message_name, oneof=oneof.name):
+                    self.assertEqual(
+                        len(orders), 1, f"{message_name}.{oneof.name} {sorted(orders)}"
+                    )
+                checked += 1
+        self.assertGreaterEqual(checked, 10)
+        VALIDATOR.validate(descriptor_set)
+
+    def test_oneof_member_without_encoding_order_is_rejected(self):
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.MulticastMbsSessionInformation"
+        )
+        self._field_meta(message, "tmgi").ClearField("encoding_order")
+        self.assertIn(
+            "member of oneof multicast_mbs_session_id without encoding_order",
+            validate_error(descriptor_set),
+        )
+
+    def test_mutually_exclusive_members_must_share_one_position(self):
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+        )
+        self._field_meta(message, "ipv6_prefix").encoding_order = 4
+        self.assertIn("must share one encoding position", validate_error(descriptor_set))
+
+    def test_oneof_position_cannot_collide_with_a_normal_field(self):
+        descriptor_set = committed_descriptor_set()
+        message = descriptor_message(
+            descriptor_set, "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+        )
+        self._field_meta(message, "ipv4_address").encoding_order = 8
+        self.assertIn(
+            "oneof ipv6_address_or_prefix encoding_order 8 collides with field "
+            "ipv4_address",
+            validate_error(descriptor_set),
+        )
+
+    def test_different_oneofs_keep_their_own_positions(self):
+        # Per-message scope: different oneofs in different messages legitimately
+        # use different encoding positions and must not be conflated.
+        descriptor_set = committed_descriptor_set()
+        index = VALIDATOR.SchemaIndex(descriptor_set)
+        packet_components = index.oneof_members(
+            "ca.protocol.nas.v1.PacketFilterComponent", "component"
+        )
+        qos_rule_members = index.oneof_members(
+            "ca.protocol.nas.v1.QosRule", "packet_filter_list"
+        )
+        self.assertEqual(
+            {
+                member.options.Extensions[options.nas].encoding_order
+                for member in packet_components
+            },
+            {1},
+        )
+        self.assertEqual(
+            {
+                member.options.Extensions[options.nas].encoding_order
+                for member in qos_rule_members
+            },
+            {6},
+        )
+        VALIDATOR.validate(descriptor_set)
 
 
 class GeneratedArtifactSourceOfTruthTests(unittest.TestCase):

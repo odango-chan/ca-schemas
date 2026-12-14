@@ -42,6 +42,36 @@
           "descriptor_identity": "evidence/nas_schema.descriptor.identity.json records the canonical descriptor SHA-256; the digest is never stored inside the descriptor set"
         },
         "note": "Local authoring results for the remediation. The authoritative CI run for the remediation head is recorded under ci_environment.observed_ci_run.phase_a_remediation_run; this block is not a CI result and CI skips the two external-DOCX table comparisons by design."
+      },
+      "phase_a_round2_execution": {
+        "phase": "Phase A second independent-review remediation (P2-01 multi-octet bit fields, P2-02 IEI format/category, P2-03 conditional block/field condition, P2-04 oneof encoding order, P2-05 TMGI sources/documentation)",
+        "protoc": "37.0 (official release, pinned win64 asset sha256 52c6d9c7e3172f1b4fdd4fe4701f6f743acd95a0cb8cbc8d780cf540ce98ec54)",
+        "python": "3.14.6",
+        "protobuf_runtime": "7.37.0",
+        "external_docx": {
+          "file_name": "24501-j62-ch8-ch9.docx",
+          "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc",
+          "verified_at_execution": true,
+          "source": "OpenAMSM pinned upstream snapshot (chapters 8 and 9)"
+        },
+        "commands": [
+          "python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0>",
+          "python scripts/generate_nas_proto.py --protoc <pinned protoc 37.0> --check",
+          "python scripts/validate_nas_rules.py --write-coverage",
+          "python scripts/validate_nas_rules.py --check-coverage",
+          "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness",
+          "python -m unittest discover -s tests",
+          "python scripts/validate_registry.py"
+        ],
+        "results": {
+          "generate_nas_proto_check": "OK: generated Python/.pyi, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+          "rule_validator": "OK; 101/101 rules reachable from 0xC9; known_wire_metadata_complete=false; known incomplete rule: R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "nas_modules": "170 tests OK (skipped=0; run locally with the pinned protoc and the hash-pinned external DOCX)",
+          "full_suite": "269 tests OK (skipped=6: the pre-existing optional external-source gates)",
+          "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN (inputs not provisioned)",
+          "descriptor_identity": "evidence/nas_schema.descriptor.identity.json records descriptor sha256 3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658 (164,051 bytes)"
+        },
+        "note": "Local authoring results for the second-round remediation. The external-DOCX table comparisons were executed locally; CI skips them by design. This block is not a CI result."
       }
     },
     "ci_environment": {
@@ -132,6 +162,41 @@
       "IeiEncodingOrderTests (duplicate IEI, IEI width overflow, duplicate encoding order, optional IE without condition rule, per-message rather than global IEI uniqueness)"
     ]
   },
+  "phase_a_round2_remediation": {
+    "phase": "Phase A second independent-review remediation (2026-12-14), docs/schema/validator only; no Codec Engine",
+    "p2_01_multi_octet_bit_fields": "scripts/validate_nas_rules.py maps bit_octet/bit_msb/bit_width to every occupied (octet, bit) using the TS 24.007 field order (bit_msb defaults to 8; a field continues from bit 8 of the next octet), for both modelled fields and fixed bit regions. Multi-octet fields (20-bit flow label, 12-bit VLAN VID, 11-bit packet-filter count, 16-bit length/value) remain legal; a fixed region overlapping any octet of such a field is a hard failure, as are a bit_octet without bit_width and a bit_msb outside 1..8. variable_position fields are not compared with message-level fixed regions because their coordinates are relative to a trailer segment. The existing bit encoding definitions were not changed.",
+    "p2_02_iei_format_category": "TS 24.007 11.2.1.1.3/11.2.1.1.4 is enforced: a 4-bit IEI is a type 1 half-octet IEI and must have format TV and category TYPE_1; other categories cannot declare a 4-bit IEI and a type 1 IE cannot declare an 8-bit IEI. Alternate IEIs are checked against the same category/format contract. IEI uniqueness remains per message; no global IEI uniqueness is introduced.",
+    "p2_03_conditional_block_field_condition": "When a conditional block's condition rule directly binds a field encoded inside that block, the field's own condition_rule_id must be the block condition rule. Independent conditions inside a block remain legal, nested blocks are validated by their own recursion, and the validator does not infer semantic equivalence between different rule ids. The normal TMGI and Non-3GPP layouts are unchanged and still validate.",
+    "p2_04_oneof_encoding_order": "Every member of a non-synthetic oneof must declare encoding_order and all members of one oneof must share the same wire position, because exactly one member is encoded; the position may not collide with a normal field or another oneof. Synthetic proto3 optional oneofs are still treated as ordinary fields. The two IPv6 address/prefix oneofs in Ipv6ConnectionInformation and Ipv4v6ConnectionInformation previously kept different member positions from their mechanical oneof conversion (4 vs 3, 9 vs 8); both members now share one position (3 and 8). The ProtoBuf oneof semantics and the encoded field order are unchanged; only metadata changed.",
+    "p2_05_tmgi_sources": "evidence/toolchain.json now records TS 24.008 clause 10.5.6.13 (TMGI, figure 10.5.154 / table 10.5.168) in chapters_used, adds a TS 23.003 entry (V19.8.0 Release 19 clause 30.2 TMGI structure for 5GS MBS, with its NOTE pointing to the EPS counterpart in clause 15.2; MBS Service ID / MCC/MNC value structure), and records re-downloaded official 3GPP archive and inner-docx SHA-256 values for TS 24.007 V19.5.0, TS 24.008 V19.5.0, TS 23.003 V19.8.0 (2026-12-14). The official TS 24.501 V19.6.2 docx was re-checked for table 9.11.4.30.1 (TMGI coded per TS 24.008 10.5.6.13 starting from octet 2; TMGI structure defined in TS 23.003). Official specification versions, the OpenAMSM internal snapshot and the schema authoring/remediation dates remain separate provenance facts; ITU-T E.212 Annex A is cited by R-DELEGATED-TMGI-MCC-MNC but was not obtained or verified, so no hash is claimed for it.",
+    "engine_architecture": "Documentation only: the future NAS Codec Engine architecture is aligned with ca-client-tools Issue #60 / PR #61. The primary implementation is a DescriptorSet-driven runtime interpreter; static code generation is only a future optional optimization; ProtoBuf + Custom Options + FileDescriptorSet are the only authoritative schema; there is no YAML NAS schema or second Protocol IR; Free5GC is optional differential-test evidence only. No Codec Engine was implemented and no published contract changed.",
+    "schema_change": "Only two encoding_order values in nas_5gsm_ies.proto changed (Ipv6ConnectionInformation.ipv6_prefix 4->3 and Ipv4v6ConnectionInformation.ipv6_prefix 9->8) plus bit-coordinate/fixed-region comments in nas_options.proto. DescriptorSet SHA-256 changed from 8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787 to 3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658; descriptor bytes stay 164,051. No rule payload, readiness, coverage, field number or wire encoding changed.",
+    "new_tests": [
+      "FixedBitRegionTests: multi-octet occupancy (20/12/11/16-bit fields), fixed region overlapping a later octet, bit_octet without width, bit_msb outside 1..8",
+      "IeiEncodingOrderTests: type 1 TV/TYPE_1 acceptance, non-type-1 category with 4-bit IEI, type 1 with 8-bit IEI, non-TV format with 4-bit IEI, alternate IEI width/category consistency",
+      "LayoutRecursionNegativeTests: block/field condition agreement in committed TMGI and Non-3GPP layouts, disagreement rejection, independent condition inside a block accepted",
+      "OneofEncodingOrderTests: committed oneofs share one position, missing member order rejected, differing member positions rejected, collision with a normal field rejected, different oneofs keep their own positions"
+    ],
+    "local_gate_results": {
+      "generate_nas_proto_check": "OK",
+      "rule_validator": "OK; 101/101 reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "nas_modules": "170 tests OK (skipped=0) with the pinned protoc and the hash-pinned external DOCX",
+      "full_suite": "269 tests OK (skipped=6: pre-existing optional external-source gates)",
+      "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+      "pyright_local_only": "1.1.414, 9 files, 0 errors / 0 warnings"
+    },
+    "source_verification": {
+      "24.501_official_docx_sha256": "b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa",
+      "24.007_archive_sha256": "2d9950fe4c289cbc97bd5a75c81a4f6500794acbff24e13d38f1a4c86ab7ac4b",
+      "24.007_inner_docx_sha256": "8e2371ba2ee18a17d7546f6f55fa5e5256d357f3a0303a8b381510e95306c742",
+      "24.008_archive_sha256": "8f207733d33bd93111d00800ac76941fb2cabcd5850b3486e3e2e5467298cca0",
+      "24.008_inner_docx_sha256": "3ef48f2870a5716723f9ca1d94b12e93dfc476d63b056fe7f5eab8dfb4398162",
+      "23.003_archive_sha256": "25c53264d422085b586a23a50d93505853a5ee763edfc5541a85a82fb8e6fd10",
+      "23.003_inner_docx_sha256": "6de959080ac4df2b9649ccccb5b76356829dfd1b5bd8b1cf68bf2bd3f18573a1",
+      "evidence": "evidence/commands.md section 10; official documents are external evidence and are not committed"
+    },
+    "note": "Local authoring results for the second-round remediation. The CI run for the resulting head is recorded under runtime_scope.ci_environment.observed_ci_run.phase_a_round2_run when available; CI skips the two external-DOCX comparisons by design and Pyright is not a CI gate."
+  },
   "rule_registry": {
     "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules, serialized into evidence/nas_schema.descriptor.pb",
     "projection": "packages/ca/protocol/nas/v1/conditional-rules.json",
@@ -159,7 +224,7 @@
   },
   "descriptor_identity": {
     "identity_file": "evidence/nas_schema.descriptor.identity.json",
-    "descriptor_sha256": "8139ade6e31a767e7bddc04260a87b697ff48c27fff3d91c1059758961022787",
+    "descriptor_sha256": "3de8e1eb0182d4294b7fdf9ada8fd2c2cb21e61b70ad15642f11901975d58658",
     "descriptor_bytes": 164051,
     "sha256_policy": "SHA-256 over the exact FileDescriptorSet bytes produced by the pinned protoc with --include_imports. The digest lives in the side-car identity file and never inside the descriptor set, so there is no self-referential digest.",
     "descriptor_generation": "scripts/generate_nas_proto.py with protoc 37.0; the identity record also pins the generator script SHA-256 and each source .proto SHA-256"
@@ -194,7 +259,7 @@
     "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
     "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48762852104 (job nas-proto-schema, commit fb2bafd) for the Phase A remediation head: pinned protoc 37.0 installed with sha256 verification, compile and --check drift gate passed, validator 101/101, 150 NAS tests with the 2 external-DOCX comparisons skipped by design. Run 48708179689 validated the earlier PR #39 state.",
     "rule_registry_consistency": "VERIFIED by tests and by scripts/validate_nas_rules.py: the embedded (nas_file).rules registry, its conditional-rules.json projection and the 0xC9 coverage artifact agree",
-    "executable_rule_metadata": "VERIFIED structurally by scripts/validate_nas_rules.py --check-coverage and tests/test_nas_rule_readiness.py: condition expressions, recursive element layouts, placements, counts, length derivations, delegated boundaries, spec conflicts, fixed bit regions and consistency rules are typed payloads inside the FileDescriptorSet; every reference resolves; unsupported versions/kinds and nested readiness violations are rejected; every reachable rule is classified. INCOMPLETE rules are reported explicitly; this is not an Encode/Decode implementation.",
+    "executable_rule_metadata": "VERIFIED structurally by scripts/validate_nas_rules.py --check-coverage and tests/test_nas_rule_readiness.py: condition expressions, recursive element layouts, placements, counts, length derivations, delegated boundaries, spec conflicts, fixed bit regions and consistency rules are typed payloads inside the FileDescriptorSet; every reference resolves; unsupported versions/kinds and nested readiness violations are rejected; every reachable rule is classified. INCOMPLETE rules are reported explicitly; this is not an Encode/Decode implementation. The second round additionally validates cross-octet bit occupancy for multi-octet fields and fixed regions, IEI width vs TS 24.007 format/category, conditional-block vs field condition consistency, and one-shared-position oneof encoding order; all are hard validation failures, not warnings.",
     "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
     "nas_binary_decoding": "NOT_IMPLEMENTED",
     "nas_codec_round_trip": "NOT_CLAIMED",

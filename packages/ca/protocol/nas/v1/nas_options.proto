@@ -755,14 +755,25 @@ message NasFieldMetadata {
   optional uint32 value_min_octets = 8;
   optional uint32 value_max_octets = 9;
 
-  // Bit position of a bit-level field, 1-based octet offset inside the value
-  // part. bit_msb is the 1-based bit number (1 = least significant bit of the
-  // octet) of the most significant bit of the field, following the 3GPP field
-  // mapping convention of TS 24.007 clause 11.2.1.1. For type 1 IEs whose value
-  // part is a half octet, bit_octet is 1 and bits are counted inside the half
-  // octet value. When variable_position is true, bit_octet is relative to the
-  // first octet of the field itself (for example the QoS rule trailer octet),
-  // not to the start of the enclosing value part.
+  // Bit position of a bit-level field, following the TS 24.007 clause 11.2.1.1
+  // field mapping used by this schema:
+  //
+  //   * bit_octet is the 1-based octet inside the value part where the field
+  //     starts;
+  //   * bit_msb is the 1-based bit number (1 = least significant bit of the
+  //     octet, 8 = most significant bit) of the field's most significant bit
+  //     within that first octet; when omitted it defaults to bit 8;
+  //   * bit_width is the field width in bits. Bits are consumed from the most
+  //     significant bit towards bit 1 of the first octet and then from bit 8
+  //     towards bit 1 of every following octet. A field may therefore span
+  //     several octets (for example the 20-bit IPv6 flow label, the 12-bit
+  //     VLAN VID, or a 16-bit length/value field); bit_width is not limited to
+  //     one octet.
+  //
+  // For type 1 IEs whose value part is a half octet, bit_octet is 1 and bits are
+  // counted inside the half octet value. When variable_position is true,
+  // bit_octet is relative to the first octet of the field itself (for example
+  // the QoS rule trailer octet), not to the start of the enclosing value part.
   optional uint32 bit_octet = 10;
   optional uint32 bit_msb = 11;
   optional uint32 bit_width = 12;
@@ -884,6 +895,10 @@ message NasFieldMetadata {
 // A bit region of a message value part that is not represented by a modelled
 // field: spare/reserved bits, or fixed extension bits. The engine must write
 // the declared value on encode and must accept (or validate) it on decode.
+// Coordinates follow the same TS 24.007 mapping as (nas).bit_octet /
+// bit_msb / bit_width. A fixed region is a single-octet bit range: bit_msb and
+// bit_width must keep it inside one octet (bit_width <= bit_msb), so a reserved
+// run that spans octets is declared as one region per octet.
 message NasFixedBitRegion {
   // 1-based octet offset inside the message value part.
   uint32 bit_octet = 1;

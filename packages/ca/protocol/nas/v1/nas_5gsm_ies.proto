@@ -3356,6 +3356,8 @@ message Ipv6ConnectionInformation {
 
   // Exactly one of the IPv6 address and the IPv6 prefix is present; the I6ATI
   // bit in ipv6_prefix_present selects which form (0 = address, 1 = prefix).
+  // Both alternatives are mutually exclusive members of one oneof, so they
+  // share the same encoding position.
   oneof ipv6_address_or_prefix {
     bytes ipv6_address = 3 [(nas) = {
       encoding_order: 3
@@ -3373,7 +3375,7 @@ message Ipv6ConnectionInformation {
     }];
 
     Ipv6AddressAndPrefix ipv6_prefix = 4 [(nas) = {
-      encoding_order: 4
+      encoding_order: 3
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
@@ -3507,6 +3509,8 @@ message Ipv4v6ConnectionInformation {
 
   // Exactly one IPv6 form is present; I6APPI selects it
   // (1 = IPv6 address included, 2 = IPv6 prefix included).
+  // Both alternatives are mutually exclusive members of one oneof, so they
+  // share the same encoding position.
   oneof ipv6_address_or_prefix {
     bytes ipv6_address = 8 [(nas) = {
       encoding_order: 8
@@ -3524,7 +3528,7 @@ message Ipv4v6ConnectionInformation {
     }];
 
     Ipv6AddressAndPrefix ipv6_prefix = 9 [(nas) = {
-      encoding_order: 9
+      encoding_order: 8
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD

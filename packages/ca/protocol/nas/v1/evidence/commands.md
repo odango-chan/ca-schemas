@@ -468,9 +468,10 @@ five remaining items: multi-octet bit-field overlap validation (P2-01), IEI
 format/category consistency (P2-02), conditional-block/field condition
 consistency (P2-03), oneof encoding-order consistency (P2-04) and TMGI
 specification-source/documentation consistency (P2-05). This section records the
-local execution of the remediation; the CI run for the resulting head is
-recorded after the push (its run id/commit are added to
-`evidence/toolchain.json` and `evidence/conformance.json` when available).
+local execution of the remediation plus the CI run for the resulting code head
+(GitHub Actions run 49203914047, commit 28c05db; details at the end of this
+section, also recorded in `evidence/toolchain.json` and
+`evidence/conformance.json`). Local results and CI results are kept separate.
 
 The commands below were executed on Windows with the pinned official protoc 37.0
 (win64 asset sha256
@@ -602,3 +603,38 @@ Interpretation boundaries kept explicit:
   verified in this round.
 - No NAS Encoder/Decoder exists or is claimed; Pyright remains a local-only gate
   and is **not** run by repository CI.
+
+CI for the second-round remediation code head `28c05db` is a
+`workflow_dispatch` run on `feat/nas-phase-a-executable-rules-20261211` (the PR
+is stacked on the PR #39 branch, so the `pull_request` trigger for `main` does
+not fire). It is **not** a `pull_request` automatic check:
+
+```console
+$ gh run view 49203914047 --json headSha,conclusion,jobs
+run_id: 49203914047
+run_url: https://github.com/odango-chan/ca-schemas/actions/runs/49203914047
+headSha: 28c05dbbcdd37d7eb7b51abd7c31fe0cb0ad7155
+event: workflow_dispatch
+conclusion: success
+job nas-proto-schema: success
+  - pinned official protoc 37.0 installed with sha256 verification
+  - generate_nas_proto.py --check: OK
+  - validate_nas_rules.py --check-coverage: OK; 101/101 rules reachable;
+    known_incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT;
+    known_wire_metadata_complete=false
+  - 170 NAS tests OK (skipped=2: the external-DOCX table comparisons, which CI
+    does not provision by design)
+job registry: success
+  - full suite 269 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX +
+    8 optional gate/provisioning skips)
+  - registry, lock, catalog, standardRef and portal gates passed
+  - RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN (inputs not provisioned),
+    not PASS
+```
+
+The follow-up commit that records this run changes evidence/documentation files
+only; it does not change the descriptor, generated artifacts, validator or
+tests. The local and CI NAS module counts refer to the same 170 tests; the
+difference is only the two external-DOCX comparisons (executed locally, skipped
+in CI) and the protoc-dependent tests in the registry job. Neither result is
+used to overstate the other.

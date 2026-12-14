@@ -236,7 +236,21 @@ descriptor/identity/registry drift gates, `validate_nas_rules.py
 stacked on the PR #39 branch, the workflow was dispatched on the branch
 (`workflow_dispatch`), not triggered as a `pull_request` automatic check.
 
-Remediation head:
+Second-round remediation code head (current):
+
+- Run **49203914047**, branch `feat/nas-phase-a-executable-rules-20261211`,
+  commit `28c05dbbcdd37d7eb7b51abd7c31fe0cb0ad7155`: `nas-proto-schema`
+  **SUCCESS** (pinned protoc 37.0 with sha256 verification; generator,
+  identity and projection drift gate; rule validator 101/101 with the known
+  incomplete rule reported; 170 NAS tests with 2 external-DOCX skips as
+  designed) and `registry` **SUCCESS** (269 tests, 12 skips; registry, catalog,
+  lock, standardRef and portal gates; RESOLUTION / CAPABILITY_CALLABLE reported
+  NOT_RUN, not PASS). The follow-up commit that records this run is
+  evidence/documentation only. CI skips the two external-DOCX comparisons by
+  design; the local execution of those comparisons is recorded separately above
+  and in `evidence/conformance.json`.
+
+Previous remediation head:
 
 - Run **48762852104**, branch `feat/nas-phase-a-executable-rules-20261211`,
   commit `fb2bafd1cbd1aaba179b8d8eea873690ce266877`: `nas-proto-schema`

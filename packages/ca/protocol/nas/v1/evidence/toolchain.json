@@ -94,7 +94,19 @@
         "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN (inputs not provisioned)",
         "pyright_local_only": "1.1.414, 9 files, 0 errors / 0 warnings"
       },
-      "note": "Local authoring results for the second-round remediation. The workflow_dispatch CI run for this head is recorded by the follow-up evidence commit (after the branch is pushed); it is not claimed by this commit. CI skips the two external-DOCX comparisons and does not run Pyright, so those remain local-only results."
+      "ci_run": {
+        "run_id": 49203914047,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/49203914047",
+        "commit": "28c05dbbcdd37d7eb7b51abd7c31fe0cb0ad7155",
+        "trigger": "workflow_dispatch on the branch (stacked PR; no pull_request trigger for main)",
+        "status": "SUCCESS",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 sha256 verification, generator/identity/projection drift gate, rule validator 101/101, 170 NAS tests OK (2 external-DOCX comparisons skipped by design)",
+          "registry": "SUCCESS: 269 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips), registry/catalog/locks/standardRef/portal gates; RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN because their inputs are not provisioned"
+        }
+      },
+      "note": "Local authoring results plus the workflow_dispatch CI run for the second-round remediation code head 28c05db. CI skips the two external-DOCX comparisons and does not run Pyright, so those remain local-only results; the CI run and the local run are reported separately.",
+      "evidence_only_follow_up": "The follow-up commit that records this CI run changes evidence/documentation files only; it does not change the descriptor, generated artifacts, validator or tests."
     },
     "descriptor_identity": "evidence/nas_schema.descriptor.identity.json (SHA-256 of the canonical descriptor artifact, schema/registry versions, schema file hashes, generator/protoc identity; the digest is never stored inside the descriptor)",
     "rule_validator": "scripts/validate_nas_rules.py --check-coverage (validates every rule payload and reference, then byte-compares evidence/rule-coverage-0xc9.json)",

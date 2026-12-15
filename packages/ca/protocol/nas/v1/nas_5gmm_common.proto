@@ -2,6 +2,18 @@
 //
 // Enum numeric values are 3GPP TS 24.501 wire values unless stated otherwise.
 // proto3 open enums preserve unknown numeric values.
+//
+// Extension/unknown handling convention used by every enum in this file:
+//   * the numeric values are the coded bit patterns of the 3GPP table;
+//   * a zero that has no defined meaning is a *_UNSPECIFIED placeholder (or a
+//     *_RESERVED_0 value when the table explicitly reserves code 0); it is
+//     never a real wire meaning;
+//   * values the table marks "reserved" are declared with `reserved`; values
+//     the table says a receiver must interpret as some defined value are not
+//     enumerated and the receiver rule is stated in the enum comment;
+//   * an unknown numeric value is not an error: proto3 open enums keep it
+//     across decode/encode and the comment states the normative receiver
+//     behaviour where TS 24.501 defines one.
 
 syntax = "proto3";
 
@@ -20,7 +32,13 @@ option (nascodec.v1.nas_file) = {
   iei_mapping_policy: "NAS IEIs are stored in field option (nascodec.v1.nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
 };
 
-// 5GMM message types, TS 24.501 table 9.7.1 (bits 8..1 of the message type IE).
+// 5GMM message types, TS 24.501 clause 9.7 table 9.7.1 (bits 8..1 of the
+// message type IE). The table assigns only the values listed here and has no
+// explicit "reserved" row; ranges that no 5GMM message type uses in this
+// release are declared reserved so a later author does not reuse them without
+// review. A message type not defined for the EPD is handled per TS 24.501
+// clause 7.4 (the receiver returns a status message with cause #97); unknown
+// numeric values are preserved by the open enum.
 enum Nas5gmmMessageType {
   NAS_5GMM_MESSAGE_TYPE_UNSPECIFIED = 0;
   NAS_5GMM_MESSAGE_TYPE_REGISTRATION_REQUEST = 0x41;  // 65
@@ -60,15 +78,342 @@ enum Nas5gmmMessageType {
   NAS_5GMM_MESSAGE_TYPE_RELAY_KEY_REJECT = 0x6B;  // 107
   NAS_5GMM_MESSAGE_TYPE_RELAY_AUTHENTICATION_REQUEST = 0x6C;  // 108
   NAS_5GMM_MESSAGE_TYPE_RELAY_AUTHENTICATION_RESPONSE = 0x6D;  // 109
+  // Unassigned in V19.6.2: 0x01..0x40, 0x49..0x4B, 0x53, 0x60..0x63, 0x6E..0xFF.
+  reserved 1 to 64, 73 to 75, 83, 96 to 99, 110 to 255;
 }
 
 // Security header type, TS 24.501 clause 9.3, table 9.3.1 (bits 1..4 of the
 // second octet of every 5GMM message). Code point 0 is a defined value: a plain
-// 5GS NAS message that is not security protected. Values 5..15 are reserved.
+// 5GS NAS message that is not security protected. Table 9.3.1 states "All other
+// values are reserved." (i.e. 5..15, reserved). NOTE 1: code 3 may be used only
+// for SECURITY MODE COMMAND. NOTE 2: code 4 may be used only for SECURITY MODE
+// COMPLETE. The reserved range is declared below; unknown values are preserved
+// by the open enum.
 enum SecurityHeaderType {
   SECURITY_HEADER_TYPE_PLAIN_5GS_NAS_MESSAGE = 0;
   SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED = 1;
   SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED = 2;
   SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_WITH_NEW_5G_NAS_SECURITY_CONTEXT = 3;
   SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_5G_NAS_SECURITY_CONTEXT = 4;
+  reserved 5 to 15;
+}
+
+// 5GMM cause values, TS 24.501 table 9.11.3.2.1 (octet 2 of the 5GMM cause
+// IE). Values 0..255 are a single 8-bit code point space; the table defines the
+// values below and then states that any other value received by the mobile
+// station or by the network is treated as 0x6F "Protocol error, unspecified".
+// The table therefore marks no value "reserved" and this enum declares no
+// reserved range; the receiver rule is a decoding concern, and an unknown
+// numeric value survives decode/encode through the open enum.
+enum FiveGmmCauseValue {
+  FIVE_GMM_CAUSE_UNSPECIFIED = 0;
+  FIVE_GMM_CAUSE_ILLEGAL_UE = 3;
+  FIVE_GMM_CAUSE_PEI_NOT_ACCEPTED = 5;
+  FIVE_GMM_CAUSE_ILLEGAL_ME = 6;
+  FIVE_GMM_CAUSE_5GS_SERVICES_NOT_ALLOWED = 7;
+  FIVE_GMM_CAUSE_UE_IDENTITY_CANNOT_BE_DERIVED_BY_THE_NETWORK = 9;
+  FIVE_GMM_CAUSE_IMPLICITLY_DE_REGISTERED = 10;
+  FIVE_GMM_CAUSE_PLMN_NOT_ALLOWED = 11;
+  FIVE_GMM_CAUSE_TRACKING_AREA_NOT_ALLOWED = 12;
+  FIVE_GMM_CAUSE_ROAMING_NOT_ALLOWED_IN_THIS_TRACKING_AREA = 13;
+  FIVE_GMM_CAUSE_NO_SUITABLE_CELLS_IN_TRACKING_AREA = 15;
+  FIVE_GMM_CAUSE_MAC_FAILURE = 20;
+  FIVE_GMM_CAUSE_SYNCH_FAILURE = 21;
+  FIVE_GMM_CAUSE_CONGESTION = 22;
+  FIVE_GMM_CAUSE_UE_SECURITY_CAPABILITIES_MISMATCH = 23;
+  FIVE_GMM_CAUSE_SECURITY_MODE_REJECTED_UNSPECIFIED = 24;
+  FIVE_GMM_CAUSE_NON_5G_AUTHENTICATION_UNACCEPTABLE = 26;
+  FIVE_GMM_CAUSE_N1_MODE_NOT_ALLOWED = 27;
+  FIVE_GMM_CAUSE_RESTRICTED_SERVICE_AREA = 28;
+  FIVE_GMM_CAUSE_REDIRECTION_TO_EPC_REQUIRED = 31;
+  FIVE_GMM_CAUSE_IAB_NODE_OPERATION_NOT_AUTHORIZED = 36;
+  FIVE_GMM_CAUSE_LADN_NOT_AVAILABLE = 43;
+  FIVE_GMM_CAUSE_NO_NETWORK_SLICES_AVAILABLE = 62;
+  FIVE_GMM_CAUSE_MAXIMUM_NUMBER_OF_PDU_SESSIONS_REACHED = 65;
+  FIVE_GMM_CAUSE_INSUFFICIENT_RESOURCES_FOR_SPECIFIC_SLICE_AND_DNN = 67;
+  FIVE_GMM_CAUSE_INSUFFICIENT_RESOURCES_FOR_SPECIFIC_SLICE = 69;
+  FIVE_GMM_CAUSE_NGKSI_ALREADY_IN_USE = 71;
+  FIVE_GMM_CAUSE_NON_3GPP_ACCESS_TO_5GCN_NOT_ALLOWED = 72;
+  FIVE_GMM_CAUSE_SERVING_NETWORK_NOT_AUTHORIZED = 73;
+  FIVE_GMM_CAUSE_TEMPORARILY_NOT_AUTHORIZED_FOR_THIS_SNPN = 74;
+  FIVE_GMM_CAUSE_PERMANENTLY_NOT_AUTHORIZED_FOR_THIS_SNPN = 75;
+  FIVE_GMM_CAUSE_NOT_AUTHORIZED_FOR_THIS_CAG_OR_AUTHORIZED_FOR_CAG_CELLS_ONLY = 76;
+  FIVE_GMM_CAUSE_WIRELINE_ACCESS_AREA_NOT_ALLOWED = 77;
+  FIVE_GMM_CAUSE_PLMN_NOT_ALLOWED_TO_OPERATE_AT_THE_PRESENT_UE_LOCATION = 78;
+  FIVE_GMM_CAUSE_UAS_SERVICES_NOT_ALLOWED = 79;
+  FIVE_GMM_CAUSE_DISASTER_ROAMING_FOR_THE_DETERMINED_PLMN_WITH_DISASTER_CONDITION_NOT_ALLOWED = 80;
+  FIVE_GMM_CAUSE_SELECTED_N3IWF_IS_NOT_COMPATIBLE_WITH_THE_ALLOWED_NSSAI = 81;
+  FIVE_GMM_CAUSE_SELECTED_TNGF_IS_NOT_COMPATIBLE_WITH_THE_ALLOWED_NSSAI = 82;
+  FIVE_GMM_CAUSE_PAYLOAD_WAS_NOT_FORWARDED = 90;
+  FIVE_GMM_CAUSE_DNN_NOT_SUPPORTED_OR_NOT_SUBSCRIBED_IN_THE_SLICE = 91;
+  FIVE_GMM_CAUSE_INSUFFICIENT_USER_PLANE_RESOURCES_FOR_THE_PDU_SESSION = 92;
+  FIVE_GMM_CAUSE_ONBOARDING_SERVICES_TERMINATED = 93;
+  FIVE_GMM_CAUSE_USER_PLANE_POSITIONING_NOT_AUTHORIZED = 94;
+  FIVE_GMM_CAUSE_SEMANTICALLY_INCORRECT_MESSAGE = 95;
+  FIVE_GMM_CAUSE_INVALID_MANDATORY_INFORMATION = 96;
+  FIVE_GMM_CAUSE_MESSAGE_TYPE_NON_EXISTENT_OR_NOT_IMPLEMENTED = 97;
+  FIVE_GMM_CAUSE_MESSAGE_TYPE_NOT_COMPATIBLE_WITH_THE_PROTOCOL_STATE = 98;
+  FIVE_GMM_CAUSE_INFORMATION_ELEMENT_NON_EXISTENT_OR_NOT_IMPLEMENTED = 99;
+  FIVE_GMM_CAUSE_CONDITIONAL_IE_ERROR = 100;
+  FIVE_GMM_CAUSE_MESSAGE_NOT_COMPATIBLE_WITH_THE_PROTOCOL_STATE = 101;
+  FIVE_GMM_CAUSE_PROTOCOL_ERROR_UNSPECIFIED = 111;
+}
+
+// Access type value, TS 24.501 clause 9.11.2.1A table 9.11.2.1A.1 (bits 2..1
+// of the access type octet). Table 9.11.2.1A.1 defines 01 (3GPP access) and
+// 10 (non-3GPP access) and states "All other values are reserved.": 00 is
+// reserved and 11 is reserved.
+enum AccessTypeValue {
+  ACCESS_TYPE_VALUE_RESERVED_0 = 0;
+  ACCESS_TYPE_VALUE_3GPP_ACCESS = 1;
+  ACCESS_TYPE_VALUE_NON_3GPP_ACCESS = 2;
+  reserved 3;
+}
+
+// Access type value of the de-registration type IE, TS 24.501 clause 9.11.3.20
+// table 9.11.3.20.1 (bits 2..1 of octet 1). Unlike the access type IE, the
+// de-registration type also defines 11 (3GPP access and non-3GPP access) and
+// states "All other values are reserved.": only 00 is reserved.
+enum DeregistrationAccessTypeValue {
+  DEREGISTRATION_ACCESS_TYPE_VALUE_RESERVED_0 = 0;
+  DEREGISTRATION_ACCESS_TYPE_VALUE_3GPP_ACCESS = 1;
+  DEREGISTRATION_ACCESS_TYPE_VALUE_NON_3GPP_ACCESS = 2;
+  DEREGISTRATION_ACCESS_TYPE_VALUE_3GPP_ACCESS_AND_NON_3GPP_ACCESS = 3;
+}
+
+// 5GS DRX value, TS 24.501 clause 9.11.3.2A table 9.11.3.2A.1 (bits 4..1 of
+// octet 3). Values 0..4 are defined; any other value is interpreted by this
+// version of the protocol as "DRX value not specified" (0), so no value is
+// marked reserved and the open enum keeps the raw code point.
+enum FiveGsDrxValue {
+  FIVE_GS_DRX_VALUE_NOT_SPECIFIED = 0;
+  FIVE_GS_DRX_VALUE_T32 = 1;
+  FIVE_GS_DRX_VALUE_T64 = 2;
+  FIVE_GS_DRX_VALUE_T128 = 3;
+  FIVE_GS_DRX_VALUE_T256 = 4;
+}
+
+// 5GS identity type, TS 24.501 clause 9.11.3.3 table 9.11.3.3.1 (bits 3..1 of
+// octet 1). Values 1..7 are defined; code 0 and any undefined value are unused
+// and are interpreted as "SUCI" by the UE.
+enum FiveGsIdentityTypeValue {
+  FIVE_GS_IDENTITY_TYPE_UNSPECIFIED = 0;
+  FIVE_GS_IDENTITY_TYPE_SUCI = 1;
+  FIVE_GS_IDENTITY_TYPE_5G_GUTI = 2;
+  FIVE_GS_IDENTITY_TYPE_IMEI = 3;
+  FIVE_GS_IDENTITY_TYPE_5G_S_TMSI = 4;
+  FIVE_GS_IDENTITY_TYPE_IMEISV = 5;
+  FIVE_GS_IDENTITY_TYPE_MAC_ADDRESS = 6;
+  FIVE_GS_IDENTITY_TYPE_EUI_64 = 7;
+}
+
+// Emergency service support indicator for 3GPP access (EMC), TS 24.501
+// clause 9.11.3.5 table 9.11.3.5.1 (bits 4..3 of octet 3). All four 2-bit
+// values are defined.
+enum FiveGsEmcValue {
+  FIVE_GS_EMC_EMERGENCY_SERVICES_NOT_SUPPORTED = 0;
+  FIVE_GS_EMC_SUPPORTED_IN_NR_CONNECTED_TO_5GCN_ONLY = 1;
+  FIVE_GS_EMC_SUPPORTED_IN_E_UTRA_CONNECTED_TO_5GCN_ONLY = 2;
+  FIVE_GS_EMC_SUPPORTED_IN_NR_AND_E_UTRA_CONNECTED_TO_5GCN = 3;
+}
+
+// Emergency services fallback indicator for 3GPP access (EMF), TS 24.501
+// clause 9.11.3.5 table 9.11.3.5.1 (bits 6..5 of octet 3). All four 2-bit
+// values are defined.
+enum FiveGsEmfValue {
+  FIVE_GS_EMF_EMERGENCY_SERVICES_FALLBACK_NOT_SUPPORTED = 0;
+  FIVE_GS_EMF_SUPPORTED_IN_NR_CONNECTED_TO_5GCN_ONLY = 1;
+  FIVE_GS_EMF_SUPPORTED_IN_E_UTRA_CONNECTED_TO_5GCN_ONLY = 2;
+  FIVE_GS_EMF_SUPPORTED_IN_NR_AND_E_UTRA_CONNECTED_TO_5GCN = 3;
+}
+
+// Restriction on enhanced coverage (RestrictEC), TS 24.501 clause 9.11.3.5
+// table 9.11.3.5.1 (bits 4..3 of octet 4). The 2-bit coding is mode dependent:
+// in WB-N1 mode 00 = neither CE mode A nor B restricted, 01 = both restricted,
+// 10 = CE mode B restricted, 11 reserved; in NB-N1 mode 00 = use of enhanced
+// coverage not restricted, 01 = restricted, 10 and 11 reserved. Value 2 is
+// therefore defined only in WB-N1 mode, and 11 is reserved in both modes.
+enum RestrictEcValue {
+  RESTRICT_EC_BOTH_CE_MODES_NOT_RESTRICTED = 0;
+  RESTRICT_EC_BOTH_CE_MODES_RESTRICTED = 1;
+  RESTRICT_EC_CE_MODE_B_RESTRICTED_WB_N1_ONLY = 2;
+  reserved 3;
+}
+
+// 5GS registration result value, TS 24.501 clause 9.11.3.6 table 9.11.3.6.1
+// (bits 3..1 of octet 3). Values 1..3 are defined, 111 is reserved, and any
+// other value is unused and treated as "3GPP access" by the UE.
+enum FiveGsRegistrationResultValue {
+  FIVE_GS_REGISTRATION_RESULT_UNSPECIFIED = 0;
+  FIVE_GS_REGISTRATION_RESULT_3GPP_ACCESS = 1;
+  FIVE_GS_REGISTRATION_RESULT_NON_3GPP_ACCESS = 2;
+  FIVE_GS_REGISTRATION_RESULT_3GPP_ACCESS_AND_NON_3GPP_ACCESS = 3;
+  reserved 7;
+}
+
+// 5GS registration type value, TS 24.501 clause 9.11.3.7 table 9.11.3.7.1
+// (bits 3..1 of octet 1). Values 1..7 are defined; code 0 and any undefined
+// value are unused and are interpreted as "initial registration" by the
+// network.
+enum FiveGsRegistrationTypeValue {
+  FIVE_GS_REGISTRATION_TYPE_UNSPECIFIED = 0;
+  FIVE_GS_REGISTRATION_TYPE_INITIAL_REGISTRATION = 1;
+  FIVE_GS_REGISTRATION_TYPE_MOBILITY_REGISTRATION_UPDATING = 2;
+  FIVE_GS_REGISTRATION_TYPE_PERIODIC_REGISTRATION_UPDATING = 3;
+  FIVE_GS_REGISTRATION_TYPE_EMERGENCY_REGISTRATION = 4;
+  FIVE_GS_REGISTRATION_TYPE_SNPN_ONBOARDING_REGISTRATION = 5;
+  FIVE_GS_REGISTRATION_TYPE_DISASTER_ROAMING_MOBILITY_REGISTRATION_UPDATING = 6;
+  FIVE_GS_REGISTRATION_TYPE_DISASTER_ROAMING_INITIAL_REGISTRATION = 7;
+}
+
+// 5GS preferred CIoT network behaviour (5GS-PNB-CIoT), TS 24.501 clause
+// 9.11.3.9A table 9.11.3.9A.1 (bits 4..3 of octet 3). Values 0..2 are defined
+// and 11 is reserved.
+enum FiveGsPnbCiotValue {
+  FIVE_GS_PNB_CIOT_NO_ADDITIONAL_INFORMATION = 0;
+  FIVE_GS_PNB_CIOT_CONTROL_PLANE_CIOT_5GS_OPTIMIZATION = 1;
+  FIVE_GS_PNB_CIOT_USER_PLANE_CIOT_5GS_OPTIMIZATION = 2;
+  reserved 3;
+}
+
+// Control plane service type value, TS 24.501 clause 9.11.3.18D table
+// 9.11.3.18D.1 (bits 3..1 of octet 1). Values 0..3 are defined; 100..111 are
+// unused and are interpreted as "mobile originating request" by the network.
+enum ControlPlaneServiceTypeValue {
+  CONTROL_PLANE_SERVICE_TYPE_MOBILE_ORIGINATING_REQUEST = 0;
+  CONTROL_PLANE_SERVICE_TYPE_MOBILE_TERMINATING_REQUEST = 1;
+  CONTROL_PLANE_SERVICE_TYPE_EMERGENCY_SERVICES = 2;
+  CONTROL_PLANE_SERVICE_TYPE_EMERGENCY_SERVICES_FALLBACK = 3;
+}
+
+// MA PDU session information value, TS 24.501 clause 9.11.3.31A table
+// 9.11.3.31A.1 (bits 4..1 of octet 1). Values 0 and 1 are defined; all other
+// values are spare and are ignored if received.
+enum MaPduSessionInformationValue {
+  MA_PDU_SESSION_INFORMATION_NO_ADDITIONAL_INFORMATION = 0;
+  MA_PDU_SESSION_INFORMATION_NETWORK_UPGRADE_ALLOWED = 1;
+}
+
+// 5G integrity protection algorithm, TS 24.501 clause 9.11.3.34 table
+// 9.11.3.34.1 (bits 4..1 of octet 2; also referenced by the NAS transparent
+// containers in clauses 9.11.2.6 and 9.11.2.9). Values 0..7 are defined; the
+// table states "All other values are reserved." (i.e. 8..15).
+enum FiveGIntegrityProtectionAlgorithm {
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_5G_IA0 = 0;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_128_5G_IA1 = 1;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_128_5G_IA2 = 2;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_128_5G_IA3 = 3;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_5G_IA4 = 4;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_5G_IA5 = 5;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_5G_IA6 = 6;
+  FIVE_G_INTEGRITY_PROTECTION_ALGORITHM_5G_IA7 = 7;
+  reserved 8 to 15;
+}
+
+// 5G encryption (ciphering) algorithm, TS 24.501 clause 9.11.3.34 table
+// 9.11.3.34.1 (bits 8..5 of octet 2; the adjacent lower nibble carries the
+// integrity protection algorithm). Values 0..7 are defined; the table states
+// "All other values are reserved." (i.e. 8..15).
+enum FiveGCipheringAlgorithm {
+  FIVE_G_CIPHERING_ALGORITHM_5G_EA0 = 0;
+  FIVE_G_CIPHERING_ALGORITHM_128_5G_EA1 = 1;
+  FIVE_G_CIPHERING_ALGORITHM_128_5G_EA2 = 2;
+  FIVE_G_CIPHERING_ALGORITHM_128_5G_EA3 = 3;
+  FIVE_G_CIPHERING_ALGORITHM_5G_EA4 = 4;
+  FIVE_G_CIPHERING_ALGORITHM_5G_EA5 = 5;
+  FIVE_G_CIPHERING_ALGORITHM_5G_EA6 = 6;
+  FIVE_G_CIPHERING_ALGORITHM_5G_EA7 = 7;
+  reserved 8 to 15;
+}
+
+// NSSAI inclusion mode, TS 24.501 clause 9.11.3.37A table 9.11.3.37A.1
+// (bits 2..1 of octet 1). All four 2-bit values are defined: 0 is mode A.
+enum NssaiInclusionModeValue {
+  NSSAI_INCLUSION_MODE_A = 0;
+  NSSAI_INCLUSION_MODE_B = 1;
+  NSSAI_INCLUSION_MODE_C = 2;
+  NSSAI_INCLUSION_MODE_D = 3;
+}
+
+// Payload container type value, TS 24.501 clause 9.11.3.40 table 9.11.3.40.1
+// (bits 4..1 of octet 1). Values 1..12 and 15 are defined; the table states
+// "All other values are reserved.": 0, 13 and 14 are reserved.
+enum PayloadContainerTypeValue {
+  PAYLOAD_CONTAINER_TYPE_RESERVED_0 = 0;
+  PAYLOAD_CONTAINER_TYPE_N1_SM_INFORMATION = 1;
+  PAYLOAD_CONTAINER_TYPE_SMS = 2;
+  PAYLOAD_CONTAINER_TYPE_LPP_MESSAGE_CONTAINER = 3;
+  PAYLOAD_CONTAINER_TYPE_SOR_TRANSPARENT_CONTAINER = 4;
+  PAYLOAD_CONTAINER_TYPE_UE_POLICY_CONTAINER = 5;
+  PAYLOAD_CONTAINER_TYPE_UE_PARAMETERS_UPDATE_TRANSPARENT_CONTAINER = 6;
+  PAYLOAD_CONTAINER_TYPE_LOCATION_SERVICES_MESSAGE_CONTAINER = 7;
+  PAYLOAD_CONTAINER_TYPE_CIOT_USER_DATA_CONTAINER = 8;
+  PAYLOAD_CONTAINER_TYPE_SERVICE_LEVEL_AA_CONTAINER = 9;
+  PAYLOAD_CONTAINER_TYPE_EVENT_NOTIFICATION = 10;
+  PAYLOAD_CONTAINER_TYPE_UPP_CMI_CONTAINER = 11;
+  PAYLOAD_CONTAINER_TYPE_SLPP_MESSAGE_CONTAINER = 12;
+  reserved 13 to 14;
+  PAYLOAD_CONTAINER_TYPE_MULTIPLE_PAYLOADS = 15;
+}
+
+// Request type value, TS 24.501 clause 9.11.3.47 table 9.11.3.47.1 (bits 3..1
+// of octet 1). Values 1..6 are defined, 111 is reserved, and any other value
+// (including 000) is unused and is interpreted as "initial request" by the
+// network.
+enum RequestTypeValue {
+  REQUEST_TYPE_UNSPECIFIED = 0;
+  REQUEST_TYPE_INITIAL_REQUEST = 1;
+  REQUEST_TYPE_EXISTING_PDU_SESSION = 2;
+  REQUEST_TYPE_INITIAL_EMERGENCY_REQUEST = 3;
+  REQUEST_TYPE_EXISTING_EMERGENCY_PDU_SESSION = 4;
+  REQUEST_TYPE_MODIFICATION_REQUEST = 5;
+  REQUEST_TYPE_MA_PDU_REQUEST = 6;
+  reserved 7;
+}
+
+// Service type value, TS 24.501 clause 9.11.3.50 table 9.11.3.50.1 (bits 4..1
+// of octet 1). Values 0..6 are defined; values 7 and 8 are unused and are
+// interpreted as "signalling", values 9..11 are unused and are interpreted as
+// "data"; the table states "All other values are reserved." (12..15).
+enum ServiceTypeValue {
+  SERVICE_TYPE_SIGNALLING = 0;
+  SERVICE_TYPE_DATA = 1;
+  SERVICE_TYPE_MOBILE_TERMINATED_SERVICES = 2;
+  SERVICE_TYPE_EMERGENCY_SERVICES = 3;
+  SERVICE_TYPE_EMERGENCY_SERVICES_FALLBACK = 4;
+  SERVICE_TYPE_HIGH_PRIORITY_ACCESS = 5;
+  SERVICE_TYPE_ELEVATED_SIGNALLING = 6;
+  reserved 12 to 15;
+}
+
+// UE radio capability ID deletion request value, TS 24.501 clause 9.11.3.69
+// table 9.11.3.69.1 (bits 3..1 of octet 1). Values 0 and 1 are defined; any
+// other value is unused and is interpreted as "deletion not requested".
+enum UeRadioCapabilityIdDeletionRequestValue {
+  UE_RADIO_CAPABILITY_ID_DELETION_REQUEST_NOT_REQUESTED = 0;
+  UE_RADIO_CAPABILITY_ID_DELETION_REQUEST_NETWORK_ASSIGNED_IDS_DELETION_REQUESTED = 1;
+}
+
+// NB-N1 mode DRX value, TS 24.501 clause 9.11.3.73 table 9.11.3.73.1 (bits
+// 4..1 of octet 3). Values 0..5 and 7 are defined; any other value (including
+// 6) is interpreted by this version of the protocol as "DRX value not
+// specified" (0).
+enum NbN1ModeDrxValue {
+  NB_N1_MODE_DRX_VALUE_NOT_SPECIFIED = 0;
+  NB_N1_MODE_DRX_VALUE_T32 = 1;
+  NB_N1_MODE_DRX_VALUE_T64 = 2;
+  NB_N1_MODE_DRX_VALUE_T128 = 3;
+  NB_N1_MODE_DRX_VALUE_T256 = 4;
+  NB_N1_MODE_DRX_VALUE_T512 = 5;
+  NB_N1_MODE_DRX_VALUE_T1024 = 7;
+}
+
+// Paging restriction decision (PRD), TS 24.501 clause 9.11.3.81 table
+// 9.11.3.81.1 (bits 2..1 of octet 3). Values 0..2 are defined and the table
+// states "All other values are reserved." (i.e. 3).
+enum PagingRestrictionDecisionValue {
+  PAGING_RESTRICTION_DECISION_NO_ADDITIONAL_INFORMATION = 0;
+  PAGING_RESTRICTION_DECISION_ACCEPTED = 1;
+  PAGING_RESTRICTION_DECISION_REJECTED = 2;
+  reserved 3;
 }

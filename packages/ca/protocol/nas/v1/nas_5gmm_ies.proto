@@ -8,6 +8,7 @@ syntax = "proto3";
 package ca.protocol.nas.v1;
 
 import "nascodec/v1/nas_options.proto";
+import "nas_5gmm_common.proto";
 
 option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
@@ -1027,7 +1028,7 @@ message FiveGmmCause {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 cause_value = 1 [(nascodec.v1.nas) = {
+  FiveGmmCauseValue cause_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -1035,7 +1036,7 @@ message FiveGmmCause {
     spec_clause: "TS 24.501 9.11.3.2"
     spec_table: "9.11.3.2.1"
     value_source: "wire"
-    notes: "Cause value"
+    notes: "Cause value; the table maps any value not enumerated here to 0x6F 'Protocol error, unspecified' at the receiver, and the open enum preserves such a value"
   }];
 
   reserved 2 to 21;
@@ -1064,7 +1065,7 @@ message FiveGsDrxParameters {
       notes: "spare/fixed bits: spare"
     }
   };
-  uint32 drx_value = 1 [(nascodec.v1.nas) = {
+  FiveGsDrxValue drx_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -1072,7 +1073,7 @@ message FiveGsDrxParameters {
     spec_clause: "TS 24.501 9.11.3.2A"
     spec_table: "9.11.3.2A.1"
     value_source: "wire"
-    notes: "DRX value"
+    notes: "DRX value; values 5..15 are interpreted as 'DRX value not specified' by the receiver"
   }];
 
   reserved 2 to 21;
@@ -1101,7 +1102,7 @@ message FiveGsIdentityType {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 type_ofidentity = 1 [(nascodec.v1.nas) = {
+  FiveGsIdentityTypeValue type_ofidentity = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -1109,7 +1110,7 @@ message FiveGsIdentityType {
     spec_clause: "TS 24.501 9.11.3.3"
     spec_table: "9.11.3.3.1"
     value_source: "wire"
-    notes: "Type ofidentity"
+    notes: "Type of identity; 000 and undefined values are unused and interpreted as SUCI by the UE"
   }];
 
   reserved 2 to 21;
@@ -1185,7 +1186,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "IMS- VoPS-N3GPP"
   }];
 
-  uint32 emc = 3 [(nascodec.v1.nas) = {
+  FiveGsEmcValue emc = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 4
@@ -1193,10 +1194,10 @@ message FiveGsNetworkFeatureSupport {
     spec_clause: "TS 24.501 9.11.3.5"
     spec_table: "9.11.3.5.1"
     value_source: "wire"
-    notes: "EMC"
+    notes: "EMC; 2-bit code point, all four values defined"
   }];
 
-  uint32 emf = 4 [(nascodec.v1.nas) = {
+  FiveGsEmfValue emf = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 6
@@ -1204,7 +1205,7 @@ message FiveGsNetworkFeatureSupport {
     spec_clause: "TS 24.501 9.11.3.5"
     spec_table: "9.11.3.5.1"
     value_source: "wire"
-    notes: "EMF"
+    notes: "EMF; 2-bit code point, all four values defined"
   }];
 
   bool iwk_n26 = 5 [(nascodec.v1.nas) = {
@@ -1253,7 +1254,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "MCSI"
   }];
 
-  optional uint32 restrict_ec = 9 [(nascodec.v1.nas) = {
+  optional RestrictEcValue restrict_ec = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 2
     bit_msb: 4
@@ -1262,7 +1263,7 @@ message FiveGsNetworkFeatureSupport {
     spec_clause: "TS 24.501 9.11.3.5"
     spec_table: "9.11.3.5.1"
     value_source: "wire"
-    notes: "RestrictEC"
+    notes: "RestrictEC; 2-bit code point whose value 2 is defined in WB-N1 mode only and reserved in NB-N1 mode; 3 is reserved in both modes"
   }];
 
   optional bool five_g_cp_cio_t = 10 [(nascodec.v1.nas) = {
@@ -1507,7 +1508,7 @@ message FiveGsRegistrationResult {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 five_gs_registration_result_value = 1 [(nascodec.v1.nas) = {
+  FiveGsRegistrationResultValue five_gs_registration_result_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -1515,7 +1516,7 @@ message FiveGsRegistrationResult {
     spec_clause: "TS 24.501 9.11.3.6"
     spec_table: "9.11.3.6.1"
     value_source: "wire"
-    notes: "5GS registration result value"
+    notes: "5GS registration result value; 111 is reserved and other unused values are treated as 3GPP access by the UE"
   }];
 
   bool sms_allowed = 2 [(nascodec.v1.nas) = {
@@ -1578,7 +1579,7 @@ message FiveGsRegistrationType {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 five_gs_registration_type_value = 1 [(nascodec.v1.nas) = {
+  FiveGsRegistrationTypeValue five_gs_registration_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -1586,7 +1587,7 @@ message FiveGsRegistrationType {
     spec_clause: "TS 24.501 9.11.3.7"
     spec_table: "9.11.3.7.1"
     value_source: "wire"
-    notes: "5GS registration type value"
+    notes: "5GS registration type value; 000 and undefined values are unused and interpreted as initial registration by the network"
   }];
 
   bool for = 2 [(nascodec.v1.nas) = {
@@ -1766,7 +1767,7 @@ message FiveGsUpdateType {
     notes: "NG-RAN-RCU"
   }];
 
-  uint32 five_gs_pnb_cio_t = 3 [(nascodec.v1.nas) = {
+  FiveGsPnbCiotValue five_gs_pnb_cio_t = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 4
@@ -1774,7 +1775,7 @@ message FiveGsUpdateType {
     spec_clause: "TS 24.501 9.11.3.9A"
     spec_table: "9.11.3.9A.1"
     value_source: "wire"
-    notes: "5GS-PNB-CIoT"
+    notes: "5GS-PNB-CIoT; 11 is reserved"
   }];
 
   uint32 eps_pnb_cio_t = 4 [(nascodec.v1.nas) = {
@@ -1782,10 +1783,12 @@ message FiveGsUpdateType {
     bit_octet: 1
     bit_msb: 6
     bit_width: 2
+    value_min: 0
+    value_max: 3
     spec_clause: "TS 24.501 9.11.3.9A"
     spec_table: "9.11.3.9A.1"
     value_source: "wire"
-    notes: "EPS- PNB-CIoT"
+    notes: "EPS-PNB-CIoT; kept numeric: table 9.11.3.9A.1 leaves the code-point rows for this field blank in V19.6.2, so the spec enumerates no meaning for the 2-bit value and an enum would invent codes. The field accepts the full 2-bit range 0..3."
   }];
 
   reserved 5 to 24;
@@ -2593,7 +2596,7 @@ message ControlPlaneServiceType {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 control_plane_service_typevalue = 1 [(nascodec.v1.nas) = {
+  ControlPlaneServiceTypeValue control_plane_service_typevalue = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -2601,7 +2604,7 @@ message ControlPlaneServiceType {
     spec_clause: "TS 24.501 9.11.3.18D"
     spec_table: "9.11.3.18D.1"
     value_source: "wire"
-    notes: "Control plane service typevalue"
+    notes: "Control plane service type value; 100..111 are unused and interpreted as mobile originating request by the network"
   }];
 
   reserved 2 to 21;
@@ -2646,7 +2649,7 @@ message DeRegistrationType {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 access_type = 1 [(nascodec.v1.nas) = {
+  DeregistrationAccessTypeValue access_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -2654,7 +2657,7 @@ message DeRegistrationType {
     spec_clause: "TS 24.501 9.11.3.20"
     spec_table: "9.11.3.20.1"
     value_source: "wire"
-    notes: "Access type"
+    notes: "Access type; 00 is reserved by table 9.11.3.20.1 (unlike the access type IE, 11 is defined here)"
   }];
 
   bool re_registration_required = 2 [(nascodec.v1.nas) = {
@@ -2973,7 +2976,7 @@ message MaPduSessionInformation {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 ma_pdu_session_information_value = 1 [(nascodec.v1.nas) = {
+  MaPduSessionInformationValue ma_pdu_session_information_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -2981,7 +2984,7 @@ message MaPduSessionInformation {
     spec_clause: "TS 24.501 9.11.3.31A"
     spec_table: "9.11.3.31A.1"
     value_source: "wire"
-    notes: "MA PDU session information value"
+    notes: "MA PDU session information value; 2..15 are spare and ignored if received"
   }];
 
   reserved 2 to 21;
@@ -3068,7 +3071,7 @@ message NasKeySetIdentifier {
     spec_clause: "TS 24.501 9.11.3.32"
     spec_table: "9.11.3.32.1"
     value_source: "wire"
-    notes: "NAS key set identifier"
+    notes: "NAS key set identifier; kept numeric: a 3-bit identifier range (0..6), not a named code-point domain. 111 means 'no key is available' in the UE to network direction and is reserved in the network to UE direction; TSC (bit 4) does not apply for 111."
   }];
 
   bool tsc = 2 [(nascodec.v1.nas) = {
@@ -3122,7 +3125,7 @@ message NasSecurityAlgorithms {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 type_of_integrity_protection_algorithm = 1 [(nascodec.v1.nas) = {
+  FiveGIntegrityProtectionAlgorithm type_of_integrity_protection_algorithm = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -3130,10 +3133,10 @@ message NasSecurityAlgorithms {
     spec_clause: "TS 24.501 9.11.3.34"
     spec_table: "9.11.3.34.1"
     value_source: "wire"
-    notes: "Type of integrity protection algorithm"
+    notes: "Type of integrity protection algorithm; 8..15 are reserved"
   }];
 
-  uint32 type_of_ciphering_algorithm = 2 [(nascodec.v1.nas) = {
+  FiveGCipheringAlgorithm type_of_ciphering_algorithm = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 8
@@ -3141,7 +3144,7 @@ message NasSecurityAlgorithms {
     spec_clause: "TS 24.501 9.11.3.34"
     spec_table: "9.11.3.34.1"
     value_source: "wire"
-    notes: "Type of ciphering algorithm"
+    notes: "Type of ciphering algorithm; 8..15 are reserved"
   }];
 
   reserved 3 to 22;
@@ -3295,7 +3298,7 @@ message NssaiInclusionMode {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 nssai_inclusion_mode = 1 [(nascodec.v1.nas) = {
+  NssaiInclusionModeValue nssai_inclusion_mode = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -3303,7 +3306,7 @@ message NssaiInclusionMode {
     spec_clause: "TS 24.501 9.11.3.37A"
     spec_table: "9.11.3.37A.1"
     value_source: "wire"
-    notes: "NSSAI inclusion mode"
+    notes: "NSSAI inclusion mode; all four 2-bit values are defined (0 = mode A)"
   }];
 
   reserved 2 to 21;
@@ -3372,7 +3375,7 @@ message PayloadContainerType {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 payload_container_type_value = 1 [(nascodec.v1.nas) = {
+  PayloadContainerTypeValue payload_container_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -3380,7 +3383,7 @@ message PayloadContainerType {
     spec_clause: "TS 24.501 9.11.3.40"
     spec_table: "9.11.3.40.1"
     value_source: "wire"
-    notes: "Payload container type value"
+    notes: "Payload container type value; 0, 13 and 14 are reserved"
   }];
 
   reserved 2 to 21;
@@ -3407,7 +3410,7 @@ message PduSessionIdentity2 {
     spec_clause: "TS 24.501 9.11.3.41"
     spec_table: "9.11.3.41.1"
     value_source: "wire"
-    notes: "PDU session identity 2 value"
+    notes: "PDU session identity 2 value; kept numeric: an identity value, not a named code-point domain (TS 24.501 9.11.3.41 delegates the coding to the PDU session identity of TS 24.007; 0 means no PDU session identity assigned)"
   }];
 
   reserved 2 to 21;
@@ -4406,7 +4409,7 @@ message RequestType {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 request_type_value = 1 [(nascodec.v1.nas) = {
+  RequestTypeValue request_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -4414,7 +4417,7 @@ message RequestType {
     spec_clause: "TS 24.501 9.11.3.47"
     spec_table: "9.11.3.47.1"
     value_source: "wire"
-    notes: "Request type value"
+    notes: "Request type value; 111 is reserved and other unused values are interpreted as initial request by the network"
   }];
 
   reserved 2 to 21;
@@ -4510,7 +4513,7 @@ message ServiceType {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 service_type_value = 1 [(nascodec.v1.nas) = {
+  ServiceTypeValue service_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -4518,7 +4521,7 @@ message ServiceType {
     spec_clause: "TS 24.501 9.11.3.50"
     spec_table: "9.11.3.50.1"
     value_source: "wire"
-    notes: "Service type value"
+    notes: "Service type value; 7 and 8 are unused and interpreted as signalling, 9..11 as data, and 12..15 are reserved"
   }];
 
   reserved 2 to 21;
@@ -5673,7 +5676,7 @@ message UeRadioCapabilityIdDeletionIndication {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 deletion_request = 1 [(nascodec.v1.nas) = {
+  UeRadioCapabilityIdDeletionRequestValue deletion_request = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -5681,7 +5684,7 @@ message UeRadioCapabilityIdDeletionIndication {
     spec_clause: "TS 24.501 9.11.3.69"
     spec_table: "9.11.3.69.1"
     value_source: "wire"
-    notes: "Deletion request"
+    notes: "Deletion request; values other than 0 and 1 are unused and interpreted as deletion not requested by the UE"
   }];
 
   reserved 2 to 21;
@@ -5705,10 +5708,12 @@ message Truncated5gSTmsiConfiguration {
     bit_octet: 1
     bit_msb: 4
     bit_width: 4
+    value_min: 1
+    value_max: 6
     spec_clause: "TS 24.501 9.11.3.70"
     spec_table: "9.11.3.70.1"
     value_source: "wire"
-    notes: "Truncated AMF Pointer value"
+    notes: "Truncated AMF Pointer value; kept numeric: the field is a count of least significant bits (1..6), not a named code-point domain. 0 is reserved and values above 6 are interpreted as 6 by this version of the protocol."
   }];
 
   uint32 truncated_amf_set_id_value = 2 [(nascodec.v1.nas) = {
@@ -5716,10 +5721,12 @@ message Truncated5gSTmsiConfiguration {
     bit_octet: 1
     bit_msb: 8
     bit_width: 4
+    value_min: 1
+    value_max: 10
     spec_clause: "TS 24.501 9.11.3.70"
     spec_table: "9.11.3.70.1"
     value_source: "wire"
-    notes: "Truncated AMF Set ID value"
+    notes: "Truncated AMF Set ID value; kept numeric: the field is a count of least significant bits (1..10), not a named code-point domain. 0 is reserved and values above 10 are interpreted as 10 by this version of the protocol."
   }];
 
   reserved 3 to 22;
@@ -5811,7 +5818,7 @@ message NbN1ModeDrxParameters {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 nb_n1_mode_drx_value = 1 [(nascodec.v1.nas) = {
+  NbN1ModeDrxValue nb_n1_mode_drx_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -5819,7 +5826,7 @@ message NbN1ModeDrxParameters {
     spec_clause: "TS 24.501 9.11.3.73"
     spec_table: "9.11.3.73.1"
     value_source: "wire"
-    notes: "NB-N1 mode DRX value"
+    notes: "NB-N1 mode DRX value; 6 and 8..15 are interpreted as 'DRX value not specified' by the receiver"
   }];
 
   reserved 2 to 21;
@@ -6012,7 +6019,7 @@ message FiveGsAdditionalRequestResult {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 prd = 1 [(nascodec.v1.nas) = {
+  PagingRestrictionDecisionValue prd = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -6020,7 +6027,7 @@ message FiveGsAdditionalRequestResult {
     spec_clause: "TS 24.501 9.11.3.81"
     spec_table: "9.11.3.81.1"
     value_source: "wire"
-    notes: "PRD"
+    notes: "PRD (paging restriction decision); 3 is reserved"
   }];
 
   reserved 2 to 21;
@@ -6264,10 +6271,12 @@ message ProSeRelayTransactionIdentity {
     bit_octet: 1
     bit_msb: 8
     bit_width: 8
+    value_min: 0
+    value_max: 254
     spec_clause: "TS 24.501 9.11.3.88"
     spec_table: "9.11.3.88.1"
     value_source: "wire"
-    notes: "ProSe relay transaction identity value"
+    notes: "ProSe relay transaction identity value; kept numeric: a 254-value transaction identifier range. 0 means no identity assigned, 1..254 are identity values, and 255 is reserved."
   }];
 
   reserved 2 to 21;

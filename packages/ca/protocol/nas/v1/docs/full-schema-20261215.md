@@ -306,8 +306,8 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
   tests.test_nas_spec_fixture tests.test_nas_full_schema_spec        # 178 tests, OK, 0 skipped with DOCX+snapshot+NAS_PROTOC
 ```
 
-- **Descriptor**: `evidence/nas_schema.descriptor.pb`, 1,237,040 bytes,
-  sha256 `b1eead9bf798c23a62e106494edc80136359272f83834d7fac3c7fb2877e358c`
+- **Descriptor**: `evidence/nas_schema.descriptor.pb`, 1,237,115 bytes,
+  sha256 `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`
   (after the final text/notes changes; the identity side-car is regenerated
   with it). Schema 2.2.0, registry v5, 833 rules.
 - **Verifier**: 10,017 PASS, 0 FAIL, 73 SKIP, 0 PARTIAL. `PARTIAL` was the
@@ -322,9 +322,9 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
   equals the row's Reference clause (427/427). Every SKIP has a documented
   reason; the verifier fails if a new unexplained SKIP reason appears.
 - **Tests**: 178 tests pass locally with the official DOCX, the 0xC9 snapshot
-  and `NAS_PROTOC` provisioned (0 skipped). CI run **49524893462** on commit
-  `807d3c9` passed both jobs; CI sets `NAS_PROTOC` and runs 178 tests with the
-  3 DOCX-gated tests skipped. The DOCX-gated tests are local-only and are
+  and `NAS_PROTOC` provisioned (0 skipped). CI run **49537773133** on commit
+  `462ea74` passed both jobs; CI sets `NAS_PROTOC` and runs 178 tests with the
+  3 DOCX-gated tests skipped (`registry` job: 277 tests, 13 skips). The DOCX-gated tests are local-only and are
   **not** a CI result. The PR remains Draft.
 - **Rights hygiene**: the 18-word verbatim scan reports 0 hits. The
   `rights_status` remains `review-required`; no licence, release or tag is
@@ -359,6 +359,19 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
 - No expression for a "max 1 entry" list (e.g. the RTP payload information
   NOTE) or for bit-level partial-field delegation (e.g. the 4-bit NID
   assignment mode in SOR).
+- Fixed-bit regions are unconditional. A header bit that is spare only for one
+  variant cannot be declared as a conditional fixed zero: SOR header bit 5 is
+  an `AP` flag for steering (data type 0) but spare for acknowledgement (data
+  type 1), and UPU header bit 3 is `REG` for data type 0 but spare for data
+  type 1. The wire coordinates are complete, but a strict validator must also
+  require those bits to be zero in the variant where no field covers them.
+- Layout steps have no maximum-entry-count operand and a count rule cannot bind
+  a list that has no count source or an `n−1`-biased count. Limits such as the
+  Alternative NSSAI "at most 8" rule, the TAI-list 16-element maximum, the
+  ciphering-data 16-set maximum and the S-NSSAI location/time validity entry
+  maxima are therefore recorded in notes/layout summaries, not enforced by a
+  count rule. `NasCountRule.max_count` exists, but only for lists whose count
+  source can be expressed.
 - Complex external procedure predicates are abstracted as semantic
   `CONTEXT_FLAG`s; the schema cannot verify procedure state.
 - Under-specified points are recorded in notes/rules rather than invented:

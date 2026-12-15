@@ -4618,13 +4618,13 @@ message RemoteUeContext {
     bit_octet: 1
     bit_msb: 8
     bit_width: 8
-    value_min: 1
+    value_min: 11
     value_max: 255
     spec_clause: "TS 24.501 9.11.4.29"
     spec_table: "9.11.4.29.2"
     value_source: "derived"
     length_derivation_rule_id: "R-LENGTH-REMOTE-UE-CONTEXT"
-    notes: "counts the octets of the remote UE context that follow this length octet"
+    notes: "counts the octets of the remote UE context that follow this length octet; the minimum IE value of 13 octets is the count octet plus a 12-octet context, so the length octet itself is followed by at least 11 octets"
   }];
 
   // Value octet 2, bit 4: remote UE ID format (NAI or 64-bit string).

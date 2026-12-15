@@ -19,6 +19,7 @@ No test in this file claims that a 5GS NAS encoder or decoder exists.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -35,11 +36,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
 PROTO_FILES = [
-    "nas_options.proto",
     "nas_5gsm_common.proto",
     "nas_5gsm_ies.proto",
+    "nas_5gmm_common.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
     "nas_5gsm.proto",
+    "nas_5gmm.proto",
 ]
+CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
+RULE_REGISTRY_PROTO = "nas_rules.proto"
 INVENTORY = json.loads((PKG / "ie-inventory.json").read_text(encoding="utf-8"))
 MAPPING = json.loads((PKG / "free5gc-mapping.json").read_text(encoding="utf-8"))
 RULES = json.loads((PKG / "conditional-rules.json").read_text(encoding="utf-8"))
@@ -52,7 +58,7 @@ if str(GEN) not in sys.path:
 import nas_5gsm_common_pb2 as common  # noqa: E402
 import nas_5gsm_ies_pb2 as ies  # noqa: E402
 import nas_5gsm_pb2 as message_pb2  # noqa: E402
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 def field_option(field):
@@ -91,7 +97,7 @@ def committed_message_proto(message_name: str):
     raise AssertionError(f"message {message_name} not found in committed descriptor set")
 
 
-def committed_file_metadata(proto_name: str = "nas_options.proto"):
+def committed_file_metadata(proto_name: str = RULE_REGISTRY_PROTO):
     for file_proto in committed_file_descriptor_set().file:
         if file_proto.name == proto_name:
             return file_proto.options.Extensions[options.nas_file]
@@ -136,6 +142,7 @@ class SchemaCompilationTests(unittest.TestCase):
             command = [
                 str(protoc),
                 f"--proto_path={PKG}",
+                f"--proto_path={ROOT / 'contracts'}",
                 f"--proto_path={include}",
                 f"--descriptor_set_out={tmp_path / 'fresh.descriptor.pb'}",
                 "--include_imports",
@@ -187,6 +194,7 @@ class SchemaCompilationTests(unittest.TestCase):
                 [
                     str(protoc),
                     f"--proto_path={probe}",
+                    f"--proto_path={ROOT / 'contracts'}",
                     f"--proto_path={include}",
                     f"--descriptor_set_out={Path(tmp) / 'probe.pb'}",
                     "nas_5gsm.proto",
@@ -225,7 +233,7 @@ class SchemaCompilationTests(unittest.TestCase):
         self.assertIn("def __init__(self, extended_protocol_discriminator:", stub)
         self.assertIn("_message.Message", stub)
         self.assertIn("class UnknownInformationElements", stub)
-        options_stub = (GEN / "nas_options_pb2.pyi").read_text(encoding="utf-8")
+        options_stub = (GEN / "nascodec/v1/nas_options_pb2.pyi").read_text(encoding="utf-8")
         self.assertIn("class NasRuleDefinition", options_stub)
         self.assertIn("length_width_rule_id", options_stub)
         self.assertIn("alternate_iei", options_stub)
@@ -964,7 +972,7 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
         projection = {rule["id"]: rule for rule in RULES["rules"]}
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
         self.assertEqual(RULES["schema_version"], meta.schema_version)
-        self.assertIn("nas_options.proto", RULES["authoritative_source"])
+        self.assertIn("nas_rules.proto", RULES["authoritative_source"])
         for rule in meta.rules:
             entry = projection[rule.id]
             with self.subTest(rule=rule.id):
@@ -1439,6 +1447,27 @@ class RightsProvenanceTests(unittest.TestCase):
         self.assertIn("8.3.7.1.1", local["table_caption"])
         self.assertIn("outside the repository", local["output_policy"])
         self.assertIn("skip", local["ci_policy"])
+
+    def test_public_contract_is_pinned_to_a_commit_and_byte_digest(self):
+        toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
+        contracts = toolchain["public_contracts"]["contracts"]
+        record = contracts["nascodec/v1/nas_options.proto"]
+        self.assertEqual(record["repository"], "odango-chan/nas-codec")
+        self.assertEqual(record["path"], "contracts/nascodec/v1/nas_options.proto")
+        self.assertRegex(record["commit"], r"^[a-f0-9]{40}$")
+        self.assertRegex(record["sha256"], r"^[a-f0-9]{64}$")
+        vendored = ROOT / record["vendored_at"].split(" (")[0]
+        self.assertTrue(vendored.is_file(), "the pinned public contract must be vendored")
+        self.assertEqual(
+            hashlib.sha256(vendored.read_bytes()).hexdigest(), record["sha256"]
+        )
+        self.assertEqual(vendored.stat().st_size, record["bytes"])
+        # No local duplicate of the option declarations may remain in the package.
+        self.assertFalse((PKG / "nas_options.proto").exists())
+        self.assertEqual(sorted(p.name for p in PKG.glob("nas_*.proto")),
+                         sorted(["nas_5gsm.proto", "nas_5gsm_common.proto", "nas_5gsm_ies.proto",
+                                 "nas_5gmm.proto", "nas_5gmm_common.proto", "nas_5gmm_ies.proto",
+                                 "nas_rules.proto"]))
 
     def test_official_version_date_and_internal_snapshot_are_recorded_separately(self):
         toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))

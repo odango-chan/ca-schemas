@@ -27,24 +27,24 @@ syntax = "proto3";
 
 package ca.protocol.nas.v1;
 
-import "nas_options.proto";
+import "nascodec/v1/nas_options.proto";
 import "nas_5gsm_common.proto";
 import "nas_5gsm_ies.proto";
 
 option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
-option (nas_file) = {
+option (nascodec.v1.nas_file) = {
   schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
-  iei_mapping_policy: "NAS IEIs are stored in field option (nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
+  iei_mapping_policy: "NAS IEIs are stored in field option (nascodec.v1.nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
 };
 
 // A single NAS message.
 message PduSessionModificationRequest {
-  option (nas_message) = {
+  option (nascodec.v1.nas_message) = {
     name: "PDU SESSION MODIFICATION REQUEST"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "8.3.7"
@@ -57,12 +57,12 @@ message PduSessionModificationRequest {
     optional_ie_count: 17
     schema_version: "2.1.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
-    mandatory_header_presence_policy: "The four mandatory header fields are plain proto3 scalars and have implicit presence (no has_presence). A 5GSM header field is always present on the wire, so no absent-versus-default distinction exists at message level. A codec generator must encode all four from their (nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is structured as (nas).alternate_iei on the mapped_eps_bearer_contexts field and explained by rule R-MAPPED-EPS-LEGACY-IEI-7F (kind alternate-iei). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
+    mandatory_header_presence_policy: "The four mandatory header fields are plain proto3 scalars and have implicit presence (no has_presence). A 5GSM header field is always present on the wire, so no absent-versus-default distinction exists at message level. A codec generator must encode all four from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+    notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is structured as (nascodec.v1.nas).alternate_iei on the mapped_eps_bearer_contexts field and explained by rule R-MAPPED-EPS-LEGACY-IEI-7F (kind alternate-iei). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
   };
 
   // ---------------------------------------------------------------- header --
-  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nas) = {
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     format: NAS_IE_FORMAT_V
     category: NAS_IE_CATEGORY_TYPE_3
@@ -74,7 +74,7 @@ message PduSessionModificationRequest {
     notes: "octet 1 of the plain 5GS NAS message; value 0x2E for 5GS session management"
   }];
 
-  uint32 pdu_session_identity = 2 [(nas) = {
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     format: NAS_IE_FORMAT_V
     category: NAS_IE_CATEGORY_TYPE_3
@@ -86,7 +86,7 @@ message PduSessionModificationRequest {
     notes: "octet 2 of a 5GSM message"
   }];
 
-  uint32 procedure_transaction_identity = 3 [(nas) = {
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     format: NAS_IE_FORMAT_V
     category: NAS_IE_CATEGORY_TYPE_3
@@ -98,7 +98,7 @@ message PduSessionModificationRequest {
     notes: "octet 3 of a 5GSM message"
   }];
 
-  NasMessageType message_type = 4 [(nas) = {
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     format: NAS_IE_FORMAT_V
     category: NAS_IE_CATEGORY_TYPE_3
@@ -111,7 +111,7 @@ message PduSessionModificationRequest {
   }];
 
   // -------------------------------------------------- optional IEs, ordered --
-  optional FiveGsmCapability five_gsm_capability = 5 [(nas) = {
+  optional FiveGsmCapability five_gsm_capability = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     iei: 0x28
     iei_width_bits: 8
@@ -128,7 +128,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional FiveGsmCause five_gsm_cause = 6 [(nas) = {
+  optional FiveGsmCause five_gsm_cause = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     iei: 0x59
     iei_width_bits: 8
@@ -144,7 +144,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional MaxNumberOfSupportedPacketFilters maximum_number_of_supported_packet_filters = 7 [(nas) = {
+  optional MaxNumberOfSupportedPacketFilters maximum_number_of_supported_packet_filters = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     iei: 0x55
     iei_width_bits: 8
@@ -160,7 +160,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional AlwaysOnPduSessionRequested always_on_pdu_session_requested = 8 [(nas) = {
+  optional AlwaysOnPduSessionRequested always_on_pdu_session_requested = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     iei: 0x0B
     iei_width_bits: 4
@@ -178,7 +178,7 @@ message PduSessionModificationRequest {
     notes: "IEI is the half octet 0xB; the IEI and the value share one octet (type 1 IE). The value part is four bits (half octet)."
   }];
 
-  optional IntegrityProtectionMaximumDataRate integrity_protection_maximum_data_rate = 9 [(nas) = {
+  optional IntegrityProtectionMaximumDataRate integrity_protection_maximum_data_rate = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     iei: 0x13
     iei_width_bits: 8
@@ -194,7 +194,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional RequestedQosRules requested_qos_rules = 10 [(nas) = {
+  optional RequestedQosRules requested_qos_rules = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     iei: 0x7A
     iei_width_bits: 8
@@ -211,7 +211,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional RequestedQosFlowDescriptions requested_qos_flow_descriptions = 11 [(nas) = {
+  optional RequestedQosFlowDescriptions requested_qos_flow_descriptions = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     iei: 0x79
     iei_width_bits: 8
@@ -228,7 +228,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional MappedEpsBearerContexts mapped_eps_bearer_contexts = 12 [(nas) = {
+  optional MappedEpsBearerContexts mapped_eps_bearer_contexts = 12 [(nascodec.v1.nas) = {
     encoding_order: 12
     iei: 0x75
     iei_width_bits: 8
@@ -251,7 +251,7 @@ message PduSessionModificationRequest {
     }
   }];
 
-  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 13 [(nas) = {
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 13 [(nascodec.v1.nas) = {
     encoding_order: 13
     iei: 0x7B
     iei_width_bits: 8
@@ -268,7 +268,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional PortManagementInformationContainer port_management_information_container = 14 [(nas) = {
+  optional PortManagementInformationContainer port_management_information_container = 14 [(nascodec.v1.nas) = {
     encoding_order: 14
     iei: 0x74
     iei_width_bits: 8
@@ -285,7 +285,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 15 [(nas) = {
+  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 15 [(nascodec.v1.nas) = {
     encoding_order: 15
     iei: 0x66
     iei_width_bits: 8
@@ -302,7 +302,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 16 [(nas) = {
+  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 16 [(nascodec.v1.nas) = {
     encoding_order: 16
     iei: 0x1F
     iei_width_bits: 8
@@ -319,7 +319,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional RequestedMbsContainer requested_mbs_container = 17 [(nas) = {
+  optional RequestedMbsContainer requested_mbs_container = 17 [(nascodec.v1.nas) = {
     encoding_order: 17
     iei: 0x70
     iei_width_bits: 8
@@ -336,7 +336,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional ServiceLevelAaContainer service_level_aa_container = 18 [(nas) = {
+  optional ServiceLevelAaContainer service_level_aa_container = 18 [(nascodec.v1.nas) = {
     encoding_order: 18
     iei: 0x72
     iei_width_bits: 8
@@ -353,7 +353,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional Non3gppDelayBudget non_3gpp_delay_budget = 19 [(nas) = {
+  optional Non3gppDelayBudget non_3gpp_delay_budget = 19 [(nascodec.v1.nas) = {
     encoding_order: 19
     iei: 0x73
     iei_width_bits: 8
@@ -370,7 +370,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional UrspRuleEnforcementReports ursp_rule_enforcement_reports = 20 [(nas) = {
+  optional UrspRuleEnforcementReports ursp_rule_enforcement_reports = 20 [(nascodec.v1.nas) = {
     encoding_order: 20
     iei: 0x36
     iei_width_bits: 8
@@ -387,7 +387,7 @@ message PduSessionModificationRequest {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
-  optional Non3gppDeviceInformation non_3gpp_device_information = 21 [(nas) = {
+  optional Non3gppDeviceInformation non_3gpp_device_information = 21 [(nascodec.v1.nas) = {
     encoding_order: 21
     iei: 0x7C
     iei_width_bits: 8
@@ -410,7 +410,7 @@ message PduSessionModificationRequest {
   // message. It is decoder-side evidence for diagnostics and for a future
   // canonical re-encoder; the ProtoBuf serializer itself orders fields by field
   // number, so byte-exact interleaving with known IEs is not claimed.
-  optional UnknownInformationElements unknown_information_elements = 100 [(nas) = {
+  optional UnknownInformationElements unknown_information_elements = 100 [(nascodec.v1.nas) = {
     encoding_order: 100
     presence: NAS_IE_PRESENCE_OPTIONAL
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
@@ -427,37 +427,37 @@ message PduSessionModificationRequest {
 }
 
 message UnknownInformationElement {
-  uint32 iei = 1 [(nas) = {
+  uint32 iei = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
   }];
-  uint32 iei_width_bits = 2 [(nas) = {
+  uint32 iei_width_bits = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     value_source: "wire"
     notes: "8 or 4"
   }];
-  NasIeFormat format = 3 [(nas) = {
+  nascodec.v1.NasIeFormat format = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     value_source: "wire"
     notes: "format inferred from the unknown IEI as described in TS 24.501 9.11.1"
   }];
-  uint32 length = 4 [(nas) = {
+  uint32 length = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     value_source: "wire"
   }];
-  bytes value = 5 [(nas) = {
+  bytes value = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     value_source: "wire"
   }];
   // For a 4-bit IEI (type 1 IE) the IEI occupies one half octet and the value
   // part occupies the other half. value_bit_offset records which half carries
   // the value so that a future decoder can preserve the original position.
-  uint32 value_bit_offset = 6 [(nas) = {
+  uint32 value_bit_offset = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     value_source: "wire"
     notes: "0 for the low half octet (bits 1..4) and 4 for the high half octet (bits 5..8); only meaningful when iei_width_bits is 4"
   }];
-  uint32 wire_position = 7 [(nas) = {
+  uint32 wire_position = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     value_source: "wire"
     notes: "1-based position among the non-imperative IEs of the received message"
@@ -465,7 +465,7 @@ message UnknownInformationElement {
 }
 
 message UnknownInformationElements {
-  repeated UnknownInformationElement elements = 1 [(nas) = {
+  repeated UnknownInformationElement elements = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     decoder_only: true

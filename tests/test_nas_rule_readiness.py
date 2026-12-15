@@ -37,6 +37,15 @@ from google.protobuf import descriptor_pb2
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
+PROTO_FILES = [
+    "nas_5gsm_common.proto",
+    "nas_5gsm_ies.proto",
+    "nas_5gmm_common.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
+    "nas_5gsm.proto",
+    "nas_5gmm.proto",
+]
 DESCRIPTOR = PKG / "evidence/nas_schema.descriptor.pb"
 IDENTITY = PKG / "evidence/nas_schema.descriptor.identity.json"
 COVERAGE = PKG / "evidence/rule-coverage-0xc9.json"
@@ -48,7 +57,7 @@ if str(GEN) not in sys.path:
 
 import nas_5gsm_ies_pb2 as ies  # noqa: E402
 import nas_5gsm_pb2 as message_pb2  # noqa: E402
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 def load_validator():
@@ -72,7 +81,7 @@ def committed_descriptor_set() -> descriptor_pb2.FileDescriptorSet:
 
 def file_metadata(descriptor_set: descriptor_pb2.FileDescriptorSet):
     file_proto = next(
-        item for item in descriptor_set.file if item.name == "nas_options.proto"
+        item for item in descriptor_set.file if item.name == "nas_rules.proto"
     )
     return file_proto, file_proto.options.Extensions[options.nas_file]
 
@@ -151,7 +160,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
         self.assertEqual(schema["rules_registry_version"], 4)
         self.assertEqual(
             set(schema["schema_identities"]),
-            {"nas_options.proto", "nas_5gsm.proto", "nas_5gsm_ies.proto", "nas_5gsm_common.proto"},
+            set(PROTO_FILES),
         )
         for proto_name, digest in identity["schema_file_sha256"].items():
             self.assertEqual(digest, VALIDATOR.sha256_file(PKG / proto_name))
@@ -171,6 +180,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
                     [
                         str(protoc),
                         f"--proto_path={PKG}",
+                        f"--proto_path={ROOT / 'contracts'}",
                         f"--proto_path={protoc.parent.parent / 'include'}",
                         f"--descriptor_set_out={Path(output) / 'schema.pb'}",
                         "--include_imports",
@@ -827,7 +837,7 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
             "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
         )
         file_proto = next(
-            item for item in descriptor_set.file if item.name == "nas_options.proto"
+            item for item in descriptor_set.file if item.name == "nas_rules.proto"
         )
         registry = VALIDATOR.Registry(
             file_proto.options.Extensions[options.nas_file],
@@ -1178,7 +1188,7 @@ class IeiEncodingOrderTests(unittest.TestCase):
     def test_iei_uniqueness_is_per_message_not_global(self):
         descriptor_set = committed_descriptor_set()
         file_proto = next(
-            item for item in descriptor_set.file if item.name == "nas_options.proto"
+            item for item in descriptor_set.file if item.name == "nas_rules.proto"
         )
         for name in ("SyntheticIeiMessageA", "SyntheticIeiMessageB"):
             synthetic = file_proto.message_type.add()

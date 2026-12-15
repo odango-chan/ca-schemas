@@ -1,4 +1,4 @@
-import nas_options_pb2 as _nas_options_pb2
+from nascodec.v1 import nas_options_pb2 as _nas_options_pb2
 import nas_5gsm_common_pb2 as _nas_5gsm_common_pb2
 import nas_5gsm_ies_pb2 as _nas_5gsm_ies_pb2
 from google.protobuf.internal import containers as _containers

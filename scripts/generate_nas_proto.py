@@ -56,19 +56,30 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "packages/ca/protocol/nas/v1"
 TOOLCHAIN = PACKAGE / "evidence/toolchain.json"
 PROTO_FILES = [
-    "nas_options.proto",
     "nas_5gsm_common.proto",
     "nas_5gsm_ies.proto",
+    "nas_5gmm_common.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
     "nas_5gsm.proto",
+    "nas_5gmm.proto",
 ]
+# Public custom-options contract, vendored byte-for-byte from the pinned
+# nas-codec commit (see evidence/toolchain.json public_contracts). It is
+# compiled with the schema so that the descriptor set is self-contained and the
+# generated Python for the options module is reproducible.
+CONTRACT_ROOT = ROOT / "contracts"
+CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
 GENERATED_FILES = [
     *(f"{proto.removesuffix('.proto')}_pb2.py" for proto in PROTO_FILES),
     *(f"{proto.removesuffix('.proto')}_pb2.pyi" for proto in PROTO_FILES),
+    "nascodec/v1/nas_options_pb2.py",
+    "nascodec/v1/nas_options_pb2.pyi",
 ]
 DESCRIPTOR = "nas_schema.descriptor.pb"
 IDENTITY = "nas_schema.descriptor.identity.json"
 RULE_REGISTRY_JSON = "conditional-rules.json"
-RULE_REGISTRY_PROTO = "nas_options.proto"
+RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 KIND_TO_JSON = {
     "NAS_RULE_KIND_CONDITIONAL": "conditional",
@@ -496,6 +507,32 @@ def pinned_protoc_version() -> str:
     return toolchain["protoc"]["version_output"]
 
 
+def verify_public_contract() -> None:
+    """Verify the vendored public custom-options contract byte digest."""
+    toolchain = json.loads(TOOLCHAIN.read_text(encoding="utf-8"))
+    contracts = toolchain.get("public_contracts", {}).get("contracts", {})
+    record = contracts.get("nascodec/v1/nas_options.proto")
+    if record is None:
+        raise SystemExit(
+            "evidence/toolchain.json has no public_contracts pin for "
+            "nascodec/v1/nas_options.proto"
+        )
+    path = CONTRACT_ROOT / CONTRACT_PROTO
+    if not path.is_file():
+        raise SystemExit(f"vendored public contract is missing: {path}")
+    digest = sha256_file(path)
+    if digest != record["sha256"]:
+        raise SystemExit(
+            "vendored public contract sha256 mismatch: "
+            f"toolchain.json pins {record['sha256']}, file is {digest}"
+        )
+    if path.stat().st_size != record["bytes"]:
+        raise SystemExit(
+            "vendored public contract byte size mismatch: "
+            f"toolchain.json pins {record['bytes']}, file is {path.stat().st_size}"
+        )
+
+
 def find_protoc(explicit: str | None) -> Path:
     candidate = explicit or os.environ.get("NAS_PROTOC")
     if candidate:
@@ -517,12 +554,14 @@ def generate(protoc: Path, output_dir: Path, descriptor_path: Path) -> None:
     command = [
         str(protoc),
         f"--proto_path={PACKAGE}",
+        f"--proto_path={CONTRACT_ROOT}",
         f"--proto_path={include}",
         f"--descriptor_set_out={descriptor_path}",
         "--include_imports",
         f"--python_out={output_dir}",
         f"--pyi_out={output_dir}",
         *PROTO_FILES,
+        CONTRACT_PROTO,
     ]
     subprocess.run(command, check=True, cwd=PACKAGE)
 
@@ -543,9 +582,13 @@ def rule_registry_projection(descriptor_path: Path, generated_dir: Path) -> dict
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(generated_dir))
     try:
-        for module_name in [name for name in sys.modules if name.startswith("nas_")]:
+        for module_name in [
+            name
+            for name in sys.modules
+            if name.startswith("nas_") or name.startswith("nascodec")
+        ]:
             del sys.modules[module_name]
-        import nas_options_pb2  # noqa: PLC0415
+        from nascodec.v1 import nas_options_pb2  # noqa: PLC0415
 
         descriptor_set = load_descriptor(descriptor_path)
         file_proto = next(
@@ -571,7 +614,7 @@ def rule_registry_projection(descriptor_path: Path, generated_dir: Path) -> dict
         "schema_version": meta.schema_version,
         "description": meta.rules_registry_description,
         "authoritative_source": (
-            "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules; "
+            "packages/ca/protocol/nas/v1/nas_rules.proto (nascodec.v1.nas_file).rules; "
             "serialized into evidence/nas_schema.descriptor.pb"
         ),
         "generation": {
@@ -603,9 +646,13 @@ def descriptor_identity(
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(generated_dir))
     try:
-        for module_name in [name for name in sys.modules if name.startswith("nas_")]:
+        for module_name in [
+            name
+            for name in sys.modules
+            if name.startswith("nas_") or name.startswith("nascodec")
+        ]:
             del sys.modules[module_name]
-        import nas_options_pb2  # noqa: PLC0415
+        from nascodec.v1 import nas_options_pb2  # noqa: PLC0415
 
         descriptor_set = load_descriptor(descriptor_path)
         file_protos = {item.name: item for item in descriptor_set.file}
@@ -713,6 +760,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     protoc = find_protoc(args.protoc)
+    verify_public_contract()
     version = subprocess.run(
         [str(protoc), "--version"], check=True, capture_output=True, text=True
     ).stdout.strip()

@@ -47,11 +47,16 @@ DESCRIPTOR = PACKAGE / "evidence/nas_schema.descriptor.pb"
 IDENTITY = PACKAGE / "evidence/nas_schema.descriptor.identity.json"
 COVERAGE = PACKAGE / "evidence/rule-coverage-0xc9.json"
 PROTO_FILES = [
-    "nas_options.proto",
     "nas_5gsm_common.proto",
     "nas_5gsm_ies.proto",
+    "nas_5gmm_common.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
     "nas_5gsm.proto",
+    "nas_5gmm.proto",
 ]
+CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
+RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
 SUPPORTED_SCHEMA_VERSIONS = {"2.1.0"}
@@ -116,7 +121,7 @@ SCALAR_TYPES = {
 sys.dont_write_bytecode = True
 if str(GENERATED) not in sys.path:
     sys.path.insert(0, str(GENERATED))
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 class ValidationError(Exception):
@@ -2199,10 +2204,10 @@ def check_identity(registry: Registry, errors: Errors) -> None:
 def validate(descriptor_set: descriptor_pb2.FileDescriptorSet) -> tuple[Registry, dict]:
     index = SchemaIndex(descriptor_set)
     file_proto = next(
-        (item for item in descriptor_set.file if item.name == "nas_options.proto"), None
+        (item for item in descriptor_set.file if item.name == RULE_REGISTRY_PROTO), None
     )
     if file_proto is None:
-        raise ValidationError("nas_options.proto is missing from the descriptor set")
+        raise ValidationError(f"{RULE_REGISTRY_PROTO} is missing from the descriptor set")
     meta = file_proto.options.Extensions[options.nas_file]
     if meta.schema_version not in SUPPORTED_SCHEMA_VERSIONS:
         raise ValidationError(

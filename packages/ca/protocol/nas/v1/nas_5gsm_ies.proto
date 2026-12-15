@@ -19,18 +19,18 @@ syntax = "proto3";
 
 package ca.protocol.nas.v1;
 
-import "nas_options.proto";
+import "nascodec/v1/nas_options.proto";
 import "nas_5gsm_common.proto";
 
 option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
-option (nas_file) = {
+option (nascodec.v1.nas_file) = {
   schema_version: "2.1.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm_ies"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
-  iei_mapping_policy: "NAS IEIs are stored in field option (nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
+  iei_mapping_policy: "NAS IEIs are stored in field option (nascodec.v1.nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
 };
 
 // ---------------------------------------------------------------------------
@@ -42,7 +42,7 @@ option (nas_file) = {
 // tail as typed octets so that forward-extension octets survive a round trip.
 // ---------------------------------------------------------------------------
 message FiveGsmCapability {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "5GSM capability"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.1"
@@ -51,7 +51,7 @@ message FiveGsmCapability {
     value_max_octets: 13
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 3
       bit_msb: 8
@@ -63,7 +63,7 @@ message FiveGsmCapability {
   };
 
   // Octet 1, bit 1: reflective QoS supported.
-  bool reflective_qos = 1 [(nas) = {
+  bool reflective_qos = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -75,7 +75,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 1, bit 2: multi-homed IPv6 PDU session supported.
-  bool multi_homed_ipv6_pdu_session = 2 [(nas) = {
+  bool multi_homed_ipv6_pdu_session = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -86,7 +86,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 1, bit 3: Ethernet PDN type in S1 mode supported.
-  bool ethernet_pdn_type_in_s1_mode = 3 [(nas) = {
+  bool ethernet_pdn_type_in_s1_mode = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 3
@@ -97,7 +97,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 1, bits 4 to 7: supported ATSSS steering functionalities and modes.
-  AtsssSteering atsss_steering = 4 [(nas) = {
+  AtsssSteering atsss_steering = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 7
@@ -109,7 +109,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 1, bit 8: transfer of port management information containers.
-  bool transfer_of_port_management_information_containers = 5 [(nas) = {
+  bool transfer_of_port_management_information_containers = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 1
     bit_msb: 8
@@ -120,7 +120,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bit 1: access performance measurements per QoS flow rule.
-  bool access_performance_measurements_per_qos_flow_rule = 6 [(nas) = {
+  bool access_performance_measurements_per_qos_flow_rule = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     bit_octet: 2
     bit_msb: 1
@@ -133,7 +133,7 @@ message FiveGsmCapability {
   // Octet 2, bit 2: figure 9.11.4.1.1 reserves this bit as SDNAEPC but table
   // 9.11.4.1.1 does not define it in V19.6.2. The bit is modelled so the octet
   // is fully described; it has no defined semantics in this release.
-  bool sdn_aepc_undefined_in_r19_6_2 = 7 [(nas) = {
+  bool sdn_aepc_undefined_in_r19_6_2 = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_octet: 2
     bit_msb: 2
@@ -145,7 +145,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bit 3: (S)RTP multiplexed media identification information.
-  bool srtp_multiplexed_media_identification_information = 8 [(nas) = {
+  bool srtp_multiplexed_media_identification_information = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     bit_octet: 2
     bit_msb: 3
@@ -156,7 +156,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bits 4 and 5: ATSSS-LL functionality support.
-  AtsssLlSupport atsss_ll_support = 9 [(nas) = {
+  AtsssLlSupport atsss_ll_support = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 2
     bit_msb: 5
@@ -167,7 +167,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bit 6: MPTCP with any steering mode.
-  bool mptcp_any_steering_mode = 10 [(nas) = {
+  bool mptcp_any_steering_mode = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 2
     bit_msb: 6
@@ -178,7 +178,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bit 7: MPQUIC-UDP with any steering mode.
-  bool mpquic_udp_any_steering_mode = 11 [(nas) = {
+  bool mpquic_udp_any_steering_mode = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     bit_octet: 2
     bit_msb: 7
@@ -189,7 +189,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 2, bit 8: MPQUIC-IP with any steering mode.
-  bool mpquic_ip_any_steering_mode = 12 [(nas) = {
+  bool mpquic_ip_any_steering_mode = 12 [(nascodec.v1.nas) = {
     encoding_order: 12
     bit_octet: 2
     bit_msb: 8
@@ -200,7 +200,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 3, bit 1: MPQUIC-E with any steering mode.
-  bool mpquic_e_any_steering_mode = 13 [(nas) = {
+  bool mpquic_e_any_steering_mode = 13 [(nascodec.v1.nas) = {
     encoding_order: 13
     bit_octet: 3
     bit_msb: 1
@@ -211,7 +211,7 @@ message FiveGsmCapability {
   }];
 
   // Octet 3, bit 2: extended 802.1Q C-TAG/S-TAG PCP/DEI packet filter component.
-  bool extended_802_1q_pcp_dei = 14 [(nas) = {
+  bool extended_802_1q_pcp_dei = 14 [(nascodec.v1.nas) = {
     encoding_order: 14
     bit_octet: 3
     bit_msb: 2
@@ -223,7 +223,7 @@ message FiveGsmCapability {
 
   // Octets 4..13 are spare and shall be coded as zero when present. They are
   // preserved as octets because later releases may define them.
-  bytes spare_octets = 15 [(nas) = {
+  bytes spare_octets = 15 [(nascodec.v1.nas) = {
     encoding_order: 15
     bit_octet: 4
     bit_width: 80
@@ -240,7 +240,7 @@ message FiveGsmCapability {
 // 5GSM cause, TS 24.501 clause 9.11.4.2, table 9.11.4.2.1.
 // ---------------------------------------------------------------------------
 message FiveGsmCause {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "5GSM cause"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.2"
@@ -251,7 +251,7 @@ message FiveGsmCause {
     notes: "any value other than the enumerated ones is interpreted by the UE as 0x1F and by the network as 0x6F; that interpretation is a receiver rule and is not encoded here"
   };
 
-  FiveGsmCauseValue cause = 1 [(nas) = {
+  FiveGsmCauseValue cause = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -270,7 +270,7 @@ message FiveGsmCause {
 // 8..6 of value octet 2; bits 5..1 of value octet 2 are spare.
 // ---------------------------------------------------------------------------
 message MaxNumberOfSupportedPacketFilters {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Maximum number of supported packet filters"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.9"
@@ -279,7 +279,7 @@ message MaxNumberOfSupportedPacketFilters {
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 2
       bit_msb: 5
@@ -290,7 +290,7 @@ message MaxNumberOfSupportedPacketFilters {
     }
   };
 
-  uint32 maximum_number_of_supported_packet_filters = 1 [(nas) = {
+  uint32 maximum_number_of_supported_packet_filters = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -312,7 +312,7 @@ message MaxNumberOfSupportedPacketFilters {
 // octet of the same octet (TS 24.007 clause 11.2.1.1.4).
 // ---------------------------------------------------------------------------
 message AlwaysOnPduSessionRequested {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Always-on PDU session requested"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.4"
@@ -322,7 +322,7 @@ message AlwaysOnPduSessionRequested {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "type 1 IE; the single described octet is the low half octet, the IEI occupies the high half octet"
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
@@ -333,7 +333,7 @@ message AlwaysOnPduSessionRequested {
     }
   };
 
-  bool always_on_pdu_session_requested = 1 [(nas) = {
+  bool always_on_pdu_session_requested = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -352,7 +352,7 @@ message AlwaysOnPduSessionRequested {
 // table 9.11.4.7.2. Two one-octet values. The enum carries the octet value.
 // ---------------------------------------------------------------------------
 message IntegrityProtectionMaximumDataRate {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Integrity protection maximum data rate"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.7"
@@ -362,7 +362,7 @@ message IntegrityProtectionMaximumDataRate {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  optional IntegrityProtectionDataRate uplink = 1 [(nas) = {
+  optional IntegrityProtectionDataRate uplink = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -374,7 +374,7 @@ message IntegrityProtectionMaximumDataRate {
     notes: "0x00 = 64 kbps, 0x01 = NULL, 0xFF = full rate; other values are interpreted as 64 kbps"
   }];
 
-  optional IntegrityProtectionDataRate downlink = 2 [(nas) = {
+  optional IntegrityProtectionDataRate downlink = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -393,7 +393,7 @@ message IntegrityProtectionMaximumDataRate {
 // table 9.11.4.24.1.
 // ---------------------------------------------------------------------------
 message IpHeaderCompressionConfiguration {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "IP header compression configuration"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.24"
@@ -403,7 +403,7 @@ message IpHeaderCompressionConfiguration {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     value_layout_rule_id: "R-IPHC-CONFIGURATION-LAYOUT"
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -416,7 +416,7 @@ message IpHeaderCompressionConfiguration {
 
   // Value octet 1: one bit per ROHC profile. The No Compression profile 0x0000
   // is always supported and has no bit.
-  bool rohc_profile_0x0002_udp_ip = 1 [(nas) = {
+  bool rohc_profile_0x0002_udp_ip = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -425,7 +425,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0003_esp_ip = 2 [(nas) = {
+  bool rohc_profile_0x0003_esp_ip = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -434,7 +434,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0004_ip = 3 [(nas) = {
+  bool rohc_profile_0x0004_ip = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 3
@@ -443,7 +443,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0006_tcp_ip = 4 [(nas) = {
+  bool rohc_profile_0x0006_tcp_ip = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 4
@@ -452,7 +452,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0102_udp_ip = 5 [(nas) = {
+  bool rohc_profile_0x0102_udp_ip = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 1
     bit_msb: 5
@@ -461,7 +461,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0103_esp_ip = 6 [(nas) = {
+  bool rohc_profile_0x0103_esp_ip = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     bit_octet: 1
     bit_msb: 6
@@ -470,7 +470,7 @@ message IpHeaderCompressionConfiguration {
     spec_table: "9.11.4.24.1"
     value_source: "wire"
   }];
-  bool rohc_profile_0x0104_ip = 7 [(nas) = {
+  bool rohc_profile_0x0104_ip = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_octet: 1
     bit_msb: 7
@@ -483,7 +483,7 @@ message IpHeaderCompressionConfiguration {
 
   // Value octets 2 and 3: MAX_CID, 14 bits (octet 2 bit 8 is the MSB, octet 3
   // bit 1 is the LSB). Range 1..16383.
-  uint32 max_cid = 8 [(nas) = {
+  uint32 max_cid = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     bit_octet: 2
     bit_msb: 8
@@ -500,7 +500,7 @@ message IpHeaderCompressionConfiguration {
   // Value octet 4: additional IP header compression context parameters type.
   // The profile-specific mapping is defined by TS 24.501 table 9.11.4.24.1 and
   // the corresponding ROHC profile; the type octet is preserved as a number.
-  optional uint32 additional_context_parameters_type = 9 [(nas) = {
+  optional uint32 additional_context_parameters_type = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 4
     bit_msb: 8
@@ -514,7 +514,7 @@ message IpHeaderCompressionConfiguration {
 
   // Value octets 5..n: additional IP header compression context setup
   // parameters container.
-  optional bytes additional_context_parameters_container = 10 [(nas) = {
+  optional bytes additional_context_parameters_container = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-IPHC-ADDITIONAL-PARAMETERS"
@@ -532,7 +532,7 @@ message IpHeaderCompressionConfiguration {
 // table 9.11.4.28.1. Two-bit CID length in value octet 1.
 // ---------------------------------------------------------------------------
 message EthernetHeaderCompressionConfiguration {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Ethernet header compression configuration"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.28"
@@ -541,7 +541,7 @@ message EthernetHeaderCompressionConfiguration {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -552,7 +552,7 @@ message EthernetHeaderCompressionConfiguration {
     }
   };
 
-  EthernetHeaderCompressionCidLength cid_length = 1 [(nas) = {
+  EthernetHeaderCompressionCidLength cid_length = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -572,7 +572,7 @@ message EthernetHeaderCompressionConfiguration {
 // message. Its structure is owned by TS 24.539 and is not a 5GSM IE.
 // ---------------------------------------------------------------------------
 message PortManagementInformationContainer {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Port management information container"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.27"
@@ -584,7 +584,7 @@ message PortManagementInformationContainer {
     notes: "the container content is a TS 24.539 port management service message; modelling it belongs to a TS 24.539 schema, not to this NAS IE schema"
   };
 
-  bytes port_management_information_container = 1 [(nas) = {
+  bytes port_management_information_container = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.27"
@@ -602,7 +602,7 @@ message PortManagementInformationContainer {
 // in turn TS 24.008 clause 10.5.6.3 from octet 3 onwards.
 // ---------------------------------------------------------------------------
 message ExtendedProtocolConfigurationOptions {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Extended protocol configuration options"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.6"
@@ -614,7 +614,7 @@ message ExtendedProtocolConfigurationOptions {
     value_layout_rule_id: "R-EPCO-CONTAINER-LAYOUT"
     notes: "value part equals octet 3 and above of the TS 24.008 PCO IE; the configuration protocol options list is followed by the additional parameters list"
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -635,7 +635,7 @@ message ExtendedProtocolConfigurationOptions {
 
   // Value octet 1: configuration protocol in bits 3..1, spare bits 4..7, and
   // the extension bit in bit 8 (coded as 1).
-  uint32 configuration_protocol = 1 [(nas) = {
+  uint32 configuration_protocol = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -648,7 +648,7 @@ message ExtendedProtocolConfigurationOptions {
 
   // Configuration protocol options list: protocol identifier, one-octet
   // length, and protocol identifier contents.
-  repeated ProtocolConfigurationOption protocol_options = 2 [(nas) = {
+  repeated ProtocolConfigurationOption protocol_options = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-EPCO-PROTOCOL-OPTION-LAYOUT"
@@ -658,7 +658,7 @@ message ExtendedProtocolConfigurationOptions {
 
   // Additional parameters list. Its boundary with the configuration protocol
   // options list is a semantic rule based on the identifier value.
-  repeated AdditionalParameter additional_parameters = 3 [(nas) = {
+  repeated AdditionalParameter additional_parameters = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT"
@@ -672,7 +672,7 @@ message ExtendedProtocolConfigurationOptions {
 message ProtocolConfigurationOption {
   // Two-octet protocol identifier, e.g. 0xC021 (LCP), 0xC023 (PAP),
   // 0xC223 (CHAP), 0x8021 (IPCP), per IETF RFC 3232.
-  uint32 protocol_identifier = 1 [(nas) = {
+  uint32 protocol_identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -684,7 +684,7 @@ message ProtocolConfigurationOption {
   }];
 
   // One-octet length of the protocol identifier contents.
-  uint32 length = 2 [(nas) = {
+  uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_msb: 8
@@ -698,7 +698,7 @@ message ProtocolConfigurationOption {
 
   // Protocol-specific contents (for example PPP LCP/PAP/CHAP/IPCP). The
   // structure is owned by the referenced protocol specification, not by NAS.
-  bytes contents = 3 [(nas) = {
+  bytes contents = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-PCO-UNIT-CONTENTS"
@@ -709,7 +709,7 @@ message AdditionalParameter {
   // Two-octet container identifier, e.g. 0x0023 and 0x0024 (two-octet-length
   // QoS rules / QoS flow descriptions support indicators in the MS-to-network
   // direction) or 0x0041 (Service-level-AA container with two-octet length).
-  uint32 container_identifier = 1 [(nas) = {
+  uint32 container_identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -723,7 +723,7 @@ message AdditionalParameter {
   // depends on the container identifier and the message direction. The width
   // is declared by the structured length-width rule; it is not derived from
   // the note or from the field name.
-  uint32 length = 2 [(nas) = {
+  uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_width: 8
@@ -744,7 +744,7 @@ message AdditionalParameter {
   // the UE-to-network message only, so the network-to-MS value form is not
   // declared and would be preserved by the UnknownAdditionalParameter fallback.
   oneof value {
-    EpcoSupportIndicator qos_rules_two_octet_length_support = 3 [(nas) = {
+    EpcoSupportIndicator qos_rules_two_octet_length_support = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x0023
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
@@ -756,7 +756,7 @@ message AdditionalParameter {
       notes: "MS-to-network 'QoS rules with the length of two octets support indicator': container contents empty and length zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). Not the network-to-MS QoS rules value form."
     }];
 
-    EpcoSupportIndicator qos_flow_descriptions_two_octet_length_support = 4 [(nas) = {
+    EpcoSupportIndicator qos_flow_descriptions_two_octet_length_support = 4 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x0024
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
@@ -768,7 +768,7 @@ message AdditionalParameter {
       notes: "MS-to-network 'QoS flow descriptions with the length of two octets support indicator': container contents empty and length zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). Not the network-to-MS QoS flow descriptions value form."
     }];
 
-    ServiceLevelAaContainer service_level_aa_container = 5 [(nas) = {
+    ServiceLevelAaContainer service_level_aa_container = 5 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x0041
       discriminator_kind: NAS_DISCRIMINATOR_KIND_ADDITIONAL_PARAMETER_CONTAINER_ID
@@ -780,7 +780,7 @@ message AdditionalParameter {
       notes: "contains the value part of the Service-level-AA container IE (TS 24.501 9.11.2.10)"
     }];
 
-    UnknownAdditionalParameter unknown = 15 [(nas) = {
+    UnknownAdditionalParameter unknown = 15 [(nascodec.v1.nas) = {
       encoding_order: 3
       spec_clause: "TS 24.008 10.5.6.3"
       spec_table: "10.5.154"
@@ -799,14 +799,14 @@ message AdditionalParameter {
 // is zero (TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1). The message is intentionally empty;
 // the presence of the selected oneof member carries the information.
 message EpcoSupportIndicator {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     value_octets: 0
     notes: "support indicator with empty contents and zero length"
   };
 }
 
 message UnknownAdditionalParameter {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     layout_rule_id: "R-UNKNOWN-ADDITIONAL-PARAMETER-LAYOUT"
     notes: "the container length field is modelled on AdditionalParameter; this message carries only the length-delimited container value"
   };
@@ -814,7 +814,7 @@ message UnknownAdditionalParameter {
   // Container value octets. The length field that delimits them belongs to the
   // enclosing AdditionalParameter message, so an untyped container is framed
   // exactly like a typed one and its contents are preserved verbatim.
-  bytes contents = 3 [(nas) = {
+  bytes contents = 3 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-UNKNOWN-EPCO-CONTAINER"
@@ -830,7 +830,7 @@ message UnknownAdditionalParameter {
 // explicit delegation boundary.
 // ---------------------------------------------------------------------------
 message MappedEpsBearerContexts {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Mapped EPS bearer contexts"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.8"
@@ -840,7 +840,7 @@ message MappedEpsBearerContexts {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  repeated MappedEpsBearerContext contexts = 1 [(nas) = {
+  repeated MappedEpsBearerContext contexts = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-MAPPED-EPS-CONTEXT-LAYOUT"
@@ -852,7 +852,7 @@ message MappedEpsBearerContexts {
 }
 
 message MappedEpsBearerContext {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
@@ -873,7 +873,7 @@ message MappedEpsBearerContext {
 
   // Value octet 1: bits 5..8 carry the EPS bearer identity, bits 1..4 are
   // spare.
-  uint32 eps_bearer_identity = 1 [(nas) = {
+  uint32 eps_bearer_identity = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -885,7 +885,7 @@ message MappedEpsBearerContext {
   }];
 
   // Value octets 2 and 3: length of the mapped EPS bearer context.
-  uint32 length = 2 [(nas) = {
+  uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -898,7 +898,7 @@ message MappedEpsBearerContext {
 
   // Value octet 4: operation code (bits 8 and 7), spare bit 6, E bit (bit 5),
   // number of EPS parameters (bits 4..1).
-  EpsBearerOperationCode operation_code = 3 [(nas) = {
+  EpsBearerOperationCode operation_code = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 4
     bit_msb: 8
@@ -908,7 +908,7 @@ message MappedEpsBearerContext {
     value_source: "wire"
   }];
 
-  bool e_bit = 4 [(nas) = {
+  bool e_bit = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 4
     bit_msb: 5
@@ -919,7 +919,7 @@ message MappedEpsBearerContext {
     notes: "for create: 0 parameters list not included, 1 included; for modify: 0 extension, 1 replacement; ignored for delete"
   }];
 
-  uint32 number_of_eps_parameters = 5 [(nas) = {
+  uint32 number_of_eps_parameters = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 4
     bit_msb: 4
@@ -931,7 +931,7 @@ message MappedEpsBearerContext {
     notes: "for create and modify this equals the number of encoded EPS parameters; for delete it is zero"
   }];
 
-  repeated EpsParameter eps_parameters = 6 [(nas) = {
+  repeated EpsParameter eps_parameters = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-MAPPED-EPS-PARAMETER-LAYOUT"
@@ -942,7 +942,7 @@ message MappedEpsBearerContext {
 }
 
 message EpsParameter {
-  EpsParameterIdentifier identifier = 1 [(nas) = {
+  EpsParameterIdentifier identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -952,7 +952,7 @@ message EpsParameter {
     value_source: "wire"
   }];
 
-  uint32 length = 2 [(nas) = {
+  uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -966,7 +966,7 @@ message EpsParameter {
   // EPS parameter contents are defined by TS 24.301 or TS 24.008 depending on
   // the identifier. The mapping is explicit: this field is not a substitute
   // for the NAS IE structure, it is the documented specification boundary.
-  bytes contents = 3 [(nas) = {
+  bytes contents = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.8"
@@ -983,7 +983,7 @@ message EpsParameter {
 // than a plain repeated TLV.
 // ---------------------------------------------------------------------------
 message RequestedQosRules {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Requested QoS rules"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.13"
@@ -994,7 +994,7 @@ message RequestedQosRules {
     notes: "the IEI is defined through the QoS rules IE (table 8.3.7.1.1 maps the Requested QoS rules IEI 7A to this structure)"
   };
 
-  repeated QosRule qos_rules = 1 [(nas) = {
+  repeated QosRule qos_rules = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-QOSRULE-LAYOUT"
@@ -1007,7 +1007,7 @@ message RequestedQosRules {
 
 message QosRule {
   // QoS rule identifier: value octet 1.
-  uint32 qos_rule_identifier = 1 [(nas) = {
+  uint32 qos_rule_identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -1022,7 +1022,7 @@ message QosRule {
 
   // Length of QoS rule: value octets 2 and 3. It counts the octets after the
   // length field. It is a real wire field and is derived on encode.
-  uint32 length_of_qos_rule = 2 [(nas) = {
+  uint32 length_of_qos_rule = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -1035,7 +1035,7 @@ message QosRule {
 
   // Rule operation code: bits 8..6 of the operation octet; the DQR bit and the
   // number of packet filters share the same octet.
-  QosRuleOperationCode rule_operation_code = 3 [(nas) = {
+  QosRuleOperationCode rule_operation_code = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 4
     bit_msb: 8
@@ -1045,7 +1045,7 @@ message QosRule {
     value_source: "wire"
   }];
 
-  bool dqr = 4 [(nas) = {
+  bool dqr = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 4
     bit_msb: 5
@@ -1056,7 +1056,7 @@ message QosRule {
     notes: "DQR: default QoS rule bit"
   }];
 
-  uint32 number_of_packet_filters = 5 [(nas) = {
+  uint32 number_of_packet_filters = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 4
     bit_msb: 4
@@ -1076,7 +1076,7 @@ message QosRule {
   // create / replace / add -> full packet filters;
   // modify-without-modifying -> no list.
   oneof packet_filter_list {
-    PacketFilterIdentifiers packet_filter_identifiers = 6 [(nas) = {
+    PacketFilterIdentifiers packet_filter_identifiers = 6 [(nascodec.v1.nas) = {
       encoding_order: 6
       presence: NAS_IE_PRESENCE_CONDITIONAL
       condition_rule_id: "R-QOSRULE-PACKET-FILTER-LIST-VARIANT"
@@ -1086,7 +1086,7 @@ message QosRule {
       discriminator_source_message: "ca.protocol.nas.v1.QosRule"
     }];
 
-    PacketFilterList packet_filters = 7 [(nas) = {
+    PacketFilterList packet_filters = 7 [(nascodec.v1.nas) = {
       encoding_order: 6
       presence: NAS_IE_PRESENCE_CONDITIONAL
       condition_rule_id: "R-QOSRULE-PACKET-FILTER-LIST-VARIANT"
@@ -1099,7 +1099,7 @@ message QosRule {
 
   // QoS rule precedence: trailer octet after the packet filter list. Absent for
   // the delete operation.
-  optional uint32 qos_rule_precedence = 8 [(nas) = {
+  optional uint32 qos_rule_precedence = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-QOSRULE-PRECEDENCE"
@@ -1116,7 +1116,7 @@ message QosRule {
 
   // Segregation bit and QoS flow identifier share the last trailer octet.
   // Neither octet is present for the delete operation.
-  optional bool segregation = 9 [(nas) = {
+  optional bool segregation = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 1
     bit_msb: 7
@@ -1132,7 +1132,7 @@ message QosRule {
     notes: "bit_octet is relative to the first octet of this trailer segment, not to the start of the QoS rule (variable_position=true)"
   }];
 
-  optional uint32 qos_flow_identifier = 10 [(nas) = {
+  optional uint32 qos_flow_identifier = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 1
     bit_msb: 6
@@ -1159,7 +1159,7 @@ message QosRule {
 // operation does not carry this list: its packet filter list is empty and the
 // length of the QoS rule is set to one.
 message PacketFilterIdentifiers {
-  repeated PacketFilterIdentifier identifiers = 1 [(nas) = {
+  repeated PacketFilterIdentifier identifiers = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-PACKET-FILTER-IDENTIFIER-ELEMENT"
@@ -1172,7 +1172,7 @@ message PacketFilterIdentifiers {
 // One packet filter identifier list element. The value is the low half octet;
 // the high half octet is spare and coded as zero (figure 9.11.4.13.3).
 message PacketFilterIdentifier {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -1182,7 +1182,7 @@ message PacketFilterIdentifier {
       notes: "bits 8..5 are spare and coded as zero"
     }
   };
-  uint32 identifier = 1 [(nas) = {
+  uint32 identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -1201,11 +1201,11 @@ message PacketFilterIdentifier {
 // QoS rule with its own length in the QoS rule case but has no per-entry length
 // in the non-3GPP delay budget case.
 message PacketFilterList {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     layout_rule_id: "R-PACKET-FILTER-LIST-LAYOUT"
     notes: "Wrapper-only structure: the list is a concatenation of PacketFilter elements terminated by the enclosing container. It carries no count; a caller context that does not provide an enclosing boundary must fail closed."
   };
-  repeated PacketFilter packet_filters = 1 [(nas) = {
+  repeated PacketFilter packet_filters = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-PACKET-FILTER-ELEMENT"
@@ -1215,7 +1215,7 @@ message PacketFilterList {
 }
 
 message PacketFilter {
-  PacketFilterDirection direction = 1 [(nas) = {
+  PacketFilterDirection direction = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 6
@@ -1225,7 +1225,7 @@ message PacketFilter {
     value_source: "wire"
   }];
 
-  uint32 identifier = 2 [(nas) = {
+  uint32 identifier = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 4
@@ -1236,7 +1236,7 @@ message PacketFilter {
     notes: "0 is used when creating/replacing/adding packet filters"
   }];
 
-  uint32 length_of_packet_filter_contents = 3 [(nas) = {
+  uint32 length_of_packet_filter_contents = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 2
     bit_msb: 8
@@ -1249,7 +1249,7 @@ message PacketFilter {
 
   // Packet filter contents: one or more packet filter components, each encoded
   // as a component type identifier followed by a fixed-size value.
-  repeated PacketFilterComponent components = 4 [(nas) = {
+  repeated PacketFilterComponent components = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
     element_layout_rule_id: "R-PACKET-FILTER-COMPONENT-ELEMENT"
@@ -1263,7 +1263,7 @@ message PacketFilter {
 // member preserves future component types.
 message PacketFilterComponent {
   oneof component {
-    MatchAllComponent match_all = 1 [(nas) = {
+    MatchAllComponent match_all = 1 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x01
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1272,7 +1272,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    Ipv4AddressAndMask ipv4_remote_address = 2 [(nas) = {
+    Ipv4AddressAndMask ipv4_remote_address = 2 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x10
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1281,7 +1281,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    Ipv4AddressAndMask ipv4_local_address = 3 [(nas) = {
+    Ipv4AddressAndMask ipv4_local_address = 3 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x11
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1290,7 +1290,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    Ipv6AddressAndPrefixLength ipv6_remote_address_prefix = 4 [(nas) = {
+    Ipv6AddressAndPrefixLength ipv6_remote_address_prefix = 4 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x21
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1299,7 +1299,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    Ipv6AddressAndPrefixLength ipv6_local_address_prefix = 5 [(nas) = {
+    Ipv6AddressAndPrefixLength ipv6_local_address_prefix = 5 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x23
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1308,7 +1308,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    ProtocolIdentifierComponent protocol_identifier_next_header = 6 [(nas) = {
+    ProtocolIdentifierComponent protocol_identifier_next_header = 6 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x30
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1317,7 +1317,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    SinglePortComponent single_local_port = 7 [(nas) = {
+    SinglePortComponent single_local_port = 7 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x40
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1326,7 +1326,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    PortRangeComponent local_port_range = 8 [(nas) = {
+    PortRangeComponent local_port_range = 8 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x41
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1335,7 +1335,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    SinglePortComponent single_remote_port = 9 [(nas) = {
+    SinglePortComponent single_remote_port = 9 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x50
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1344,7 +1344,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    PortRangeComponent remote_port_range = 10 [(nas) = {
+    PortRangeComponent remote_port_range = 10 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x51
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1353,7 +1353,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    SecurityParameterIndexComponent security_parameter_index = 11 [(nas) = {
+    SecurityParameterIndexComponent security_parameter_index = 11 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x60
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1362,7 +1362,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    TypeOfServiceAndMask type_of_service_traffic_class = 12 [(nas) = {
+    TypeOfServiceAndMask type_of_service_traffic_class = 12 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x70
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1371,7 +1371,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    FlowLabelComponent flow_label = 13 [(nas) = {
+    FlowLabelComponent flow_label = 13 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x80
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1380,7 +1380,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    MacAddressComponent destination_mac_address = 14 [(nas) = {
+    MacAddressComponent destination_mac_address = 14 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x81
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1389,7 +1389,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    MacAddressComponent source_mac_address = 15 [(nas) = {
+    MacAddressComponent source_mac_address = 15 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x82
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1398,7 +1398,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    VlanIdentifierComponent c_tag_vid = 16 [(nas) = {
+    VlanIdentifierComponent c_tag_vid = 16 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x83
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1407,7 +1407,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    VlanIdentifierComponent s_tag_vid = 17 [(nas) = {
+    VlanIdentifierComponent s_tag_vid = 17 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x84
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1416,7 +1416,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    VlanPcpDeiComponent c_tag_pcp_dei = 18 [(nas) = {
+    VlanPcpDeiComponent c_tag_pcp_dei = 18 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x85
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1425,7 +1425,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    ExtendedVlanPcpDeiComponent extended_c_tag_pcp_dei = 19 [(nas) = {
+    ExtendedVlanPcpDeiComponent extended_c_tag_pcp_dei = 19 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x8A
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1434,7 +1434,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    VlanPcpDeiComponent s_tag_pcp_dei = 20 [(nas) = {
+    VlanPcpDeiComponent s_tag_pcp_dei = 20 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x86
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1443,7 +1443,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    ExtendedVlanPcpDeiComponent extended_s_tag_pcp_dei = 21 [(nas) = {
+    ExtendedVlanPcpDeiComponent extended_s_tag_pcp_dei = 21 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x8B
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1452,7 +1452,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    EthertypeComponent ethertype = 22 [(nas) = {
+    EthertypeComponent ethertype = 22 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x87
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1461,7 +1461,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    MacAddressRangeComponent destination_mac_address_range = 23 [(nas) = {
+    MacAddressRangeComponent destination_mac_address_range = 23 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x88
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1470,7 +1470,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    MacAddressRangeComponent source_mac_address_range = 24 [(nas) = {
+    MacAddressRangeComponent source_mac_address_range = 24 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x89
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1479,7 +1479,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    RtpMultiplexedMediaIdentificationInformation rtp_multiplexed_media_identification_information = 25 [(nas) = {
+    RtpMultiplexedMediaIdentificationInformation rtp_multiplexed_media_identification_information = 25 [(nascodec.v1.nas) = {
       encoding_order: 1
       discriminator: 0x91
       discriminator_kind: NAS_DISCRIMINATOR_KIND_PACKET_FILTER_COMPONENT_TYPE
@@ -1488,7 +1488,7 @@ message PacketFilterComponent {
       spec_table: "9.11.4.13.1"
     }];
 
-    UnknownPacketFilterComponent unknown = 99 [(nas) = {
+    UnknownPacketFilterComponent unknown = 99 [(nascodec.v1.nas) = {
       encoding_order: 1
       spec_clause: "TS 24.501 9.11.4.13"
       spec_table: "9.11.4.13.1"
@@ -1499,7 +1499,7 @@ message PacketFilterComponent {
 }
 
 message MatchAllComponent {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     value_octets: 0
     notes: "match-all has no component value; only the component type octet is encoded"
   };
@@ -1508,7 +1508,7 @@ message MatchAllComponent {
 }
 
 message Ipv4AddressAndMask {
-  bytes ipv4_address = 1 [(nas) = {
+  bytes ipv4_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 32
@@ -1516,7 +1516,7 @@ message Ipv4AddressAndMask {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  bytes ipv4_address_mask = 2 [(nas) = {
+  bytes ipv4_address_mask = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 5
     bit_width: 32
@@ -1527,7 +1527,7 @@ message Ipv4AddressAndMask {
 }
 
 message Ipv6AddressAndPrefixLength {
-  bytes ipv6_address = 1 [(nas) = {
+  bytes ipv6_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 128
@@ -1535,7 +1535,7 @@ message Ipv6AddressAndPrefixLength {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  uint32 prefix_length = 2 [(nas) = {
+  uint32 prefix_length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 17
     bit_width: 8
@@ -1546,7 +1546,7 @@ message Ipv6AddressAndPrefixLength {
 }
 
 message ProtocolIdentifierComponent {
-  uint32 protocol_identifier_next_header = 1 [(nas) = {
+  uint32 protocol_identifier_next_header = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 8
@@ -1557,7 +1557,7 @@ message ProtocolIdentifierComponent {
 }
 
 message SinglePortComponent {
-  uint32 port = 1 [(nas) = {
+  uint32 port = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 16
@@ -1568,7 +1568,7 @@ message SinglePortComponent {
 }
 
 message PortRangeComponent {
-  uint32 port_range_low_limit = 1 [(nas) = {
+  uint32 port_range_low_limit = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 16
@@ -1576,7 +1576,7 @@ message PortRangeComponent {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  uint32 port_range_high_limit = 2 [(nas) = {
+  uint32 port_range_high_limit = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_width: 16
@@ -1587,7 +1587,7 @@ message PortRangeComponent {
 }
 
 message SecurityParameterIndexComponent {
-  uint32 security_parameter_index = 1 [(nas) = {
+  uint32 security_parameter_index = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 32
@@ -1598,7 +1598,7 @@ message SecurityParameterIndexComponent {
 }
 
 message TypeOfServiceAndMask {
-  uint32 type_of_service_traffic_class = 1 [(nas) = {
+  uint32 type_of_service_traffic_class = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 8
@@ -1606,7 +1606,7 @@ message TypeOfServiceAndMask {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  uint32 mask = 2 [(nas) = {
+  uint32 mask = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_width: 8
@@ -1617,7 +1617,7 @@ message TypeOfServiceAndMask {
 }
 
 message FlowLabelComponent {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -1627,7 +1627,7 @@ message FlowLabelComponent {
       notes: "bits 8..5 of the first octet are spare and coded as zero"
     }
   };
-  uint32 flow_label = 1 [(nas) = {
+  uint32 flow_label = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -1642,7 +1642,7 @@ message FlowLabelComponent {
 }
 
 message MacAddressComponent {
-  bytes mac_address = 1 [(nas) = {
+  bytes mac_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 48
@@ -1653,7 +1653,7 @@ message MacAddressComponent {
 }
 
 message MacAddressRangeComponent {
-  bytes mac_address_range_low_limit = 1 [(nas) = {
+  bytes mac_address_range_low_limit = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 48
@@ -1661,7 +1661,7 @@ message MacAddressRangeComponent {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  bytes mac_address_range_high_limit = 2 [(nas) = {
+  bytes mac_address_range_high_limit = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 7
     bit_width: 48
@@ -1672,7 +1672,7 @@ message MacAddressRangeComponent {
 }
 
 message VlanIdentifierComponent {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -1682,7 +1682,7 @@ message VlanIdentifierComponent {
       notes: "bits 8..5 of the first octet are spare and coded as zero"
     }
   };
-  uint32 vid = 1 [(nas) = {
+  uint32 vid = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -1697,7 +1697,7 @@ message VlanIdentifierComponent {
 }
 
 message VlanPcpDeiComponent {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -1707,7 +1707,7 @@ message VlanPcpDeiComponent {
       notes: "bits 8..5 are spare and coded as zero"
     }
   };
-  uint32 pcp = 1 [(nas) = {
+  uint32 pcp = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -1716,7 +1716,7 @@ message VlanPcpDeiComponent {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
   }];
-  bool dei = 2 [(nas) = {
+  bool dei = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 1
@@ -1728,7 +1728,7 @@ message VlanPcpDeiComponent {
 }
 
 message ExtendedVlanPcpDeiComponent {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -1738,7 +1738,7 @@ message ExtendedVlanPcpDeiComponent {
       notes: "bits 8..7 are spare and coded as zero"
     }
   };
-  bool pcp_present = 1 [(nas) = {
+  bool pcp_present = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 6
@@ -1747,7 +1747,7 @@ message ExtendedVlanPcpDeiComponent {
     spec_table: "9.11.4.13.7/9.11.4.13.8"
     value_source: "wire"
   }];
-  optional uint32 pcp = 2 [(nas) = {
+  optional uint32 pcp = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 4
@@ -1757,7 +1757,7 @@ message ExtendedVlanPcpDeiComponent {
     condition_spec_ref: "TS 24.501 9.11.4.13.7/9.11.4.13.8"
     value_source: "wire"
   }];
-  bool dei_present = 3 [(nas) = {
+  bool dei_present = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 5
@@ -1766,7 +1766,7 @@ message ExtendedVlanPcpDeiComponent {
     spec_table: "9.11.4.13.7/9.11.4.13.8"
     value_source: "wire"
   }];
-  optional bool dei = 4 [(nas) = {
+  optional bool dei = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 1
@@ -1779,7 +1779,7 @@ message ExtendedVlanPcpDeiComponent {
 }
 
 message EthertypeComponent {
-  uint32 ethertype = 1 [(nas) = {
+  uint32 ethertype = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 16
@@ -1792,7 +1792,7 @@ message EthertypeComponent {
 // (S)RTP multiplexed media identification information component value part:
 // one-octet number of entries followed by entries.
 message RtpMultiplexedMediaIdentificationInformation {
-  uint32 number_of_entries = 1 [(nas) = {
+  uint32 number_of_entries = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 8
@@ -1801,7 +1801,7 @@ message RtpMultiplexedMediaIdentificationInformation {
     spec_table: "9.11.4.13.5"
     value_source: "derived"
   }];
-  repeated RtpMultiplexedMediaIdentificationInformationEntry entries = 2 [(nas) = {
+  repeated RtpMultiplexedMediaIdentificationInformationEntry entries = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-RTP-MMII-ENTRY-LAYOUT"
@@ -1812,7 +1812,7 @@ message RtpMultiplexedMediaIdentificationInformation {
 }
 
 message RtpMultiplexedMediaIdentificationInformationEntry {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 2
       bit_msb: 8
@@ -1824,7 +1824,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
   };
 
   // First octet of every entry: length of the value part of this entry.
-  uint32 length_of_value_part = 1 [(nas) = {
+  uint32 length_of_value_part = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -1836,7 +1836,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     notes: "octet 11 of figure 9.11.4.13.5: length of the value part of this (S)RTP multiplexed media identification information entry"
   }];
 
-  bool ssrc_present = 2 [(nas) = {
+  bool ssrc_present = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 1
@@ -1846,7 +1846,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     value_source: "wire"
     notes: "SSRCPI"
   }];
-  bool payload_type_present = 3 [(nas) = {
+  bool payload_type_present = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 2
     bit_msb: 2
@@ -1856,7 +1856,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     value_source: "wire"
     notes: "PTPI"
   }];
-  bool mid_identification_tag_present = 4 [(nas) = {
+  bool mid_identification_tag_present = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 2
     bit_msb: 3
@@ -1866,7 +1866,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     value_source: "wire"
     notes: "MITPI"
   }];
-  bool rtp_sdes_header_extension_id_for_mid_present = 5 [(nas) = {
+  bool rtp_sdes_header_extension_id_for_mid_present = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 2
     bit_msb: 4
@@ -1876,7 +1876,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     value_source: "wire"
     notes: "RSHEMPI"
   }];
-  bool rtcp_packet_type_present = 6 [(nas) = {
+  bool rtcp_packet_type_present = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     bit_octet: 2
     bit_msb: 5
@@ -1887,7 +1887,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     notes: "RPTPI"
   }];
 
-  optional uint32 ssrc = 7 [(nas) = {
+  optional uint32 ssrc = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_width: 32
     presence: NAS_IE_PRESENCE_CONDITIONAL
@@ -1895,7 +1895,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     condition_spec_ref: "TS 24.501 9.11.4.13.6"
     value_source: "wire"
   }];
-  optional uint32 payload_type = 8 [(nas) = {
+  optional uint32 payload_type = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
@@ -1903,7 +1903,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     condition_spec_ref: "TS 24.501 9.11.4.13.6"
     value_source: "wire"
   }];
-  optional MidIdentificationTag mid_identification_tag = 9 [(nas) = {
+  optional MidIdentificationTag mid_identification_tag = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-RTP-MMII-ENTRY-FIELD-ORDER"
@@ -1911,7 +1911,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     value_source: "wire"
     notes: "one-octet length followed by up to 255 octets of MID identification tag (R-RTP-MMII-MID-TAG-LAYOUT)"
   }];
-  optional uint32 rtp_sdes_header_extension_id_for_mid = 10 [(nas) = {
+  optional uint32 rtp_sdes_header_extension_id_for_mid = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
@@ -1919,7 +1919,7 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
     condition_spec_ref: "TS 24.501 9.11.4.13.6"
     value_source: "wire"
   }];
-  optional uint32 rtcp_packet_type = 11 [(nas) = {
+  optional uint32 rtcp_packet_type = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
@@ -1931,10 +1931,10 @@ message RtpMultiplexedMediaIdentificationInformationEntry {
 
 // MID identification-tag value: a 1-octet length followed by the tag octets.
 message MidIdentificationTag {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     layout_rule_id: "R-RTP-MMII-MID-TAG-LAYOUT"
   };
-  uint32 length = 1 [(nas) = {
+  uint32 length = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -1944,7 +1944,7 @@ message MidIdentificationTag {
     value_source: "derived"
     length_derivation_rule_id: "R-LENGTH-RTP-MMII-MID-TAG"
   }];
-  bytes tag = 2 [(nas) = {
+  bytes tag = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     value_source: "wire"
     notes: "length-delimited by the preceding length octet"
@@ -1952,13 +1952,13 @@ message MidIdentificationTag {
 }
 
 message UnknownPacketFilterComponent {
-  uint32 type_identifier = 1 [(nas) = {
+  uint32 type_identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 8
     value_source: "wire"
   }];
-  bytes value = 2 [(nas) = {
+  bytes value = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT"
@@ -1971,7 +1971,7 @@ message UnknownPacketFilterComponent {
 // table 9.11.4.12.1.
 // ---------------------------------------------------------------------------
 message RequestedQosFlowDescriptions {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Requested QoS flow descriptions"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.12"
@@ -1981,7 +1981,7 @@ message RequestedQosFlowDescriptions {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  repeated QosFlowDescription qos_flow_descriptions = 1 [(nas) = {
+  repeated QosFlowDescription qos_flow_descriptions = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-QOS-FLOW-DESCRIPTION-LAYOUT"
@@ -1993,7 +1993,7 @@ message RequestedQosFlowDescriptions {
 }
 
 message QosFlowDescription {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -2021,7 +2021,7 @@ message QosFlowDescription {
   };
 
   // Value octet 1: bits 6..1 carry the QFI, bits 8..7 are spare.
-  uint32 qos_flow_identifier = 1 [(nas) = {
+  uint32 qos_flow_identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 6
@@ -2035,7 +2035,7 @@ message QosFlowDescription {
   }];
 
   // Value octet 2: operation code in bits 8..6, bits 5..1 spare.
-  QosFlowOperationCode operation_code = 2 [(nas) = {
+  QosFlowOperationCode operation_code = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -2047,7 +2047,7 @@ message QosFlowDescription {
 
   // Value octet 3: E bit in bit 7, number of parameters in bits 6..1, bit 8
   // spare.
-  bool e_bit = 3 [(nas) = {
+  bool e_bit = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 3
     bit_msb: 7
@@ -2058,7 +2058,7 @@ message QosFlowDescription {
     notes: "create: 1 parameters list included; delete: 0; modify: 0 extension, 1 replacement"
   }];
 
-  uint32 number_of_parameters = 4 [(nas) = {
+  uint32 number_of_parameters = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 3
     bit_msb: 6
@@ -2071,7 +2071,7 @@ message QosFlowDescription {
     value_source: "derived"
   }];
 
-  repeated QosFlowParameter parameters = 5 [(nas) = {
+  repeated QosFlowParameter parameters = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-QOS-FLOW-PARAMETER-LAYOUT"
@@ -2083,7 +2083,7 @@ message QosFlowDescription {
 
 message QosFlowParameter {
   // Value octet 1: parameter identifier.
-  QosFlowParameterIdentifier identifier = 1 [(nas) = {
+  QosFlowParameterIdentifier identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2094,7 +2094,7 @@ message QosFlowParameter {
   }];
 
   // Value octet 2: length of the parameter contents.
-  uint32 length = 2 [(nas) = {
+  uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -2106,7 +2106,7 @@ message QosFlowParameter {
   }];
 
   oneof value {
-    FiveQi five_qi = 3 [(nas) = {
+    FiveQi five_qi = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x01
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2117,7 +2117,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    QosFlowBitRate gfbr_uplink = 4 [(nas) = {
+    QosFlowBitRate gfbr_uplink = 4 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x02
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2128,7 +2128,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    QosFlowBitRate gfbr_downlink = 5 [(nas) = {
+    QosFlowBitRate gfbr_downlink = 5 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x03
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2139,7 +2139,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    QosFlowBitRate mfbr_uplink = 6 [(nas) = {
+    QosFlowBitRate mfbr_uplink = 6 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x04
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2150,7 +2150,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    QosFlowBitRate mfbr_downlink = 7 [(nas) = {
+    QosFlowBitRate mfbr_downlink = 7 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x05
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2161,7 +2161,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    AveragingWindow averaging_window = 8 [(nas) = {
+    AveragingWindow averaging_window = 8 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x06
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2172,7 +2172,7 @@ message QosFlowParameter {
       spec_table: "9.11.4.12.1"
     }];
 
-    EpsBearerIdentityParameter eps_bearer_identity = 9 [(nas) = {
+    EpsBearerIdentityParameter eps_bearer_identity = 9 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x07
       discriminator_kind: NAS_DISCRIMINATOR_KIND_QOS_FLOW_PARAMETER_ID
@@ -2186,7 +2186,7 @@ message QosFlowParameter {
       notes: "the UE shall not include the EPS bearer identity parameter in any mobile originated 5GSM message; this message is UE to network, so the parameter must never appear here"
     }];
 
-    UnknownQosFlowParameter unknown = 15 [(nas) = {
+    UnknownQosFlowParameter unknown = 15 [(nascodec.v1.nas) = {
       encoding_order: 3
       spec_clause: "TS 24.501 9.11.4.12"
       spec_table: "9.11.4.12.1"
@@ -2199,7 +2199,7 @@ message QosFlowParameter {
 }
 
 message FiveQi {
-  uint32 value = 1 [(nas) = {
+  uint32 value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2236,7 +2236,7 @@ message FiveQi {
 // point. This limitation is recorded in evidence/conformance.json and
 // evidence/commands.md.
 message QosFlowBitRate {
-  uint32 unit = 1 [(nas) = {
+  uint32 unit = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2247,7 +2247,7 @@ message QosFlowBitRate {
     value_source: "wire"
     notes: "unit coding per table 9.11.4.12.1: 0 not used for sending, received 0 means 1 Kbps per NOTE 2; 1 = 1 Kbps, 2 = 4 Kbps, ..."
   }];
-  uint32 value = 2 [(nas) = {
+  uint32 value = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -2261,7 +2261,7 @@ message QosFlowBitRate {
 }
 
 message AveragingWindow {
-  uint32 milliseconds = 1 [(nas) = {
+  uint32 milliseconds = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2273,7 +2273,7 @@ message AveragingWindow {
 }
 
 message EpsBearerIdentityParameter {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
@@ -2283,7 +2283,7 @@ message EpsBearerIdentityParameter {
       notes: "bits 1..4 of the parameter contents are spare and coded as zero"
     }
   };
-  uint32 eps_bearer_identity = 1 [(nas) = {
+  uint32 eps_bearer_identity = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2296,10 +2296,10 @@ message EpsBearerIdentityParameter {
 }
 
 message UnknownQosFlowParameter {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     notes: "value is length-delimited by the enclosing QosFlowParameter.length field"
   };
-  bytes value = 1 [(nas) = {
+  bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-UNKNOWN-QOS-FLOW-PARAM"
@@ -2310,7 +2310,7 @@ message UnknownQosFlowParameter {
 // Requested MBS container, TS 24.501 clause 9.11.4.30, table 9.11.4.30.1.
 // ---------------------------------------------------------------------------
 message RequestedMbsContainer {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Requested MBS container"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.30"
@@ -2321,7 +2321,7 @@ message RequestedMbsContainer {
     notes: "TS 24.501 clause 9.11.4.30 codes the TMGI as described in TS 24.008 clause 10.5.6.13 starting from octet 2, so the embedded TMGI itself starts with the 1-octet length of TMGI contents. That length octet delimits the TMGI; there is no TMGI width ambiguity to record as a specification conflict."
   };
 
-  repeated MulticastMbsSessionInformation multicast_mbs_session_information = 1 [(nas) = {
+  repeated MulticastMbsSessionInformation multicast_mbs_session_information = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-MBS-SESSION-INFORMATION-LAYOUT"
@@ -2333,7 +2333,7 @@ message RequestedMbsContainer {
 }
 
 message MulticastMbsSessionInformation {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -2346,7 +2346,7 @@ message MulticastMbsSessionInformation {
 
   // Value octet 1: MBS operation in bits 4..3, type of multicast MBS session ID
   // in bits 2..1, bits 8..5 spare.
-  MbsOperation mbs_operation = 1 [(nas) = {
+  MbsOperation mbs_operation = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 4
@@ -2356,7 +2356,7 @@ message MulticastMbsSessionInformation {
     value_source: "wire"
   }];
 
-  MulticastMbsSessionIdType type_of_multicast_mbs_session_id = 2 [(nas) = {
+  MulticastMbsSessionIdType type_of_multicast_mbs_session_id = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -2368,7 +2368,7 @@ message MulticastMbsSessionInformation {
   }];
 
   oneof multicast_mbs_session_id {
-    Tmgi tmgi = 3 [(nas) = {
+    Tmgi tmgi = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
@@ -2379,7 +2379,7 @@ message MulticastMbsSessionInformation {
       spec_table: "9.11.4.30.1"
     }];
 
-    SourceSpecificIpMulticastAddressIpv4 source_specific_ip_multicast_address_ipv4 = 4 [(nas) = {
+    SourceSpecificIpMulticastAddressIpv4 source_specific_ip_multicast_address_ipv4 = 4 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
@@ -2390,7 +2390,7 @@ message MulticastMbsSessionInformation {
       spec_table: "9.11.4.30.1"
     }];
 
-    SourceSpecificIpMulticastAddressIpv6 source_specific_ip_multicast_address_ipv6 = 5 [(nas) = {
+    SourceSpecificIpMulticastAddressIpv6 source_specific_ip_multicast_address_ipv6 = 5 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 3
       discriminator_kind: NAS_DISCRIMINATOR_KIND_MULTICAST_MBS_SESSION_ID_TYPE
@@ -2410,7 +2410,7 @@ message MulticastMbsSessionInformation {
 // is part of the embedded TMGI and therefore delimits it even when another
 // multicast MBS session information entry follows.
 message Tmgi {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     layout_rule_id: "R-MBS-TMGI-SESSION-ID-LAYOUT"
     notes: "TS 24.008 clause 10.5.6.13 figure 10.5.154 starts at octet 2 inside this IE: 1-octet length of TMGI contents, 3-octet MBMS Service ID, and the optional 3-octet MCC/MNC. The length octet (3 or 6) gives the TMGI boundary, so the TMGI framing is executable; only the MBMS Service ID and MCC/MNC value domains are delegated."
   };
@@ -2419,7 +2419,7 @@ message Tmgi {
   // this length octet: 3 (MBMS Service ID only) or 6 (MBMS Service ID and
   // MCC/MNC). Any other value contradicts the encoded content and must be
   // rejected.
-  uint32 length_of_tmgi_contents = 1 [(nas) = {
+  uint32 length_of_tmgi_contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2436,7 +2436,7 @@ message Tmgi {
   // TS 24.008 octets 3..5: the 3-octet MBMS Service ID. The NAS descriptor fixes
   // the width; the value domain is delegated to TS 23.003 and the allocating
   // administration.
-  bytes mbms_service_id = 2 [(nas) = {
+  bytes mbms_service_id = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
@@ -2451,7 +2451,7 @@ message Tmgi {
   // TS 24.008 octets 6..8: optional MCC and MNC. If octet 6 is included then
   // octets 7 and 8 shall also be included, so the block is exactly 3 octets and
   // is present if and only if the length of TMGI contents is 6.
-  optional bytes mcc_mnc = 3 [(nas) = {
+  optional bytes mcc_mnc = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 5
     bit_msb: 8
@@ -2467,7 +2467,7 @@ message Tmgi {
   }];
 }
 message SourceSpecificIpMulticastAddressIpv4 {
-  bytes source_ipv4_address = 1 [(nas) = {
+  bytes source_ipv4_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 32
@@ -2475,7 +2475,7 @@ message SourceSpecificIpMulticastAddressIpv4 {
     spec_table: "9.11.4.30.1"
     value_source: "wire"
   }];
-  bytes destination_ipv4_address = 2 [(nas) = {
+  bytes destination_ipv4_address = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 5
     bit_width: 32
@@ -2486,7 +2486,7 @@ message SourceSpecificIpMulticastAddressIpv4 {
 }
 
 message SourceSpecificIpMulticastAddressIpv6 {
-  bytes source_ipv6_address = 1 [(nas) = {
+  bytes source_ipv6_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 128
@@ -2494,7 +2494,7 @@ message SourceSpecificIpMulticastAddressIpv6 {
     spec_table: "9.11.4.30.1"
     value_source: "wire"
   }];
-  bytes destination_ipv6_address = 2 [(nas) = {
+  bytes destination_ipv6_address = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 17
     bit_width: 128
@@ -2509,7 +2509,7 @@ message SourceSpecificIpMulticastAddressIpv6 {
 // table 9.11.2.10.1. The parameter type is the IEI of the embedded IE.
 // ---------------------------------------------------------------------------
 message ServiceLevelAaContainer {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA container"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.10"
@@ -2520,7 +2520,7 @@ message ServiceLevelAaContainer {
     value_layout_rule_id: "R-SERVICE-LEVEL-AA-CONTAINER-LAYOUT"
   };
 
-  repeated ServiceLevelAaParameter parameters = 1 [(nas) = {
+  repeated ServiceLevelAaParameter parameters = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LAYOUT"
@@ -2533,7 +2533,7 @@ message ServiceLevelAaContainer {
 }
 
 message ServiceLevelAaParameter {
-  ServiceLevelAaParameterType parameter_type = 1 [(nas) = {
+  ServiceLevelAaParameterType parameter_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2544,7 +2544,7 @@ message ServiceLevelAaParameter {
     notes: "the parameter type is the IEI of the embedded information element; an unknown IEI is ignored by the receiver"
   }];
 
-  optional uint32 length = 2 [(nas) = {
+  optional uint32 length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-PRESENCE"
@@ -2556,7 +2556,7 @@ message ServiceLevelAaParameter {
   }];
 
   oneof value {
-    ServiceLevelDeviceId service_level_device_id = 3 [(nas) = {
+    ServiceLevelDeviceId service_level_device_id = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x10
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2565,7 +2565,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    ServiceLevelAaServerAddress service_level_aa_server_address = 4 [(nas) = {
+    ServiceLevelAaServerAddress service_level_aa_server_address = 4 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x20
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2574,7 +2574,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    ServiceLevelAaResponse service_level_aa_response = 5 [(nas) = {
+    ServiceLevelAaResponse service_level_aa_response = 5 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x30
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2583,7 +2583,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    ServiceLevelAaPayloadTypeIndicator service_level_aa_payload_type = 6 [(nas) = {
+    ServiceLevelAaPayloadTypeIndicator service_level_aa_payload_type = 6 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x40
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2592,7 +2592,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    ServiceLevelAaPayload service_level_aa_payload = 7 [(nas) = {
+    ServiceLevelAaPayload service_level_aa_payload = 7 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x70
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2602,7 +2602,7 @@ message ServiceLevelAaParameter {
       notes: "a payload type parameter is always followed by the associated payload parameter; the pairing is enforced by R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING on the enclosing list"
     }];
 
-    ServiceLevelAaPendingIndication service_level_aa_pending_indication = 8 [(nas) = {
+    ServiceLevelAaPendingIndication service_level_aa_pending_indication = 8 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x0A
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2611,7 +2611,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    ServiceLevelAaServiceStatusIndication service_level_aa_service_status_indication = 9 [(nas) = {
+    ServiceLevelAaServiceStatusIndication service_level_aa_service_status_indication = 9 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0x50
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_PARAMETER_TYPE
@@ -2620,7 +2620,7 @@ message ServiceLevelAaParameter {
       discriminator_source_message: "ca.protocol.nas.v1.ServiceLevelAaParameter"
     }];
 
-    UnknownServiceLevelAaParameter unknown = 15 [(nas) = {
+    UnknownServiceLevelAaParameter unknown = 15 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
       discriminator_source_field: "parameter_type"
@@ -2631,7 +2631,7 @@ message ServiceLevelAaParameter {
 }
 
 message ServiceLevelDeviceId {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level device ID"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.11"
@@ -2641,7 +2641,7 @@ message ServiceLevelDeviceId {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  string device_id = 1 [(nas) = {
+  string device_id = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.2.11"
@@ -2651,7 +2651,7 @@ message ServiceLevelDeviceId {
 }
 
 message ServiceLevelAaServerAddress {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA server address"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.12"
@@ -2669,7 +2669,7 @@ message ServiceLevelAaServerAddress {
     SERVER_ADDRESS_TYPE_FQDN = 4;
   }
 
-  ServerAddressType address_type = 1 [(nas) = {
+  ServerAddressType address_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2680,7 +2680,7 @@ message ServiceLevelAaServerAddress {
   }];
 
   oneof address {
-    bytes ipv4_address = 2 [(nas) = {
+    bytes ipv4_address = 2 [(nascodec.v1.nas) = {
       encoding_order: 2
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
@@ -2691,7 +2691,7 @@ message ServiceLevelAaServerAddress {
       spec_table: "9.11.2.12.1"
       notes: "selected by address_type; not a wire discriminator octet"
     }];
-    bytes ipv6_address = 3 [(nas) = {
+    bytes ipv6_address = 3 [(nascodec.v1.nas) = {
       encoding_order: 2
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
@@ -2701,7 +2701,7 @@ message ServiceLevelAaServerAddress {
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
     }];
-    ServiceLevelAaServerAddressIpv4v6 ipv4v6_address = 4 [(nas) = {
+    ServiceLevelAaServerAddressIpv4v6 ipv4v6_address = 4 [(nascodec.v1.nas) = {
       encoding_order: 2
       discriminator: 3
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
@@ -2711,7 +2711,7 @@ message ServiceLevelAaServerAddress {
       spec_clause: "TS 24.501 9.11.2.12"
       spec_table: "9.11.2.12.1"
     }];
-    bytes fqdn = 5 [(nas) = {
+    bytes fqdn = 5 [(nascodec.v1.nas) = {
       encoding_order: 2
       discriminator: 4
       discriminator_kind: NAS_DISCRIMINATOR_KIND_SERVICE_LEVEL_AA_SERVER_ADDRESS_TYPE
@@ -2728,7 +2728,7 @@ message ServiceLevelAaServerAddress {
 }
 
 message ServiceLevelAaServerAddressIpv4v6 {
-  bytes ipv4_address = 1 [(nas) = {
+  bytes ipv4_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 32
@@ -2736,7 +2736,7 @@ message ServiceLevelAaServerAddressIpv4v6 {
     spec_table: "9.11.2.12.1"
     value_source: "wire"
   }];
-  bytes ipv6_address = 2 [(nas) = {
+  bytes ipv6_address = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 5
     bit_width: 128
@@ -2747,7 +2747,7 @@ message ServiceLevelAaServerAddressIpv4v6 {
 }
 
 message ServiceLevelAaPayload {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA payload"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.13"
@@ -2757,7 +2757,7 @@ message ServiceLevelAaPayload {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  bytes payload = 1 [(nas) = {
+  bytes payload = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-SERVICE-LEVEL-AA-PAYLOAD"
@@ -2768,7 +2768,7 @@ message ServiceLevelAaPayload {
 }
 
 message ServiceLevelAaResponse {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA response"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.14"
@@ -2777,7 +2777,7 @@ message ServiceLevelAaResponse {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -2788,7 +2788,7 @@ message ServiceLevelAaResponse {
     }
   };
 
-  ServiceLevelAaResult service_level_aa_result = 1 [(nas) = {
+  ServiceLevelAaResult service_level_aa_result = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -2799,7 +2799,7 @@ message ServiceLevelAaResponse {
     notes: "SLAR; bits 1 and 2 of the value octet"
   }];
 
-  ServiceLevelAaResult c2_authorization_result = 2 [(nas) = {
+  ServiceLevelAaResult c2_authorization_result = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 4
@@ -2812,7 +2812,7 @@ message ServiceLevelAaResponse {
 }
 
 message ServiceLevelAaPayloadTypeIndicator {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA payload type"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.15"
@@ -2822,7 +2822,7 @@ message ServiceLevelAaPayloadTypeIndicator {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  ServiceLevelAaPayloadTypeValue payload_type = 1 [(nas) = {
+  ServiceLevelAaPayloadTypeValue payload_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2834,7 +2834,7 @@ message ServiceLevelAaPayloadTypeIndicator {
 }
 
 message ServiceLevelAaPendingIndication {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA pending indication"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.17"
@@ -2845,7 +2845,7 @@ message ServiceLevelAaPendingIndication {
     notes: "type 1 IE; the value fills the low half octet"
   };
 
-  bool service_level_aa_procedure_to_be_performed = 1 [(nas) = {
+  bool service_level_aa_procedure_to_be_performed = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -2859,7 +2859,7 @@ message ServiceLevelAaPendingIndication {
 }
 
 message ServiceLevelAaServiceStatusIndication {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Service-level-AA service status indication"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.18"
@@ -2869,7 +2869,7 @@ message ServiceLevelAaServiceStatusIndication {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  bool uas_services_enabled = 1 [(nas) = {
+  bool uas_services_enabled = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -2882,7 +2882,7 @@ message ServiceLevelAaServiceStatusIndication {
 }
 
 message UnknownServiceLevelAaParameter {
-  bytes contents = 1 [(nas) = {
+  bytes contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-UNKNOWN-SERVICE-LEVEL-AA-PARAM"
@@ -2894,7 +2894,7 @@ message UnknownServiceLevelAaParameter {
 // Non-3GPP delay budget, TS 24.501 clause 9.11.4.37, table 9.11.4.37.1.
 // ---------------------------------------------------------------------------
 message Non3gppDelayBudget {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Non-3GPP delay budget"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.37"
@@ -2925,7 +2925,7 @@ message Non3gppDelayBudget {
     }
   };
 
-  repeated Non3gppDelayBudgetEntry delay_budgets = 1 [(nas) = {
+  repeated Non3gppDelayBudgetEntry delay_budgets = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
@@ -2937,7 +2937,7 @@ message Non3gppDelayBudget {
 }
 
 message Non3gppDelayBudgetEntry {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 3
       bit_msb: 8
@@ -2949,7 +2949,7 @@ message Non3gppDelayBudgetEntry {
   };
 
   // Value octets 1 and 2: non-3GPP delay budget in units of 0.5 ms.
-  uint32 non_3gpp_delay_budget_value = 1 [(nas) = {
+  uint32 non_3gpp_delay_budget_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2962,7 +2962,7 @@ message Non3gppDelayBudgetEntry {
 
   // Value octet 3: packet filter presence indicator (bit 1) and QoS flow
   // identifier presence indicator (bit 2); bits 3..8 are spare.
-  bool packet_filter_present = 2 [(nas) = {
+  bool packet_filter_present = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_msb: 1
@@ -2973,7 +2973,7 @@ message Non3gppDelayBudgetEntry {
     notes: "PFPI"
   }];
 
-  bool qfi_present = 3 [(nas) = {
+  bool qfi_present = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 3
     bit_msb: 2
@@ -2984,7 +2984,7 @@ message Non3gppDelayBudgetEntry {
     notes: "QFIPI"
   }];
 
-  optional uint32 number_of_qfis = 4 [(nas) = {
+  optional uint32 number_of_qfis = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
@@ -2993,7 +2993,7 @@ message Non3gppDelayBudgetEntry {
     value_source: "derived"
   }];
 
-  repeated QosFlowIdentifierValue qfis = 5 [(nas) = {
+  repeated QosFlowIdentifierValue qfis = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-NON-3GPP-DELAY-BUDGET-QFI-ELEMENT"
@@ -3002,7 +3002,7 @@ message Non3gppDelayBudgetEntry {
     count_source_field: "number_of_qfis"
   }];
 
-  optional PacketFilterList packet_filters = 6 [(nas) = {
+  optional PacketFilterList packet_filters = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
@@ -3013,7 +3013,7 @@ message Non3gppDelayBudgetEntry {
 // One QFI in the Non-3GPP delay budget list of QFIs. The 6-bit value occupies
 // bits 6..1; bits 8..7 are reserved and coded as zero (table 9.11.4.37.1).
 message QosFlowIdentifierValue {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3023,7 +3023,7 @@ message QosFlowIdentifierValue {
       notes: "bits 8..7 are reserved and coded as zero"
     }
   };
-  uint32 qfi = 1 [(nas) = {
+  uint32 qfi = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 6
@@ -3041,7 +3041,7 @@ message QosFlowIdentifierValue {
 // table 9.11.4.38.1.
 // ---------------------------------------------------------------------------
 message UrspRuleEnforcementReports {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "URSP rule enforcement reports"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.38"
@@ -3051,7 +3051,7 @@ message UrspRuleEnforcementReports {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
-  repeated UrspRuleEnforcementReport reports = 1 [(nas) = {
+  repeated UrspRuleEnforcementReport reports = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-URSP-RULE-ENFORCEMENT-REPORT-LAYOUT"
@@ -3063,7 +3063,7 @@ message UrspRuleEnforcementReports {
 }
 
 message UrspRuleEnforcementReport {
-  uint32 number_of_connection_capability_identifiers = 1 [(nas) = {
+  uint32 number_of_connection_capability_identifiers = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -3075,7 +3075,7 @@ message UrspRuleEnforcementReport {
     notes: "shall be at least one; a zero value is ignored by the receiver"
   }];
 
-  repeated ConnectionCapabilityIdentifier connection_capability_identifiers = 2 [(nas) = {
+  repeated ConnectionCapabilityIdentifier connection_capability_identifiers = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT"
@@ -3090,7 +3090,7 @@ message UrspRuleEnforcementReport {
 // puts consecutive identifiers in consecutive octets (figure 9.11.4.38.2); the
 // value namespace is owned by TS 24.526 table 5.2.1.
 message ConnectionCapabilityIdentifier {
-  bytes identifier = 1 [(nas) = {
+  bytes identifier = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     value_source: "wire"
     delegation_rule_id: "R-DELEGATED-URSP-CC-ID-VALUE"
@@ -3103,7 +3103,7 @@ message ConnectionCapabilityIdentifier {
 // table 9.11.4.41.1.
 // ---------------------------------------------------------------------------
 message Non3gppDeviceInformation {
-  option (nas_ie) = {
+  option (nascodec.v1.nas_ie) = {
     name: "Non-3GPP device information"
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.41"
@@ -3113,7 +3113,7 @@ message Non3gppDeviceInformation {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "PDU session type is a three-bit field (bits 3..1 of value octet 1) with the values 001/010/011/101 (IPv4/IPv6/IPv4v6/Ethernet), matching table 9.11.4.11.1."
   };
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3125,7 +3125,7 @@ message Non3gppDeviceInformation {
   };
 
   // Value octet 1: PDU session type value in bits 3..1, bits 8..4 spare.
-  Non3gppPduSessionType pdu_session_type = 1 [(nas) = {
+  Non3gppPduSessionType pdu_session_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -3136,7 +3136,7 @@ message Non3gppDeviceInformation {
     notes: "three-bit PDU session type: 001 IPv4, 010 IPv6, 011 IPv4v6, 101 Ethernet (same codes as table 9.11.4.11.1)"
   }];
 
-  repeated Non3gppDevice devices = 2 [(nas) = {
+  repeated Non3gppDevice devices = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-NON-3GPP-DEVICE-LAYOUT"
@@ -3148,7 +3148,7 @@ message Non3gppDeviceInformation {
 }
 
 message Non3gppDevice {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 2
       bit_msb: 8
@@ -3160,7 +3160,7 @@ message Non3gppDevice {
   };
 
   // Value octets 1: length of non-3GPP device information (this entry).
-  uint32 length = 1 [(nas) = {
+  uint32 length = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -3173,7 +3173,7 @@ message Non3gppDevice {
 
   // Value octet 2: bits 6..1 length of the non-3GPP device identifier, bits
   // 8..7 spare.
-  uint32 length_of_non_3gpp_device_identifier = 2 [(nas) = {
+  uint32 length_of_non_3gpp_device_identifier = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 6
@@ -3184,7 +3184,7 @@ message Non3gppDevice {
     length_derivation_rule_id: "R-LENGTH-NON-3GPP-DEVICE-ID"
   }];
 
-  bytes non_3gpp_device_identifier = 3 [(nas) = {
+  bytes non_3gpp_device_identifier = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     value_source: "wire"
     spec_clause: "TS 24.501 9.11.4.41"
@@ -3197,7 +3197,7 @@ message Non3gppDevice {
   // differentiation. Its variant is selected by the PDU session type of the
   // containing IE.
   oneof connection_information {
-    Ipv4ConnectionInformation ipv4_connection_information = 4 [(nas) = {
+    Ipv4ConnectionInformation ipv4_connection_information = 4 [(nascodec.v1.nas) = {
       encoding_order: 4
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
@@ -3209,7 +3209,7 @@ message Non3gppDevice {
       notes: "selected by the PDU session type value of the containing IE, not by a wire discriminator octet"
     }];
 
-    Ipv6ConnectionInformation ipv6_connection_information = 5 [(nas) = {
+    Ipv6ConnectionInformation ipv6_connection_information = 5 [(nascodec.v1.nas) = {
       encoding_order: 4
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
@@ -3220,7 +3220,7 @@ message Non3gppDevice {
       spec_table: "9.11.4.41.4"
     }];
 
-    Ipv4v6ConnectionInformation ipv4v6_connection_information = 6 [(nas) = {
+    Ipv4v6ConnectionInformation ipv4v6_connection_information = 6 [(nascodec.v1.nas) = {
       encoding_order: 4
       discriminator: 3
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
@@ -3231,7 +3231,7 @@ message Non3gppDevice {
       spec_table: "9.11.4.41.5"
     }];
 
-    EthernetConnectionInformation ethernet_connection_information = 7 [(nas) = {
+    EthernetConnectionInformation ethernet_connection_information = 7 [(nascodec.v1.nas) = {
       encoding_order: 4
       discriminator: 5
       discriminator_kind: NAS_DISCRIMINATOR_KIND_NON_3GPP_PDU_SESSION_TYPE
@@ -3245,7 +3245,7 @@ message Non3gppDevice {
 }
 
 message PortRange {
-  uint32 port_range_low_limit = 1 [(nas) = {
+  uint32 port_range_low_limit = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -3253,7 +3253,7 @@ message PortRange {
     spec_clause: "TS 24.501 9.11.4.41"
     value_source: "wire"
   }];
-  uint32 port_range_high_limit = 2 [(nas) = {
+  uint32 port_range_high_limit = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 3
     bit_msb: 8
@@ -3264,14 +3264,14 @@ message PortRange {
 }
 
 message Ipv6AddressAndPrefix {
-  bytes ipv6_address = 1 [(nas) = {
+  bytes ipv6_address = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_width: 128
     spec_clause: "TS 24.501 9.11.4.41"
     value_source: "wire"
   }];
-  uint32 prefix_length = 2 [(nas) = {
+  uint32 prefix_length = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 17
     bit_width: 8
@@ -3281,7 +3281,7 @@ message Ipv6AddressAndPrefix {
 }
 
 message Ipv4ConnectionInformation {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3293,7 +3293,7 @@ message Ipv4ConnectionInformation {
   };
 
   // First octet: I4API in bit 1, I4PRPI in bit 2; bits 3..8 spare.
-  bool ipv4_address_present = 1 [(nas) = {
+  bool ipv4_address_present = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -3304,7 +3304,7 @@ message Ipv4ConnectionInformation {
     notes: "I4API"
   }];
 
-  bool ipv4_port_range_present = 2 [(nas) = {
+  bool ipv4_port_range_present = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -3315,7 +3315,7 @@ message Ipv4ConnectionInformation {
     notes: "I4PRPI"
   }];
 
-  optional bytes ipv4_address = 3 [(nas) = {
+  optional bytes ipv4_address = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
@@ -3324,7 +3324,7 @@ message Ipv4ConnectionInformation {
     notes: "four-octet IPv4 address; if absent the PDU session IPv4 address applies"
   }];
 
-  optional uint32 number_of_ipv4_port_ranges = 4 [(nas) = {
+  optional uint32 number_of_ipv4_port_ranges = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
@@ -3333,7 +3333,7 @@ message Ipv4ConnectionInformation {
     value_source: "derived"
   }];
 
-  repeated PortRange ipv4_port_ranges = 5 [(nas) = {
+  repeated PortRange ipv4_port_ranges = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
@@ -3344,7 +3344,7 @@ message Ipv4ConnectionInformation {
 }
 
 message Ipv6ConnectionInformation {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3356,7 +3356,7 @@ message Ipv6ConnectionInformation {
   };
 
   // First octet: I6ATI in bit 1, I6PRPI in bit 2; bits 3..8 spare.
-  bool ipv6_prefix_present = 1 [(nas) = {
+  bool ipv6_prefix_present = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -3367,7 +3367,7 @@ message Ipv6ConnectionInformation {
     notes: "I6ATI: 0 = IPv6 address included, 1 = IPv6 prefix included"
   }];
 
-  bool ipv6_port_range_present = 2 [(nas) = {
+  bool ipv6_port_range_present = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -3383,7 +3383,7 @@ message Ipv6ConnectionInformation {
   // Both alternatives are mutually exclusive members of one oneof, so they
   // share the same encoding position.
   oneof ipv6_address_or_prefix {
-    bytes ipv6_address = 3 [(nas) = {
+    bytes ipv6_address = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 0
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
@@ -3398,7 +3398,7 @@ message Ipv6ConnectionInformation {
       notes: "I6ATI = 0: one 128-bit IPv6 address"
     }];
 
-    Ipv6AddressAndPrefix ipv6_prefix = 4 [(nas) = {
+    Ipv6AddressAndPrefix ipv6_prefix = 4 [(nascodec.v1.nas) = {
       encoding_order: 3
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
@@ -3414,7 +3414,7 @@ message Ipv6ConnectionInformation {
     }];
   }
 
-  optional uint32 number_of_ipv6_port_ranges = 5 [(nas) = {
+  optional uint32 number_of_ipv6_port_ranges = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
@@ -3423,7 +3423,7 @@ message Ipv6ConnectionInformation {
     value_source: "derived"
   }];
 
-  repeated PortRange ipv6_port_ranges = 6 [(nas) = {
+  repeated PortRange ipv6_port_ranges = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
@@ -3434,7 +3434,7 @@ message Ipv6ConnectionInformation {
 }
 
 message Ipv4v6ConnectionInformation {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3461,7 +3461,7 @@ message Ipv4v6ConnectionInformation {
 
   // First octet: I4API bits 1..2, I4PRPI bit 3, I6APPI bits 4..5, I6PRPI
   // bit 6, bits 7..8 spare.
-  Ipv4AddressPresence ipv4_address_presence = 1 [(nas) = {
+  Ipv4AddressPresence ipv4_address_presence = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -3472,7 +3472,7 @@ message Ipv4v6ConnectionInformation {
     notes: "I4API"
   }];
 
-  bool ipv4_port_range_present = 2 [(nas) = {
+  bool ipv4_port_range_present = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 3
@@ -3483,7 +3483,7 @@ message Ipv4v6ConnectionInformation {
     notes: "I4PRPI"
   }];
 
-  Ipv6AddressOrPrefixPresence ipv6_address_or_prefix_presence = 3 [(nas) = {
+  Ipv6AddressOrPrefixPresence ipv6_address_or_prefix_presence = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 5
@@ -3494,7 +3494,7 @@ message Ipv4v6ConnectionInformation {
     notes: "I6APPI"
   }];
 
-  bool ipv6_port_range_present = 4 [(nas) = {
+  bool ipv6_port_range_present = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 6
@@ -3505,7 +3505,7 @@ message Ipv4v6ConnectionInformation {
     notes: "I6PRPI"
   }];
 
-  optional bytes ipv4_address = 5 [(nas) = {
+  optional bytes ipv4_address = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
@@ -3513,7 +3513,7 @@ message Ipv4v6ConnectionInformation {
     value_source: "wire"
   }];
 
-  optional uint32 number_of_ipv4_port_ranges = 6 [(nas) = {
+  optional uint32 number_of_ipv4_port_ranges = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
@@ -3522,7 +3522,7 @@ message Ipv4v6ConnectionInformation {
     value_source: "derived"
   }];
 
-  repeated PortRange ipv4_port_ranges = 7 [(nas) = {
+  repeated PortRange ipv4_port_ranges = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
@@ -3536,7 +3536,7 @@ message Ipv4v6ConnectionInformation {
   // Both alternatives are mutually exclusive members of one oneof, so they
   // share the same encoding position.
   oneof ipv6_address_or_prefix {
-    bytes ipv6_address = 8 [(nas) = {
+    bytes ipv6_address = 8 [(nascodec.v1.nas) = {
       encoding_order: 8
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
@@ -3551,7 +3551,7 @@ message Ipv4v6ConnectionInformation {
       notes: "I6APPI = 1: one 128-bit IPv6 address"
     }];
 
-    Ipv6AddressAndPrefix ipv6_prefix = 9 [(nas) = {
+    Ipv6AddressAndPrefix ipv6_prefix = 9 [(nascodec.v1.nas) = {
       encoding_order: 8
       discriminator: 2
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
@@ -3567,7 +3567,7 @@ message Ipv4v6ConnectionInformation {
     }];
   }
 
-  optional uint32 number_of_ipv6_port_ranges = 10 [(nas) = {
+  optional uint32 number_of_ipv6_port_ranges = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
@@ -3576,7 +3576,7 @@ message Ipv4v6ConnectionInformation {
     value_source: "derived"
   }];
 
-  repeated PortRange ipv6_port_ranges = 11 [(nas) = {
+  repeated PortRange ipv6_port_ranges = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
@@ -3587,7 +3587,7 @@ message Ipv4v6ConnectionInformation {
 }
 
 message EthernetConnectionInformation {
-  option (nas_wire) = {
+  option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 8
@@ -3599,7 +3599,7 @@ message EthernetConnectionInformation {
   };
 
   // First octet: VTPI in bit 1; bits 2..8 spare.
-  bool vlan_tag_id_present = 1 [(nas) = {
+  bool vlan_tag_id_present = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -3610,7 +3610,7 @@ message EthernetConnectionInformation {
     notes: "VTPI"
   }];
 
-  bytes mac_address = 2 [(nas) = {
+  bytes mac_address = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 2
     bit_width: 48
@@ -3620,7 +3620,7 @@ message EthernetConnectionInformation {
     notes: "six-octet MAC address, mandatory"
   }];
 
-  optional uint32 vlan_tag_id = 3 [(nas) = {
+  optional uint32 vlan_tag_id = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION"

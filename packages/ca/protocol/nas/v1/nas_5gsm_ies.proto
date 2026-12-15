@@ -492,9 +492,10 @@ message IpHeaderCompressionConfiguration {
     value_max: 16383
     spec_clause: "TS 24.501 9.11.4.24"
     spec_table: "9.11.4.24.1"
-    spec_delegation: "TS 36.323 (MAX_CID coding, value range 1..16383)"
+    spec_delegation: "3GPP TS 36.323 Release 19 (non-specific reference [25]; exact version not established) MAX_CID coding; TS 24.501 table 9.11.4.24.1 value range 1..16383"
+    delegation_rule_id: "R-DELEGATED-IPHC-MAX-CID"
     value_source: "wire"
-    notes: "two-octet binary integer; the valid range 1..16383 uses 14 significant bits, while the carrier field is 16 bits. Do not infer 16-bit validity from the carrier width."
+    notes: "two-octet binary integer; the valid range 1..16383 uses 14 significant bits, while the carrier field is 16 bits. Do not infer 16-bit validity from the carrier width; MAX_CID coding is owned by TS 36.323."
   }];
 
   // Value octet 4: additional IP header compression context parameters type.
@@ -580,7 +581,7 @@ message PortManagementInformationContainer {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "TS 24.539 clause 8"
+    definition_source: "3GPP TS 24.539 Release 19 (non-specific reference [19BA]; exact version not established) clause 8"
     notes: "the container content is a TS 24.539 port management service message; modelling it belongs to a TS 24.539 schema, not to this NAS IE schema"
   };
 
@@ -610,7 +611,7 @@ message ExtendedProtocolConfigurationOptions {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "TS 24.008 clause 10.5.6.3A"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.6.3A"
     value_layout_rule_id: "R-EPCO-CONTAINER-LAYOUT"
     notes: "value part equals octet 3 and above of the TS 24.008 PCO IE; the configuration protocol options list is followed by the additional parameters list"
   };
@@ -1159,6 +1160,9 @@ message QosRule {
 // operation does not carry this list: its packet filter list is empty and the
 // length of the QoS rule is set to one.
 message PacketFilterIdentifiers {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-PACKET-FILTER-IDENTIFIERS-LAYOUT"
+  };
   repeated PacketFilterIdentifier identifiers = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
@@ -2986,6 +2990,7 @@ message Non3gppDelayBudgetEntry {
 
   optional uint32 number_of_qfis = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DELAY-BUDGET-QFI-LIST"
     condition_spec_ref: "TS 24.501 9.11.4.37 table 9.11.4.37.1"
@@ -3111,6 +3116,7 @@ message Non3gppDeviceInformation {
     value_min_octets: 4
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    value_layout_rule_id: "R-NON-3GPP-DEVICE-INFORMATION-LAYOUT"
     notes: "PDU session type is a three-bit field (bits 3..1 of value octet 1) with the values 001/010/011/101 (IPv4/IPv6/IPv4v6/Ethernet), matching table 9.11.4.11.1."
   };
   option (nascodec.v1.nas_wire) = {
@@ -3140,6 +3146,7 @@ message Non3gppDeviceInformation {
     encoding_order: 2
     repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
     element_layout_rule_id: "R-NON-3GPP-DEVICE-LAYOUT"
+    notes: "repeated non-3GPP device entries; the list ends at the type 6 container end"
     spec_clause: "TS 24.501 9.11.4.41"
     spec_table: "9.11.4.41.1"
   }];
@@ -3290,6 +3297,7 @@ message Ipv4ConnectionInformation {
       spec_ref: "TS 24.501 figure 9.11.4.41.3"
       notes: "bits 8..3 of the indicator octet are spare and coded as zero"
     }
+    layout_rule_id: "R-IPV4-CONNECTION-INFORMATION-LAYOUT"
   };
 
   // First octet: I4API in bit 1, I4PRPI in bit 2; bits 3..8 spare.
@@ -3317,6 +3325,7 @@ message Ipv4ConnectionInformation {
 
   optional bytes ipv4_address = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
+    bit_width: 32
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3326,6 +3335,7 @@ message Ipv4ConnectionInformation {
 
   optional uint32 number_of_ipv4_port_ranges = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3353,6 +3363,7 @@ message Ipv6ConnectionInformation {
       spec_ref: "TS 24.501 figure 9.11.4.41.4"
       notes: "bits 8..3 of the indicator octet are spare and coded as zero"
     }
+    layout_rule_id: "R-IPV6-CONNECTION-INFORMATION-LAYOUT"
   };
 
   // First octet: I6ATI in bit 1, I6PRPI in bit 2; bits 3..8 spare.
@@ -3385,6 +3396,7 @@ message Ipv6ConnectionInformation {
   oneof ipv6_address_or_prefix {
     bytes ipv6_address = 3 [(nascodec.v1.nas) = {
       encoding_order: 3
+      bit_width: 128
       discriminator: 0
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
@@ -3416,6 +3428,7 @@ message Ipv6ConnectionInformation {
 
   optional uint32 number_of_ipv6_port_ranges = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3443,6 +3456,7 @@ message Ipv4v6ConnectionInformation {
       spec_ref: "TS 24.501 figure 9.11.4.41.5"
       notes: "bits 8..7 of the indicator octet are spare and coded as zero"
     }
+    layout_rule_id: "R-IPV4V6-CONNECTION-INFORMATION-LAYOUT"
   };
 
   enum Ipv4AddressPresence {
@@ -3507,6 +3521,7 @@ message Ipv4v6ConnectionInformation {
 
   optional bytes ipv4_address = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
+    bit_width: 32
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3515,6 +3530,7 @@ message Ipv4v6ConnectionInformation {
 
   optional uint32 number_of_ipv4_port_ranges = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3538,6 +3554,7 @@ message Ipv4v6ConnectionInformation {
   oneof ipv6_address_or_prefix {
     bytes ipv6_address = 8 [(nascodec.v1.nas) = {
       encoding_order: 8
+      bit_width: 128
       discriminator: 1
       discriminator_kind: NAS_DISCRIMINATOR_KIND_IPV6_ADDRESS_OR_PREFIX
       discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
@@ -3569,6 +3586,7 @@ message Ipv4v6ConnectionInformation {
 
   optional uint32 number_of_ipv6_port_ranges = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
@@ -3596,6 +3614,7 @@ message EthernetConnectionInformation {
       spec_ref: "TS 24.501 figure 9.11.4.41.6"
       notes: "bits 8..2 of the indicator octet are spare and coded as zero"
     }
+    layout_rule_id: "R-ETHERNET-CONNECTION-INFORMATION-LAYOUT"
   };
 
   // First octet: VTPI in bit 1; bits 2..8 spare.
@@ -3622,11 +3641,16 @@ message EthernetConnectionInformation {
 
   optional uint32 vlan_tag_id = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
+    bit_octet: 8
+    bit_msb: 8
+    bit_width: 16
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION"
     condition_spec_ref: "TS 24.501 9.11.4.41 table 9.11.4.41.1"
-    value_source: "wire"
-    notes: "two-octet VLAN tag ID; present only when VTPI is set"
+    value_source: "delegated"
+    spec_delegation: "IEEE Std 802.1Q-2022 (VLAN tag ID; clause not cited by TS 24.501 V19.6.2)"
+    delegation_rule_id: "R-DELEGATED-VLAN-TAG-ID"
+    notes: "two-octet VLAN tag ID at octets s+8 to s+9; present only when VTPI is set; the value is defined in IEEE Std 802.1Q-2022"
   }];
 }
 
@@ -3862,14 +3886,17 @@ message SmPduDnRequestContainer {
     value_min_octets: 1
     value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "IETF RFC 7542 (Network Access Identifier)"
+    notes: "DN-specific identity in NAI format framed by the type 4 length octet; the NAI format is owned by IETF RFC 7542."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.4.15"
     spec_table: "9.11.4.15.1"
-    value_source: "wire"
-    notes: "DN-specific identity"
+    value_source: "delegated"
+    spec_delegation: "IETF RFC 7542 (Network Access Identifier; clause not cited by TS 24.501 V19.6.2)"
+    delegation_rule_id: "R-DELEGATED-SM-PDU-DN-REQUEST-CONTAINER"
+    notes: "DN-specific identity in NAI format, encoded as a UTF-8 string; framed by the type 4 length octet"
   }];
   reserved 2 to 20;
 }
@@ -4115,7 +4142,7 @@ message ServingPlmnRateControl {
     value_min_octets: 2
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.4.28"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.4.28"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.4.28; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4189,14 +4216,17 @@ message AtsssContainer {
     value_min_octets: 0
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "3GPP TS 24.193 Release 19 (non-specific reference [13B]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    notes: "ATSSS container contents framed by the type 6 length; the contents are defined in TS 24.193."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.4.22"
     spec_table: "9.11.4.22.1"
-    value_source: "wire"
-    notes: "ATSSS container contents"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 24.193 Release 19 (non-specific reference [13B]; exact version not established)"
+    delegation_rule_id: "R-DELEGATED-ATSSS-CONTAINER"
+    notes: "ATSSS container contents; framed by the type 6 length"
   }];
   reserved 2 to 20;
 }
@@ -4277,6 +4307,7 @@ message UeDsTtResidenceTime {
     value_min_octets: 8
     value_max_octets: 8
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    definition_source: "IEEE Std 1588-2019 correctionField (clause not cited by TS 24.501 V19.6.2)"
   };
   bytes ue_ds_tt_residence_time_contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -4285,8 +4316,10 @@ message UeDsTtResidenceTime {
     bit_width: 64
     spec_clause: "TS 24.501 9.11.4.26"
     spec_table: "9.11.4.26.1"
-    value_source: "wire"
-    notes: "UE-DS-TT residence time contents"
+    value_source: "delegated"
+    spec_delegation: "IEEE Std 1588-2019 correctionField (clause not cited by TS 24.501 V19.6.2)"
+    delegation_rule_id: "R-DELEGATED-UE-DS-TT-RESIDENCE-TIME"
+    notes: "UE-DS-TT residence time contents encoded as the IEEE Std 1588-2019 correctionField"
   }];
 
   reserved 2 to 21;

@@ -1803,14 +1803,17 @@ message Abba {
     value_min_octets: 2
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "3GPP TS 33.501 Release 19 (non-specific reference [24]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    notes: "ABBA contents framed by the type 4 length; security-feature coding is delegated to TS 33.501."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.10"
     spec_table: "9.11.3.10.1"
-    value_source: "wire"
-    notes: "ABBA contents"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 33.501 Release 19 (non-specific reference [24]; exact version not established)"
+    delegation_rule_id: "R-DELEGATED-ABBA"
+    notes: "ABBA contents indicating 5GS security features; framed by the type 4 length"
   }];
   reserved 2 to 20;
 }
@@ -2346,7 +2349,7 @@ message AuthenticationFailureParameter {
     value_min_octets: 14
     value_max_octets: 14
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.2.2"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.2.2"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.2.2; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2372,7 +2375,7 @@ message AuthenticationParameterAutn {
     value_min_octets: 16
     value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.1.1"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.1.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1.1; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2398,7 +2401,7 @@ message AuthenticationParameterRand {
     value_min_octets: 16
     value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.1"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2424,7 +2427,7 @@ message AuthenticationResponseParameter {
     value_min_octets: 16
     value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.4"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.4"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.4; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2619,7 +2622,7 @@ message DaylightSavingTime {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.12"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.12"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.12; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2694,7 +2697,7 @@ message EmergencyNumberList {
     value_min_octets: 3
     value_max_octets: 48
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.13"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.13; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2720,7 +2723,7 @@ message EpsBearerContextStatus {
     value_min_octets: 2
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.2.1"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.2.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.2.1; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2746,14 +2749,17 @@ message EpsNasMessageContainer {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    notes: "Encapsulated EPS NAS message framed by the type 6 length; the payload is owned by TS 24.301."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.24"
     spec_table: "9.11.3.24.1"
-    value_source: "wire"
-    notes: "EPS NAS message container"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established)"
+    delegation_rule_id: "R-DELEGATED-EPS-NAS-MESSAGE-CONTAINER"
+    notes: "EPS NAS message as specified in TS 24.301; framed by the type 6 length"
   }];
   reserved 2 to 20;
 }
@@ -2770,7 +2776,7 @@ message EpsNasSecurityAlgorithms {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.23"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.23"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.23; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2796,7 +2802,7 @@ message ExtendedEmergencyNumberList {
     value_min_octets: 4
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.37A"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.37A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.37A; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2822,7 +2828,7 @@ message ExtendedDrxParameters {
     value_min_octets: 1
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.5.32"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.5.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.32; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -2848,7 +2854,7 @@ message ImeisvRequest {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.5.10"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.5.10"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.10; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -3033,7 +3039,7 @@ message MobileStationClassmark2 {
     value_min_octets: 3
     value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.1.6"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.1.6"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.6; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -3097,14 +3103,17 @@ message NasMessageContainer {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "3GPP TS 24.501 V19.6.2 clauses 5.5.1, 5.5.2.2.1 and 5.6.1 (encapsulated 5GS NAS messages)"
+    notes: "Encapsulated 5GS NAS message framed by the type 6 length; the contents are defined by the cited TS 24.501 clauses."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.33"
     spec_table: "9.11.3.33.1"
-    value_source: "wire"
-    notes: "NAS message container contents"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 24.501 V19.6.2 clauses 5.5.1, 5.5.2.2.1 and 5.6.1 (encapsulated messages)"
+    delegation_rule_id: "R-DELEGATED-NAS-MESSAGE-CONTAINER"
+    notes: "encapsulated plain 5GS NAS message or non-cleartext IEs; framed by the type 6 length"
   }];
   reserved 2 to 20;
 }
@@ -3159,7 +3168,7 @@ message NetworkName {
     value_min_octets: 1
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.5a"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.5a"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.5a; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -3233,7 +3242,7 @@ message Non3gppNwProvidedPolicies {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.5.37"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.5.37"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.37; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -3398,6 +3407,7 @@ message PduSessionIdentity2 {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    definition_source: "3GPP TS 24.007 V19.5.0 clause 11.2.3.1b (PDU session identity)"
   };
   uint32 pdu_session_identity_2_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -3407,7 +3417,8 @@ message PduSessionIdentity2 {
     spec_clause: "TS 24.501 9.11.3.41"
     spec_table: "9.11.3.41.1"
     value_source: "wire"
-    notes: "PDU session identity 2 value"
+    delegation_rule_id: "R-DELEGATED-PDU-SESSION-IDENTITY-2"
+    notes: "PDU session identity 2 value; coding identical to the TS 24.007 PDU session identity"
   }];
 
   reserved 2 to 21;
@@ -4318,7 +4329,7 @@ message PlmnList {
     value_min_octets: 3
     value_max_octets: 45
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.1.13"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.1.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.13; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4369,7 +4380,7 @@ message ReleaseAssistanceIndication {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.4.25"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.4.25"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.4.25; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4432,7 +4443,7 @@ message S1UeNetworkCapability {
     value_min_octets: 2
     value_max_octets: 13
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.34"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.34"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.34; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4458,7 +4469,7 @@ message S1UeSecurityCapability {
     value_min_octets: 2
     value_max_octets: 5
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.36"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.36"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.36; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4598,7 +4609,7 @@ message SupportedCodecList {
     value_min_octets: 3
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.4.32"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.4.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.4.32; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4624,7 +4635,7 @@ message TimeZone {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.8"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.8"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.8; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -4650,7 +4661,7 @@ message TimeZoneAndTime {
     value_min_octets: 7
     value_max_octets: 7
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.008 clause 10.5.3.9"
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.3.9"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.9; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -5638,14 +5649,17 @@ message UeRadioCapabilityId {
     value_min_octets: 1
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
+    definition_source: "3GPP TS 23.003 V19.8.0 clause 29.2 (UE radio capability ID)"
+    notes: "UE radio capability ID framed by the type 4 length; value structure is delegated to TS 23.003 clause 29.2."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.68"
     spec_table: "9.11.3.68.1"
-    value_source: "wire"
-    notes: "UE radio capability ID"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 23.003 V19.8.0 clause 29.2 (UE radio capability ID)"
+    delegation_rule_id: "R-DELEGATED-UE-RADIO-CAPABILITY-ID"
+    notes: "UE radio capability ID; hexadecimal digits with odd-length 1111 padding as specified in TS 24.501 9.11.3.68"
   }];
   reserved 2 to 20;
 }
@@ -5737,7 +5751,7 @@ message WusAssistanceInformation {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.62"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.62"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.62; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -5899,7 +5913,7 @@ message UeRequestType {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.65"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.65"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.65; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -5950,7 +5964,7 @@ message Nid {
     value_min_octets: 6
     value_max_octets: 6
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.502 clause 9.2.7"
+    definition_source: "3GPP TS 24.502 Release 19 (non-specific reference [18]; exact version not established) clause 9.2.7"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.502 clause 9.2.7; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {
@@ -6088,6 +6102,7 @@ message RegistrationWaitRange {
     value_min_octets: 2
     value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.7.3 (GPRS timer octet 2 coding)"
   };
   uint32 minimum_registration_wait_time = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -6097,7 +6112,8 @@ message RegistrationWaitRange {
     spec_clause: "TS 24.501 9.11.3.84"
     spec_table: "9.11.3.84.1"
     value_source: "wire"
-    notes: "Minimum registration wait time"
+    delegation_rule_id: "R-DELEGATED-REGISTRATION-WAIT-RANGE"
+    notes: "Minimum registration wait time; coded as octet 2 of the TS 24.008 GPRS timer IE"
   }];
 
   uint32 maximum_registration_wait_time = 2 [(nascodec.v1.nas) = {
@@ -6108,7 +6124,8 @@ message RegistrationWaitRange {
     spec_clause: "TS 24.501 9.11.3.84"
     spec_table: "9.11.3.84.1"
     value_source: "wire"
-    notes: "Maximum registration wait time"
+    delegation_rule_id: "R-DELEGATED-REGISTRATION-WAIT-RANGE"
+    notes: "Maximum registration wait time; coded as octet 2 of the TS 24.008 GPRS timer IE"
   }];
 
   reserved 3 to 22;
@@ -6126,6 +6143,7 @@ message PlmnIdentity {
     value_min_octets: 3
     value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    definition_source: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154 (MCC and MNC digits of the TMGI IE)"
   };
   uint32 mcc_digit_1 = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -6135,6 +6153,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MCC digit 1"
   }];
 
@@ -6146,6 +6165,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MCC digit 2"
   }];
 
@@ -6157,6 +6177,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MCC digit 3"
   }];
 
@@ -6168,6 +6189,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MNC digit 3"
   }];
 
@@ -6179,6 +6201,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MNC digit 1"
   }];
 
@@ -6190,6 +6213,7 @@ message PlmnIdentity {
     spec_clause: "TS 24.501 9.11.3.85"
     spec_table: "9.11.3.85.1"
     value_source: "wire"
+    delegation_rule_id: "R-DELEGATED-PLMN-IDENTITY"
     notes: "MNC digit 2"
   }];
 
@@ -6905,7 +6929,7 @@ message AccessTechnologyUtilizationControl {
     value_min_octets: 0
     value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.301 clause 9.9.3.3A"
+    definition_source: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.3A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.3A; only the NAS framing is modelled here."
   };
   bytes value = 1 [(nascodec.v1.nas) = {

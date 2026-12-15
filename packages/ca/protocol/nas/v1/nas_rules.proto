@@ -13939,6 +13939,1053 @@ option (nascodec.v1.nas_file) = {
   // R2-GROUP-C-RULES-END
 
   // R2-GROUP-D-RULES-START
+  rules {
+    id: "R-EMBEDDED-SNSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, figure 9.11.2.8.1, table 9.11.2.8.1"
+    summary: "An embedded S-NSSAI begins with a one-octet length of the S-NSSAI contents and then carries those contents. The length octet delimits the S-NSSAI, so the following field starts after the declared contents."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EmbeddedSnssai"
+      steps {
+        id: "length-of-snssai-contents"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_snssai_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-EMBEDDED-SNSSAI"
+      }
+      steps {
+        id: "snssai-contents"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-EMBEDDED-SNSSAI"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, figure 9.11.2.8.1, table 9.11.2.8.1"
+    summary: "The S-NSSAI length octet measures the S-NSSAI contents octets that follow it, not the length octet itself. The defined lengths are 1, 2, 4, 5 and 8 octets; table 9.11.2.8.1 marks every other length reserved."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EmbeddedSnssai"
+        field: "length_of_snssai_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-ALTERNATIVE-NSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.97, figure 9.11.3.97.1, table 9.11.3.97.1"
+    summary: "The Alternative NSSAI value part is a concatenation of entries with no outer count or per-entry length; the list ends with the IE value part. Each entry is two length-delimited S-NSSAIs. Table 9.11.3.97.1 requires at least one entry and limits the list to eight, so a zero-octet value part is not structurally valid even though the recorded length bound allows it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.AlternativeNssai"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-ALTERNATIVE-NSSAI-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ALTERNATIVE-NSSAI-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.97, figure 9.11.3.97.2, table 9.11.3.97.1"
+    summary: "An Alternative NSSAI entry is the S-NSSAI to be replaced followed by the alternative S-NSSAI. Both are embedded S-NSSAIs framed by their own length octet; there is no further per-entry length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.AlternativeNssaiEntry"
+      steps {
+        id: "snssai-to-be-replaced"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai_to_be_replaced"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "alternative-snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "alternative_snssai"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-TYPE-6-IE-CONTAINER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.98, figures 9.11.3.98.1/9.11.3.98.2, table 9.11.3.98.1"
+    summary: "The Type 6 IE container value part is a concatenation of embedded type 6 IEs encoded in TLV-E form; the list ends with the enclosing type 6 IE length. The value minimum of three octets means at least one embedded IE is present."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Type6IeContainer"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-TYPE-6-IE-CONTAINER-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-TYPE-6-IE-CONTAINER-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.98, figure 9.11.3.98.2, table 9.11.3.98.1"
+    summary: "An embedded type 6 IE is a one-octet embedded IEI, a two-octet length of the value and the value of the selected embedded IE. The embedded IEI uses the container's own namespace; its value selects the value variant."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+      steps {
+        id: "embedded-iei"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "iei"
+      }
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-TYPE-6-IE-CONTAINER-ENTRY"
+      }
+      steps {
+        id: "value"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "value"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-TYPE-6-IE-CONTAINER-ENTRY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.98, figure 9.11.3.98.2"
+    summary: "The two-octet embedded length measures the value octets of the embedded type 6 IE that follow it and therefore delimits the value regardless of the embedded IEI."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clauses 9.11.3.98 and 7.6.4.1, table 8.2.7.54.1.1"
+    summary: "The embedded type 6 IE value is selected by the embedded IEI: 01 selects Extended LADN information, 02 S-NSSAI location validity information, 03 Partially allowed NSSAI and 04 Partially rejected NSSAI. Any other embedded IEI selects the unknown member, whose value is preserved as typed octets and ignored by the receiver per clause 7.6.4.1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the embedded type 6 IE value variant by the embedded IEI of the entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+          field: "extended_ladn_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "iei" }
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_EXTENDED_LADN_INFORMATION"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+          field: "snssai_location_validity_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "iei" }
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_SNSSAI_LOCATION_VALIDITY_INFORMATION"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+          field: "partially_allowed_nssai"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "iei" }
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_ALLOWED_NSSAI"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+          field: "partially_rejected_nssai"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "iei" }
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_REJECTED_NSSAI"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.Type6IeContainerEntry"
+          field: "unknown"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_NOT_IN
+            field { field: "iei" }
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_EXTENDED_LADN_INFORMATION"
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_SNSSAI_LOCATION_VALIDITY_INFORMATION"
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_ALLOWED_NSSAI"
+            enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_REJECTED_NSSAI"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-UNKNOWN-TYPE-6-IE"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clauses 9.11.3.98 and 7.6.4.1, table 8.2.7.54.1.1"
+    summary: "An embedded type 6 IE whose embedded IEI is not listed in table 8.2.7.54.1.1 has a value whose meaning is owned by an IE definition that this container does not identify. The receiver ignores it per clause 7.6.4.1, and the entry's two-octet length frames the value, so the NAS boundary is known and the payload is preserved as typed octets."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "Embedded type 6 IEI owner not identified by 3GPP TS 24.501 V19.6.2 table 8.2.7.54.1.1 (value ignored per clause 7.6.4.1)"
+      clause: "9.11.3.98 (Type 6 IE container) with 7.6.4.1 (unknown IEIs in a Type 6 IE container)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 clause 9.11.3.98 figure 9.11.3.98.2 and table 8.2.7.54.1.1"
+      note: "The container IEI namespace may carry any value 00..FF; an IEI outside table 8.2.7.54.1.1 has no owner specification identified in the cited specification, so no external version can be pinned. Only the boundary is modelled."
+    }
+  }
+  rules {
+    id: "R-SNSSAI-LOCATION-VALIDITY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figures 9.11.3.100.1/9.11.3.100.2, table 9.11.3.100.1"
+    summary: "The S-NSSAI location validity information value part is a concatenation of per-S-NSSAI location validity entries; the clause allows at most 16 S-NSSAIs and the list ends with the IE value part. Each entry is delimited by its own two-octet length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiLocationValidityInformation"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-SNSSAI-LOCATION-VALIDITY-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figure 9.11.3.100.2, table 9.11.3.100.1"
+    summary: "A per-S-NSSAI location validity entry is a two-octet length of the entry contents, the embedded S-NSSAI and the NS-AoS. The length counts the S-NSSAI and NS-AoS octets that follow, so it delimits the entry even when another entry follows."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiLocationValidityEntry"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-SNSSAI-LOCATION-VALIDITY-ENTRY"
+      }
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "ns-aos"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ns_aos"
+        element_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-NS-AOS-LAYOUT"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-SNSSAI-LOCATION-VALIDITY-ENTRY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figure 9.11.3.100.2"
+    summary: "The two-octet length of a per-S-NSSAI location validity entry measures the S-NSSAI and NS-AoS octets that follow it; the length octets are not counted."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.SnssaiLocationValidityEntry"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-SNSSAI-LOCATION-VALIDITY-NS-AOS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figure 9.11.3.100.3, table 9.11.3.100.1"
+    summary: "The NS-AoS field is a two-octet number of NR CGIs followed by that many 8-octet NR CGIs; at least one NR CGI is present and this version of the specification allows at most 300."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiLocationValidityNsAos"
+      steps {
+        id: "number-of-nr-cgis"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_nr_cgis"
+      }
+      steps {
+        id: "nr-cgis"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "nr_cgis"
+        element_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-NR-CGI-LAYOUT"
+        count_rule_id: "R-COUNT-SNSSAI-LOCATION-VALIDITY-NR-CGIS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-COUNT-SNSSAI-LOCATION-VALIDITY-NR-CGIS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figure 9.11.3.100.3, table 9.11.3.100.1"
+    summary: "The number of NR CGIs field equals the number of encoded NR CGI elements in the NS-AoS list; the list contains at least one and at most 300 NR CGIs in this version of the specification."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.SnssaiLocationValidityNsAos"
+        field: "number_of_nr_cgis"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.SnssaiLocationValidityNsAos"
+        field: "nr_cgis"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 1
+      max_count: 300
+    }
+  }
+  rules {
+    id: "R-SNSSAI-LOCATION-VALIDITY-NR-CGI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.100, figure 9.11.3.100.4, table 9.11.3.100.1"
+    summary: "An NR CGI is a 36-bit NR Cell ID in the first five octets (bits 1..4 of the fifth octet spare and coded as zero) followed by the three-octet MCC/MNC block. The digit nibbles are ordered MCC digit 2, MCC digit 1, MNC digit 3, MCC digit 3, MNC digit 2 and MNC digit 1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiLocationValidityNrCgi"
+      steps {
+        id: "nr-cell-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nr_cell_id"
+      }
+      steps {
+        id: "mcc-digit-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_2"
+      }
+      steps {
+        id: "mcc-digit-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_1"
+      }
+      steps {
+        id: "mnc-digit-3"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_3"
+      }
+      steps {
+        id: "mcc-digit-3"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_3"
+      }
+      steps {
+        id: "mnc-digit-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_2"
+      }
+      steps {
+        id: "mnc-digit-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_1"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.1, table 9.11.3.101.1"
+    summary: "The S-NSSAI time validity information value part is a concatenation of per-S-NSSAI time validity entries; the clause allows at most 16 S-NSSAIs and the list ends with the IE value part. Each entry is delimited by its own one-octet length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiTimeValidityInformation"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.2, table 9.11.3.101.1"
+    summary: "A per-S-NSSAI time validity entry is a one-octet length of the entry contents, the embedded S-NSSAI and the per-S-NSSAI time validity block. The length counts the S-NSSAI and block octets that follow, so it delimits the entry even when another entry follows."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiTimeValidityEntry"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-ENTRY"
+      }
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "time-validity"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "time_validity"
+        element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-BLOCK-LAYOUT"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-SNSSAI-TIME-VALIDITY-ENTRY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.2"
+    summary: "The one-octet length of a per-S-NSSAI time validity entry measures the S-NSSAI and per-S-NSSAI time validity block octets that follow it; the length octet is not counted."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.SnssaiTimeValidityEntry"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-BLOCK-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.3, table 9.11.3.101.1"
+    summary: "The per-S-NSSAI time validity block starts with a one-octet length and then carries one or more time windows. The length counts the time windows, so the repeated list ends with the enclosing block rather than with the IE."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiTimeValidityBlock"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-BLOCK"
+      }
+      steps {
+        id: "time-windows"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "time_windows"
+        element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-WINDOW-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-SNSSAI-TIME-VALIDITY-BLOCK"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.3"
+    summary: "The one-octet block length measures the time window octets that follow it, including each window's own length octet; the block length octet is not counted."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.SnssaiTimeValidityBlock"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-WINDOW-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.4, table 9.11.3.101.1"
+    summary: "A time window starts with a one-octet length, then the eight-octet start time and eight-octet stop time, then the conditional recurrence block. The recurrence block is present only when the time-window length is 17 or 25."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiTimeValidityWindow"
+      steps {
+        id: "length-of-time-window"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_time_window"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-WINDOW"
+      }
+      steps {
+        id: "start-time"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "start_time"
+      }
+      steps {
+        id: "stop-time"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "stop_time"
+      }
+      steps {
+        id: "recurrence"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-FIELDS"
+        steps {
+          id: "recurrence-block"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "recurrence"
+          element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-LAYOUT"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-SNSSAI-TIME-VALIDITY-WINDOW"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.4"
+    summary: "The one-octet time-window length measures the octets that follow it: 16 without recurrence data, 17 with the recurrence octet only and 25 with the recurrence octet and the recurrence end time. Any other value contradicts the encoded fields."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.SnssaiTimeValidityWindow"
+        field: "length_of_time_window"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.4, table 9.11.3.101.1"
+    summary: "The recurrence block is one octet with four spare bits and the four-bit recurrence pattern, followed by the optional eight-octet recurrence end time. The recurrence end time is present only when the enclosing time-window length is 25."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiTimeValidityRecurrence"
+      steps {
+        id: "recurrence-pattern"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "recurrence_pattern"
+      }
+      steps {
+        id: "recurrence-end-time"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-FIELDS"
+        steps {
+          id: "recurrence-end-time-octets"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "recurrence_end_time"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-FIELDS"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101, figure 9.11.3.101.4, table 9.11.3.101.1"
+    summary: "The recurrence block of a time window is present when the time-window length is 17 or 25; the recurrence end time is present only when that length is 25. A window of length 17 therefore repeats indefinitely when its recurrence octet is present."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the recurrence block and of the recurrence end time inside a time window, derived from the time-window length octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.SnssaiTimeValidityWindow"
+          field: "recurrence"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "length_of_time_window" }
+            integer_values: 17
+            integer_values: 25
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.SnssaiTimeValidityRecurrence"
+          field: "recurrence_end_time"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field {
+              message: "ca.protocol.nas.v1.SnssaiTimeValidityWindow"
+              field: "length_of_time_window"
+            }
+            integer_values: 25
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PARTIAL-NSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.103, figure 9.11.3.103.1, table 9.11.3.103.1"
+    summary: "The Partial NSSAI value part is a concatenation of entries, each an S-NSSAI value followed by a partial tracking area identity list; the list ends with the IE value part. NOTE 3 allows an empty value part, so the entry list may be empty, while NOTE 1 limits it to seven S-NSSAIs."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PartialNssai"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-PARTIAL-NSSAI-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-PARTIAL-NSSAI-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.103, figure 9.11.3.103.1, table 9.11.3.103.1"
+    summary: "A Partial NSSAI entry is an embedded S-NSSAI followed by a partial tracking area identity list. Each subfield carries its own length octet, so the entry boundary is the concatenation of the two length-delimited subfields."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PartialNssaiEntry"
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "tracking-area-identity-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tracking_area_identity_list"
+        element_layout_rule_id: "R-PARTIAL-NSSAI-TAI-LIST-LAYOUT"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-PARTIAL-NSSAI-TAI-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.103, table 9.11.3.103.1"
+    summary: "A partial tracking area identity list is a one-octet length of the 5GS tracking area identity list contents followed by the value part of the 5GS tracking area identity list IE (clause 9.11.3.9). The length octet delimits the embedded list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PartialNssaiTrackingAreaIdentityList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-PARTIAL-NSSAI-TAI-LIST"
+      }
+      steps {
+        id: "tracking-area-identity-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tracking_area_identity_list"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-PARTIAL-NSSAI-TAI-LIST"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.103, table 9.11.3.103.1; clause 9.11.3.9"
+    summary: "The one-octet length of a partial tracking area identity list measures the value octets of the embedded 5GS tracking area identity list that follow it. Its bounds are the value bounds of that IE (7..112 octets)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.PartialNssaiTrackingAreaIdentityList"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-FEATURE-AUTHORIZATION-INDICATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.105, figure 9.11.3.105.1, table 9.11.3.105.1"
+    summary: "The Feature authorization indication value part starts with one octet carrying MBSRAI in bits 2..1, HPASE in bit 3 and five spare bits in bits 8..4, followed by zero or more all-spare octets. The value part can grow up to the type 4 maximum of 255 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.FeatureAuthorizationIndication"
+      steps {
+        id: "mbsrai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbsrai"
+      }
+      steps {
+        id: "hpase"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "hpase"
+      }
+      steps {
+        id: "spare-octets"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "spare_octets"
+        notes: "octets 4..n are spare and shall be coded as zero; the tail may be empty"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-AUN3-DEVICE-SECURITY-KEY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.107, figure 9.11.3.107.1, table 9.11.3.107.1"
+    summary: "The AUN3 device security key value part is one octet carrying ASKT in bits 2..1 and six spare bits, then a one-octet length of the key content, then the key content itself."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Aun3DeviceSecurityKey"
+      steps {
+        id: "askt"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "askt"
+      }
+      steps {
+        id: "length-of-key-content"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_key_content"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-AUN3-KEY-CONTENT"
+      }
+      steps {
+        id: "key-content"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "key_content"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-AUN3-KEY-CONTENT"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.107, figure 9.11.3.107.1"
+    summary: "The one-octet length of the key content measures the key content octets that follow it; the length octet is not counted. The key content has 32..253 octets under the recorded IE bounds."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.Aun3DeviceSecurityKey"
+        field: "length_of_key_content"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-DELEGATED-AUN3-DEVICE-SECURITY-KEY-CONTENT"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.107; 3GPP TS 33.501 (Master session key / KWAGF key)"
+    summary: "The key content is the value of the Master session key or of the KWAGF key, both defined in 3GPP TS 33.501. TS 24.501 fixes the one-octet length of the key content and the type that selects the key, so the NAS boundary is length-delimited and known; only the key value itself is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 33.501 (version not stated in 3GPP TS 24.501 V19.6.2)"
+      clause: "Master session key and KWAGF key definitions"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 clause 9.11.3.107 figure 9.11.3.107.1 (Length of key content)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 33.501 without a version or clause number for the two keys; the external version and clause cannot be pinned from the hash-pinned specification source, so the gap is recorded instead of inventing them."
+    }
+  }
+  rules {
+    id: "R-ON-DEMAND-NSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108, figure 9.11.3.108.1, table 9.11.3.108.1"
+    summary: "The On-demand NSSAI value part is a concatenation of Information of on-demand S-NSSAI entries; the clause limits the number of entries to sixteen and the list ends with the IE value part. Each entry is delimited by its own one-octet length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.OnDemandNssai"
+      steps {
+        id: "information"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "information"
+        element_layout_rule_id: "R-ON-DEMAND-NSSAI-INFORMATION-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ON-DEMAND-NSSAI-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108, figure 9.11.3.108.2, table 9.11.3.108.1"
+    summary: "An Information of on-demand S-NSSAI entry is a one-octet length of the entry contents, the embedded on-demand S-NSSAI and the optional three-octet slice deregistration inactivity timer. The optional timer follows the S-NSSAI and is present only when the entry length leaves three octets after it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.OnDemandNssaiInformation"
+      steps {
+        id: "length-of-information"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_information"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-ON-DEMAND-NSSAI-INFORMATION"
+      }
+      steps {
+        id: "on-demand-snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "on_demand_snssai"
+        element_layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+      }
+      steps {
+        id: "slice-deregistration-inactivity-timer"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "slice_deregistration_inactivity_timer"
+        element_layout_rule_id: "R-SLICE-DEREGISTRATION-INACTIVITY-TIMER-LAYOUT"
+        notes: "optional trailer; present only when the entry length is three octets longer than the embedded S-NSSAI"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-ON-DEMAND-NSSAI-INFORMATION"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108, figure 9.11.3.108.2"
+    summary: "The one-octet length of an Information of on-demand S-NSSAI measures the embedded on-demand S-NSSAI octets and, when the timer is present, the three timer octets that follow it. Because the S-NSSAI carries its own length, the remaining three octets of the entry identify the timer."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.OnDemandNssaiInformation"
+        field: "length_of_information"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-ON-DEMAND-NSSAI-INFORMATION-TRAILER"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108, figure 9.11.3.108.2"
+    summary: "The optional slice deregistration inactivity timer is a trailer octet group that follows the variable-length on-demand S-NSSAI inside the entry; its absolute offset depends on the encoded S-NSSAI length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "on_demand_snssai"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.OnDemandNssaiInformation"
+          field: "slice_deregistration_inactivity_timer"
+        }
+        notes: "the 3-octet timer is present only when the entry length leaves three octets after the S-NSSAI; it is omitted otherwise"
+      }
+    }
+  }
+  rules {
+    id: "R-SLICE-DEREGISTRATION-INACTIVITY-TIMER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108, figure 9.11.3.108.2"
+    summary: "The slice deregistration inactivity timer is the 3-octet value part of the Time duration information element of 3GPP TS 24.301 clause 9.9.3.68; TS 24.501 fixes its width and delegates the value coding."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SliceDeregistrationInactivityTimer"
+      steps {
+        id: "value"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "value"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-SLICE-DEREGISTRATION-INACTIVITY-TIMER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.108; 3GPP TS 24.301 clause 9.9.3.68"
+    summary: "The slice deregistration inactivity timer value is the value part of the Time duration information element of 3GPP TS 24.301 clause 9.9.3.68. TS 24.501 fixes the 3-octet width shown in figure 9.11.3.108.2, so the NAS boundary is fixed and known; the timer value coding is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      clause: "9.9.3.68"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 clause 9.11.3.108 figure 9.11.3.108.2 (Slice deregistration inactivity timer octets a-2 to a)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.301 clause 9.9.3.68 without a version; the exact external version is not stated in the hash-pinned specification source."
+    }
+  }
+  rules {
+    id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.111, figure 9.11.3.111.1, table 9.11.3.111.1"
+    summary: "The LP-WUSPS assistance information value part is zero or one octet: the optional LP-WUSPS assistance information type parameter. An empty value part carries no parameter; a one-octet value part carries the single parameter."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LpWuspsAssistanceInformation"
+      steps {
+        id: "assistance-information-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "assistance_information_type"
+        element_layout_rule_id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-TYPE-LAYOUT"
+        notes: "optional: present when the value part is one octet and absent when the value part is empty"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-TYPE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.111, figures 9.11.3.111.2/9.11.3.111.3, table 9.11.3.111.1"
+    summary: "The LP-WUSPS assistance information type parameter is one octet: a three-bit type of information in bits 8..6 and a five-bit value in bits 5..1 whose interpretation is selected by the type of information."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LpWuspsAssistanceInformationType"
+      steps {
+        id: "type-of-information"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "type_of_information"
+      }
+      steps {
+        id: "value"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "value"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-VALUE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.111, figures 9.11.3.111.2/9.11.3.111.3, table 9.11.3.111.1"
+    summary: "The five-bit value of the LP-WUSPS assistance information type parameter is a paging subgroup ID when the type of information is 000 and a UE paging probability when it is 001. The two forms occupy the same bits and are mutually exclusive."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the five-bit value form by the type of information of the parameter octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.LpWuspsAssistanceInformationType"
+          field: "lp_wusps_paging_subgroup_id"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_information" }
+            enum_values: "TYPE_OF_INFORMATION_LP_WUSPS_PAGING_SUBGROUP_ID"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.LpWuspsAssistanceInformationType"
+          field: "ue_paging_probability_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_information" }
+            enum_values: "TYPE_OF_INFORMATION_UE_PAGING_PROBABILITY_INFORMATION"
+          }
+        }
+      }
+    }
+  }
   // R2-GROUP-D-RULES-END
 
   // R2-GROUP-E-RULES-START

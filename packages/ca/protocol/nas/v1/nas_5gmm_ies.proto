@@ -7583,17 +7583,87 @@ message AlternativeNssai {
     value_min_octets: 0
     value_max_octets: 144
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.97 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-ALTERNATIVE-NSSAI-LAYOUT"
+    notes: "The value part is one or more entries, each an S-NSSAI to be replaced followed by one alternative S-NSSAI; the number of entries shall not exceed eight. Both S-NSSAIs are coded as the length and value part of the S-NSSAI information element starting with its second octet, so a one-octet length delimits each S-NSSAI and the entries are concatenated. The recorded 0..144 value bounds follow clause 9.11.3.97 and the occurrence row (TLV 2-146). A strict validator must also enforce the one-or-more-entries layout; the shorter 2-octet minimum is recorded as C-9.11.3.97-ALTERNATIVE-NSSAI-MIN-LENGTH."
+    spec_conflicts {
+      id: "C-9.11.3.97-ALTERNATIVE-NSSAI-MIN-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.3.97"
+      clause_assertion: "The clause states that the Alternative NSSAI is a type 4 information element with a minimum length of 2 octets and a maximum length of 146 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 9.11.3.97.1 and figure 9.11.3.97.2"
+      table_assertion: "The table states that the value part consists of one or more entries, each entry being one S-NSSAI to be replaced and one alternative S-NSSAI, and that each S-NSSAI is coded as the length and value part of the S-NSSAI information element starting with its second octet; one entry therefore needs at least 4 value octets (two 1-octet lengths plus two 1-octet SST values), i.e. 6 octets including the IEI and the length octet."
+      schema_resolution: "The schema keeps the clause and occurrence value bounds (value_min_octets 0, value_max_octets 144) and models the entry list with the one-or-more-entries layout R-ALTERNATIVE-NSSAI-LAYOUT. A strict validator must not treat the 2-octet minimum as an unconditional acceptance bound for an empty value part."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+      rule_ids: "R-ALTERNATIVE-NSSAI-LAYOUT"
+      rule_ids: "R-ALTERNATIVE-NSSAI-ENTRY-LAYOUT"
+    }
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated AlternativeNssaiEntry entries = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-ALTERNATIVE-NSSAI-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.97"
+    spec_table: "9.11.3.97.1"
+    notes: "one or more entries; the number of entries shall not exceed eight"
+  }];
+  reserved 2 to 20;
+}
+
+// One entry of the Alternative NSSAI value part: the S-NSSAI to be replaced
+// followed by the alternative S-NSSAI. Each S-NSSAI is the length and value
+// part of the S-NSSAI information element starting with its second octet.
+message AlternativeNssaiEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-ALTERNATIVE-NSSAI-ENTRY-LAYOUT"
+  };
+
+  EmbeddedSnssai snssai_to_be_replaced = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.97"
     spec_table: "9.11.3.97.1"
     value_source: "wire"
-    notes: "Entry 1"
+    notes: "S-NSSAI to be replaced (R-EMBEDDED-SNSSAI-LAYOUT)"
   }];
-  reserved 2 to 20;
+
+  EmbeddedSnssai alternative_snssai = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.97"
+    spec_table: "9.11.3.97.1"
+    value_source: "wire"
+    notes: "alternative S-NSSAI (R-EMBEDDED-SNSSAI-LAYOUT)"
+  }];
+}
+
+// An S-NSSAI carried as the length and value part of the S-NSSAI information
+// element (TS 24.501 clause 9.11.2.8) beginning with its second octet: a
+// 1-octet length of the S-NSSAI contents followed by the S-NSSAI contents.
+// Used by the Alternative NSSAI, Partial NSSAI, S-NSSAI location validity,
+// S-NSSAI time validity and On-demand NSSAI information elements.
+message EmbeddedSnssai {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-EMBEDDED-SNSSAI-LAYOUT"
+  };
+
+  uint32 length_of_snssai_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 8
+    spec_clause: "TS 24.501 9.11.2.8"
+    spec_table: "9.11.2.8.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-EMBEDDED-SNSSAI"
+    notes: "S-NSSAI IE octet 2: length of the S-NSSAI contents. Only 1, 2, 4, 5 and 8 are defined by table 9.11.2.8.1; all other values are reserved."
+  }];
+
+  Snssai snssai = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.2.8"
+    spec_table: "9.11.2.8.1"
+    value_source: "wire"
+    notes: "S-NSSAI contents (SST, optional SD, optional mapped HPLMN SST/SD) according to the length octet"
+  }];
 }
 
 // ==========================================================================
@@ -7608,17 +7678,156 @@ message Type6IeContainer {
     value_min_octets: 3
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.98 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-TYPE-6-IE-CONTAINER-LAYOUT"
+    notes: "The value part is a concatenation of type 6 IEs, each encoded in TLV-E form: a 1-octet embedded IEI, a 2-octet length and the value. The embedded IEI namespace is independent of the message IEI namespace and may take any value 00..FF. The only message occurrence is the Registration accept type 6 IE container (clause 8.2.7.54), whose table 8.2.7.54.1.1 lists the embedded IEs: IEI 01 Extended LADN information, 02 S-NSSAI location validity information, 03 Partially allowed NSSAI, 04 Partially rejected NSSAI; any other embedded IEI is unknown in the container and ignored per clause 7.6.4.1. The 3-octet minimum is one entry with an empty value; the 65535-octet maximum is the limit of the two-octet length field of the enclosing type 6 IE, which no clause maximum overrides."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated Type6IeContainerEntry entries = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-TYPE-6-IE-CONTAINER-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.98"
+    spec_table: "9.11.3.98.1"
+    notes: "one or more embedded type 6 IEs; the enclosing IE length ends the list"
+  }];
+  reserved 2 to 20;
+}
+
+// One embedded type 6 IE of the Type 6 IE container, encoded in TLV-E form:
+// 1-octet embedded IEI, 2-octet length, value. The value is the value part of
+// the embedded type 6 IE, selected by the embedded IEI.
+message Type6IeContainerEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-TYPE-6-IE-CONTAINER-ENTRY-LAYOUT"
+  };
+
+  // Embedded IEIs defined for the Registration accept type 6 IE container,
+  // TS 24.501 table 8.2.7.54.1.1. The container IEI namespace is independent
+  // of the message IEI namespace and any value 00..FF may be encoded; values
+  // not listed here are unknown in the container and are ignored by the
+  // receiver per clause 7.6.4.1. proto3 open enums preserve those values.
+  enum Type6IeContainerIei {
+    // Code 0 is not assigned by table 8.2.7.54.1.1; proto3 requires the first
+    // enum value to be zero. An embedded IEI of 00 is unknown in the container
+    // and is ignored per clause 7.6.4.1.
+    TYPE_6_IE_CONTAINER_IEI_UNSPECIFIED = 0;
+    TYPE_6_IE_CONTAINER_IEI_EXTENDED_LADN_INFORMATION = 0x01;
+    TYPE_6_IE_CONTAINER_IEI_SNSSAI_LOCATION_VALIDITY_INFORMATION = 0x02;
+    TYPE_6_IE_CONTAINER_IEI_PARTIALLY_ALLOWED_NSSAI = 0x03;
+    TYPE_6_IE_CONTAINER_IEI_PARTIALLY_REJECTED_NSSAI = 0x04;
+  }
+
+  Type6IeContainerIei iei = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 8.2.7.54"
+    spec_table: "8.2.7.54.1.1"
+    value_source: "wire"
+    notes: "embedded IEI in the Type 6 IE container namespace; 01..04 are the IEs that table 8.2.7.54.1.1 defines for the Registration accept type 6 IE container"
+  }];
+
+  uint32 length = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 16
+    spec_clause: "TS 24.501 9.11.3.98"
+    spec_table: "9.11.3.98.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-TYPE-6-IE-CONTAINER-ENTRY"
+    notes: "two-octet length of the embedded type 6 IE value; counts the value octets that follow"
+  }];
+
+  // The value part of the embedded type 6 IE, selected by the embedded IEI.
+  // The unknown member preserves a value whose embedded IEI this schema does
+  // not type; the entry length still delimits it.
+  oneof value {
+    ExtendedLadnInformation extended_ladn_information = 3 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      discriminator: 0x01
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_EMBEDDED_IEI
+      discriminator_source_field: "iei"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+      condition_spec_ref: "TS 24.501 8.2.7.54 table 8.2.7.54.1.1"
+      spec_clause: "TS 24.501 9.11.3.96"
+      spec_table: "9.11.3.96.1"
+      value_source: "wire"
+      notes: "IEI 01: Extended LADN information value part"
+    }];
+
+    SnssaiLocationValidityInformation snssai_location_validity_information = 4 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      discriminator: 0x02
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_EMBEDDED_IEI
+      discriminator_source_field: "iei"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+      condition_spec_ref: "TS 24.501 8.2.7.54 table 8.2.7.54.1.1"
+      spec_clause: "TS 24.501 9.11.3.100"
+      spec_table: "9.11.3.100.1"
+      value_source: "wire"
+      notes: "IEI 02: S-NSSAI location validity information value part"
+    }];
+
+    PartialNssai partially_allowed_nssai = 5 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      discriminator: 0x03
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_EMBEDDED_IEI
+      discriminator_source_field: "iei"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+      condition_spec_ref: "TS 24.501 8.2.7.54 table 8.2.7.54.1.1"
+      spec_clause: "TS 24.501 9.11.3.103"
+      spec_table: "9.11.3.103.1"
+      value_source: "wire"
+      notes: "IEI 03: Partially allowed NSSAI (Partial NSSAI value structure)"
+    }];
+
+    PartialNssai partially_rejected_nssai = 6 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      discriminator: 0x04
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_EMBEDDED_IEI
+      discriminator_source_field: "iei"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+      condition_spec_ref: "TS 24.501 8.2.7.54 table 8.2.7.54.1.1"
+      spec_clause: "TS 24.501 9.11.3.103"
+      spec_table: "9.11.3.103.1"
+      value_source: "wire"
+      notes: "IEI 04: Partially rejected NSSAI (Partial NSSAI value structure)"
+    }];
+
+    UnknownType6Ie unknown = 7 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_EMBEDDED_IEI
+      discriminator_source_field: "iei"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-TYPE-6-IE-CONTAINER-VARIANT"
+      condition_spec_ref: "TS 24.501 7.6.4.1"
+      spec_clause: "TS 24.501 9.11.3.98"
+      spec_table: "9.11.3.98.1"
+      value_source: "wire"
+      notes: "embedded IEI not listed in table 8.2.7.54.1.1; the entry length delimits the value and the receiver ignores the unknown type 6 IE per clause 7.6.4.1"
+    }];
+  }
+
+  reserved 8 to 27;
+}
+
+// Value of an embedded type 6 IE whose embedded IEI this container does not
+// type. The payload is ignored by the receiver (TS 24.501 clause 7.6.4.1) and
+// is preserved as typed octets delimited by the entry length.
+message UnknownType6Ie {
+  bytes contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.98"
     spec_table: "9.11.3.98.1"
-    value_source: "wire"
-    notes: "Type 6 IE container contents"
+    value_source: "delegated"
+    delegation_rule_id: "R-DELEGATED-UNKNOWN-TYPE-6-IE"
+    notes: "value part of an embedded type 6 IE whose embedded IEI is not typed for this container; delimited by the entry length"
   }];
-  reserved 2 to 20;
 }
 
 // ==========================================================================
@@ -7670,17 +7879,202 @@ message SnssaiLocationValidityInformation {
     value_min_octets: 14
     value_max_octets: 38608
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.100 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-LAYOUT"
+    notes: "The value part is one or more per-S-NSSAI location validity entries (maximum 16 entries); the clause allows up to 16 S-NSSAIs. Each entry starts with a 2-octet length of the per-S-NSSAI information that delimits the entry, followed by the S-NSSAI and the NS-AoS (number of NR CGIs and the NR CGI list). The 14-octet minimum is one entry with the shortest S-NSSAI (SST only, 2 octets) and one NR CGI (2-octet count plus 8-octet NR CGI); the 38608-octet maximum is 16 entries of the largest entry (2-octet length, 9-octet S-NSSAI and 300 NR CGIs)."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated SnssaiLocationValidityEntry entries = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    notes: "one or more per-S-NSSAI location validity entries; the clause allows at most 16 S-NSSAIs"
+  }];
+  reserved 2 to 20;
+}
+
+// One per-S-NSSAI location validity entry: a 2-octet length of the entry
+// contents, the S-NSSAI, and the NS-AoS (number of NR CGIs plus the NR CGI
+// list). The 2-octet length counts the octets after it and therefore delimits
+// the entry even when another entry follows.
+message SnssaiLocationValidityEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-ENTRY-LAYOUT"
+  };
+
+  uint32 length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-SNSSAI-LOCATION-VALIDITY-ENTRY"
+    notes: "two-octet length of the per-S-NSSAI location validity information; counts the S-NSSAI and NS-AoS octets that follow"
+  }];
+
+  EmbeddedSnssai snssai = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
     spec_clause: "TS 24.501 9.11.3.100"
     spec_table: "9.11.3.100.1"
     value_source: "wire"
-    notes: "Per-S-NSSAI location validity information for S-NSSAI 1"
+    notes: "S-NSSAI coded as the length and value part of the S-NSSAI IE starting with the second octet (R-EMBEDDED-SNSSAI-LAYOUT)"
   }];
-  reserved 2 to 20;
+
+  SnssaiLocationValidityNsAos ns_aos = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "NS-AoS: number of NR CGIs followed by at least one NR CGI (R-SNSSAI-LOCATION-VALIDITY-NS-AOS-LAYOUT)"
+  }];
+
+  reserved 4 to 23;
+}
+
+// NS-AoS field of a per-S-NSSAI location validity entry: a 2-octet number of
+// NR CGIs followed by that many 8-octet NR CGIs.
+message SnssaiLocationValidityNsAos {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-NS-AOS-LAYOUT"
+  };
+
+  uint32 number_of_nr_cgis = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 1
+    value_max: 300
+    count_rule_id: "R-COUNT-SNSSAI-LOCATION-VALIDITY-NR-CGIS"
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "derived"
+    notes: "number of NR CGIs in the list; at least one and at most 300 in this version of the specification"
+  }];
+
+  repeated SnssaiLocationValidityNrCgi nr_cgis = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-NR-CGI-LAYOUT"
+    count_source_field: "number_of_nr_cgis"
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    notes: "NR CGI list; the number of entries equals number_of_nr_cgis"
+  }];
+}
+
+// One NR CGI (8 octets): a 36-bit NR Cell ID followed by a 3-octet MCC/MNC.
+// Bits 1..4 of the fifth octet are spare and coded as zero.
+message SnssaiLocationValidityNrCgi {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-LOCATION-VALIDITY-NR-CGI-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 5
+      bit_msb: 4
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.100 figure 9.11.3.100.4"
+      notes: "bits 1..4 of octet e+7 (value octet 5 of the NR CGI) are spare and coded as zero"
+    }
+  };
+
+  uint64 nr_cell_id = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 36
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "NR Cell ID: 36 bits, bit 8 of octet e+3 is the most significant bit and bit 5 of octet e+7 is the least significant bit; the identifier is specified in clause 9.3.1.7 of 3GPP TS 38.413"
+  }];
+
+  // MCC/MNC digits, coded as in ITU-T Recommendation E.212 annex A and in
+  // octets 6 to 8 of the TS 24.008 figure 10.5.154 TMGI. Octet e+8 carries
+  // MCC digit 2 (bits 8..5) and MCC digit 1 (bits 4..1); octet e+9 carries
+  // MNC digit 3 (bits 8..5) and MCC digit 3 (bits 4..1); octet e+10 carries
+  // MNC digit 2 (bits 8..5) and MNC digit 1 (bits 4..1).
+  uint32 mcc_digit_2 = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 6
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 9
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MCC digit 2 (octet e+8, bits 8..5)"
+  }];
+
+  uint32 mcc_digit_1 = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 6
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 9
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MCC digit 1 (octet e+8, bits 4..1)"
+  }];
+
+  uint32 mnc_digit_3 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 7
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MNC digit 3 (octet e+9, bits 8..5); value 15 (1111) is used when the MNC has only two digits"
+  }];
+
+  uint32 mcc_digit_3 = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 7
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 9
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MCC digit 3 (octet e+9, bits 4..1)"
+  }];
+
+  uint32 mnc_digit_2 = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    bit_octet: 8
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 9
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MNC digit 2 (octet e+10, bits 8..5)"
+  }];
+
+  uint32 mnc_digit_1 = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    bit_octet: 8
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 9
+    spec_clause: "TS 24.501 9.11.3.100"
+    spec_table: "9.11.3.100.1"
+    value_source: "wire"
+    notes: "MNC digit 1 (octet e+10, bits 4..1)"
+  }];
+
+  reserved 8 to 27;
 }
 
 // ==========================================================================
@@ -7695,17 +8089,219 @@ message SnssaiTimeValidityInformation {
     value_min_octets: 21
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.101 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-LAYOUT"
+    notes: "The value part is one or more per-S-NSSAI time validity entries (maximum 16 S-NSSAIs). Each entry starts with a 1-octet length of the per-S-NSSAI information, then the S-NSSAI, then a 1-octet-length block of 1..m time windows. Each time window starts with a 1-octet length and carries the 8-octet start time, the 8-octet stop time and, when its length reaches them, the recurrence octet and the optional 8-octet recurrence end time. The 21-octet minimum is one entry whose S-NSSAI is SST only (2 octets) and whose one time window has no recurrence data (1-octet length, 8+8 octets); the 255-octet maximum is the type 4 limit, tighter than the 16-entry structural maximum of the note. Table 9.11.3.101.1 places the S-NSSAI at octets 6 to e, contradicting figures 9.11.3.101.1/9.11.3.101.2 (S-NSSAI at octets 4 to e after a 1-octet length at octet 3); the figure is followed and the conflict is recorded as C-9.11.3.101-SNSSAI-OCTET-REFERENCE."
+    spec_conflicts {
+      id: "C-9.11.3.101-SNSSAI-OCTET-REFERENCE"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.3.101 table 9.11.3.101.1"
+      clause_assertion: "Table 9.11.3.101.1 places the S-NSSAI field of a per-S-NSSAI time validity entry at octets 6 to e."
+      table: "3GPP TS 24.501 V19.6.2 figures 9.11.3.101.1 and 9.11.3.101.2"
+      table_assertion: "Figure 9.11.3.101.2 places a 1-octet length of the per-S-NSSAI time validity information at octet 3 and the S-NSSAI at octets 4 to e; figures 9.11.3.101.1 and 9.11.3.101.2 start the per-S-NSSAI entries at octet 3. A 1-octet length is also the only form consistent with the clause minimum of 23 octets (1-octet IEI, 1-octet length and 21-octet value part); a 2-octet entry length such as clause 9.11.3.100 would give a different minimum."
+      schema_resolution: "The schema follows the figures and the clause length bound: the per-S-NSSAI time validity entry starts with a 1-octet length and the S-NSSAI immediately follows at value octet 2 (IE octet 4). The table octets 6..e are treated as an editorial reference copied from clause 9.11.3.100."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_SCHEMA_FOLLOWS_TABLE
+      rule_ids: "R-SNSSAI-TIME-VALIDITY-ENTRY-LAYOUT"
+    }
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated SnssaiTimeValidityEntry entries = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    notes: "one or more per-S-NSSAI time validity entries; the clause allows at most 16 S-NSSAIs"
+  }];
+  reserved 2 to 20;
+}
+
+// One per-S-NSSAI time validity entry: a 1-octet length of the per-S-NSSAI
+// time validity information for the S-NSSAI, the S-NSSAI, and the
+// per-S-NSSAI time validity block of time windows.
+message SnssaiTimeValidityEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-TIME-VALIDITY-ENTRY-LAYOUT"
+  };
+
+  uint32 length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 20
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-ENTRY"
+    notes: "one-octet length of the per-S-NSSAI time validity information for S-NSSAI; counts the S-NSSAI octets and the per-S-NSSAI time validity block that follow (minimum 20: 2-octet SST-only S-NSSAI plus an 18-octet block)"
+  }];
+
+  EmbeddedSnssai snssai = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
     spec_clause: "TS 24.501 9.11.3.101"
     spec_table: "9.11.3.101.1"
     value_source: "wire"
-    notes: "Per-S-NSSAI time validity information for S-NSSAI 1"
+    notes: "S-NSSAI coded as the length and value part of the S-NSSAI IE starting with the second octet (R-EMBEDDED-SNSSAI-LAYOUT)"
   }];
-  reserved 2 to 20;
+
+  SnssaiTimeValidityBlock time_validity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "Per-S-NSSAI time validity information for the S-NSSAI: a 1-octet length followed by one or more time windows (R-SNSSAI-TIME-VALIDITY-BLOCK-LAYOUT)"
+  }];
+
+  reserved 4 to 23;
+}
+
+// Per-S-NSSAI time validity information for the S-NSSAI: a 1-octet length
+// followed by the concatenation of 1..m time windows. The length counts the
+// time windows and therefore delimits the block even when another entry follows.
+message SnssaiTimeValidityBlock {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-TIME-VALIDITY-BLOCK-LAYOUT"
+  };
+
+  uint32 length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 17
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-BLOCK"
+    notes: "one-octet length of the per-S-NSSAI time validity information for the S-NSSAI; counts the time window octets that follow (minimum 17: one 17-octet time window with its own 1-octet length and no recurrence data)"
+  }];
+
+  repeated SnssaiTimeValidityWindow time_windows = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-SNSSAI-TIME-VALIDITY-WINDOW-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    notes: "one or more time windows; each time window carries its own 1-octet length and the list ends with the enclosing block length"
+  }];
+
+  reserved 3 to 22;
+}
+
+// One time window: a 1-octet length of the time window, the 8-octet start
+// time, the 8-octet stop time and, when the length reaches them, the
+// recurrence octet and the optional 8-octet recurrence end time.
+message SnssaiTimeValidityWindow {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-TIME-VALIDITY-WINDOW-LAYOUT"
+  };
+
+  uint32 length_of_time_window = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 16
+    value_max: 25
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-SNSSAI-TIME-VALIDITY-WINDOW"
+    notes: "one-octet length of the time window; counts the octets after it. The defined lengths are 16 (start and stop time only), 17 (recurrence octet without a recurrence end time, i.e. repeated indefinitely) and 25 (recurrence octet and 8-octet recurrence end time); no other value is consistent with the fields."
+  }];
+
+  uint64 start_time = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 64
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "start time: 64-bit NTP timestamp format of IETF RFC 5905 (first 32 bits integer part, last 32 bits fraction part), seconds since 00:00:00 on 1 January 1970 UTC; the time when the slice becomes available (for the first time when the recurrence end time is present)"
+  }];
+
+  uint64 stop_time = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 10
+    bit_msb: 8
+    bit_width: 64
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "stop time: 64-bit NTP timestamp format of IETF RFC 5905, seconds since 00:00:00 on 1 January 1970 UTC; the time when the slice becomes unavailable (for the first time when the recurrence end time is present)"
+  }];
+
+  optional SnssaiTimeValidityRecurrence recurrence = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-FIELDS"
+    condition_spec_ref: "TS 24.501 9.11.3.101 figure 9.11.3.101.4"
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "optional recurrence octet (and optional recurrence end time) at window octet 18; present only when length_of_time_window is 17 or 25"
+  }];
+
+  reserved 5 to 24;
+}
+
+// Optional recurrence data of a time window: one octet carrying four spare
+// bits and the 4-bit recurrence pattern, followed by the optional 8-octet
+// recurrence end time.
+message SnssaiTimeValidityRecurrence {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.101 figure 9.11.3.101.4"
+      notes: "bits 8..5 of octet e+19 are spare and coded as zero"
+    }
+  };
+
+  enum RecurrencePattern {
+    RECURRENCE_PATTERN_EVERYDAY = 0;
+    RECURRENCE_PATTERN_EVERY_WEEKDAY = 1;
+    RECURRENCE_PATTERN_EVERY_WEEK = 2;
+    RECURRENCE_PATTERN_EVERY_2_WEEKS = 3;
+    RECURRENCE_PATTERN_EVERY_MONTH_ABSOLUTE = 4;
+    RECURRENCE_PATTERN_EVERY_MONTH_RELATIVE = 5;
+    RECURRENCE_PATTERN_EVERY_QUARTER_ABSOLUTE = 6;
+    RECURRENCE_PATTERN_EVERY_QUARTER_RELATIVE = 7;
+    RECURRENCE_PATTERN_EVERY_6_MONTHS_ABSOLUTE = 8;
+    RECURRENCE_PATTERN_EVERY_6_MONTHS_RELATIVE = 9;
+    reserved 10 to 15;
+  }
+
+  RecurrencePattern recurrence_pattern = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "recurrence pattern, bits 1 to 4 of octet e+19; codes 0..9 are defined and all other values are reserved"
+  }];
+
+  optional uint64 recurrence_end_time = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 64
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-SNSSAI-TIME-VALIDITY-RECURRENCE-FIELDS"
+    condition_spec_ref: "TS 24.501 9.11.3.101 figure 9.11.3.101.4"
+    spec_clause: "TS 24.501 9.11.3.101"
+    spec_table: "9.11.3.101.1"
+    value_source: "wire"
+    notes: "recurrence end time: 64-bit NTP timestamp format of IETF RFC 5905; present only when length_of_time_window is 25. When the recurrence octet is present and this field is absent the window is repeated indefinitely."
+  }];
+
+  reserved 3 to 22;
 }
 
 // ==========================================================================
@@ -7757,17 +8353,79 @@ message PartialNssai {
     value_min_octets: 0
     value_max_octets: 805
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.103 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-PARTIAL-NSSAI-LAYOUT"
+    notes: "The value part is zero or more entries, each one S-NSSAI value followed by one partial tracking area identity list. Both subfields are length-delimited: the S-NSSAI value is the length and value part of the S-NSSAI IE starting with its second octet, and the partial tracking area identity list is the length and value part of the 5GS tracking area identity list IE (clause 9.11.3.9) starting with its second octet. NOTE 3 of table 9.11.3.103.1 allows the length of the partial NSSAI contents to be 0 when there are no S-NSSAIs to deliver (the UE then deletes the stored partial NSSAI), which is why the value minimum is 0. NOTE 1 limits the number of S-NSSAIs to seven; NOTE 2 limits the partial tracking area identity list to at most 15 tracking area identities because a registration area contains at most 16 tracking areas. The 805-octet value maximum follows the clause maximum total length of 808 octets."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated PartialNssaiEntry entries = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-PARTIAL-NSSAI-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.103"
+    spec_table: "9.11.3.103.1"
+    notes: "zero or more entries; NOTE 1 of table 9.11.3.103.1 allows at most seven S-NSSAIs and NOTE 3 allows an empty value part"
+  }];
+  reserved 2 to 20;
+}
+
+// One entry of the Partial NSSAI value part: an S-NSSAI value followed by the
+// partial tracking area identity list of the tracking areas where that S-NSSAI
+// is valid. Each subfield carries its own length octet, so the entry boundary
+// is the concatenation of the two length-delimited subfields.
+message PartialNssaiEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-PARTIAL-NSSAI-ENTRY-LAYOUT"
+  };
+
+  EmbeddedSnssai snssai = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.103"
     spec_table: "9.11.3.103.1"
     value_source: "wire"
-    notes: "S-NSSAI value1"
+    notes: "S-NSSAI value, coded as the length and value part of the S-NSSAI IE starting with the second octet (R-EMBEDDED-SNSSAI-LAYOUT)"
   }];
-  reserved 2 to 20;
+
+  PartialNssaiTrackingAreaIdentityList tracking_area_identity_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.103"
+    spec_table: "9.11.3.103.1"
+    value_source: "wire"
+    notes: "Partial tracking area identity list: the length and value part of the 5GS tracking area identity list IE (clause 9.11.3.9) starting with its second octet (R-PARTIAL-NSSAI-TAI-LIST-LAYOUT)"
+  }];
+
+  reserved 3 to 22;
+}
+
+// A partial tracking area identity list as carried in the Partial NSSAI: a
+// 1-octet length of the 5GS tracking area identity list contents followed by
+// the 5GS tracking area identity list value part (clause 9.11.3.9).
+message PartialNssaiTrackingAreaIdentityList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-PARTIAL-NSSAI-TAI-LIST-LAYOUT"
+  };
+
+  uint32 length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 7
+    value_max: 112
+    spec_clause: "TS 24.501 9.11.3.103"
+    spec_table: "9.11.3.103.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-PARTIAL-NSSAI-TAI-LIST"
+    notes: "one-octet length of the 5GS tracking area identity list contents; counts the value octets of the embedded 5GS tracking area identity list IE that follow. The bounds are the value bounds of the 5GS tracking area identity list IE (clause 9.11.3.9: total length 9..114 octets, i.e. 7..112 value octets)."
+  }];
+
+  FiveGsTrackingAreaIdentityList tracking_area_identity_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.9"
+    spec_table: "9.11.3.9.1"
+    value_source: "wire"
+    notes: "Value part of the 5GS tracking area identity list IE (clause 9.11.3.9); the length octet above delimits it. NOTE 2 of table 9.11.3.103.1 allows at most 15 tracking area identities in this list."
+  }];
+
+  reserved 3 to 22;
 }
 
 // ==========================================================================
@@ -7819,17 +8477,62 @@ message FeatureAuthorizationIndication {
     value_min_octets: 1
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.105 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-FEATURE-AUTHORIZATION-INDICATION-LAYOUT"
+    notes: "The first value octet (IE octet 3) carries the 2-bit MBSR authorization indication in bits 2..1, the HPASE flag in bit 3 and five spare bits in bits 8..4. The figure draws octets 4..n as Spare, so the value part may extend beyond the first octet up to the 255-octet type 4 maximum with all trailing octets coded as zero; the 1-octet minimum is the flags octet alone."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.105 figure 9.11.3.105.1"
+      notes: "bits 8..4 of octet 3 are spare and shall be coded as zero"
+    }
+  };
+
+  // MBSR authorization indication (MBSRAI), bits 2 and 1 of octet 3. 11b is
+  // spare; the other three codes are defined.
+  enum MbsrAuthorizationIndication {
+    MBSR_AUTHORIZATION_INDICATION_NO_INFORMATION = 0;
+    MBSR_AUTHORIZATION_INDICATION_NOT_AUTHORIZED_TO_OPERATE_AS_MBSR_BUT_ALLOWED_TO_OPERATE_AS_A_UE = 1;
+    MBSR_AUTHORIZATION_INDICATION_AUTHORIZED_TO_OPERATE_AS_MBSR = 2;
+    reserved 3;
+  }
+
+  MbsrAuthorizationIndication mbsrai = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 2
     spec_clause: "TS 24.501 9.11.3.105"
     spec_table: "9.11.3.105.1"
     value_source: "wire"
-    notes: "unmodelled value part carried as raw octets"
+    notes: "MBSRAI: bits 2 and 1 of octet 3; 11b is spare and is not a defined value"
   }];
-  reserved 2 to 20;
+
+  bool hpase = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.105"
+    spec_table: "9.11.3.105.1"
+    value_source: "wire"
+    notes: "HPASE: bit 3 of octet 3; 0 means high priority access UEs are exempt from service area restrictions or the network does not support the operator policy for high priority access exemptions, 1 means they are not exempt"
+  }];
+
+  // Octets 4..n of figure 9.11.3.105.1 are spare: every bit is coded as zero.
+  // Their number is not fixed by the figure, so they cannot be a static fixed
+  // bit region; the field preserves the variable spare tail of the value part.
+  bytes spare_octets = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.105"
+    spec_table: "9.11.3.105.1"
+    value_source: "wire"
+    notes: "octets 4..n (value octets 2..n) are spare and shall be coded as zero; zero or more octets, extending the value part up to the 255-octet maximum"
+  }];
+  reserved 4 to 23;
 }
 
 // ==========================================================================
@@ -7881,17 +8584,63 @@ message Aun3DeviceSecurityKey {
     value_min_octets: 34
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.107 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-AUN3-DEVICE-SECURITY-KEY-LAYOUT"
+    notes: "The first value octet (IE octet 3) carries the 2-bit AUN3 device security key type (ASKT) in bits 2..1 and six spare bits in bits 8..3. The second value octet (IE octet 4) is the 1-octet length of the key content; the key content follows. The 34-octet value minimum is the 2-octet header plus the 32-octet minimum key content implied by the 36-octet IE minimum of the clause; the 255-octet value maximum is the type 4 limit. The key value itself is defined in 3GPP TS 33.501, so only the NAS framing is modelled here (R-DELEGATED-AUN3-DEVICE-SECURITY-KEY-CONTENT)."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.107 figure 9.11.3.107.1"
+      notes: "bits 8..3 of octet 3 are spare and coded as zero"
+    }
+  };
+
+  // AUN3 device security key type (ASKT), bits 2 and 1 of octet 3. Values 2
+  // and 3 are unused; a receiver interprets them as the master session key.
+  // proto3 open enums preserve them, and they are not enumerated.
+  enum Aun3DeviceSecurityKeyType {
+    AUN3_DEVICE_SECURITY_KEY_TYPE_MASTER_SESSION_KEY = 0;
+    AUN3_DEVICE_SECURITY_KEY_TYPE_KWAGF_KEY = 1;
+  }
+
+  Aun3DeviceSecurityKeyType askt = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 2
     spec_clause: "TS 24.501 9.11.3.107"
     spec_table: "9.11.3.107.1"
     value_source: "wire"
-    notes: "Key content"
+    notes: "ASKT: bits 1 and 2 of octet 3; 00 master session key, 01 KWAGF key, any other value is unused and shall be interpreted as master session key if received"
   }];
-  reserved 2 to 20;
+
+  uint32 length_of_key_content = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 32
+    value_max: 253
+    spec_clause: "TS 24.501 9.11.3.107"
+    spec_table: "9.11.3.107.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-AUN3-KEY-CONTENT"
+    notes: "one-octet length of the key content; counts the key content octets that follow. The 32-octet minimum follows the 36-octet IE minimum minus the 2-octet header and the 2-octet flags; the 253-octet maximum follows the 255-octet value-part maximum minus the 2-octet header."
+  }];
+
+  bytes key_content = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.107"
+    spec_table: "9.11.3.107.1"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 33.501 (Master session key / KWAGF key)"
+    delegation_rule_id: "R-DELEGATED-AUN3-DEVICE-SECURITY-KEY-CONTENT"
+    notes: "key value: the Master session key or the KWAGF key as defined in 3GPP TS 33.501; octets 5..n of the IE (value octets 3..n); the length octet delimits it"
+  }];
+  reserved 4 to 23;
 }
 
 // ==========================================================================
@@ -7906,17 +8655,93 @@ message OnDemandNssai {
     value_min_octets: 3
     value_max_octets: 208
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.108 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-ON-DEMAND-NSSAI-LAYOUT"
+    notes: "The value part is one or more Information of on-demand S-NSSAI entries; the clause limits the number of entries to sixteen. Each entry starts with a 1-octet length of the entry contents, then the on-demand S-NSSAI (coded as the length and value part of the S-NSSAI IE starting with its second octet) and optionally a 3-octet slice deregistration inactivity timer. The entry length delimits the entry; the timer is present exactly when the entry length is three octets longer than the embedded S-NSSAI. The 3-octet minimum is one entry with an SST-only S-NSSAI and no timer; the 208-octet maximum is 16 entries of the largest entry (1-octet length, 9-octet S-NSSAI and 3-octet timer). The timer value is the Time duration value part of 3GPP TS 24.301 clause 9.9.3.68, so its value domain is delegated (R-DELEGATED-SLICE-DEREGISTRATION-INACTIVITY-TIMER)."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated OnDemandNssaiInformation information = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-ON-DEMAND-NSSAI-INFORMATION-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.108"
+    spec_table: "9.11.3.108.1"
+    notes: "one or more Information of on-demand S-NSSAI entries; the clause limits the number of entries to sixteen"
+  }];
+  reserved 2 to 20;
+}
+
+// One Information of on-demand S-NSSAI entry: a 1-octet length of the entry
+// contents, the on-demand S-NSSAI, and the optional 3-octet slice
+// deregistration inactivity timer. The entry length counts the octets after
+// it and therefore delimits the entry.
+message OnDemandNssaiInformation {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-ON-DEMAND-NSSAI-INFORMATION-LAYOUT"
+  };
+
+  uint32 length_of_information = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 2
+    value_max: 12
+    spec_clause: "TS 24.501 9.11.3.108"
+    spec_table: "9.11.3.108.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-LENGTH-ON-DEMAND-NSSAI-INFORMATION"
+    notes: "one-octet length of the Information of on-demand S-NSSAI; counts the on-demand S-NSSAI octets and, when present, the 3-octet timer. Values 2..9 are an S-NSSAI without the timer (2..9 octets: 1-octet S-NSSAI length plus 1..8 content octets) and values 5..12 add the 3-octet timer; the entry length alone does not distinguish the two forms in the overlap 5..9."
+  }];
+
+  EmbeddedSnssai on_demand_snssai = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
     spec_clause: "TS 24.501 9.11.3.108"
     spec_table: "9.11.3.108.1"
     value_source: "wire"
-    notes: "Information of on-demand S-NSSAI 1"
+    notes: "On-demand S-NSSAI coded as the length and value part of the S-NSSAI IE starting with the second octet (R-EMBEDDED-SNSSAI-LAYOUT)"
   }];
-  reserved 2 to 20;
+
+  // The optional timer is a trailer after the variable-length on-demand
+  // S-NSSAI. Its presence is decided by the residual entry length: it is
+  // present if and only if the entry length is three octets longer than the
+  // embedded S-NSSAI. That residual-length arithmetic is not expressible in
+  // the condition expression vocabulary, so the field is marked optional and
+  // its position is stated by R-ON-DEMAND-NSSAI-INFORMATION-TRAILER and the
+  // entry length derivation; a strict decoder must accept the timer only when
+  // the entry length leaves three octets after the S-NSSAI.
+  optional SliceDeregistrationInactivityTimer slice_deregistration_inactivity_timer = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    variable_position: true
+    placement_rule_id: "R-ON-DEMAND-NSSAI-INFORMATION-TRAILER"
+    spec_clause: "TS 24.501 9.11.3.108"
+    spec_table: "9.11.3.108.1"
+    value_source: "wire"
+    notes: "optional 3-octet trailer of the entry: the slice deregistration inactivity timer. It follows the on-demand S-NSSAI and is present only when the entry length is three octets longer than the embedded S-NSSAI, i.e. when three octets remain in the entry."
+  }];
+
+  reserved 4 to 23;
+}
+
+// Slice deregistration inactivity timer of an on-demand S-NSSAI: the 3-octet
+// value part of the Time duration information element of 3GPP TS 24.301
+// clause 9.9.3.68 (starting with its third octet). TS 24.501 fixes the
+// 3-octet width; the value domain is owned by TS 24.301.
+message SliceDeregistrationInactivityTimer {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-SLICE-DEREGISTRATION-INACTIVITY-TIMER-LAYOUT"
+  };
+
+  bytes value = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.108"
+    spec_table: "9.11.3.108.1"
+    value_source: "delegated"
+    spec_delegation: "3GPP TS 24.301 clause 9.9.3.68"
+    delegation_rule_id: "R-DELEGATED-SLICE-DEREGISTRATION-INACTIVITY-TIMER"
+    notes: "3-octet value part of the Time duration IE of 3GPP TS 24.301 clause 9.9.3.68 (octets a-2 to a of the entry); the value domain is owned by TS 24.301"
+  }];
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -7994,17 +8819,119 @@ message LpWuspsAssistanceInformation {
     value_min_octets: 0
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.111 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-LAYOUT"
+    notes: "The value part is zero or one octet. Figure 9.11.3.111.1 marks octet 3 (the LP-WUSPS assistance information type parameter) as optional, and the clause minimum total length of 2 octets corresponds to an empty value part; the message occurrences allow total lengths 2 to 3 octets (value 0..1). The parameter octet carries a 3-bit type of information in bits 8..6 and a 5-bit value in bits 5..1 whose interpretation is selected by the type (figures 9.11.3.111.2 and 9.11.3.111.3)."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  optional LpWuspsAssistanceInformationType assistance_information_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    presence: NAS_IE_PRESENCE_OPTIONAL
     spec_clause: "TS 24.501 9.11.3.111"
     spec_table: "9.11.3.111.1"
     value_source: "wire"
-    notes: "unmodelled value part carried as raw octets"
+    notes: "LP-WUSPS assistance information type parameter (octet 3*, the only value octet); present when the value part is one octet and absent when the value part is empty"
   }];
   reserved 2 to 20;
+}
+
+// The single LP-WUSPS assistance information type parameter octet: a 3-bit
+// type of information in bits 8..6 and a 5-bit value in bits 5..1 whose
+// meaning is selected by the type of information.
+message LpWuspsAssistanceInformationType {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-TYPE-LAYOUT"
+  };
+
+  // Type of information, bits 6 to 8 of octet 3 (bits 8..6). Values other
+  // than 0 and 1 are reserved.
+  enum TypeOfInformation {
+    TYPE_OF_INFORMATION_LP_WUSPS_PAGING_SUBGROUP_ID = 0;
+    TYPE_OF_INFORMATION_UE_PAGING_PROBABILITY_INFORMATION = 1;
+    reserved 2 to 7;
+  }
+
+  // UE paging probability information value, bits 1 to 5 of octet 3. Code
+  // points p00..p100 in steps of 5 percent. Table 9.11.3.111.1 states that all
+  // other 5-bit values shall be interpreted as p100 (10100b) by this version
+  // of the protocol; they are therefore not marked reserved and are preserved
+  // by the open enum.
+  enum UePagingProbability {
+    UE_PAGING_PROBABILITY_P00 = 0;
+    UE_PAGING_PROBABILITY_P05 = 1;
+    UE_PAGING_PROBABILITY_P10 = 2;
+    UE_PAGING_PROBABILITY_P15 = 3;
+    UE_PAGING_PROBABILITY_P20 = 4;
+    UE_PAGING_PROBABILITY_P25 = 5;
+    UE_PAGING_PROBABILITY_P30 = 6;
+    UE_PAGING_PROBABILITY_P35 = 7;
+    UE_PAGING_PROBABILITY_P40 = 8;
+    UE_PAGING_PROBABILITY_P45 = 9;
+    UE_PAGING_PROBABILITY_P50 = 10;
+    UE_PAGING_PROBABILITY_P55 = 11;
+    UE_PAGING_PROBABILITY_P60 = 12;
+    UE_PAGING_PROBABILITY_P65 = 13;
+    UE_PAGING_PROBABILITY_P70 = 14;
+    UE_PAGING_PROBABILITY_P75 = 15;
+    UE_PAGING_PROBABILITY_P80 = 16;
+    UE_PAGING_PROBABILITY_P85 = 17;
+    UE_PAGING_PROBABILITY_P90 = 18;
+    UE_PAGING_PROBABILITY_P95 = 19;
+    UE_PAGING_PROBABILITY_P100 = 20;
+  }
+
+  TypeOfInformation type_of_information = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 3
+    spec_clause: "TS 24.501 9.11.3.111"
+    spec_table: "9.11.3.111.1"
+    value_source: "wire"
+    notes: "type of information: bits 8..6 of octet 3; 000 LP-WUSPS paging subgroup ID, 001 UE paging probability information, all other values reserved"
+  }];
+
+  // Exactly one value form is present, selected by the type of information.
+  // Both forms occupy the same five bits (bits 5..1) of the same octet.
+  oneof value {
+    uint32 lp_wusps_paging_subgroup_id = 2 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      bit_octet: 1
+      bit_msb: 5
+      bit_width: 5
+      value_min: 0
+      value_max: 30
+      discriminator: 0
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_information"
+      discriminator_source_message: "ca.protocol.nas.v1.LpWuspsAssistanceInformationType"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-VALUE"
+      condition_spec_ref: "TS 24.501 9.11.3.111 table 9.11.3.111.1"
+      spec_clause: "TS 24.501 9.11.3.111"
+      spec_table: "9.11.3.111.1"
+      value_source: "wire"
+      notes: "LP-WUSPS paging subgroup ID value 0..30; 11111b (31) is reserved"
+    }];
+
+    UePagingProbability ue_paging_probability_information = 3 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      bit_octet: 1
+      bit_msb: 5
+      bit_width: 5
+      discriminator: 1
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_information"
+      discriminator_source_message: "ca.protocol.nas.v1.LpWuspsAssistanceInformationType"
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-LP-WUSPS-ASSISTANCE-INFORMATION-VALUE"
+      condition_spec_ref: "TS 24.501 9.11.3.111 table 9.11.3.111.1"
+      spec_clause: "TS 24.501 9.11.3.111"
+      spec_table: "9.11.3.111.1"
+      value_source: "wire"
+      notes: "UE paging probability information value p00..p100 (0..20); all other 5-bit values are interpreted as p100"
+    }];
+  }
+
+  reserved 4 to 23;
 }
 
 // ==========================================================================

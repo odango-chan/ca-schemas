@@ -8,6 +8,12 @@
 > registry **v5** (488 rules), using the public **`nascodec/v1`** custom-options
 > contract vendored from nas-codec commit `1ad5f90`.
 >
+> Full-schema spec-derived verification: `scripts/verify_nas_full_schema.py`
+> compares all 58 message tables and 177 IE clauses against the hash-pinned
+> TS 24.501 DOCX: **PASS=5876, FAIL=0, SKIP=35, PARTIAL=45** (PARTIAL = the 45
+> `raw_value` IEs). The test needs `CA_NAS_FULL_SPEC_DOCX` and is skipped in
+> CI when the document is not provisioned.
+>
 > Coverage, trust evidence and open gaps are in
 > [Full 5GS NAS schema round](docs/full-schema-20261215.md) and
 > [nas-codec capability gaps](docs/codec-capability-gaps.md). **This branch does
@@ -173,6 +179,26 @@ temporary JSON fixture only to a path outside this repository. It does not
 download the source, retain a copy, or alter the committed schema. Without the
 environment variable, the two table-backed tests are skipped; the remaining
 descriptor, inventory, bit-field, enum and structural tests continue to run.
+
+### Full-schema comparison (official TS 24.501 V19.6.2 DOCX)
+
+`scripts/verify_nas_full_schema.py` compares all 58 message tables and 177 IE
+clauses against the official TS 24.501 V19.6.2 DOCX (sha256
+`b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`, the archive
+is local-only). It reads the DOCX directly with python-docx and writes nothing
+inside the repository. At schema 2.2.0 / rule registry v5 it reports
+**PASS=5876, FAIL=0, SKIP=35, PARTIAL=45**. `PARTIAL` is the 45 `raw_value` IEs
+(not counted as structurally verified); `SKIP` is comparisons the DOCX does not
+determine. The test uses a separate variable from the 0xC9 snapshot above:
+
+```powershell
+$env:CA_NAS_FULL_SPEC_DOCX = "C:\path\to\24501-j62.docx"
+python -m unittest tests.test_nas_full_schema_spec -v
+```
+
+Without `CA_NAS_FULL_SPEC_DOCX` the DOCX-backed test is skipped (CI has no
+specification document); the two negative tests (unpinned DOCX rejected, report
+path inside the repository refused) always run.
 
 ## Design in one page
 

@@ -80,11 +80,18 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   (e.g. 9.11.3.3 identity type 3 bits, 9.11.3.40 payload container type 4 bits,
   9.11.4.14 session-AMBR 16 bits).
 - Spec-derived comparison: the existing 0xC9 table comparison (hash-pinned
-  DOCX, local only) still runs. A full-schema spec-derived verifier is **not**
-  committed in this round; the full-schema numbers rest on the local-only
-  inventory plus the independent figure-layout cross-check above, and the
-  committed evidence is the descriptor projection (`coverage-full.json`).
-  This is an evidence gap, recorded in §4/§6, not claimed as closed.
+  DOCX, local only) still runs, and `scripts/verify_nas_full_schema.py`
+  (committed, with `tests/test_nas_full_schema_spec.py`) reads the hash-pinned
+  DOCX directly with python-docx and compares all 58 message tables and 177 IE
+  clauses against the descriptor. Result at this head:
+  **PASS=5876, FAIL=0, SKIP=35, PARTIAL=45** (`PARTIAL` = the 45 `raw_value`
+  IEs, which are not counted as structurally verified; `SKIP` = comparisons the
+  DOCX does not determine, e.g. bit grids for delegated/nested IEs). The test
+  is skipped when `CA_NAS_FULL_SPEC_DOCX` is unset (CI has no specification
+  document); the two negative tests (unpinned DOCX rejected, report path inside
+  the repository refused) always run. The older 0xC9 fixture comparison keeps
+  `CA_NAS_SPEC_SOURCE_DOCX` with the chapters-8-9 snapshot; the variables are
+  separate so both run in one test process.
 - Independent nas-codec probe: `evidence/codec-probe.json`,
   `docs/codec-capability-gaps.md`. The full descriptor does not load on the
   pinned engine build; a deterministic 0xC9 subset loads, decodes and encodes
@@ -119,12 +126,13 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 6. **Not in scope**: NAS procedure state machines, timers, ciphering/integrity
    algorithms and security-context handling, codec engine extension,
    `ca-client-tools` integration, NGAP schema.
-7. **Evidence gap**: full-schema coverage is not independently re-verified from
-   the specification by a committed script; only the 0xC9 family has a
-   committed, hash-pinned spec-derived comparison. The full-schema numbers rest
-   on the local-only inventory, the independent figure-layout cross-check
-   (0 mismatches over 67 bit-structured IEs) and the committed descriptor
-   projection. Recorded here so the coverage claim is not overstated.
+7. **Independent verification**: full-schema message/occurrence metadata and the
+   80 bit-structured + 9 octet-string + 33 delegated + 10 nested-typed IE
+   definitions are compared against the DOCX by
+   `scripts/verify_nas_full_schema.py` (PASS=5876, FAIL=0, SKIP=35); the 45
+   partial IEs are reported PARTIAL, not verified. The verifier accepts the
+   documented occurrence union at the two clause-vs-table bound contradictions
+   and does not audit the internals of partial IEs or enum semantics.
 
 ## 5. Specification anomalies recorded (23 in the local message-io report)
 
@@ -160,14 +168,24 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   *-65538` (value max exceeds the LV-E carrier), 8.2.37 EAP message `LV-E
   7-1503` (other EAP rows say `LV-E 6-1502`); the clause 9.11.3.18C maximum and
   9.11.3.31B minimum also differ from their message table rows (see above).
+- **Further bound contradictions noted by the verifier** (schema takes the
+  occurrence union, no separate conflict record): 9.11.2.2 EAP message (clause
+  maximum gives value 1500; the 8.2.37 occurrence row gives 1501) and
+  9.11.4.37 Non-3GPP delay budget (clause minimum gives value 5; the occurrence
+  gives 3 — that one already has `C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH`). The
+  verifier also treats 9.11.4.13 QoS rules (occurrence 65536 clamped to the
+  65535 two-octet length limit) as a protocol cap, and 9.11.4.6 ePCO as
+  structurally modelled delegation.
 
 ## 6. Independent verification and review status
 
-- Full-schema spec-derived comparison: **not delivered and not claimed**.
-  There is no committed `scripts/verify_nas_full_schema.py` at this head; the
-  full-schema coverage denominator comes from the local-only inventory and the
-  independent figure-layout cross-check. The committed spec-derived
-  comparison remains the 0xC9 table comparison (hash-pinned DOCX, local only).
+- Full-schema spec-derived comparison: **delivered** —
+  `scripts/verify_nas_full_schema.py` (`tests/test_nas_full_schema_spec.py`),
+  result at this head **PASS=5876 FAIL=0 SKIP=35 PARTIAL=45**. It reads the
+  hash-pinned DOCX directly and is skipped in CI when the DOCX is not
+  provisioned; the negative tests always run. The earlier review finding that
+  no full-schema spec-derived verifier was committed is therefore closed (the
+  verifier landed after the first review pass).
 - Independent engineering review (`_nas-proto-work/review-engineering.md`,
   local): its two P1 findings were remediated before the PR — F1 CRLF-safe
   identity hashing (`sha256_text_file` in generator/validator/tests; drift gate

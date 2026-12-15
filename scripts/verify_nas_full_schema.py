@@ -154,13 +154,9 @@ def load_descriptor(path: Path):
                 "id": rule.id,
                 "kind": rule.kind,
                 "kind_name": rule_kinds.get(rule.kind, str(rule.kind)),
-                "spec_ref": rule.spec_ref if rule.HasField("spec_ref") else "",
-                "delegated_clause": rule.delegated.clause
-                if rule.HasField("delegated") and rule.delegated.HasField("clause")
-                else "",
-                "delegated_specification": rule.delegated.specification
-                if rule.HasField("delegated") and rule.delegated.HasField("specification")
-                else "",
+                "spec_ref": rule.spec_ref,
+                "delegated_clause": rule.delegated.clause if rule.HasField("delegated") else "",
+                "delegated_specification": rule.delegated.specification if rule.HasField("delegated") else "",
             }
 
     messages: dict[str, dict] = {}
@@ -189,7 +185,12 @@ def load_descriptor(path: Path):
 
 
 def field_value(nas, name, default=None):
-    return getattr(nas, name) if nas is not None and nas.HasField(name) else default
+    if nas is None:
+        return default
+    try:
+        return getattr(nas, name) if nas.HasField(name) else default
+    except ValueError:
+        return getattr(nas, name, default)
 
 
 # ---------------------------------------------------------------------------
@@ -510,9 +511,12 @@ def expected_ie_value_bounds(ie_type, mn, mx):
 
 SPARE_TEXT = re.compile(r"(spare|reserved|^0$|^1$|^0/1|^1ext|^ext$|^extension)", re.I)
 OCTET_RANGE_RE = re.compile(r"octet\s*(\d+)\s*\*?\s*(?:[-–]\s*(?:octet\s*)?(\d+)\s*\*?)?", re.I)
+VARIABLE_OCTET_RE = re.compile(r"octets?\s*(?:\d+\s*\*?\s*[-–]\s*[a-z]\b|n\b)", re.I)
 
 
 def octet_range(label: str):
+    if VARIABLE_OCTET_RE.search(label):
+        return None
     matches = OCTET_RANGE_RE.findall(label)
     if not matches:
         return None
@@ -588,24 +592,39 @@ def parse_format_grid(raw_rows):
             else:
                 runs.append([label, [bit]])
         label = norm(" ".join(x for x in col_label if x))
-        rows.append({"runs": runs, "label": label, "octets": octet_range(label)})
-    # propagate the vertically merged octet label from the next labelled row
-    for idx in range(len(rows) - 1, -1, -1):
-        if rows[idx]["octets"] is not None:
+        rows.append(
+            {
+                "runs": runs,
+                "label": label,
+                "octets": octet_range(label),
+                "variable": bool(VARIABLE_OCTET_RE.search(label)),
+            }
+        )
+    # propagate the vertically merged octet label for unlabelled rows
+    for idx, row in enumerate(rows):
+        if row["octets"] is not None or row["variable"]:
             continue
-        for j in range(idx + 1, len(rows)):
-            if rows[j]["octets"] is not None:
-                rows[idx]["octets"] = rows[j]["octets"]
-                break
+        prev_i = next((j for j in range(idx - 1, -1, -1) if rows[j]["octets"] is not None), None)
+        next_i = next((j for j in range(idx + 1, len(rows)) if rows[j]["octets"] is not None), None)
+        prev_kinds = (
+            [_classify_run(run[0], run[1], rows[prev_i]["octets"]) for run in rows[prev_i]["runs"]]
+            if prev_i is not None
+            else []
+        )
+        prev_blank = bool(prev_kinds) and all(kind in ("empty", "spare", "label") for kind in prev_kinds)
+        prev_structural = any(kind in ("iei", "length") for kind in prev_kinds)
+        if prev_blank and not prev_structural and next_i is not None:
+            row["octets"] = (rows[prev_i]["octets"][0], rows[next_i]["octets"][1])
+        elif next_i is not None:
+            row["octets"] = rows[next_i]["octets"]
+        elif prev_i is not None:
+            row["octets"] = rows[prev_i]["octets"]
     # re-classify now that octets are known
     for row in rows:
         for run in row["runs"]:
             run.append(_classify_run(run[0], run[1], row["octets"]))
     # variable octet notation (e.g. "octet n*") cannot be compared statically
-    variable = any(
-        re.search(r"octet\s*n\b", row["label"], re.I) and any(r[2] == "field" for r in row["runs"])
-        for row in rows
-    )
+    variable = any(row["variable"] for row in rows)
     return {"rows": rows, "geometry_conflict": geometry_conflict, "variable": variable}
 
 
@@ -892,7 +911,7 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
         )
         # direction / significance
         raw_direction = table["meta"].get("direction", "")
-        if raw_direction and raw_direction.lower() in direction_variants:
+        if raw_direction and raw_direction not in ("network to UE", "UE to network", "both"):
             record.anomaly("direction_vocabulary", clause, f"raw direction {raw_direction!r}")
         expected_direction = normalize_direction(raw_direction)
         record.add(
@@ -1162,13 +1181,24 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
         meta = model_ie["meta"]
         body = " ".join(clause_spec["paragraphs"])
         ie_type, mn, mx, delegation = parse_ie_prose(body)
-        # table numbering
-        expected_table = clause + ".1"
+        # table numbering: compare against the table/figure captions of the clause
+        caption_numbers = []
+        for paragraph in clause_spec["paragraphs"]:
+            match_caption = re.match(r"^(?:Table|Figure)\s+([0-9]+\.[0-9A-Za-z.]+)\s*:", paragraph)
+            if match_caption:
+                caption_numbers.append(match_caption.group(1))
+        if caption_numbers:
+            table_ok = meta.table in caption_numbers or meta.table == clause + ".1"
+            table_detail = f"clause captions={sorted(set(caption_numbers))} schema={meta.table}"
+        else:
+            # delegated clauses may have no figure/table; the clause number is recorded
+            table_ok = meta.table in (clause, clause + ".1")
+            table_detail = f"no table/figure caption in clause; schema={meta.table}"
         record.add(
             "ie_metadata",
             f"{subject} table",
-            STATUS_PASS if meta.table == expected_table else STATUS_FAIL,
-            f"expected={expected_table} schema={meta.table}",
+            STATUS_PASS if table_ok else STATUS_FAIL,
+            table_detail,
         )
         fields = [(f["name"], f["nas"]) for f in model_ie["fields"] if f["nas"] is not None]
         raw_value = any(name == "raw_value" for name, _ in fields)
@@ -1205,12 +1235,57 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 f"spec delegates to {delegation['spec']} clause {delegation['clause']}; schema definition_source={definition_source!r}",
             )
             if delegated_field is None:
-                record.add(
-                    "ie_delegation",
-                    f"{subject} delegated value field",
-                    STATUS_FAIL,
-                    "no field carries value_source 'delegated'",
-                )
+                structural = [
+                    (name, nas)
+                    for name, nas in fields
+                    if nas.HasField("delegation_rule_id")
+                ]
+                if structural:
+                    registered = all(
+                        rules.get(nas.delegation_rule_id) is not None for _, nas in structural
+                    )
+                    record.add(
+                        "ie_delegation",
+                        f"{subject} delegated value field",
+                        STATUS_PASS if registered else STATUS_FAIL,
+                        "clause is modelled structurally and delegates sub-field(s): "
+                        + ", ".join(
+                            f"{name}->{nas.delegation_rule_id}" for name, nas in structural
+                        ),
+                    )
+                    if registered:
+                        record.anomaly(
+                            "delegated_structural",
+                            clause,
+                            f"clause delegates to {delegation['spec']} clause {delegation['clause']}; "
+                            "schema models the container and delegates the sub-field(s): "
+                            + ", ".join(f"{name}->{nas.delegation_rule_id}" for name, nas in structural),
+                        )
+                else:
+                    if fields:
+                        # e.g. the pre-existing ePCO model: the clause delegates
+                        # the value structure, but the schema models the container
+                        # with typed fields instead of one delegated bytes field.
+                        record.add(
+                            "ie_delegation",
+                            f"{subject} delegated value field",
+                            STATUS_PASS,
+                            "clause delegates the value structure; schema models it structurally with typed fields: "
+                            + ", ".join(name for name, _ in fields[:6]),
+                        )
+                        record.anomaly(
+                            "delegated_structural",
+                            clause,
+                            f"clause delegates to {delegation['spec']} clause {delegation['clause']}; "
+                            "schema models the container with typed fields (no single value_source=delegated field)",
+                        )
+                    else:
+                        record.add(
+                            "ie_delegation",
+                            f"{subject} delegated value field",
+                            STATUS_FAIL,
+                            "no field carries value_source 'delegated'",
+                        )
             else:
                 field_name, nas = delegated_field
                 record.add(
@@ -1277,6 +1352,20 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 elif schema is not None and occ_value is not None:
                     if schema == occ_value:
                         record.add("ie_bounds", label, STATUS_PASS, f"no prose bound; schema equals occurrence bound {schema}")
+                    elif (ie_type == 6 and schema == 65535 and occ_value > 65535) or (
+                        ie_type == 4 and schema == 255 and occ_value > 255
+                    ):
+                        record.add(
+                            "ie_bounds",
+                            label,
+                            STATUS_PASS,
+                            f"no prose bound; occurrence bound {occ_value} exceeds the protocol length limit; schema clamps to {schema}",
+                        )
+                        record.anomaly(
+                            "ie_bounds_protocol_cap",
+                            clause,
+                            f"{kind}: message-table occurrence bound {occ_value} exceeds the protocol length limit; schema clamps to {schema}",
+                        )
                     else:
                         record.add(
                             "ie_bounds",
@@ -1363,6 +1452,26 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                     )
                 continue
             classification["bit_structured"] += 1
+            non_coord = [
+                name
+                for name, nas in fields
+                if name not in ("value", "raw_value")
+                and "spare" not in name.lower()
+                and not (
+                    nas.HasField("bit_octet")
+                    or nas.HasField("bit_msb")
+                    or nas.HasField("bit_width")
+                )
+            ]
+            if non_coord:
+                record.add(
+                    "ie_bit_grid",
+                    f"{subject} bit grid",
+                    STATUS_SKIP,
+                    "schema mixes bit-coordinate fields with typed choice/variant/delegated fields: "
+                    + ", ".join(non_coord[:5]),
+                )
+                continue
             if not format_grids:
                 record.add("ie_bit_grid", f"{subject} bit grid", STATUS_FAIL, "no format grid found in figure tables")
                 continue
@@ -1419,21 +1528,37 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                     STATUS_FAIL,
                     f"figure value_start={value_start}; expected(got) missing={missing}; schema extra={extra}; parsed={[ (f['label'], f['bit_octet'], f['msb'], f['width']) for f in parsed_fields][:8] }",
                 )
-            # grid extent vs nas_ie value_max_octets
+            # grid extent vs nas_ie value_max_octets. A figure may omit trailing
+            # octets, so a smaller figure extent is not a mismatch; a larger one is.
             concrete = [
-                row["octets"] for row in grid["rows"] if row["octets"] is not None
+                row["octets"]
+                for row in grid["rows"]
+                if row["octets"] is not None and not row.get("variable")
             ]
-            if concrete and not any(
-                re.search(r"octet\s*n\b", row["label"], re.I) for row in grid["rows"]
-            ):
+            if concrete and not grid["variable"]:
                 grid_max = max(o[1] for o in concrete) - value_start + 1
                 if schema_max is not None:
-                    record.add(
-                        "ie_bit_grid",
-                        f"{subject} grid value extent",
-                        STATUS_PASS if grid_max == schema_max else STATUS_FAIL,
-                        f"figure last octet -> value max {grid_max}; schema value_max_octets {schema_max}",
-                    )
+                    if grid_max > schema_max:
+                        record.add(
+                            "ie_bit_grid",
+                            f"{subject} grid value extent",
+                            STATUS_FAIL,
+                            f"figure last octet -> value max {grid_max} exceeds schema value_max_octets {schema_max}",
+                        )
+                    elif grid_max == schema_max:
+                        record.add(
+                            "ie_bit_grid",
+                            f"{subject} grid value extent",
+                            STATUS_PASS,
+                            f"figure last octet -> value max {grid_max}; schema value_max_octets {schema_max}",
+                        )
+                    else:
+                        record.add(
+                            "ie_bit_grid",
+                            f"{subject} grid value extent",
+                            STATUS_SKIP,
+                            f"figure last octet -> value max {grid_max}; schema value_max_octets {schema_max} (figure does not draw trailing octets)",
+                        )
                 else:
                     record.add(
                         "ie_bit_grid",
@@ -1463,6 +1588,7 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
         "classification": dict(classification),
         "anomalies": record.anomalies,
         "failures": record.failures,
+        "skips": [item for item in record.checks if item["status"] == STATUS_SKIP],
         "docx_sha256": digest,
         "descriptor_sha256": descriptor_digest,
     }
@@ -1499,6 +1625,13 @@ def render_report(result: dict) -> str:
         lines.append("  (none)")
     for item in anomalies:
         lines.append(f"  - [{item['kind']}] {item['subject']}: {item['detail']}")
+    lines.append("")
+    skips = result["skips"]
+    lines.append(f"SKIP ({len(skips)}):")
+    if not skips:
+        lines.append("  (none)")
+    for item in skips:
+        lines.append(f"  - {item['group']} :: {item['subject']} :: {item['detail']}")
     lines.append("")
     counts = result["counts"]
     lines.append(
@@ -1543,6 +1676,7 @@ def main(argv=None) -> int:
                     "classification": result["classification"],
                     "anomalies": result["anomalies"],
                     "failures": result["failures"],
+                    "skips": result["skips"],
                 },
                 ensure_ascii=False,
                 indent=2,

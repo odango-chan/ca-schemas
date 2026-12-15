@@ -234,6 +234,68 @@ class EthernetHeaderCompressionCidLength(int, metaclass=_enum_type_wrapper.EnumT
     ETHERNET_HEADER_COMPRESSION_CID_LENGTH_NOT_USED: _ClassVar[EthernetHeaderCompressionCidLength]
     ETHERNET_HEADER_COMPRESSION_CID_LENGTH_7_BITS: _ClassVar[EthernetHeaderCompressionCidLength]
     ETHERNET_HEADER_COMPRESSION_CID_LENGTH_15_BITS: _ClassVar[EthernetHeaderCompressionCidLength]
+
+class BitRateUnitValue(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BIT_RATE_UNIT_VALUE_NOT_USED: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_1_KBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_4_KBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_16_KBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_64_KBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_256_KBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_1_MBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_4_MBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_16_MBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_64_MBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_256_MBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_1_GBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_4_GBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_16_GBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_64_GBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_256_GBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_1_TBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_4_TBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_16_TBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_64_TBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_256_TBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_1_PBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_4_PBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_16_PBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_64_PBPS: _ClassVar[BitRateUnitValue]
+    BIT_RATE_UNIT_256_PBPS: _ClassVar[BitRateUnitValue]
+
+class PduSessionTypeValue(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PDU_SESSION_TYPE_UNSPECIFIED: _ClassVar[PduSessionTypeValue]
+    PDU_SESSION_TYPE_IPV4: _ClassVar[PduSessionTypeValue]
+    PDU_SESSION_TYPE_IPV6: _ClassVar[PduSessionTypeValue]
+    PDU_SESSION_TYPE_IPV4V6: _ClassVar[PduSessionTypeValue]
+    PDU_SESSION_TYPE_UNSTRUCTURED: _ClassVar[PduSessionTypeValue]
+    PDU_SESSION_TYPE_ETHERNET: _ClassVar[PduSessionTypeValue]
+
+class SscModeValue(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SSC_MODE_VALUE_RESERVED_0: _ClassVar[SscModeValue]
+    SSC_MODE_VALUE_SSC_MODE_1: _ClassVar[SscModeValue]
+    SSC_MODE_VALUE_SSC_MODE_2: _ClassVar[SscModeValue]
+    SSC_MODE_VALUE_SSC_MODE_3: _ClassVar[SscModeValue]
+
+class RsnValue(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    RSN_V1: _ClassVar[RsnValue]
+    RSN_V2: _ClassVar[RsnValue]
+
+class IphcAdditionalContextParametersType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0000_NO_COMPRESSION: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0002_UDP_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0003_ESP_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0004_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0006_TCP_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0102_UDP_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0103_ESP_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0104_IP: _ClassVar[IphcAdditionalContextParametersType]
+    IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_OTHER: _ClassVar[IphcAdditionalContextParametersType]
 EXTENDED_PROTOCOL_DISCRIMINATOR_UNSPECIFIED: ExtendedProtocolDiscriminator
 EXTENDED_PROTOCOL_DISCRIMINATOR_5GSM: ExtendedProtocolDiscriminator
 EXTENDED_PROTOCOL_DISCRIMINATOR_5GMM: ExtendedProtocolDiscriminator
@@ -404,3 +466,50 @@ INTEGRITY_PROTECTION_DATA_RATE_FULL: IntegrityProtectionDataRate
 ETHERNET_HEADER_COMPRESSION_CID_LENGTH_NOT_USED: EthernetHeaderCompressionCidLength
 ETHERNET_HEADER_COMPRESSION_CID_LENGTH_7_BITS: EthernetHeaderCompressionCidLength
 ETHERNET_HEADER_COMPRESSION_CID_LENGTH_15_BITS: EthernetHeaderCompressionCidLength
+BIT_RATE_UNIT_VALUE_NOT_USED: BitRateUnitValue
+BIT_RATE_UNIT_1_KBPS: BitRateUnitValue
+BIT_RATE_UNIT_4_KBPS: BitRateUnitValue
+BIT_RATE_UNIT_16_KBPS: BitRateUnitValue
+BIT_RATE_UNIT_64_KBPS: BitRateUnitValue
+BIT_RATE_UNIT_256_KBPS: BitRateUnitValue
+BIT_RATE_UNIT_1_MBPS: BitRateUnitValue
+BIT_RATE_UNIT_4_MBPS: BitRateUnitValue
+BIT_RATE_UNIT_16_MBPS: BitRateUnitValue
+BIT_RATE_UNIT_64_MBPS: BitRateUnitValue
+BIT_RATE_UNIT_256_MBPS: BitRateUnitValue
+BIT_RATE_UNIT_1_GBPS: BitRateUnitValue
+BIT_RATE_UNIT_4_GBPS: BitRateUnitValue
+BIT_RATE_UNIT_16_GBPS: BitRateUnitValue
+BIT_RATE_UNIT_64_GBPS: BitRateUnitValue
+BIT_RATE_UNIT_256_GBPS: BitRateUnitValue
+BIT_RATE_UNIT_1_TBPS: BitRateUnitValue
+BIT_RATE_UNIT_4_TBPS: BitRateUnitValue
+BIT_RATE_UNIT_16_TBPS: BitRateUnitValue
+BIT_RATE_UNIT_64_TBPS: BitRateUnitValue
+BIT_RATE_UNIT_256_TBPS: BitRateUnitValue
+BIT_RATE_UNIT_1_PBPS: BitRateUnitValue
+BIT_RATE_UNIT_4_PBPS: BitRateUnitValue
+BIT_RATE_UNIT_16_PBPS: BitRateUnitValue
+BIT_RATE_UNIT_64_PBPS: BitRateUnitValue
+BIT_RATE_UNIT_256_PBPS: BitRateUnitValue
+PDU_SESSION_TYPE_UNSPECIFIED: PduSessionTypeValue
+PDU_SESSION_TYPE_IPV4: PduSessionTypeValue
+PDU_SESSION_TYPE_IPV6: PduSessionTypeValue
+PDU_SESSION_TYPE_IPV4V6: PduSessionTypeValue
+PDU_SESSION_TYPE_UNSTRUCTURED: PduSessionTypeValue
+PDU_SESSION_TYPE_ETHERNET: PduSessionTypeValue
+SSC_MODE_VALUE_RESERVED_0: SscModeValue
+SSC_MODE_VALUE_SSC_MODE_1: SscModeValue
+SSC_MODE_VALUE_SSC_MODE_2: SscModeValue
+SSC_MODE_VALUE_SSC_MODE_3: SscModeValue
+RSN_V1: RsnValue
+RSN_V2: RsnValue
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0000_NO_COMPRESSION: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0002_UDP_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0003_ESP_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0004_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0006_TCP_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0102_UDP_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0103_ESP_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0104_IP: IphcAdditionalContextParametersType
+IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_OTHER: IphcAdditionalContextParametersType

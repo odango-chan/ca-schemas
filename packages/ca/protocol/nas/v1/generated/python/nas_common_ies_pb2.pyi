@@ -1,7 +1,8 @@
 from nascodec.v1 import nas_options_pb2 as _nas_options_pb2
+import nas_5gmm_common_pb2 as _nas_5gmm_common_pb2
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
-from typing import ClassVar as _ClassVar, Optional as _Optional
+from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
@@ -14,8 +15,8 @@ class AdditionalInformation(_message.Message):
 class AccessType(_message.Message):
     __slots__ = ("access_type",)
     ACCESS_TYPE_FIELD_NUMBER: _ClassVar[int]
-    access_type: int
-    def __init__(self, access_type: _Optional[int] = ...) -> None: ...
+    access_type: _nas_5gmm_common_pb2.AccessTypeValue
+    def __init__(self, access_type: _Optional[_Union[_nas_5gmm_common_pb2.AccessTypeValue, str]] = ...) -> None: ...
 
 class Dnn(_message.Message):
     __slots__ = ("value",)
@@ -57,13 +58,13 @@ class IntraN1ModeNasTransparentContainer(_message.Message):
     KACF_FIELD_NUMBER: _ClassVar[int]
     SEQUENCE_NUMBER_FIELD_NUMBER: _ClassVar[int]
     message_authentication_code: int
-    type_of_integrity_protection_algorithm: int
-    type_of_ciphering_algorithm: int
+    type_of_integrity_protection_algorithm: _nas_5gmm_common_pb2.FiveGIntegrityProtectionAlgorithm
+    type_of_ciphering_algorithm: _nas_5gmm_common_pb2.FiveGCipheringAlgorithm
     key_set_identifier_in_5_g: int
     tsc: bool
     kacf: bool
     sequence_number: int
-    def __init__(self, message_authentication_code: _Optional[int] = ..., type_of_integrity_protection_algorithm: _Optional[int] = ..., type_of_ciphering_algorithm: _Optional[int] = ..., key_set_identifier_in_5_g: _Optional[int] = ..., tsc: _Optional[bool] = ..., kacf: _Optional[bool] = ..., sequence_number: _Optional[int] = ...) -> None: ...
+    def __init__(self, message_authentication_code: _Optional[int] = ..., type_of_integrity_protection_algorithm: _Optional[_Union[_nas_5gmm_common_pb2.FiveGIntegrityProtectionAlgorithm, str]] = ..., type_of_ciphering_algorithm: _Optional[_Union[_nas_5gmm_common_pb2.FiveGCipheringAlgorithm, str]] = ..., key_set_identifier_in_5_g: _Optional[int] = ..., tsc: _Optional[bool] = ..., kacf: _Optional[bool] = ..., sequence_number: _Optional[int] = ...) -> None: ...
 
 class N1ModeToS1ModeNasTransparentContainer(_message.Message):
     __slots__ = ("sequence_number",)
@@ -92,12 +93,12 @@ class S1ModeToN1ModeNasTransparentContainer(_message.Message):
     TSC_FIELD_NUMBER: _ClassVar[int]
     NCC_FIELD_NUMBER: _ClassVar[int]
     message_authentication_code: int
-    type_of_integrity_protection_algorithm: int
-    type_of_ciphering_algorithm: int
+    type_of_integrity_protection_algorithm: _nas_5gmm_common_pb2.FiveGIntegrityProtectionAlgorithm
+    type_of_ciphering_algorithm: _nas_5gmm_common_pb2.FiveGCipheringAlgorithm
     key_set_identifier_in_5_g: int
     tsc: bool
     ncc: int
-    def __init__(self, message_authentication_code: _Optional[int] = ..., type_of_integrity_protection_algorithm: _Optional[int] = ..., type_of_ciphering_algorithm: _Optional[int] = ..., key_set_identifier_in_5_g: _Optional[int] = ..., tsc: _Optional[bool] = ..., ncc: _Optional[int] = ...) -> None: ...
+    def __init__(self, message_authentication_code: _Optional[int] = ..., type_of_integrity_protection_algorithm: _Optional[_Union[_nas_5gmm_common_pb2.FiveGIntegrityProtectionAlgorithm, str]] = ..., type_of_ciphering_algorithm: _Optional[_Union[_nas_5gmm_common_pb2.FiveGCipheringAlgorithm, str]] = ..., key_set_identifier_in_5_g: _Optional[int] = ..., tsc: _Optional[bool] = ..., ncc: _Optional[int] = ...) -> None: ...
 
 class TimeDuration(_message.Message):
     __slots__ = ("value",)

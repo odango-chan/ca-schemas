@@ -574,17 +574,14 @@ DOCX files:
 
 ```console
 $ python <locate TMGI clauses with python-docx>
-# TS 24.501 V19.6.2, table 9.11.4.30.1:
-#   "... the multicast MBS session ID contains the TMGI (octet 5 to i) and is
-#    coded as described in clause 10.5.6.13 in 3GPP TS 24.008 [12] starting
-#    from octet 2. The structure of the TMGI is defined in 3GPP TS 23.003 [4]."
-# TS 24.008 V19.5.0, clause 10.5.6.13:
-#   "The content of the TMGI element is shown in Figure 10.5.154/3GPP TS 24.008
-#    and table 10.5.168/3GPP TS 24.008."
-# TS 23.003 V19.8.0, clause 30.2 "Structure of TMGI" (5GS MBS):
-#   MBS Service ID = three octets / 6 hexadecimal digits; MCC = three digits;
-#   MNC = two or three digits. NOTE: the 5GS structure is similar to the EPS
-#   MBMS structure defined in clause 15.2.
+# TS 24.501 V19.6.2, table 9.11.4.30.1 (paraphrased): the MBS session ID
+#   carries the TMGI in octets 5..i; digit coding is delegated to TS 24.008
+#   clause 10.5.6.13 from octet 2, and TMGI structure to TS 23.003.
+# TS 24.008 V19.5.0, clause 10.5.6.13: TMGI content is shown in figure
+#   10.5.154 and table 10.5.168.
+# TS 23.003 V19.8.0, clause 30.2: 5GS MBS TMGI = 3-octet (6 hex digit) MBS
+#   Service ID + MCC (3 digits) + MNC (2 or 3 digits); the NOTE compares it
+#   with the EPS MBMS structure of clause 15.2.
 ```
 
 Interpretation boundaries kept explicit:

@@ -7,6 +7,13 @@ not a protocol model, and it is **not** part of CI.
 
 Recorded results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
+> **Historical evidence.** The recorded probe ran against the pre-round-2
+> schema (488 rules, 101-rule 0xC9 family). Round 2 did not change nas-codec
+> and did not re-run the probe; the current schema has 833 rules and a
+> 108-rule 0xC9 family. See
+> [`../docs/codec-capability-gaps.md`](../docs/codec-capability-gaps.md) and
+> [`../docs/full-schema-20261215.md`](../docs/full-schema-20261215.md) §8.4.
+
 ## What was measured
 
 | Step | Result |

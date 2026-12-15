@@ -514,12 +514,12 @@ class CustomOptionTests(unittest.TestCase):
                 self.assertTrue(meta.spec_clause)
                 self.assertTrue(meta.spec_table)
                 self.assertEqual(meta.repetition, options.NAS_IE_REPETITION_NOT_REPEATED)
-                # 3GPP table 8.3.7.1.1 marks all 17 optional IEs as "O", but the
-                # message-defining clauses add conditional inclusion rules; every
-                # occurrence must name one so a validator can enforce it.
-                self.assertTrue(meta.HasField("condition_rule_id"), f"{field.name} lacks a message-level condition rule")
-                self.assertIn(meta.condition_rule_id, registry)
-                self.assertTrue(meta.condition_spec_ref.startswith("TS 24.501 8.3.7."))
+                # An OPTIONAL occurrence may be genuinely optional. If the
+                # occurrence does carry a condition rule (most do), it must be
+                # registered and cite the message-defining clause.
+                if meta.HasField("condition_rule_id"):
+                    self.assertIn(meta.condition_rule_id, registry)
+                    self.assertTrue(meta.condition_spec_ref.startswith("TS 24.501 8.3.7."))
                 if meta.format in (options.NAS_IE_FORMAT_TLV, options.NAS_IE_FORMAT_TLV_E, options.NAS_IE_FORMAT_LV, options.NAS_IE_FORMAT_LV_E):
                     expected_li = options.NAS_LENGTH_INDICATOR_TWO_OCTETS if meta.format in (options.NAS_IE_FORMAT_TLV_E, options.NAS_IE_FORMAT_LV_E) else options.NAS_LENGTH_INDICATOR_ONE_OCTET
                     self.assertEqual(meta.length_indicator, expected_li)

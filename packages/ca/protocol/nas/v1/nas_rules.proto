@@ -4883,7 +4883,7 @@ option (nascodec.v1.nas_file) = {
     id: "R-5GMM-EXTENDED-REJECTED-NSSAI-BACK-OFF-TIMER-PRESENCE"
     kind: NAS_RULE_KIND_CONDITIONAL
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.75, figures 9.11.3.75.2 and 9.11.3.75.3"
-    summary: "The one-octet back-off timer value is present exactly when the type of list is 001 (a list of S-NSSAIs with one associated back-off timer value that applies to all S-NSSAIs in the list). Type 000 carries no timer value."
+    summary: "The one-octet back-off timer value is present exactly when the type-of-list field is 001, the branch whose single timer value governs every S-NSSAI in the list. Type 000 carries no timer value."
     readiness: NAS_RULE_READINESS_EXECUTABLE
     condition {
       context_description: "Presence of the back-off timer value inside a partial extended rejected NSSAI list; it follows from the type of list bits in the same octet and needs no caller context."
@@ -5747,7 +5747,7 @@ option (nascodec.v1.nas_file) = {
     id: "R-5GMM-SERVICE-AREA-LIST-TAC-LAYOUT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.49, table 9.11.3.49.1"
-    summary: "The embedded TAC is 3 octets; bit 8 of the first octet is the most significant bit and bit 1 of the third octet the least significant bit."
+    summary: "The embedded TAC occupies 3 octets and is read MSB-first, from bit 8 of its first octet to bit 1 of its third."
     readiness: NAS_RULE_READINESS_EXECUTABLE
     element_layout {
       element_message: "ca.protocol.nas.v1.ServiceAreaListTac"
@@ -10079,7 +10079,7 @@ option (nascodec.v1.nas_file) = {
     id: "R-5GMM-N3IWF-FQDN-DELEGATED"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.93, figure 9.11.3.93.3, table 9.11.3.93.1; 3GPP TS 23.003 clauses 28.3.2.2.2, 28.3.2.2.3, 28.3.2.2.8, 28.3.2.2.9"
-    summary: "The N3IWF FQDN is encoded as defined in 3GPP TS 23.003 clauses 28.3.2.2.2, 28.3.2.2.3, 28.3.2.2.8 or 28.3.2.2.9. It occupies the octets from octet 4 to the end of the value part, so the boundary is the enclosing remaining octets and only the value domain is delegated."
+    summary: "The N3IWF FQDN value domain is owned by 3GPP TS 23.003 (subclauses 28.3.2.2.2, .3, .8 and .9). It occupies the octets from octet 4 to the end of the value part, so the boundary is the enclosing remaining octets and only the value domain is delegated."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
       specification: "3GPP TS 23.003"
@@ -12047,7 +12047,7 @@ option (nascodec.v1.nas_file) = {
     id: "R-DELEGATED-N3QAI-TS24502-PARAMETER-CONTENTS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1; 3GPP TS 24.502 clause 9.3.1.1, table 9.3.1.1-2"
-    summary: "The contents of the N3QAI resource type, priority level, packet delay budget, packet error rate, maximum data burst volume, maximum packet loss rate downlink and maximum packet loss rate uplink parameters follow TS 24.502 table 9.3.1.1-2. The NAS one-octet length of the parameter contents delimits the payload, so the boundary is known."
+    summary: "For the N3QAI parameters whose identifiers select resource type, priority level, PDB, PER, maximum data burst volume and DL/UL maximum packet loss rate, TS 24.502 table 9.3.1.1-2 owns the contents. The NAS one-octet length of the parameter contents delimits the payload, so the boundary is known."
     readiness: NAS_RULE_READINESS_DELEGATED
     readiness_note: "TS 24.501 V19.6.2 cites TS 24.502 as reference [18] without an edition; the exact TS 24.502 version is not pinned by the pinned TS 24.501 document, so the value-domain version gap is recorded here. The NAS boundary is fully known from the one-octet length of the N3QAI parameter contents."
     delegated {
@@ -13570,7 +13570,7 @@ option (nascodec.v1.nas_file) = {
     id: "R-DELEGATED-NR-CGI-MCC-MNC"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
     spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154; 3GPP TS 23.003; ITU-T Recommendation E.212 annex A"
-    summary: "The MCC and MNC digits of an NR CGI are coded as octets 6 to 8 of the Temporary mobile group identity IE in figure 10.5.154 of TS 24.008. The 3-octet block width is fixed by table 9.11.4.31.1, so the NAS boundary is known and only the digit coding is delegated."
+    summary: "The MCC and MNC digits of an NR CGI reuse the 3-octet digit coding at octets 6 to 8 of the TS 24.008 figure 10.5.154 Temporary mobile group identity IE. The 3-octet block width is fixed by table 9.11.4.31.1, so the NAS boundary is known and only the digit coding is delegated."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
       specification: "3GPP TS 24.008 V19.5.0 / 3GPP TS 23.003"

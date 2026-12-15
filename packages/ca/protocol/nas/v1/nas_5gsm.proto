@@ -1,27 +1,21 @@
-// CA 5GS NAS message: PDU SESSION MODIFICATION REQUEST.
+// CA 5GS NAS 5GSM messages (TS 24.501 V19.6.2, clause 8.3).
 //
-// Normative source: 3GPP TS 24.501 V19.6.2, clause 8.3.7, table 8.3.7.1.1.
-// The official version date and the internal snapshot date are recorded
-// separately in evidence/toolchain.json. This file is the complete message
-// sample used to validate ProtoBuf as the authoritative CA NAS schema.
+// This file defines all 20 5GSM messages (clauses 8.3.1 to 8.3.20), including
+// the Service-level authentication and Remote UE report exchanges. Each message
+// carries its header fields and its table-ordered IE occurrences; field options
+// carry the IEI, format, presence, order, length indicator and normative clause
+// metadata. IE value-part structures live in nas_5gsm_ies.proto.
 //
-// The message carries:
-//   * the four mandatory header fields (format V, no IEI), and
-//   * the 17 optional information elements of table 8.3.7.1.1.
-// Total: 21 information elements. The four header fields are the mandatory
-// part; the other 17 are optional. TS 24.501 clause 9.1.1 forbids repeated
-// occurrences of one IE in this message.
+// The file also carries the shared unknown-information-element containers used
+// by the full message layer and by the legacy PDU SESSION MODIFICATION REQUEST
+// (0xC9) validation sample.
 //
-// IE occurrence metadata (IEI, format, presence, order, length indicator,
-// normative clause) is carried by field options. The information element
-// value-part structures live in nas_5gsm_ies.proto. Failing IEs (or future
-// IEs) are preserved in the unknown_information_elements collection.
-//
-// ABI note: ProtoBuf field numbers are a stable namespace, independent of NAS
-// IEIs. They never change and are never reused. Numbers 22..99 and 101..199 are
-// permanently retired (reserved) so that a later meaning can never collide with
-// a number an earlier reader has already seen. New information elements added in
-// later 3GPP releases are assigned from field number 200 upward.
+// Wire-format facts are carried by the public nascodec/v1 custom options.
+// Field numbers are an ABI namespace independent of NAS IEIs; they never change
+// and are never reused. Numbers 22..99 and 101..199 are permanently retired
+// (reserved) so that a later meaning can never collide with a number an earlier
+// reader has already seen. New information elements added in later 3GPP
+// releases are assigned from field number 200 upward.
 
 syntax = "proto3";
 

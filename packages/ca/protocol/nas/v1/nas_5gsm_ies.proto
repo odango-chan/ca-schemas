@@ -2955,7 +2955,7 @@ message Non3gppDelayBudget {
     spec_conflicts {
       id: "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH"
       clause: "3GPP TS 24.501 V19.6.2 clause 9.11.4.37"
-      clause_assertion: "The Non-3GPP delay budget information element is a type 6 information element with a minimum length of 8 octets."
+      clause_assertion: "Clause 9.11.4.37 describes the Non-3GPP delay budget as a type 6 IE whose minimum total length is 8 octets."
       table: "3GPP TS 24.501 V19.6.2 table 8.3.7.1.1 and figure 9.11.4.37.1"
       table_assertion: "Table 8.3.7.1.1 gives the message IE length as 6-n and figure 9.11.4.37.1 requires three value octets (2-octet delay budget plus one flag octet), i.e. a 6-octet IE."
       schema_resolution: "The schema encodes value_min_octets 3 for this IE (6-octet total), following the table and the figure."
@@ -5489,7 +5489,7 @@ message NrCgi {
     value_source: "delegated"
     spec_delegation: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13 figure 10.5.154 / 3GPP TS 23.003"
     delegation_rule_id: "R-DELEGATED-NR-CGI-MCC-MNC"
-    notes: "MCC and MNC digits coded as octets 6 to 8 of the Temporary mobile group identity IE in figure 10.5.154 of TS 24.008"
+    notes: "MCC and MNC digits; the 3-octet coding reuses octets 6 to 8 of the TS 24.008 figure 10.5.154 Temporary mobile group identity IE"
   }];
 }
 

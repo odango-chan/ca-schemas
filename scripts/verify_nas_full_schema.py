@@ -196,6 +196,16 @@ EXPECTED_ENUM_RESERVED = {
     "RemoteUeProtocol": [(3, 3), (6, 7)],
     "RtpHeaderExtensionType": [(2, 255)],
     "RtpPayloadFormat": [(3, 255)],
+    "ExtendedRejectedNssaiCauseValue": [(4, 15)],
+    "ExtendedRejectedNssaiTypeOfList": [(2, 7)],
+    "OperatorDefinedAccessCategoryCriteriaType": [(3, 255)],
+    "OperatorDefinedStandardizedAccessCategory": [(8, 8), (11, 31)],
+    "PagingRestrictionType": [(5, 15)],
+    "PayloadContainerEventNotificationIndicatorType": [(1, 255)],
+    "PeipsAssistanceInformationType": [(2, 7)],
+    "PeipsUePagingProbability": [(21, 31)],
+    "RejectedNssaiCauseValue": [(3, 15)],
+    "UeParametersUpdateDataSetType": [(6, 15)],
 }
 
 # Every SKIP must match one of these documented reasons. A new skip category
@@ -208,9 +218,32 @@ ALLOWED_SKIP_PREFIXES = (
     "figure uses variable octet notation",
     "figure last octet",
     "no minimum/maximum length prose in clause",
+    "no prose bound; schema ",
     "format grids (nested/variant figure layout)",
     "figure octet extent is not a concrete static bound",
 )
+
+# Locked check budget for this schema state. Any change to the schema, the
+# DOCX-backed comparison or the verifier must review and update these counts.
+EXPECTED_GROUP_COUNTS = {
+    "catalog": {"PASS": 10},
+    "enum_codepoint": {"PASS": 279},
+    "ie_bit_grid": {"PASS": 140, "SKIP": 73},
+    "ie_bounds": {"PASS": 240, "SKIP": 11},
+    "ie_completeness": {"PASS": 178},
+    "ie_delegation": {"PASS": 98},
+    "ie_metadata": {"PASS": 177},
+    "message_metadata": {"PASS": 232},
+    "message_row": {"PASS": 4831},
+    "message_rows": {"PASS": 174},
+    "message_type_code": {"PASS": 58},
+    "rule_consistency": {"PASS": 2540},
+    "rule_reference": {"PASS": 521},
+    "skip_review": {"PASS": 1},
+    "source": {"PASS": 2},
+    "source_consistency": {"PASS": 38},
+    "spec_conflict": {"PASS": 49},
+}
 
 STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
@@ -386,6 +419,7 @@ def load_descriptor(path: Path):
 
     messages: dict[str, dict] = {}
     ies: dict[str, dict] = {}
+    all_messages: dict[str, dict] = {}
     for file_proto in fds.file:
         for msg in file_proto.message_type:
             message_option = option(msg.options, ext_message)
@@ -394,7 +428,23 @@ def load_descriptor(path: Path):
             fields = []
             for field in msg.field:
                 field_option = option(field.options, ext_field)
-                fields.append({"name": field.name, "number": field.number, "nas": field_option})
+                fields.append(
+                    {
+                        "name": field.name,
+                        "number": field.number,
+                        "nas": field_option,
+                        "type_name": field.type_name,
+                    }
+                )
+            if file_proto.name.startswith("nas_"):
+                full_name = (
+                    f"{file_proto.package}.{msg.name}" if file_proto.package else msg.name
+                )
+                all_messages[full_name] = {
+                    "name": msg.name,
+                    "fields": fields,
+                    "wire": wire_option,
+                }
             if message_option is not None:
                 messages[message_option.clause] = {
                     "name": msg.name,
@@ -418,6 +468,7 @@ def load_descriptor(path: Path):
         "file_names": sorted(file_proto.name for file_proto in raw.file),
         "file_metadata": file_metadata,
         "duplicate_rule_ids": duplicate_rule_ids,
+        "all_messages": all_messages,
     }
 
 
@@ -465,10 +516,9 @@ def occurrence_breakdown(model: dict) -> dict:
     return counts
 
 
-def _direct_rule_refs(item) -> set[str]:
-    """Every rule id referenced directly by a field, IE or wire option."""
+def _field_rule_refs(fields) -> set[str]:
     refs: set[str] = set()
-    for field in item["fields"]:
+    for field in fields:
         nas = field["nas"]
         if nas is None:
             continue
@@ -488,15 +538,27 @@ def _direct_rule_refs(item) -> set[str]:
         for alternate in nas.alternate_iei:
             if alternate.condition_rule_id:
                 refs.add(alternate.condition_rule_id)
-    meta = item["meta"]
-    value = field_value(meta, "value_layout_rule_id")
-    if value:
-        refs.add(value)
-    wire = item.get("wire")
+    return refs
+
+
+def _wire_rule_refs(wire) -> set[str]:
+    refs: set[str] = set()
     if wire is not None:
         value = field_value(wire, "layout_rule_id")
         if value:
             refs.add(value)
+    return refs
+
+
+def _direct_rule_refs(item) -> set[str]:
+    """Every rule id referenced directly by a field, IE or wire option."""
+    refs = _field_rule_refs(item["fields"])
+    meta = item.get("meta")
+    value = field_value(meta, "value_layout_rule_id")
+    if value:
+        refs.add(value)
+    wire = item.get("wire")
+    refs |= _wire_rule_refs(wire)
     return refs
 
 
@@ -531,8 +593,24 @@ def _nested_rule_refs(rule: dict) -> set[str]:
 
 
 def _rule_closure(item, model: dict) -> set[str]:
-    """Direct rule references of an IE plus references reachable through rules."""
+    """Rule references reachable from an IE, its helper messages and its rules."""
     closure = set(_direct_rule_refs(item))
+    visited_messages: set[str] = set()
+    queue = [item]
+    while queue:
+        current = queue.pop()
+        for field in current["fields"]:
+            type_name = (field.get("type_name") or "").lstrip(".")
+            if (
+                type_name
+                and type_name not in visited_messages
+                and type_name in model["all_messages"]
+            ):
+                visited_messages.add(type_name)
+                helper = model["all_messages"][type_name]
+                closure |= _field_rule_refs(helper["fields"])
+                closure |= _wire_rule_refs(helper.get("wire"))
+                queue.append(helper)
     frontier = list(closure)
     while frontier:
         rule_id = frontier.pop()
@@ -2069,7 +2147,7 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 tracking = False
 
     # 5. IE clauses ---------------------------------------------------------
-    ie_structure = Counter()
+    ie_structure = Counter({"complete": 0, "partial": 0})
     ie_kinds = Counter()
     ie_delegation_axes = Counter()
     for clause_spec in spec["nonvoid_clauses"]:
@@ -2564,6 +2642,16 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
             if unexplained
             else ""
         ),
+    )
+    observed_groups = record.group_counts()
+    expected_total = sum(sum(group.values()) for group in EXPECTED_GROUP_COUNTS.values())
+    observed_total = sum(sum(group.values()) for group in observed_groups.values())
+    record.add(
+        "check_budget",
+        "per-group check counts match the locked expectation",
+        STATUS_PASS if observed_groups == EXPECTED_GROUP_COUNTS else STATUS_FAIL,
+        f"groups={len(observed_groups)} observed_checks={observed_total} "
+        f"expected_checks={expected_total}",
     )
     counts = record.counts()
     return {

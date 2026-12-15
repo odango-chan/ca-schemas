@@ -40,9 +40,11 @@ class NasFullSchemaSpecVerifierTests(unittest.TestCase):
         output = completed.stdout + "\n" + completed.stderr
         self.assertEqual(completed.returncode, 0, output)
         self.assertIn("SUMMARY checks:", output)
+        self.assertIn("SUMMARY checks: PASS=9569 FAIL=0 SKIP=84 PARTIAL=0", output)
         self.assertIn("FAIL=0", output)
         self.assertIn("FAIL (0):", output)
         self.assertIn("IE classification:", output)
+        self.assertIn("'structure_status': {'complete': 177, 'partial': 0}", output)
         self.assertIn("'partial': 0", output)
         self.assertIn("PARTIAL=0", output)
         self.assertIn("source docx sha256: b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa", output)

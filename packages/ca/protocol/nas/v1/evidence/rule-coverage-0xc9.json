@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "515748790ad7fc9deb7ae1e91920bb471483e1d17f9ccd3edb13d324a2904088",
+  "descriptor_sha256": "1b8e133ea30470de88bbc41acf79a42386d45aa002047971a0e493bcdfd0464e",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -13,7 +13,7 @@
       "status": "executable"
     },
     {
-      "condition_rule_id": "R-MODREQ-5GSM-CAUSE",
+      "condition_rule_id": null,
       "encoding_order": 6,
       "field": "five_gsm_cause",
       "format": "NAS_IE_FORMAT_TV",
@@ -66,6 +66,7 @@
         "R-PACKET-FILTER-ELEMENT",
         "R-PACKET-FILTER-EXTENDED-VLAN-PCP-DEI",
         "R-PACKET-FILTER-IDENTIFIER-ELEMENT",
+        "R-PACKET-FILTER-IDENTIFIERS-LAYOUT",
         "R-PACKET-FILTER-LIST-LAYOUT",
         "R-QOSRULE-LAYOUT",
         "R-QOSRULE-PACKET-FILTER-LIST-VARIANT",
@@ -158,6 +159,7 @@
       "iei": 102,
       "rules": [
         "R-DELEGATED-IPHC-CONTAINER",
+        "R-DELEGATED-IPHC-MAX-CID",
         "R-IPHC-ADDITIONAL-PARAMETERS",
         "R-IPHC-CONFIGURATION-LAYOUT"
       ],
@@ -260,9 +262,15 @@
         "R-COUNT-NON-3GPP-IPV4V6-IPV6-PORT-RANGES",
         "R-COUNT-NON-3GPP-IPV6-PORT-RANGES",
         "R-DELEGATED-NON-3GPP-DEVICE-ID",
+        "R-DELEGATED-VLAN-TAG-ID",
+        "R-ETHERNET-CONNECTION-INFORMATION-LAYOUT",
+        "R-IPV4-CONNECTION-INFORMATION-LAYOUT",
+        "R-IPV4V6-CONNECTION-INFORMATION-LAYOUT",
+        "R-IPV6-CONNECTION-INFORMATION-LAYOUT",
         "R-LENGTH-NON-3GPP-DEVICE",
         "R-LENGTH-NON-3GPP-DEVICE-ID",
         "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION",
+        "R-NON-3GPP-DEVICE-INFORMATION-LAYOUT",
         "R-NON-3GPP-DEVICE-IPV4-CONNECTION",
         "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION",
         "R-NON-3GPP-DEVICE-IPV6-CONNECTION",
@@ -446,6 +454,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-DELEGATED-IPHC-MAX-CID",
+      "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
+      "readiness": "NAS_RULE_READINESS_DELEGATED",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.IpHeaderCompressionConfiguration.max_cid",
+          "option": "delegation_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-DELEGATED-NON-3GPP-DEVICE-ID",
       "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
       "readiness": "NAS_RULE_READINESS_DELEGATED",
@@ -578,6 +598,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-DELEGATED-VLAN-TAG-ID",
+      "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
+      "readiness": "NAS_RULE_READINESS_DELEGATED",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.EthernetConnectionInformation.vlan_tag_id",
+          "option": "delegation_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-EPCO-ADDITIONAL-PARAMETER-LAYOUT",
       "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
       "readiness": "NAS_RULE_READINESS_EXECUTABLE",
@@ -638,6 +670,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-ETHERNET-CONNECTION-INFORMATION-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.EthernetConnectionInformation",
+          "option": "layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-IPHC-ADDITIONAL-PARAMETERS",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
       "readiness": "NAS_RULE_READINESS_EXECUTABLE",
@@ -661,6 +705,42 @@
         {
           "field": "ca.protocol.nas.v1.IpHeaderCompressionConfiguration",
           "option": "value_layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
+      "id": "R-IPV4-CONNECTION-INFORMATION-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Ipv4ConnectionInformation",
+          "option": "layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
+      "id": "R-IPV4V6-CONNECTION-INFORMATION-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Ipv4v6ConnectionInformation",
+          "option": "layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
+      "id": "R-IPV6-CONNECTION-INFORMATION-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Ipv6ConnectionInformation",
+          "option": "layout_rule_id"
         }
       ]
     },
@@ -888,18 +968,6 @@
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.five_gsm_capability",
-          "option": "condition_rule_id"
-        }
-      ]
-    },
-    {
-      "forward_compatibility": false,
-      "id": "R-MODREQ-5GSM-CAUSE",
-      "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
-      "referenced_by": [
-        {
-          "field": "ca.protocol.nas.v1.PduSessionModificationRequest.five_gsm_cause",
           "option": "condition_rule_id"
         }
       ]
@@ -1150,6 +1218,18 @@
     },
     {
       "forward_compatibility": false,
+      "id": "R-NON-3GPP-DEVICE-INFORMATION-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.Non3gppDeviceInformation",
+          "option": "value_layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
       "id": "R-NON-3GPP-DEVICE-IPV4-CONNECTION",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
       "readiness": "NAS_RULE_READINESS_EXECUTABLE",
@@ -1313,6 +1393,18 @@
         {
           "field": "ca.protocol.nas.v1.PacketFilterIdentifiers.identifiers",
           "option": "element_layout_rule_id"
+        }
+      ]
+    },
+    {
+      "forward_compatibility": false,
+      "id": "R-PACKET-FILTER-IDENTIFIERS-LAYOUT",
+      "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+      "readiness": "NAS_RULE_READINESS_EXECUTABLE",
+      "referenced_by": [
+        {
+          "field": "ca.protocol.nas.v1.PacketFilterIdentifiers",
+          "option": "layout_rule_id"
         }
       ]
     },
@@ -1616,12 +1708,12 @@
     ],
     "known_wire_metadata_complete": false,
     "readiness": {
-      "NAS_RULE_READINESS_DELEGATED": 14,
-      "NAS_RULE_READINESS_EXECUTABLE": 68,
-      "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 17,
+      "NAS_RULE_READINESS_DELEGATED": 16,
+      "NAS_RULE_READINESS_EXECUTABLE": 74,
+      "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 16,
       "NAS_RULE_READINESS_INCOMPLETE": 2
     },
-    "rules_referenced_by_0xc9": 101,
-    "rules_total": 488
+    "rules_referenced_by_0xc9": 108,
+    "rules_total": 833
   }
 }

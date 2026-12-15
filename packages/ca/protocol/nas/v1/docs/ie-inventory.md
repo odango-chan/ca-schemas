@@ -73,8 +73,8 @@
    `SpecDerivedComparisonTests` 用它直接与 descriptor 对拍。整表抽取已按 Rights 方案 B
    从当前树删除；两项依赖整表的对拍（21 行 = 4 个 mandatory + 17 个 optional、
    Type/Reference 到 schema clause 的映射）只在本地指向 SHA-256 固定的外部 DOCX 时执行，CI 按设计跳过。
-10. **规则注册表是 schema 的组成部分**：101 条规则（schema 2.1.0、registry
-    version 4）定义在 `nas_options.proto` 的
+10. **规则注册表是 schema 的组成部分**：round-2 全量 833 条规则（schema 2.2.0、
+    registry version 5；Phase A 时为 101 条、schema 2.1.0、registry version 4）定义在 `nas_options.proto` 的
     `(nas_file).rules` 中，随 `evidence/nas_schema.descriptor.pb` 序列化；
     `conditional-rules.json` 是由 `scripts/generate_nas_proto.py` 从 descriptor
     生成的确定性投影，`--check` 逐字节校验，不是独立规则文件或第二套模型。

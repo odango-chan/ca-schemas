@@ -86,8 +86,8 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    operation code（create/delete/modify 的多种子操作），schema 只声明
    `condition_rule_id`/`condition_spec_ref`；是否合法由未来 generator/validator 按
    TS 24.501 Table 9.11.4.13.1 实现。
-8. **规则注册表是 schema 的组成部分。** 101 条规则（schema 2.1.0、registry
-   version 4）定义在 `nas_options.proto` 的
+8. **规则注册表是 schema 的组成部分。** round-2 全量 833 条规则（schema 2.2.0、
+   registry version 5；Phase A 时为 101 条、schema 2.1.0、registry version 4）定义在 `nas_options.proto` 的
    `(nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
    descriptor 一个输入。`conditional-rules.json` 由
    `scripts/generate_nas_proto.py` 从 descriptor 确定性生成并在 `--check` 中逐字节
@@ -323,7 +323,7 @@ generator 不得解析 notes、summary 或字段名。
 
 - 规则注册表不再只存在于 `conditional-rules.json`：当时 55 条规则定义在
   `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`
-  （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0，见 §16）；
+  （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0；round-2 全量为 833 条 / registry version 5 / schema 2.2.0，见 §16 与 `full-schema-20261215.md`）；
   `conditional-rules.json` 是生成投影，带 `schema_version`、
   `registry_version`、`authoritative_source` 与 `generation` 信息。
 - 漂移门禁：`scripts/generate_nas_proto.py --check` 同时校验 generated
@@ -454,7 +454,8 @@ NAS Codec 的条件。本轮改造与验证结果见
 
 1. `nas_options.proto` 新增 4 类结构化规则（count、length-derivation、consistency、
    delegated-structure）以及 condition / element-layout / placement 的机器可解释
-   payload；规则注册表从 55 条扩展到 101 条（registry version 4，schema 2.1.0）。
+   payload；规则注册表从 55 条扩展到 101 条（registry version 4，schema 2.1.0）；
+   round-2 全量随后扩展到 833 条（registry version 5，schema 2.2.0）。
 2. 每个 field/message option 引用的规则都必须是已注册、kind 匹配且 payload 完整的规则；
    条件规则必须为引用它的字段提供 binding；布局步骤必须解析到真实字段、oneof、嵌套
    布局规则和 count/length 规则；计数与长度推导必须给出计算来源和方式；delegated

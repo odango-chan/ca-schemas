@@ -9,6 +9,191 @@ from typing import Any as _Any, ClassVar as _ClassVar, Optional as _Optional, Un
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class PduAddressSessionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PDU_ADDRESS_SESSION_TYPE_RESERVED_0: _ClassVar[PduAddressSessionType]
+    PDU_ADDRESS_SESSION_TYPE_IPV4: _ClassVar[PduAddressSessionType]
+    PDU_ADDRESS_SESSION_TYPE_IPV6: _ClassVar[PduAddressSessionType]
+    PDU_ADDRESS_SESSION_TYPE_IPV4V6: _ClassVar[PduAddressSessionType]
+
+class RemoteUeIdFormat(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REMOTE_UE_ID_FORMAT_NAI: _ClassVar[RemoteUeIdFormat]
+    REMOTE_UE_ID_FORMAT_64_BIT_STRING: _ClassVar[RemoteUeIdFormat]
+
+class RemoteUeIdType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REMOTE_UE_ID_TYPE_RESERVED_0: _ClassVar[RemoteUeIdType]
+    REMOTE_UE_ID_TYPE_UP_PRUK_ID: _ClassVar[RemoteUeIdType]
+    REMOTE_UE_ID_TYPE_CP_PRUK_ID: _ClassVar[RemoteUeIdType]
+    REMOTE_UE_ID_TYPE_IMEI: _ClassVar[RemoteUeIdType]
+    REMOTE_UE_ID_TYPE_IMEISV: _ClassVar[RemoteUeIdType]
+
+class RemoteUeProtocol(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REMOTE_UE_PROTOCOL_NO_IP_INFO: _ClassVar[RemoteUeProtocol]
+    REMOTE_UE_PROTOCOL_IPV4: _ClassVar[RemoteUeProtocol]
+    REMOTE_UE_PROTOCOL_IPV6: _ClassVar[RemoteUeProtocol]
+    REMOTE_UE_PROTOCOL_UNSTRUCTURED: _ClassVar[RemoteUeProtocol]
+    REMOTE_UE_PROTOCOL_ETHERNET: _ClassVar[RemoteUeProtocol]
+
+class MbsDecision(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MBS_DECISION_UNUSED_0: _ClassVar[MbsDecision]
+    MBS_DECISION_MBS_SERVICE_AREA_UPDATE: _ClassVar[MbsDecision]
+    MBS_DECISION_MBS_JOIN_IS_ACCEPTED: _ClassVar[MbsDecision]
+    MBS_DECISION_MBS_JOIN_IS_REJECTED: _ClassVar[MbsDecision]
+    MBS_DECISION_REMOVE_UE_FROM_MULTICAST_MBS_SESSION: _ClassVar[MbsDecision]
+    MBS_DECISION_MBS_SECURITY_INFORMATION_UPDATE: _ClassVar[MbsDecision]
+
+class MbsServiceAreaIndication(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MBS_SERVICE_AREA_INDICATION_NOT_INCLUDED: _ClassVar[MbsServiceAreaIndication]
+    MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST: _ClassVar[MbsServiceAreaIndication]
+    MBS_SERVICE_AREA_INDICATION_NR_CGI_LIST: _ClassVar[MbsServiceAreaIndication]
+    MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST: _ClassVar[MbsServiceAreaIndication]
+
+class MbsRejectionCause(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MBS_REJECTION_CAUSE_NO_ADDITIONAL_INFORMATION: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_INSUFFICIENT_RESOURCES: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_USER_NOT_AUTHORIZED_TO_USE_MBS_SERVICE: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_MULTICAST_MBS_SESSION_NOT_STARTED_OR_WILL_NOT_START_SOON: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_USER_OUTSIDE_OF_LOCAL_MBS_SERVICE_AREA: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_SESSION_CONTEXT_NOT_FOUND: _ClassVar[MbsRejectionCause]
+    MBS_REJECTION_CAUSE_MULTICAST_MBS_SESSION_IS_RELEASED: _ClassVar[MbsRejectionCause]
+
+class MbsIpAddressType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MBS_IP_ADDRESS_TYPE_IPV4: _ClassVar[MbsIpAddressType]
+    MBS_IP_ADDRESS_TYPE_IPV6: _ClassVar[MbsIpAddressType]
+
+class MbsTimerIndication(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MBS_TIMER_INDICATION_NO_MBS_TIMERS: _ClassVar[MbsTimerIndication]
+    MBS_TIMER_INDICATION_MBS_START_TIME: _ClassVar[MbsTimerIndication]
+    MBS_TIMER_INDICATION_MBS_BACK_OFF_TIMER: _ClassVar[MbsTimerIndication]
+
+class EcsAddressType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ECS_ADDRESS_TYPE_IPV4: _ClassVar[EcsAddressType]
+    ECS_ADDRESS_TYPE_IPV6: _ClassVar[EcsAddressType]
+    ECS_ADDRESS_TYPE_FQDN: _ClassVar[EcsAddressType]
+    ECS_ADDRESS_TYPE_UNSPECIFIED: _ClassVar[EcsAddressType]
+
+class EcsSpatialValidityConditionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ECS_SPATIAL_VALIDITY_CONDITION_TYPE_NO_SPATIAL_VALIDITY_CONDITION: _ClassVar[EcsSpatialValidityConditionType]
+    ECS_SPATIAL_VALIDITY_CONDITION_TYPE_GEOGRAPHICAL_SERVICE_AREA: _ClassVar[EcsSpatialValidityConditionType]
+    ECS_SPATIAL_VALIDITY_CONDITION_TYPE_TRACKING_AREA: _ClassVar[EcsSpatialValidityConditionType]
+    ECS_SPATIAL_VALIDITY_CONDITION_TYPE_COUNTRY_WIDE: _ClassVar[EcsSpatialValidityConditionType]
+
+class N3qaiParameterIdentifier(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    N3QAI_PARAMETER_IDENTIFIER_UNSPECIFIED: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_5QI: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_GFBR_UPLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_GFBR_DOWNLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_MFBR_UPLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_MFBR_DOWNLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_AVERAGING_WINDOW: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_RESOURCE_TYPE: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_PRIORITY_LEVEL: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_PACKET_DELAY_BUDGET: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_PACKET_ERROR_RATE: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_DATA_BURST_VOLUME: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_DOWNLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_UPLINK: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_ARP: _ClassVar[N3qaiParameterIdentifier]
+    N3QAI_PARAMETER_IDENTIFIER_PERIODICITY: _ClassVar[N3qaiParameterIdentifier]
+
+class ProtocolDescriptionTransportProtocol(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_SPARE_0: _ClassVar[ProtocolDescriptionTransportProtocol]
+    PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_RTP: _ClassVar[ProtocolDescriptionTransportProtocol]
+    PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_SRTP: _ClassVar[ProtocolDescriptionTransportProtocol]
+
+class RtpHeaderExtensionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    RTP_HEADER_EXTENSION_TYPE_SPARE_0: _ClassVar[RtpHeaderExtensionType]
+    RTP_HEADER_EXTENSION_TYPE_RTP_HEADER_EXTENSION_FOR_PDU_SET_MARKING: _ClassVar[RtpHeaderExtensionType]
+
+class RtpPayloadFormat(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    RTP_PAYLOAD_FORMAT_SPARE_0: _ClassVar[RtpPayloadFormat]
+    RTP_PAYLOAD_FORMAT_H264_AVC: _ClassVar[RtpPayloadFormat]
+    RTP_PAYLOAD_FORMAT_H265_HEVC: _ClassVar[RtpPayloadFormat]
+PDU_ADDRESS_SESSION_TYPE_RESERVED_0: PduAddressSessionType
+PDU_ADDRESS_SESSION_TYPE_IPV4: PduAddressSessionType
+PDU_ADDRESS_SESSION_TYPE_IPV6: PduAddressSessionType
+PDU_ADDRESS_SESSION_TYPE_IPV4V6: PduAddressSessionType
+REMOTE_UE_ID_FORMAT_NAI: RemoteUeIdFormat
+REMOTE_UE_ID_FORMAT_64_BIT_STRING: RemoteUeIdFormat
+REMOTE_UE_ID_TYPE_RESERVED_0: RemoteUeIdType
+REMOTE_UE_ID_TYPE_UP_PRUK_ID: RemoteUeIdType
+REMOTE_UE_ID_TYPE_CP_PRUK_ID: RemoteUeIdType
+REMOTE_UE_ID_TYPE_IMEI: RemoteUeIdType
+REMOTE_UE_ID_TYPE_IMEISV: RemoteUeIdType
+REMOTE_UE_PROTOCOL_NO_IP_INFO: RemoteUeProtocol
+REMOTE_UE_PROTOCOL_IPV4: RemoteUeProtocol
+REMOTE_UE_PROTOCOL_IPV6: RemoteUeProtocol
+REMOTE_UE_PROTOCOL_UNSTRUCTURED: RemoteUeProtocol
+REMOTE_UE_PROTOCOL_ETHERNET: RemoteUeProtocol
+MBS_DECISION_UNUSED_0: MbsDecision
+MBS_DECISION_MBS_SERVICE_AREA_UPDATE: MbsDecision
+MBS_DECISION_MBS_JOIN_IS_ACCEPTED: MbsDecision
+MBS_DECISION_MBS_JOIN_IS_REJECTED: MbsDecision
+MBS_DECISION_REMOVE_UE_FROM_MULTICAST_MBS_SESSION: MbsDecision
+MBS_DECISION_MBS_SECURITY_INFORMATION_UPDATE: MbsDecision
+MBS_SERVICE_AREA_INDICATION_NOT_INCLUDED: MbsServiceAreaIndication
+MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST: MbsServiceAreaIndication
+MBS_SERVICE_AREA_INDICATION_NR_CGI_LIST: MbsServiceAreaIndication
+MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST: MbsServiceAreaIndication
+MBS_REJECTION_CAUSE_NO_ADDITIONAL_INFORMATION: MbsRejectionCause
+MBS_REJECTION_CAUSE_INSUFFICIENT_RESOURCES: MbsRejectionCause
+MBS_REJECTION_CAUSE_USER_NOT_AUTHORIZED_TO_USE_MBS_SERVICE: MbsRejectionCause
+MBS_REJECTION_CAUSE_MULTICAST_MBS_SESSION_NOT_STARTED_OR_WILL_NOT_START_SOON: MbsRejectionCause
+MBS_REJECTION_CAUSE_USER_OUTSIDE_OF_LOCAL_MBS_SERVICE_AREA: MbsRejectionCause
+MBS_REJECTION_CAUSE_SESSION_CONTEXT_NOT_FOUND: MbsRejectionCause
+MBS_REJECTION_CAUSE_MULTICAST_MBS_SESSION_IS_RELEASED: MbsRejectionCause
+MBS_IP_ADDRESS_TYPE_IPV4: MbsIpAddressType
+MBS_IP_ADDRESS_TYPE_IPV6: MbsIpAddressType
+MBS_TIMER_INDICATION_NO_MBS_TIMERS: MbsTimerIndication
+MBS_TIMER_INDICATION_MBS_START_TIME: MbsTimerIndication
+MBS_TIMER_INDICATION_MBS_BACK_OFF_TIMER: MbsTimerIndication
+ECS_ADDRESS_TYPE_IPV4: EcsAddressType
+ECS_ADDRESS_TYPE_IPV6: EcsAddressType
+ECS_ADDRESS_TYPE_FQDN: EcsAddressType
+ECS_ADDRESS_TYPE_UNSPECIFIED: EcsAddressType
+ECS_SPATIAL_VALIDITY_CONDITION_TYPE_NO_SPATIAL_VALIDITY_CONDITION: EcsSpatialValidityConditionType
+ECS_SPATIAL_VALIDITY_CONDITION_TYPE_GEOGRAPHICAL_SERVICE_AREA: EcsSpatialValidityConditionType
+ECS_SPATIAL_VALIDITY_CONDITION_TYPE_TRACKING_AREA: EcsSpatialValidityConditionType
+ECS_SPATIAL_VALIDITY_CONDITION_TYPE_COUNTRY_WIDE: EcsSpatialValidityConditionType
+N3QAI_PARAMETER_IDENTIFIER_UNSPECIFIED: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_5QI: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_GFBR_UPLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_GFBR_DOWNLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_MFBR_UPLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_MFBR_DOWNLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_AVERAGING_WINDOW: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_RESOURCE_TYPE: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_PRIORITY_LEVEL: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_PACKET_DELAY_BUDGET: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_PACKET_ERROR_RATE: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_DATA_BURST_VOLUME: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_DOWNLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_UPLINK: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_ARP: N3qaiParameterIdentifier
+N3QAI_PARAMETER_IDENTIFIER_PERIODICITY: N3qaiParameterIdentifier
+PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_SPARE_0: ProtocolDescriptionTransportProtocol
+PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_RTP: ProtocolDescriptionTransportProtocol
+PROTOCOL_DESCRIPTION_TRANSPORT_PROTOCOL_SRTP: ProtocolDescriptionTransportProtocol
+RTP_HEADER_EXTENSION_TYPE_SPARE_0: RtpHeaderExtensionType
+RTP_HEADER_EXTENSION_TYPE_RTP_HEADER_EXTENSION_FOR_PDU_SET_MARKING: RtpHeaderExtensionType
+RTP_PAYLOAD_FORMAT_SPARE_0: RtpPayloadFormat
+RTP_PAYLOAD_FORMAT_H264_AVC: RtpPayloadFormat
+RTP_PAYLOAD_FORMAT_H265_HEVC: RtpPayloadFormat
+
 class FiveGsmCapability(_message.Message):
     __slots__ = ("reflective_qos", "multi_homed_ipv6_pdu_session", "ethernet_pdn_type_in_s1_mode", "atsss_steering", "transfer_of_port_management_information_containers", "access_performance_measurements_per_qos_flow_rule", "sdn_aepc_undefined_in_r19_6_2", "srtp_multiplexed_media_identification_information", "atsss_ll_support", "mptcp_any_steering_mode", "mpquic_udp_any_steering_mode", "mpquic_ip_any_steering_mode", "mpquic_e_any_steering_mode", "extended_802_1q_pcp_dei", "spare_octets")
     REFLECTIVE_QOS_FIELD_NUMBER: _ClassVar[int]
@@ -89,9 +274,9 @@ class IpHeaderCompressionConfiguration(_message.Message):
     rohc_profile_0x0103_esp_ip: bool
     rohc_profile_0x0104_ip: bool
     max_cid: int
-    additional_context_parameters_type: int
+    additional_context_parameters_type: _nas_5gsm_common_pb2.IphcAdditionalContextParametersType
     additional_context_parameters_container: bytes
-    def __init__(self, rohc_profile_0x0002_udp_ip: _Optional[bool] = ..., rohc_profile_0x0003_esp_ip: _Optional[bool] = ..., rohc_profile_0x0004_ip: _Optional[bool] = ..., rohc_profile_0x0006_tcp_ip: _Optional[bool] = ..., rohc_profile_0x0102_udp_ip: _Optional[bool] = ..., rohc_profile_0x0103_esp_ip: _Optional[bool] = ..., rohc_profile_0x0104_ip: _Optional[bool] = ..., max_cid: _Optional[int] = ..., additional_context_parameters_type: _Optional[int] = ..., additional_context_parameters_container: _Optional[bytes] = ...) -> None: ...
+    def __init__(self, rohc_profile_0x0002_udp_ip: _Optional[bool] = ..., rohc_profile_0x0003_esp_ip: _Optional[bool] = ..., rohc_profile_0x0004_ip: _Optional[bool] = ..., rohc_profile_0x0006_tcp_ip: _Optional[bool] = ..., rohc_profile_0x0102_udp_ip: _Optional[bool] = ..., rohc_profile_0x0103_esp_ip: _Optional[bool] = ..., rohc_profile_0x0104_ip: _Optional[bool] = ..., max_cid: _Optional[int] = ..., additional_context_parameters_type: _Optional[_Union[_nas_5gsm_common_pb2.IphcAdditionalContextParametersType, str]] = ..., additional_context_parameters_container: _Optional[bytes] = ...) -> None: ...
 
 class EthernetHeaderCompressionConfiguration(_message.Message):
     __slots__ = ("cid_length",)
@@ -509,9 +694,9 @@ class QosFlowBitRate(_message.Message):
     __slots__ = ("unit", "value")
     UNIT_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
-    unit: int
+    unit: _nas_5gsm_common_pb2.BitRateUnitValue
     value: int
-    def __init__(self, unit: _Optional[int] = ..., value: _Optional[int] = ...) -> None: ...
+    def __init__(self, unit: _Optional[_Union[_nas_5gsm_common_pb2.BitRateUnitValue, str]] = ..., value: _Optional[int] = ...) -> None: ...
 
 class AveragingWindow(_message.Message):
     __slots__ = ("milliseconds",)
@@ -878,16 +1063,46 @@ class AllowedSscMode(_message.Message):
     def __init__(self, ssc1: _Optional[bool] = ..., ssc2: _Optional[bool] = ..., ssc3: _Optional[bool] = ...) -> None: ...
 
 class PduAddress(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("pdu_session_type_value", "si6lla", "pdu_address_ipv4", "pdu_address_ipv6", "pdu_address_ipv4v6", "smf_ipv6_link_local_address")
+    PDU_SESSION_TYPE_VALUE_FIELD_NUMBER: _ClassVar[int]
+    SI6LLA_FIELD_NUMBER: _ClassVar[int]
+    PDU_ADDRESS_IPV4_FIELD_NUMBER: _ClassVar[int]
+    PDU_ADDRESS_IPV6_FIELD_NUMBER: _ClassVar[int]
+    PDU_ADDRESS_IPV4V6_FIELD_NUMBER: _ClassVar[int]
+    SMF_IPV6_LINK_LOCAL_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    pdu_session_type_value: PduAddressSessionType
+    si6lla: bool
+    pdu_address_ipv4: PduAddressIpv4Information
+    pdu_address_ipv6: PduAddressIpv6Information
+    pdu_address_ipv4v6: PduAddressIpv4v6Information
+    smf_ipv6_link_local_address: bytes
+    def __init__(self, pdu_session_type_value: _Optional[_Union[PduAddressSessionType, str]] = ..., si6lla: _Optional[bool] = ..., pdu_address_ipv4: _Optional[_Union[PduAddressIpv4Information, _Mapping[_Any, _Any]]] = ..., pdu_address_ipv6: _Optional[_Union[PduAddressIpv6Information, _Mapping[_Any, _Any]]] = ..., pdu_address_ipv4v6: _Optional[_Union[PduAddressIpv4v6Information, _Mapping[_Any, _Any]]] = ..., smf_ipv6_link_local_address: _Optional[bytes] = ...) -> None: ...
+
+class PduAddressIpv4Information(_message.Message):
+    __slots__ = ("ipv4_address",)
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    def __init__(self, ipv4_address: _Optional[bytes] = ...) -> None: ...
+
+class PduAddressIpv6Information(_message.Message):
+    __slots__ = ("interface_identifier",)
+    INTERFACE_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    interface_identifier: bytes
+    def __init__(self, interface_identifier: _Optional[bytes] = ...) -> None: ...
+
+class PduAddressIpv4v6Information(_message.Message):
+    __slots__ = ("interface_identifier", "ipv4_address")
+    INTERFACE_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    interface_identifier: bytes
+    ipv4_address: bytes
+    def __init__(self, interface_identifier: _Optional[bytes] = ..., ipv4_address: _Optional[bytes] = ...) -> None: ...
 
 class PduSessionType(_message.Message):
     __slots__ = ("pdu_session_type_value",)
     PDU_SESSION_TYPE_VALUE_FIELD_NUMBER: _ClassVar[int]
-    pdu_session_type_value: int
-    def __init__(self, pdu_session_type_value: _Optional[int] = ...) -> None: ...
+    pdu_session_type_value: _nas_5gsm_common_pb2.PduSessionTypeValue
+    def __init__(self, pdu_session_type_value: _Optional[_Union[_nas_5gsm_common_pb2.PduSessionTypeValue, str]] = ...) -> None: ...
 
 class SessionAmbr(_message.Message):
     __slots__ = ("unit_for_session_ambr_for_downlink", "session_ambr_for_downlink", "unit_for_session_ambr_for_uplink", "session_ambr_for_uplink")
@@ -895,11 +1110,11 @@ class SessionAmbr(_message.Message):
     SESSION_AMBR_FOR_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
     UNIT_FOR_SESSION_AMBR_FOR_UPLINK_FIELD_NUMBER: _ClassVar[int]
     SESSION_AMBR_FOR_UPLINK_FIELD_NUMBER: _ClassVar[int]
-    unit_for_session_ambr_for_downlink: int
+    unit_for_session_ambr_for_downlink: _nas_5gsm_common_pb2.BitRateUnitValue
     session_ambr_for_downlink: int
-    unit_for_session_ambr_for_uplink: int
+    unit_for_session_ambr_for_uplink: _nas_5gsm_common_pb2.BitRateUnitValue
     session_ambr_for_uplink: int
-    def __init__(self, unit_for_session_ambr_for_downlink: _Optional[int] = ..., session_ambr_for_downlink: _Optional[int] = ..., unit_for_session_ambr_for_uplink: _Optional[int] = ..., session_ambr_for_uplink: _Optional[int] = ...) -> None: ...
+    def __init__(self, unit_for_session_ambr_for_downlink: _Optional[_Union[_nas_5gsm_common_pb2.BitRateUnitValue, str]] = ..., session_ambr_for_downlink: _Optional[int] = ..., unit_for_session_ambr_for_uplink: _Optional[_Union[_nas_5gsm_common_pb2.BitRateUnitValue, str]] = ..., session_ambr_for_uplink: _Optional[int] = ...) -> None: ...
 
 class SmPduDnRequestContainer(_message.Message):
     __slots__ = ("value",)
@@ -910,8 +1125,8 @@ class SmPduDnRequestContainer(_message.Message):
 class SscMode(_message.Message):
     __slots__ = ("ssc_mode_value",)
     SSC_MODE_VALUE_FIELD_NUMBER: _ClassVar[int]
-    ssc_mode_value: int
-    def __init__(self, ssc_mode_value: _Optional[int] = ...) -> None: ...
+    ssc_mode_value: _nas_5gsm_common_pb2.SscModeValue
+    def __init__(self, ssc_mode_value: _Optional[_Union[_nas_5gsm_common_pb2.SscModeValue, str]] = ...) -> None: ...
 
 class ReattemptIndicator(_message.Message):
     __slots__ = ("ratc", "eplmnc")
@@ -968,16 +1183,224 @@ class UeDsTtResidenceTime(_message.Message):
     def __init__(self, ue_ds_tt_residence_time_contents: _Optional[bytes] = ...) -> None: ...
 
 class RemoteUeContextList(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("number_of_remote_ue_contexts", "remote_ue_contexts")
+    NUMBER_OF_REMOTE_UE_CONTEXTS_FIELD_NUMBER: _ClassVar[int]
+    REMOTE_UE_CONTEXTS_FIELD_NUMBER: _ClassVar[int]
+    number_of_remote_ue_contexts: int
+    remote_ue_contexts: _containers.RepeatedCompositeFieldContainer[RemoteUeContext]
+    def __init__(self, number_of_remote_ue_contexts: _Optional[int] = ..., remote_ue_contexts: _Optional[_Iterable[_Union[RemoteUeContext, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class RemoteUeContext(_message.Message):
+    __slots__ = ("length_of_remote_ue_context", "remote_ue_id_format", "remote_ue_id_type", "length_of_remote_ue_id", "remote_ue_id", "protocol_and_address_information", "hplmn_id")
+    LENGTH_OF_REMOTE_UE_CONTEXT_FIELD_NUMBER: _ClassVar[int]
+    REMOTE_UE_ID_FORMAT_FIELD_NUMBER: _ClassVar[int]
+    REMOTE_UE_ID_TYPE_FIELD_NUMBER: _ClassVar[int]
+    LENGTH_OF_REMOTE_UE_ID_FIELD_NUMBER: _ClassVar[int]
+    REMOTE_UE_ID_FIELD_NUMBER: _ClassVar[int]
+    PROTOCOL_AND_ADDRESS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    HPLMN_ID_FIELD_NUMBER: _ClassVar[int]
+    length_of_remote_ue_context: int
+    remote_ue_id_format: RemoteUeIdFormat
+    remote_ue_id_type: RemoteUeIdType
+    length_of_remote_ue_id: int
+    remote_ue_id: RemoteUeId
+    protocol_and_address_information: RemoteUeProtocolAndAddressInformation
+    hplmn_id: bytes
+    def __init__(self, length_of_remote_ue_context: _Optional[int] = ..., remote_ue_id_format: _Optional[_Union[RemoteUeIdFormat, str]] = ..., remote_ue_id_type: _Optional[_Union[RemoteUeIdType, str]] = ..., length_of_remote_ue_id: _Optional[int] = ..., remote_ue_id: _Optional[_Union[RemoteUeId, _Mapping[_Any, _Any]]] = ..., protocol_and_address_information: _Optional[_Union[RemoteUeProtocolAndAddressInformation, _Mapping[_Any, _Any]]] = ..., hplmn_id: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeId(_message.Message):
+    __slots__ = ("nai", "pruk_id_64bit", "mobile_identity")
+    NAI_FIELD_NUMBER: _ClassVar[int]
+    PRUK_ID_64BIT_FIELD_NUMBER: _ClassVar[int]
+    MOBILE_IDENTITY_FIELD_NUMBER: _ClassVar[int]
+    nai: RemoteUeIdNai
+    pruk_id_64bit: RemoteUeId64BitString
+    mobile_identity: RemoteUeIdMobileIdentity
+    def __init__(self, nai: _Optional[_Union[RemoteUeIdNai, _Mapping[_Any, _Any]]] = ..., pruk_id_64bit: _Optional[_Union[RemoteUeId64BitString, _Mapping[_Any, _Any]]] = ..., mobile_identity: _Optional[_Union[RemoteUeIdMobileIdentity, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class RemoteUeIdNai(_message.Message):
+    __slots__ = ("nai",)
+    NAI_FIELD_NUMBER: _ClassVar[int]
+    nai: bytes
+    def __init__(self, nai: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeId64BitString(_message.Message):
+    __slots__ = ("pruk_id_64bit",)
+    PRUK_ID_64BIT_FIELD_NUMBER: _ClassVar[int]
+    pruk_id_64bit: bytes
+    def __init__(self, pruk_id_64bit: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeIdMobileIdentity(_message.Message):
+    __slots__ = ("mobile_identity",)
+    MOBILE_IDENTITY_FIELD_NUMBER: _ClassVar[int]
+    mobile_identity: bytes
+    def __init__(self, mobile_identity: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeProtocolAndAddressInformation(_message.Message):
+    __slots__ = ("udp_port_range_for_ipv4_indicator", "tcp_port_range_for_ipv4_indicator", "protocol_used", "ipv4_address_information", "ipv4_udp_port_range_information", "ipv4_tcp_port_range_information", "ipv4_udp_tcp_port_range_information", "ipv6_address_information", "ethernet_address_information")
+    UDP_PORT_RANGE_FOR_IPV4_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    TCP_PORT_RANGE_FOR_IPV4_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    PROTOCOL_USED_FIELD_NUMBER: _ClassVar[int]
+    IPV4_ADDRESS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    IPV4_UDP_PORT_RANGE_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    IPV4_TCP_PORT_RANGE_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    IPV4_UDP_TCP_PORT_RANGE_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    IPV6_ADDRESS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    ETHERNET_ADDRESS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    udp_port_range_for_ipv4_indicator: bool
+    tcp_port_range_for_ipv4_indicator: bool
+    protocol_used: RemoteUeProtocol
+    ipv4_address_information: RemoteUeIpv4AddressInformation
+    ipv4_udp_port_range_information: RemoteUeIpv4UdpPortRangeInformation
+    ipv4_tcp_port_range_information: RemoteUeIpv4TcpPortRangeInformation
+    ipv4_udp_tcp_port_range_information: RemoteUeIpv4UdpTcpPortRangeInformation
+    ipv6_address_information: RemoteUeIpv6AddressInformation
+    ethernet_address_information: RemoteUeEthernetAddressInformation
+    def __init__(self, udp_port_range_for_ipv4_indicator: _Optional[bool] = ..., tcp_port_range_for_ipv4_indicator: _Optional[bool] = ..., protocol_used: _Optional[_Union[RemoteUeProtocol, str]] = ..., ipv4_address_information: _Optional[_Union[RemoteUeIpv4AddressInformation, _Mapping[_Any, _Any]]] = ..., ipv4_udp_port_range_information: _Optional[_Union[RemoteUeIpv4UdpPortRangeInformation, _Mapping[_Any, _Any]]] = ..., ipv4_tcp_port_range_information: _Optional[_Union[RemoteUeIpv4TcpPortRangeInformation, _Mapping[_Any, _Any]]] = ..., ipv4_udp_tcp_port_range_information: _Optional[_Union[RemoteUeIpv4UdpTcpPortRangeInformation, _Mapping[_Any, _Any]]] = ..., ipv6_address_information: _Optional[_Union[RemoteUeIpv6AddressInformation, _Mapping[_Any, _Any]]] = ..., ethernet_address_information: _Optional[_Union[RemoteUeEthernetAddressInformation, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class RemoteUeIpv4AddressInformation(_message.Message):
+    __slots__ = ("ipv4_address",)
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    def __init__(self, ipv4_address: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeIpv4UdpPortRangeInformation(_message.Message):
+    __slots__ = ("ipv4_address", "udp_port_range")
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    UDP_PORT_RANGE_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    udp_port_range: RemoteUePortRange
+    def __init__(self, ipv4_address: _Optional[bytes] = ..., udp_port_range: _Optional[_Union[RemoteUePortRange, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class RemoteUeIpv4TcpPortRangeInformation(_message.Message):
+    __slots__ = ("ipv4_address", "tcp_port_range")
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    TCP_PORT_RANGE_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    tcp_port_range: RemoteUePortRange
+    def __init__(self, ipv4_address: _Optional[bytes] = ..., tcp_port_range: _Optional[_Union[RemoteUePortRange, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class RemoteUeIpv4UdpTcpPortRangeInformation(_message.Message):
+    __slots__ = ("ipv4_address", "udp_port_range", "tcp_port_range")
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    UDP_PORT_RANGE_FIELD_NUMBER: _ClassVar[int]
+    TCP_PORT_RANGE_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    udp_port_range: RemoteUePortRange
+    tcp_port_range: RemoteUePortRange
+    def __init__(self, ipv4_address: _Optional[bytes] = ..., udp_port_range: _Optional[_Union[RemoteUePortRange, _Mapping[_Any, _Any]]] = ..., tcp_port_range: _Optional[_Union[RemoteUePortRange, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class RemoteUeIpv6AddressInformation(_message.Message):
+    __slots__ = ("ipv6_prefix",)
+    IPV6_PREFIX_FIELD_NUMBER: _ClassVar[int]
+    ipv6_prefix: bytes
+    def __init__(self, ipv6_prefix: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeEthernetAddressInformation(_message.Message):
+    __slots__ = ("mac_address",)
+    MAC_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    mac_address: bytes
+    def __init__(self, mac_address: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUePortRange(_message.Message):
+    __slots__ = ("lowest_port", "highest_port")
+    LOWEST_PORT_FIELD_NUMBER: _ClassVar[int]
+    HIGHEST_PORT_FIELD_NUMBER: _ClassVar[int]
+    lowest_port: int
+    highest_port: int
+    def __init__(self, lowest_port: _Optional[int] = ..., highest_port: _Optional[int] = ...) -> None: ...
 
 class ReceivedMbsContainer(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("received_mbs_information",)
+    RECEIVED_MBS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    received_mbs_information: _containers.RepeatedCompositeFieldContainer[ReceivedMbsInformation]
+    def __init__(self, received_mbs_information: _Optional[_Iterable[_Union[ReceivedMbsInformation, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class ReceivedMbsInformation(_message.Message):
+    __slots__ = ("rejection_cause", "mbs_service_area_indication", "mbs_decision", "ip_address_type", "mbs_security_container_indication", "mbs_timer_indication", "ip_address_existence", "tmgi", "source_ipv4_address", "source_ipv6_address", "destination_ipv4_address", "destination_ipv6_address", "mbs_tai_list", "nr_cgi_list", "mbs_start_time", "mbs_backoff_timer", "mbs_security_container")
+    REJECTION_CAUSE_FIELD_NUMBER: _ClassVar[int]
+    MBS_SERVICE_AREA_INDICATION_FIELD_NUMBER: _ClassVar[int]
+    MBS_DECISION_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_TYPE_FIELD_NUMBER: _ClassVar[int]
+    MBS_SECURITY_CONTAINER_INDICATION_FIELD_NUMBER: _ClassVar[int]
+    MBS_TIMER_INDICATION_FIELD_NUMBER: _ClassVar[int]
+    IP_ADDRESS_EXISTENCE_FIELD_NUMBER: _ClassVar[int]
+    TMGI_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_IPV6_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    DESTINATION_IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    DESTINATION_IPV6_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    MBS_TAI_LIST_FIELD_NUMBER: _ClassVar[int]
+    NR_CGI_LIST_FIELD_NUMBER: _ClassVar[int]
+    MBS_START_TIME_FIELD_NUMBER: _ClassVar[int]
+    MBS_BACKOFF_TIMER_FIELD_NUMBER: _ClassVar[int]
+    MBS_SECURITY_CONTAINER_FIELD_NUMBER: _ClassVar[int]
+    rejection_cause: MbsRejectionCause
+    mbs_service_area_indication: MbsServiceAreaIndication
+    mbs_decision: MbsDecision
+    ip_address_type: MbsIpAddressType
+    mbs_security_container_indication: bool
+    mbs_timer_indication: MbsTimerIndication
+    ip_address_existence: bool
+    tmgi: Tmgi
+    source_ipv4_address: bytes
+    source_ipv6_address: bytes
+    destination_ipv4_address: bytes
+    destination_ipv6_address: bytes
+    mbs_tai_list: MbsTaiList
+    nr_cgi_list: NrCgiList
+    mbs_start_time: bytes
+    mbs_backoff_timer: bytes
+    mbs_security_container: MbsSecurityContainer
+    def __init__(self, rejection_cause: _Optional[_Union[MbsRejectionCause, str]] = ..., mbs_service_area_indication: _Optional[_Union[MbsServiceAreaIndication, str]] = ..., mbs_decision: _Optional[_Union[MbsDecision, str]] = ..., ip_address_type: _Optional[_Union[MbsIpAddressType, str]] = ..., mbs_security_container_indication: _Optional[bool] = ..., mbs_timer_indication: _Optional[_Union[MbsTimerIndication, str]] = ..., ip_address_existence: _Optional[bool] = ..., tmgi: _Optional[_Union[Tmgi, _Mapping[_Any, _Any]]] = ..., source_ipv4_address: _Optional[bytes] = ..., source_ipv6_address: _Optional[bytes] = ..., destination_ipv4_address: _Optional[bytes] = ..., destination_ipv6_address: _Optional[bytes] = ..., mbs_tai_list: _Optional[_Union[MbsTaiList, _Mapping[_Any, _Any]]] = ..., nr_cgi_list: _Optional[_Union[NrCgiList, _Mapping[_Any, _Any]]] = ..., mbs_start_time: _Optional[bytes] = ..., mbs_backoff_timer: _Optional[bytes] = ..., mbs_security_container: _Optional[_Union[MbsSecurityContainer, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class MbsTaiList(_message.Message):
+    __slots__ = ("length_of_mbs_tai_list_contents", "tai_list_contents")
+    LENGTH_OF_MBS_TAI_LIST_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    TAI_LIST_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    length_of_mbs_tai_list_contents: int
+    tai_list_contents: bytes
+    def __init__(self, length_of_mbs_tai_list_contents: _Optional[int] = ..., tai_list_contents: _Optional[bytes] = ...) -> None: ...
+
+class NrCgiList(_message.Message):
+    __slots__ = ("length_of_nr_cgi_list_contents", "nr_cgis")
+    LENGTH_OF_NR_CGI_LIST_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    NR_CGIS_FIELD_NUMBER: _ClassVar[int]
+    length_of_nr_cgi_list_contents: int
+    nr_cgis: _containers.RepeatedCompositeFieldContainer[NrCgi]
+    def __init__(self, length_of_nr_cgi_list_contents: _Optional[int] = ..., nr_cgis: _Optional[_Iterable[_Union[NrCgi, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class NrCgi(_message.Message):
+    __slots__ = ("nr_cell_id", "mcc_mnc")
+    NR_CELL_ID_FIELD_NUMBER: _ClassVar[int]
+    MCC_MNC_FIELD_NUMBER: _ClassVar[int]
+    nr_cell_id: int
+    mcc_mnc: bytes
+    def __init__(self, nr_cell_id: _Optional[int] = ..., mcc_mnc: _Optional[bytes] = ...) -> None: ...
+
+class MbsSecurityContainer(_message.Message):
+    __slots__ = ("number_of_mbs_security_keys_sets", "mbs_security_keys_sets")
+    NUMBER_OF_MBS_SECURITY_KEYS_SETS_FIELD_NUMBER: _ClassVar[int]
+    MBS_SECURITY_KEYS_SETS_FIELD_NUMBER: _ClassVar[int]
+    number_of_mbs_security_keys_sets: int
+    mbs_security_keys_sets: _containers.RepeatedCompositeFieldContainer[MbsSecurityKeysSet]
+    def __init__(self, number_of_mbs_security_keys_sets: _Optional[int] = ..., mbs_security_keys_sets: _Optional[_Iterable[_Union[MbsSecurityKeysSet, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class MbsSecurityKeysSet(_message.Message):
+    __slots__ = ("mtk_indication", "key_domain_id", "msk_id", "msk", "mtk_id", "encrypted_mtk")
+    MTK_INDICATION_FIELD_NUMBER: _ClassVar[int]
+    KEY_DOMAIN_ID_FIELD_NUMBER: _ClassVar[int]
+    MSK_ID_FIELD_NUMBER: _ClassVar[int]
+    MSK_FIELD_NUMBER: _ClassVar[int]
+    MTK_ID_FIELD_NUMBER: _ClassVar[int]
+    ENCRYPTED_MTK_FIELD_NUMBER: _ClassVar[int]
+    mtk_indication: bool
+    key_domain_id: bytes
+    msk_id: bytes
+    msk: bytes
+    mtk_id: bytes
+    encrypted_mtk: bytes
+    def __init__(self, mtk_indication: _Optional[bool] = ..., key_domain_id: _Optional[bytes] = ..., msk_id: _Optional[bytes] = ..., msk: _Optional[bytes] = ..., mtk_id: _Optional[bytes] = ..., encrypted_mtk: _Optional[bytes] = ...) -> None: ...
 
 class PduSessionPairId(_message.Message):
     __slots__ = ("pdu_session_pair_id",)
@@ -988,29 +1411,307 @@ class PduSessionPairId(_message.Message):
 class Rsn(_message.Message):
     __slots__ = ("rsn",)
     RSN_FIELD_NUMBER: _ClassVar[int]
-    rsn: int
-    def __init__(self, rsn: _Optional[int] = ...) -> None: ...
+    rsn: _nas_5gsm_common_pb2.RsnValue
+    def __init__(self, rsn: _Optional[_Union[_nas_5gsm_common_pb2.RsnValue, str]] = ...) -> None: ...
 
 class EcsAddress(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("type_of_ecs_address", "type_of_spatial_validity_condition", "ipv4_address", "ipv6_address", "fqdn_address", "unspecified_address_information", "geographical_validity_contents", "tracking_area_validity_contents", "country_wide_validity_contents", "information_indicators", "ecs_authentication_methods", "ecs_supported_plmns_information_list")
+    TYPE_OF_ECS_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    TYPE_OF_SPATIAL_VALIDITY_CONDITION_FIELD_NUMBER: _ClassVar[int]
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    IPV6_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    FQDN_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    UNSPECIFIED_ADDRESS_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    GEOGRAPHICAL_VALIDITY_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    TRACKING_AREA_VALIDITY_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    COUNTRY_WIDE_VALIDITY_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    INFORMATION_INDICATORS_FIELD_NUMBER: _ClassVar[int]
+    ECS_AUTHENTICATION_METHODS_FIELD_NUMBER: _ClassVar[int]
+    ECS_SUPPORTED_PLMNS_INFORMATION_LIST_FIELD_NUMBER: _ClassVar[int]
+    type_of_ecs_address: EcsAddressType
+    type_of_spatial_validity_condition: EcsSpatialValidityConditionType
+    ipv4_address: EcsIpv4Address
+    ipv6_address: EcsIpv6Address
+    fqdn_address: EcsFqdnAddress
+    unspecified_address_information: EcsUnspecifiedAddressInformation
+    geographical_validity_contents: EcsGeographicalValidityContents
+    tracking_area_validity_contents: EcsTrackingAreaValidityContents
+    country_wide_validity_contents: EcsCountryWideValidityContents
+    information_indicators: EcsInformationIndicators
+    ecs_authentication_methods: EcsAuthenticationMethods
+    ecs_supported_plmns_information_list: EcsSupportedPlmnsInformationList
+    def __init__(self, type_of_ecs_address: _Optional[_Union[EcsAddressType, str]] = ..., type_of_spatial_validity_condition: _Optional[_Union[EcsSpatialValidityConditionType, str]] = ..., ipv4_address: _Optional[_Union[EcsIpv4Address, _Mapping[_Any, _Any]]] = ..., ipv6_address: _Optional[_Union[EcsIpv6Address, _Mapping[_Any, _Any]]] = ..., fqdn_address: _Optional[_Union[EcsFqdnAddress, _Mapping[_Any, _Any]]] = ..., unspecified_address_information: _Optional[_Union[EcsUnspecifiedAddressInformation, _Mapping[_Any, _Any]]] = ..., geographical_validity_contents: _Optional[_Union[EcsGeographicalValidityContents, _Mapping[_Any, _Any]]] = ..., tracking_area_validity_contents: _Optional[_Union[EcsTrackingAreaValidityContents, _Mapping[_Any, _Any]]] = ..., country_wide_validity_contents: _Optional[_Union[EcsCountryWideValidityContents, _Mapping[_Any, _Any]]] = ..., information_indicators: _Optional[_Union[EcsInformationIndicators, _Mapping[_Any, _Any]]] = ..., ecs_authentication_methods: _Optional[_Union[EcsAuthenticationMethods, _Mapping[_Any, _Any]]] = ..., ecs_supported_plmns_information_list: _Optional[_Union[EcsSupportedPlmnsInformationList, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class EcsIpv4Address(_message.Message):
+    __slots__ = ("ipv4_address",)
+    IPV4_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    ipv4_address: bytes
+    def __init__(self, ipv4_address: _Optional[bytes] = ...) -> None: ...
+
+class EcsIpv6Address(_message.Message):
+    __slots__ = ("ipv6_address",)
+    IPV6_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    ipv6_address: bytes
+    def __init__(self, ipv6_address: _Optional[bytes] = ...) -> None: ...
+
+class EcsFqdnAddress(_message.Message):
+    __slots__ = ("length_of_fqdn_value", "fqdn_value")
+    LENGTH_OF_FQDN_VALUE_FIELD_NUMBER: _ClassVar[int]
+    FQDN_VALUE_FIELD_NUMBER: _ClassVar[int]
+    length_of_fqdn_value: int
+    fqdn_value: bytes
+    def __init__(self, length_of_fqdn_value: _Optional[int] = ..., fqdn_value: _Optional[bytes] = ...) -> None: ...
+
+class EcsUnspecifiedAddressInformation(_message.Message):
+    __slots__ = ("upper_layer_information",)
+    UPPER_LAYER_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    upper_layer_information: bytes
+    def __init__(self, upper_layer_information: _Optional[bytes] = ...) -> None: ...
+
+class EcsGeographicalValidityContents(_message.Message):
+    __slots__ = ("length_of_spatial_validity_condition_contents", "geographical_service_area")
+    LENGTH_OF_SPATIAL_VALIDITY_CONDITION_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    GEOGRAPHICAL_SERVICE_AREA_FIELD_NUMBER: _ClassVar[int]
+    length_of_spatial_validity_condition_contents: int
+    geographical_service_area: bytes
+    def __init__(self, length_of_spatial_validity_condition_contents: _Optional[int] = ..., geographical_service_area: _Optional[bytes] = ...) -> None: ...
+
+class EcsTrackingAreaValidityContents(_message.Message):
+    __slots__ = ("length_of_spatial_validity_condition_contents", "tracking_areas")
+    LENGTH_OF_SPATIAL_VALIDITY_CONDITION_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    TRACKING_AREAS_FIELD_NUMBER: _ClassVar[int]
+    length_of_spatial_validity_condition_contents: int
+    tracking_areas: _containers.RepeatedCompositeFieldContainer[EcsTai]
+    def __init__(self, length_of_spatial_validity_condition_contents: _Optional[int] = ..., tracking_areas: _Optional[_Iterable[_Union[EcsTai, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class EcsCountryWideValidityContents(_message.Message):
+    __slots__ = ("length_of_spatial_validity_condition_contents", "mccs")
+    LENGTH_OF_SPATIAL_VALIDITY_CONDITION_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    MCCS_FIELD_NUMBER: _ClassVar[int]
+    length_of_spatial_validity_condition_contents: int
+    mccs: _containers.RepeatedCompositeFieldContainer[EcsMcc]
+    def __init__(self, length_of_spatial_validity_condition_contents: _Optional[int] = ..., mccs: _Optional[_Iterable[_Union[EcsMcc, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class EcsTai(_message.Message):
+    __slots__ = ("plmn", "tac")
+    PLMN_FIELD_NUMBER: _ClassVar[int]
+    TAC_FIELD_NUMBER: _ClassVar[int]
+    plmn: bytes
+    tac: int
+    def __init__(self, plmn: _Optional[bytes] = ..., tac: _Optional[int] = ...) -> None: ...
+
+class EcsMcc(_message.Message):
+    __slots__ = ("mcc_digit_1", "mcc_digit_2", "mcc_digit_3")
+    MCC_DIGIT_1_FIELD_NUMBER: _ClassVar[int]
+    MCC_DIGIT_2_FIELD_NUMBER: _ClassVar[int]
+    MCC_DIGIT_3_FIELD_NUMBER: _ClassVar[int]
+    mcc_digit_1: int
+    mcc_digit_2: int
+    mcc_digit_3: int
+    def __init__(self, mcc_digit_1: _Optional[int] = ..., mcc_digit_2: _Optional[int] = ..., mcc_digit_3: _Optional[int] = ...) -> None: ...
+
+class EcsInformationIndicators(_message.Message):
+    __slots__ = ("ecs_authentication_methods_indicator", "ecs_supported_plmns_information_list_indicator")
+    ECS_AUTHENTICATION_METHODS_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    ECS_SUPPORTED_PLMNS_INFORMATION_LIST_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    ecs_authentication_methods_indicator: bool
+    ecs_supported_plmns_information_list_indicator: bool
+    def __init__(self, ecs_authentication_methods_indicator: _Optional[bool] = ..., ecs_supported_plmns_information_list_indicator: _Optional[bool] = ...) -> None: ...
+
+class EcsAuthenticationMethods(_message.Message):
+    __slots__ = ("tls_client_server_certificate_indicator", "tls_with_akma_indicator", "tls_with_gba_indicator")
+    TLS_CLIENT_SERVER_CERTIFICATE_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    TLS_WITH_AKMA_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    TLS_WITH_GBA_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    tls_client_server_certificate_indicator: bool
+    tls_with_akma_indicator: bool
+    tls_with_gba_indicator: bool
+    def __init__(self, tls_client_server_certificate_indicator: _Optional[bool] = ..., tls_with_akma_indicator: _Optional[bool] = ..., tls_with_gba_indicator: _Optional[bool] = ...) -> None: ...
+
+class EcsSupportedPlmnsInformationList(_message.Message):
+    __slots__ = ("length_of_ecs_supported_plmns_information_list_contents", "supported_plmn_information")
+    LENGTH_OF_ECS_SUPPORTED_PLMNS_INFORMATION_LIST_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    SUPPORTED_PLMN_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    length_of_ecs_supported_plmns_information_list_contents: int
+    supported_plmn_information: _containers.RepeatedCompositeFieldContainer[EcsSupportedPlmnInformation]
+    def __init__(self, length_of_ecs_supported_plmns_information_list_contents: _Optional[int] = ..., supported_plmn_information: _Optional[_Iterable[_Union[EcsSupportedPlmnInformation, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class EcsSupportedPlmnInformation(_message.Message):
+    __slots__ = ("length_of_supported_plmn_information_contents", "plmn_identity", "ecsp_information")
+    LENGTH_OF_SUPPORTED_PLMN_INFORMATION_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    PLMN_IDENTITY_FIELD_NUMBER: _ClassVar[int]
+    ECSP_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    length_of_supported_plmn_information_contents: int
+    plmn_identity: bytes
+    ecsp_information: _containers.RepeatedCompositeFieldContainer[EcsEcspInformation]
+    def __init__(self, length_of_supported_plmn_information_contents: _Optional[int] = ..., plmn_identity: _Optional[bytes] = ..., ecsp_information: _Optional[_Iterable[_Union[EcsEcspInformation, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class EcsEcspInformation(_message.Message):
+    __slots__ = ("length_of_ecsp_identifier_contents", "ecsp_identifier")
+    LENGTH_OF_ECSP_IDENTIFIER_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    ECSP_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    length_of_ecsp_identifier_contents: int
+    ecsp_identifier: bytes
+    def __init__(self, length_of_ecsp_identifier_contents: _Optional[int] = ..., ecsp_identifier: _Optional[bytes] = ...) -> None: ...
 
 class N3qai(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("n3qai_entries",)
+    N3QAI_ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    n3qai_entries: _containers.RepeatedCompositeFieldContainer[N3qaiEntry]
+    def __init__(self, n3qai_entries: _Optional[_Iterable[_Union[N3qaiEntry, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class N3qaiEntry(_message.Message):
+    __slots__ = ("number_of_qfis", "qfis", "number_of_n3qai_parameters", "parameters")
+    NUMBER_OF_QFIS_FIELD_NUMBER: _ClassVar[int]
+    QFIS_FIELD_NUMBER: _ClassVar[int]
+    NUMBER_OF_N3QAI_PARAMETERS_FIELD_NUMBER: _ClassVar[int]
+    PARAMETERS_FIELD_NUMBER: _ClassVar[int]
+    number_of_qfis: int
+    qfis: _containers.RepeatedCompositeFieldContainer[N3qaiQosFlowIdentifier]
+    number_of_n3qai_parameters: int
+    parameters: _containers.RepeatedCompositeFieldContainer[N3qaiParameter]
+    def __init__(self, number_of_qfis: _Optional[int] = ..., qfis: _Optional[_Iterable[_Union[N3qaiQosFlowIdentifier, _Mapping[_Any, _Any]]]] = ..., number_of_n3qai_parameters: _Optional[int] = ..., parameters: _Optional[_Iterable[_Union[N3qaiParameter, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class N3qaiQosFlowIdentifier(_message.Message):
+    __slots__ = ("qos_flow_identifier",)
+    QOS_FLOW_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    qos_flow_identifier: int
+    def __init__(self, qos_flow_identifier: _Optional[int] = ...) -> None: ...
+
+class N3qaiParameter(_message.Message):
+    __slots__ = ("identifier", "length_of_parameter_contents", "five_qi", "gfbr_uplink", "gfbr_downlink", "mfbr_uplink", "mfbr_downlink", "averaging_window", "resource_type", "priority_level", "packet_delay_budget", "packet_error_rate", "maximum_data_burst_volume", "maximum_packet_loss_rate_downlink", "maximum_packet_loss_rate_uplink", "arp", "periodicity", "unknown_parameter")
+    IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    LENGTH_OF_PARAMETER_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    FIVE_QI_FIELD_NUMBER: _ClassVar[int]
+    GFBR_UPLINK_FIELD_NUMBER: _ClassVar[int]
+    GFBR_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
+    MFBR_UPLINK_FIELD_NUMBER: _ClassVar[int]
+    MFBR_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
+    AVERAGING_WINDOW_FIELD_NUMBER: _ClassVar[int]
+    RESOURCE_TYPE_FIELD_NUMBER: _ClassVar[int]
+    PRIORITY_LEVEL_FIELD_NUMBER: _ClassVar[int]
+    PACKET_DELAY_BUDGET_FIELD_NUMBER: _ClassVar[int]
+    PACKET_ERROR_RATE_FIELD_NUMBER: _ClassVar[int]
+    MAXIMUM_DATA_BURST_VOLUME_FIELD_NUMBER: _ClassVar[int]
+    MAXIMUM_PACKET_LOSS_RATE_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
+    MAXIMUM_PACKET_LOSS_RATE_UPLINK_FIELD_NUMBER: _ClassVar[int]
+    ARP_FIELD_NUMBER: _ClassVar[int]
+    PERIODICITY_FIELD_NUMBER: _ClassVar[int]
+    UNKNOWN_PARAMETER_FIELD_NUMBER: _ClassVar[int]
+    identifier: N3qaiParameterIdentifier
+    length_of_parameter_contents: int
+    five_qi: FiveQi
+    gfbr_uplink: QosFlowBitRate
+    gfbr_downlink: QosFlowBitRate
+    mfbr_uplink: QosFlowBitRate
+    mfbr_downlink: QosFlowBitRate
+    averaging_window: AveragingWindow
+    resource_type: N3qaiDelegatedParameterContents
+    priority_level: N3qaiDelegatedParameterContents
+    packet_delay_budget: N3qaiDelegatedParameterContents
+    packet_error_rate: N3qaiDelegatedParameterContents
+    maximum_data_burst_volume: N3qaiDelegatedParameterContents
+    maximum_packet_loss_rate_downlink: N3qaiDelegatedParameterContents
+    maximum_packet_loss_rate_uplink: N3qaiDelegatedParameterContents
+    arp: N3qaiArpParameter
+    periodicity: N3qaiPeriodicityParameter
+    unknown_parameter: UnknownN3qaiParameterContents
+    def __init__(self, identifier: _Optional[_Union[N3qaiParameterIdentifier, str]] = ..., length_of_parameter_contents: _Optional[int] = ..., five_qi: _Optional[_Union[FiveQi, _Mapping[_Any, _Any]]] = ..., gfbr_uplink: _Optional[_Union[QosFlowBitRate, _Mapping[_Any, _Any]]] = ..., gfbr_downlink: _Optional[_Union[QosFlowBitRate, _Mapping[_Any, _Any]]] = ..., mfbr_uplink: _Optional[_Union[QosFlowBitRate, _Mapping[_Any, _Any]]] = ..., mfbr_downlink: _Optional[_Union[QosFlowBitRate, _Mapping[_Any, _Any]]] = ..., averaging_window: _Optional[_Union[AveragingWindow, _Mapping[_Any, _Any]]] = ..., resource_type: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., priority_level: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., packet_delay_budget: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., packet_error_rate: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., maximum_data_burst_volume: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., maximum_packet_loss_rate_downlink: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., maximum_packet_loss_rate_uplink: _Optional[_Union[N3qaiDelegatedParameterContents, _Mapping[_Any, _Any]]] = ..., arp: _Optional[_Union[N3qaiArpParameter, _Mapping[_Any, _Any]]] = ..., periodicity: _Optional[_Union[N3qaiPeriodicityParameter, _Mapping[_Any, _Any]]] = ..., unknown_parameter: _Optional[_Union[UnknownN3qaiParameterContents, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class N3qaiDelegatedParameterContents(_message.Message):
+    __slots__ = ("parameter_contents",)
+    PARAMETER_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    parameter_contents: bytes
+    def __init__(self, parameter_contents: _Optional[bytes] = ...) -> None: ...
+
+class N3qaiArpParameter(_message.Message):
+    __slots__ = ("arp",)
+    ARP_FIELD_NUMBER: _ClassVar[int]
+    arp: int
+    def __init__(self, arp: _Optional[int] = ...) -> None: ...
+
+class N3qaiPeriodicityParameter(_message.Message):
+    __slots__ = ("periodicity_value",)
+    PERIODICITY_VALUE_FIELD_NUMBER: _ClassVar[int]
+    periodicity_value: bytes
+    def __init__(self, periodicity_value: _Optional[bytes] = ...) -> None: ...
+
+class UnknownN3qaiParameterContents(_message.Message):
+    __slots__ = ("parameter_contents",)
+    PARAMETER_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    parameter_contents: bytes
+    def __init__(self, parameter_contents: _Optional[bytes] = ...) -> None: ...
 
 class ProtocolDescription(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("entries",)
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    entries: _containers.RepeatedCompositeFieldContainer[ProtocolDescriptionEntry]
+    def __init__(self, entries: _Optional[_Iterable[_Union[ProtocolDescriptionEntry, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class ProtocolDescriptionEntry(_message.Message):
+    __slots__ = ("length_of_protocol_description", "qos_rule_identifier", "flags", "rtp_header_extension_information", "rtp_payload_information_list")
+    LENGTH_OF_PROTOCOL_DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    QOS_RULE_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    FLAGS_FIELD_NUMBER: _ClassVar[int]
+    RTP_HEADER_EXTENSION_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    RTP_PAYLOAD_INFORMATION_LIST_FIELD_NUMBER: _ClassVar[int]
+    length_of_protocol_description: int
+    qos_rule_identifier: int
+    flags: ProtocolDescriptionFlags
+    rtp_header_extension_information: RtpHeaderExtensionInformation
+    rtp_payload_information_list: RtpPayloadInformationList
+    def __init__(self, length_of_protocol_description: _Optional[int] = ..., qos_rule_identifier: _Optional[int] = ..., flags: _Optional[_Union[ProtocolDescriptionFlags, _Mapping[_Any, _Any]]] = ..., rtp_header_extension_information: _Optional[_Union[RtpHeaderExtensionInformation, _Mapping[_Any, _Any]]] = ..., rtp_payload_information_list: _Optional[_Union[RtpPayloadInformationList, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class ProtocolDescriptionFlags(_message.Message):
+    __slots__ = ("rtp_payload_information_list_presence_indicator", "rtp_header_extension_information_presence_indicator", "transport_protocol")
+    RTP_PAYLOAD_INFORMATION_LIST_PRESENCE_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    RTP_HEADER_EXTENSION_INFORMATION_PRESENCE_INDICATOR_FIELD_NUMBER: _ClassVar[int]
+    TRANSPORT_PROTOCOL_FIELD_NUMBER: _ClassVar[int]
+    rtp_payload_information_list_presence_indicator: bool
+    rtp_header_extension_information_presence_indicator: bool
+    transport_protocol: ProtocolDescriptionTransportProtocol
+    def __init__(self, rtp_payload_information_list_presence_indicator: _Optional[bool] = ..., rtp_header_extension_information_presence_indicator: _Optional[bool] = ..., transport_protocol: _Optional[_Union[ProtocolDescriptionTransportProtocol, str]] = ...) -> None: ...
+
+class RtpHeaderExtensionInformation(_message.Message):
+    __slots__ = ("rtp_header_extension_type", "rtp_header_extension_id")
+    RTP_HEADER_EXTENSION_TYPE_FIELD_NUMBER: _ClassVar[int]
+    RTP_HEADER_EXTENSION_ID_FIELD_NUMBER: _ClassVar[int]
+    rtp_header_extension_type: RtpHeaderExtensionType
+    rtp_header_extension_id: int
+    def __init__(self, rtp_header_extension_type: _Optional[_Union[RtpHeaderExtensionType, str]] = ..., rtp_header_extension_id: _Optional[int] = ...) -> None: ...
+
+class RtpPayloadInformationList(_message.Message):
+    __slots__ = ("length_of_rtp_payload_information_list", "rtp_payload_information")
+    LENGTH_OF_RTP_PAYLOAD_INFORMATION_LIST_FIELD_NUMBER: _ClassVar[int]
+    RTP_PAYLOAD_INFORMATION_FIELD_NUMBER: _ClassVar[int]
+    length_of_rtp_payload_information_list: int
+    rtp_payload_information: _containers.RepeatedCompositeFieldContainer[RtpPayloadInformation]
+    def __init__(self, length_of_rtp_payload_information_list: _Optional[int] = ..., rtp_payload_information: _Optional[_Iterable[_Union[RtpPayloadInformation, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class RtpPayloadInformation(_message.Message):
+    __slots__ = ("rtp_payload_format", "number_of_rtp_payload_types", "rtp_payload_types")
+    RTP_PAYLOAD_FORMAT_FIELD_NUMBER: _ClassVar[int]
+    NUMBER_OF_RTP_PAYLOAD_TYPES_FIELD_NUMBER: _ClassVar[int]
+    RTP_PAYLOAD_TYPES_FIELD_NUMBER: _ClassVar[int]
+    rtp_payload_format: RtpPayloadFormat
+    number_of_rtp_payload_types: int
+    rtp_payload_types: _containers.RepeatedCompositeFieldContainer[RtpPayloadType]
+    def __init__(self, rtp_payload_format: _Optional[_Union[RtpPayloadFormat, str]] = ..., number_of_rtp_payload_types: _Optional[int] = ..., rtp_payload_types: _Optional[_Iterable[_Union[RtpPayloadType, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class RtpPayloadType(_message.Message):
+    __slots__ = ("rtp_payload_type",)
+    RTP_PAYLOAD_TYPE_FIELD_NUMBER: _ClassVar[int]
+    rtp_payload_type: int
+    def __init__(self, rtp_payload_type: _Optional[int] = ...) -> None: ...
 
 class EcnMarkingForL4sIndication(_message.Message):
-    __slots__ = ("raw_value",)
-    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
-    raw_value: bytes
-    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("entries",)
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    entries: _containers.RepeatedCompositeFieldContainer[EcnMarkingForL4sIndicationEntry]
+    def __init__(self, entries: _Optional[_Iterable[_Union[EcnMarkingForL4sIndicationEntry, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class EcnMarkingForL4sIndicationEntry(_message.Message):
+    __slots__ = ("qos_rule_identifier",)
+    QOS_RULE_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    qos_rule_identifier: int
+    def __init__(self, qos_rule_identifier: _Optional[int] = ...) -> None: ...

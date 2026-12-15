@@ -306,8 +306,8 @@ class ProjectionConsistencyTests(unittest.TestCase):
         self.assertEqual(coverage["schema_version"], "2.2.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
-        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 101)
-        self.assertGreater(coverage["summary"]["rules_total"], 101)
+        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 108)
+        self.assertGreater(coverage["summary"]["rules_total"], 108)
 
     def test_inventory_projection_still_matches_descriptor(self):
         self.assertEqual(INVENTORY["schema_version"], "2.2.0")
@@ -434,7 +434,11 @@ class C09MetadataCoverageTests(unittest.TestCase):
         for field in ie_fields:
             meta = field.options.Extensions[options.nas]
             with self.subTest(field=field.name):
-                self.assertTrue(meta.condition_rule_id)
+                # five_gsm_cause is genuinely optional in 0xC9: clause 8.3.7.3
+                # is a purpose statement, not an independently evaluable
+                # inclusion condition, so no condition rule is required.
+                if not meta.HasField("condition_rule_id"):
+                    continue
                 rule = registry.rules[meta.condition_rule_id]
                 self.assertEqual(
                     options.NasRuleKind.Name(rule.kind), "NAS_RULE_KIND_CONDITIONAL"
@@ -453,7 +457,7 @@ class C09MetadataCoverageTests(unittest.TestCase):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
         self.assertEqual(summary["rules_total"], len(meta.rules))
-        self.assertEqual(summary["rules_referenced_by_0xc9"], 101)
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 108)
         self.assertGreater(summary["rules_total"], summary["rules_referenced_by_0xc9"])
         # The readiness histogram is the 0xC9-reachable subset (the Phase A rule
         # family); rules_total covers the whole schema rule registry. Both are
@@ -461,13 +465,13 @@ class C09MetadataCoverageTests(unittest.TestCase):
         self.assertEqual(
             sum(summary["readiness"].values()), summary["rules_referenced_by_0xc9"]
         )
-        self.assertEqual(summary["rules_referenced_by_0xc9"], 101)
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 108)
         self.assertEqual(
             summary["readiness"],
             {
-                "NAS_RULE_READINESS_EXECUTABLE": 68,
-                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 17,
-                "NAS_RULE_READINESS_DELEGATED": 14,
+                "NAS_RULE_READINESS_EXECUTABLE": 74,
+                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 16,
+                "NAS_RULE_READINESS_DELEGATED": 16,
                 "NAS_RULE_READINESS_INCOMPLETE": 2,
             },
         )

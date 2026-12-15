@@ -183,12 +183,13 @@ def main(argv: list[str] | None = None) -> int:
     data = build()
     text = json.dumps(data, ensure_ascii=False, indent=1, sort_keys=False) + "\n"
     if args.check:
-        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != text:
+        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8").replace("\r\n", "\n") != text:
             print(f"DRIFT: {OUTPUT} does not match the descriptor; run with --write")
             return 1
         print("OK: coverage-full.json matches the descriptor")
         return 0
-    OUTPUT.write_text(text, encoding="utf-8")
+    with open(OUTPUT, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
     c = data["counts"]
     print(
         f"wrote {OUTPUT}: {c['messages_total']} messages ({c['messages_5gmm']} 5GMM + "

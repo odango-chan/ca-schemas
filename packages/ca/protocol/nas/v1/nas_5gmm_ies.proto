@@ -3312,6 +3312,33 @@ message NssaiInclusionMode {
 // ==========================================================================
 // OperatorDefinedAccessCategoryDefinitions: TS 24.501 clause 9.11.3.38 (Operator-defined access category definitions)
 // ==========================================================================
+// Criteria type of one criteria component of an operator-defined access
+// category definition (table 9.11.3.38.1, one-octet criteria type field). Values
+// 3..255 are reserved.
+enum OperatorDefinedAccessCategoryCriteriaType {
+  OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_DNN = 0;
+  OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_OS_ID_AND_OS_APP_ID = 1;
+  OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_SNSSAI = 2;
+  reserved 3 to 255;
+}
+
+// Standardized access category (table 9.11.3.38.1, bits 5 to 1 of octet a).
+// Values 0 to 7, 9 and 10 are defined; 8 and 11..31 are reserved.
+enum OperatorDefinedStandardizedAccessCategory {
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_0 = 0;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_1 = 1;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_2 = 2;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_3 = 3;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_4 = 4;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_5 = 5;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_6 = 6;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_7 = 7;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_9 = 9;
+  OPERATOR_DEFINED_STANDARDIZED_ACCESS_CATEGORY_ACCESS_CATEGORY_NUMBER_10 = 10;
+  reserved 8;
+  reserved 11 to 31;
+}
+
 message OperatorDefinedAccessCategoryDefinitions {
   option (nascodec.v1.nas_ie) = {
     name: "Operator-defined access category definitions"
@@ -3321,22 +3348,493 @@ message OperatorDefinedAccessCategoryDefinitions {
     value_min_octets: 0
     value_max_octets: 8320
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.38 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-ODACD-LAYOUT"
+    notes: "The value part is a concatenation of zero to 32 operator-defined access category definitions with no outer count; each definition is self-delimiting through its one-octet length of contents (table 9.11.3.38.1)."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated OperatorDefinedAccessCategoryDefinition definitions = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-ODACD-DEFINITION-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    notes: "zero to 32 definitions; one definition is one operator-defined access category definition field"
+  }];
+  reserved 2 to 21;
+}
+
+// One operator-defined access category definition (figure 9.11.3.38.2). The
+// first octet is the 1-octet length of the definition contents, followed by
+// precedence, the PSAC bit and operator-defined access category number octet,
+// the length of criteria, the criteria field and the optional standardized
+// access category octet.
+message OperatorDefinedAccessCategoryDefinition {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-DEFINITION-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 7
+      bit_width: 2
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.38 figure 9.11.3.38.2"
+      notes: "bits 7 and 6 of the third definition octet are spare and coded as zero"
+    }
+  };
+
+  uint32 length_of_definition_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 3
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-ODACD-DEFINITION-LENGTH"
+    notes: "binary coded length of the operator-defined access category definition value field (octets 5 to octet a); counts the octets after this length octet: precedence octet, category octet, criteria length octet, criteria octets and the optional standardized access category octet"
+  }];
+
+  uint32 precedence_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
     spec_clause: "TS 24.501 9.11.3.38"
     spec_table: "9.11.3.38.1"
     value_source: "wire"
-    notes: "Operator-defined access category definition 1"
+    notes: "precedence value; 0 (highest) to 255 (lowest)"
   }];
-  reserved 2 to 20;
+
+  bool psac = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "presence of standardized access category: 0 not included, 1 included"
+  }];
+
+  uint32 operator_defined_access_category_number = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 3
+    bit_msb: 5
+    bit_width: 5
+    value_min: 0
+    value_max: 31
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "codes 0 to 31 denote access category numbers 32 to 63"
+  }];
+
+  uint32 length_of_criteria = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 4
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-ODACD-CRITERIA-LENGTH"
+    notes: "binary coded length of the criteria field in octets"
+  }];
+
+  OperatorDefinedAccessCategoryCriteria criteria = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "the criteria field contains one or more criteria components; its octet length is given by length_of_criteria"
+  }];
+
+  optional OperatorDefinedStandardizedAccessCategoryOctet standardized_access_category_octet = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-ODACD-STANDARDIZED-ACCESS-CATEGORY-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.38 table 9.11.3.38.1"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "octet a: three spare zero bits followed by the 5-bit standardized access category; present only when PSAC is 1"
+  }];
+  reserved 8 to 27;
+}
+
+// Octet a of an operator-defined access category definition: bits 8 to 6 are
+// spare zero and bits 5 to 1 carry the standardized access category.
+message OperatorDefinedStandardizedAccessCategoryOctet {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-STANDARDIZED-CATEGORY-OCTET-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 3
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.38 figure 9.11.3.38.2"
+      notes: "three spare bits (bits 8 to 6 of octet a) are coded as zero"
+    }
+  };
+  OperatorDefinedStandardizedAccessCategory standardized_access_category = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 5
+    bit_width: 5
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "standardized access category number; values 0 to 7, 9 and 10 are defined, 8 and 11..31 are reserved"
+  }];
+  reserved 2 to 21;
+}
+
+// Criteria field of an operator-defined access category definition: a sequence
+// of criteria components, bounded by the enclosing length of criteria octet.
+message OperatorDefinedAccessCategoryCriteria {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-CRITERIA-LAYOUT"
+    notes: "The criteria field is a concatenation of criteria components; its octet length is given by the length of criteria field of the enclosing definition."
+  };
+  repeated OperatorDefinedAccessCategoryCriteriaComponent components = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-ODACD-CRITERIA-COMPONENT-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    notes: "one or more criteria components; each component is self-delimiting through its criteria type and the count it carries"
+  }];
+  reserved 2 to 21;
+}
+
+// One criteria component: a one-octet criteria type followed by a criteria
+// value whose structure is selected by the type.
+message OperatorDefinedAccessCategoryCriteriaComponent {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-CRITERIA-COMPONENT-LAYOUT"
+    notes: "One-octet criteria type followed by the criteria value selected by that type."
+  };
+  OperatorDefinedAccessCategoryCriteriaType criteria_type = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "criteria type; values 3..255 are reserved"
+  }];
+
+  oneof criteria_value {
+    OperatorDefinedDnnCriteria dnn = 2 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-ODACD-CRITERIA-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.38 table 9.11.3.38.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criteria_type"
+      discriminator_source_message: "ca.protocol.nas.v1.OperatorDefinedAccessCategoryCriteriaComponent"
+      spec_clause: "TS 24.501 9.11.3.38"
+      spec_table: "9.11.3.38.1"
+      value_source: "wire"
+      notes: "DNN type criteria value: one-octet DNN length-value pair count followed by that many DNN length-value pairs"
+    }];
+
+    OperatorDefinedOsAppCriteria os_app = 3 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-ODACD-CRITERIA-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.38 table 9.11.3.38.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criteria_type"
+      discriminator_source_message: "ca.protocol.nas.v1.OperatorDefinedAccessCategoryCriteriaComponent"
+      spec_clause: "TS 24.501 9.11.3.38"
+      spec_table: "9.11.3.38.1"
+      value_source: "wire"
+      notes: "OS id + OS App Id type criteria value: one-octet app id value count followed by that many app id values"
+    }];
+
+    OperatorDefinedSnssaiCriteria snssai = 4 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-ODACD-CRITERIA-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.38 table 9.11.3.38.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criteria_type"
+      discriminator_source_message: "ca.protocol.nas.v1.OperatorDefinedAccessCategoryCriteriaComponent"
+      spec_clause: "TS 24.501 9.11.3.38"
+      spec_table: "9.11.3.38.1"
+      value_source: "wire"
+      notes: "S-NSSAI type criteria value: one-octet S-NSSAI length-value pair count followed by that many S-NSSAI length-value pairs"
+    }];
+  }
+  reserved 5 to 24;
+}
+
+// DNN type criteria value: an 8-bit DNN length-value pair count followed by the
+// DNN length-value pairs.
+message OperatorDefinedDnnCriteria {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-DNN-CRITERIA-LAYOUT"
+  };
+  uint32 number_of_dnn_pairs = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-ODACD-DNN-PAIR-COUNT"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    notes: "one-octet DNN length-value pair count field: the number of included DNN length-value pair fields; one or more pairs are present"
+  }];
+  repeated OperatorDefinedDnnValue dnn_pairs = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-ODACD-DNN-VALUE-LAYOUT"
+    count_source_field: "number_of_dnn_pairs"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+  }];
+  reserved 3 to 22;
+}
+
+// One DNN length-value pair: a one-octet DNN value length and the DNN value.
+message OperatorDefinedDnnValue {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-DNN-VALUE-LAYOUT"
+  };
+  uint32 dnn_value_length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-ODACD-DNN-VALUE-LENGTH"
+    notes: "one-octet DNN value length field: the length in octets of the DNN value field"
+  }];
+  bytes dnn_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "DNN value field contains an APN as specified in 3GPP TS 23.003; its octet length is given by dnn_value_length"
+  }];
+  reserved 3 to 22;
+}
+
+// OS id + OS App Id type criteria value: an 8-bit app id value count followed
+// by the app id values.
+message OperatorDefinedOsAppCriteria {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-OS-APP-CRITERIA-LAYOUT"
+  };
+  uint32 number_of_app_ids = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-ODACD-APP-ID-COUNT"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    notes: "one-octet app id value count field: the number of included app id value fields; one or more are present"
+  }];
+  repeated OperatorDefinedOsAppId app_ids = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-ODACD-OS-APP-ID-LAYOUT"
+    count_source_field: "number_of_app_ids"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+  }];
+  reserved 3 to 22;
+}
+
+// One app id value: a sixteen-octet OS id, a one-octet OS app id length and the
+// OS app id value.
+message OperatorDefinedOsAppId {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-OS-APP-ID-LAYOUT"
+  };
+  bytes os_id = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-ODACD-OS-ID-VALUE"
+    notes: "sixteen-octet OS id value; the value contains a UUID as specified in IETF RFC 9562"
+  }];
+  uint32 os_app_id_length = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 17
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-ODACD-OS-APP-ID-LENGTH"
+    notes: "one-octet OS app id value length field: the length in octets of the OS app id value field"
+  }];
+  bytes os_app_id_value = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-ODACD-OS-APP-ID-VALUE"
+    notes: "OS app id value; TS 24.501 places the coding of this value outside the scope of the present document and names no owning specification; the one-octet length field fixes the NAS boundary"
+  }];
+  reserved 4 to 23;
+}
+
+// S-NSSAI type criteria value: an 8-bit S-NSSAI length-value pair count followed
+// by the S-NSSAI length-value pairs.
+message OperatorDefinedSnssaiCriteria {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-SNSSAI-CRITERIA-LAYOUT"
+  };
+  uint32 number_of_snssai_pairs = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-ODACD-SNSSAI-PAIR-COUNT"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    notes: "one-octet S-NSSAI length-value pair count field: the number of included S-NSSAI length-value pair fields; one or more are present"
+  }];
+  repeated OperatorDefinedSnssaiValue snssai_pairs = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-ODACD-SNSSAI-VALUE-LAYOUT"
+    count_source_field: "number_of_snssai_pairs"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+  }];
+  reserved 3 to 22;
+}
+
+// One S-NSSAI length-value pair: a one-octet S-NSSAI value length and the
+// S-NSSAI value (a one-octet SST and an optional three-octet SD).
+message OperatorDefinedSnssaiValue {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-ODACD-SNSSAI-VALUE-LAYOUT"
+  };
+  uint32 snssai_value_length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 4
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-ODACD-SNSSAI-VALUE-LENGTH"
+    notes: "one-octet S-NSSAI value length field: the length in octets of the S-NSSAI value field (1 for the SST, 4 for the SST and SD)"
+  }];
+  uint32 sst = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "SST field; the SST value is defined in 3GPP TS 23.003"
+  }];
+  optional uint32 sd = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-ODACD-SNSSAI-SD-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.38 table 9.11.3.38.1"
+    spec_clause: "TS 24.501 9.11.3.38"
+    spec_table: "9.11.3.38.1"
+    value_source: "wire"
+    notes: "SD field; present when snssai_value_length is 4; the SD value is defined in 3GPP TS 23.003"
+  }];
+  reserved 4 to 23;
 }
 
 // ==========================================================================
 // PayloadContainer: TS 24.501 clause 9.11.3.39 (Payload container)
 // ==========================================================================
+// Payload container type value (table 9.11.3.40.1, four bits). The same
+// four-bit code is used by the Payload container type IE and by the payload
+// container type nibble of a payload container entry. Code 0 is reserved; 13
+// and 14 are reserved; 15 is "Multiple payloads".
+enum PayloadContainerTypeValue {
+  PAYLOAD_CONTAINER_TYPE_VALUE_RESERVED_0 = 0;
+  PAYLOAD_CONTAINER_TYPE_VALUE_N1_SM_INFORMATION = 1;
+  PAYLOAD_CONTAINER_TYPE_VALUE_SMS = 2;
+  PAYLOAD_CONTAINER_TYPE_VALUE_LPP_MESSAGE_CONTAINER = 3;
+  PAYLOAD_CONTAINER_TYPE_VALUE_SOR_TRANSPARENT_CONTAINER = 4;
+  PAYLOAD_CONTAINER_TYPE_VALUE_UE_POLICY_CONTAINER = 5;
+  PAYLOAD_CONTAINER_TYPE_VALUE_UE_PARAMETERS_UPDATE_TRANSPARENT_CONTAINER = 6;
+  PAYLOAD_CONTAINER_TYPE_VALUE_LOCATION_SERVICES_MESSAGE_CONTAINER = 7;
+  PAYLOAD_CONTAINER_TYPE_VALUE_CIOT_USER_DATA_CONTAINER = 8;
+  PAYLOAD_CONTAINER_TYPE_VALUE_SERVICE_LEVEL_AA_CONTAINER = 9;
+  PAYLOAD_CONTAINER_TYPE_VALUE_EVENT_NOTIFICATION = 10;
+  PAYLOAD_CONTAINER_TYPE_VALUE_UPP_CMI_CONTAINER = 11;
+  PAYLOAD_CONTAINER_TYPE_VALUE_SLPP_MESSAGE_CONTAINER = 12;
+  reserved 13 to 14;
+  PAYLOAD_CONTAINER_TYPE_VALUE_MULTIPLE_PAYLOADS = 15;
+}
+
+// Type of event notification indicator (table 9.11.3.39.1, one-octet type
+// field of an event notification indicator). Code 0 is the SRVCC handover
+// cancelled indicator; values 1..255 are unused and shall be ignored on receipt.
+enum PayloadContainerEventNotificationIndicatorType {
+  PAYLOAD_CONTAINER_EVENT_NOTIFICATION_INDICATOR_TYPE_SRVCC_HANDOVER_CANCELLED_IMS_SESSION_REESTABLISHMENT_REQUIRED = 0;
+  reserved 1 to 255;
+}
+
+// Type of the optional IE carried by a payload container entry (table
+// 9.11.3.39.1, one-octet type of optional IE field). Other values are unknown
+// IEIs; the receiving entity ignores an optional IE with an unknown type.
+enum PayloadContainerOptionalIeType {
+  // IEI 0x00 is not defined by table 9.11.3.39.1; proto3 open enums require a
+  // zero value first, and no defined optional IE uses it.
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_RESERVED_0 = 0;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_PDU_SESSION_ID = 0x12;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_ADDITIONAL_INFORMATION = 0x24;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_5GMM_CAUSE = 0x58;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_BACK_OFF_TIMER_VALUE = 0x37;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_OLD_PDU_SESSION_ID = 0x59;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_REQUEST_TYPE = 0x80;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_SNSSAI = 0x22;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_DNN = 0x25;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_RELEASE_ASSISTANCE_INDICATION = 0xF0;
+  PAYLOAD_CONTAINER_OPTIONAL_IE_TYPE_MA_PDU_SESSION_INFORMATION = 0xA0;
+}
+
 message PayloadContainer {
   option (nascodec.v1.nas_ie) = {
     name: "Payload container"
@@ -3346,17 +3844,251 @@ message PayloadContainer {
     value_min_octets: 1
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.39 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-LAYOUT"
+    notes: "The value part is the payload container contents (octet 4 to octet n). Its interpretation depends on the Payload container type IE (clause 9.11.3.40) of the same message: container type 10 (Event notification) is the event notification structure of figures 9.11.3.39.1A and 9.11.3.39.1B and container type 15 (Multiple payloads) is the entry structure of figures 9.11.3.39.2 to 9.11.3.39.4. Contents of the other container types are owned by their respective clauses and specifications and are carried as a delegated payload bounded by the type 6 length."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  optional PayloadContainerEventNotification event_notification = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-VARIANT"
+    condition_spec_ref: "TS 24.501 9.11.3.39 figures 9.11.3.39.1A and 9.11.3.39.1B"
+    consistency_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-EXCLUSIVITY"
     spec_clause: "TS 24.501 9.11.3.39"
     spec_table: "9.11.3.39.1"
     value_source: "wire"
-    notes: "Payload container contents"
+    notes: "payload container contents for Payload container type 10 (Event notification); the Payload container type IE is a sibling occurrence of the same message and is encoded before this IE"
   }];
-  reserved 2 to 20;
+
+  optional PayloadContainerMultiplePayloads multiple_payloads = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-VARIANT"
+    condition_spec_ref: "TS 24.501 9.11.3.39 figures 9.11.3.39.2 to 9.11.3.39.4"
+    consistency_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-EXCLUSIVITY"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "wire"
+    notes: "payload container contents for Payload container type 15 (Multiple payloads); the Payload container type IE is a sibling occurrence of the same message and is encoded before this IE"
+  }];
+
+  optional bytes payload_content = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-VARIANT"
+    condition_spec_ref: "TS 24.501 9.11.3.39 table 9.11.3.39.1"
+    consistency_rule_id: "R-5GMM-PAYLOAD-CONTAINER-CONTENT-EXCLUSIVITY"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-DELEGATED-CONTENT"
+    notes: "payload container contents for the container types whose contents are owned elsewhere: N1 SM information (TS 24.501 clause 8.3), SMS (3GPP TS 24.011 clause 7.2), LPP message container, SOR transparent container (TS 24.501 clause 9.11.3.51, data type 0 or 1 contents without the first three octets), UE policy container (TS 24.501 Annex D), UE parameters update transparent container (TS 24.501 clause 9.11.3.53A, data type 0 or 1 contents without the first three octets), Location services message container, CIoT user data container (3GPP TS 24.301 clause 9.9.4.24 contents without the first three octets), Service-level-AA container (TS 24.501 clause 9.11.2.10), UPP-CMI container (3GPP TS 24.572) and SLPP message container; the value part length bounds this payload"
+  }];
+  reserved 4 to 23;
+}
+
+// Payload container contents for Payload container type "Event notification"
+// (figures 9.11.3.39.1A and 9.11.3.39.1B): a one-octet number of event
+// notification indicators followed by that many event notification indicators.
+message PayloadContainerEventNotification {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-EVENT-LAYOUT"
+  };
+  uint32 number_of_event_notification_indicators = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-PAYLOAD-CONTAINER-EVENT-COUNT"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    notes: "one-octet number of event notification indicators; the payload container contents include one or more event notification indicators"
+  }];
+  repeated PayloadContainerEventNotificationIndicator indicators = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-EVENT-INDICATOR-LAYOUT"
+    count_source_field: "number_of_event_notification_indicators"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+  }];
+  reserved 3 to 22;
+}
+
+// One event notification indicator (figure 9.11.3.39.1B): a one-octet type, a
+// one-octet length and the value octets.
+message PayloadContainerEventNotificationIndicator {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-EVENT-INDICATOR-LAYOUT"
+  };
+  PayloadContainerEventNotificationIndicatorType type_of_event_notification_indicator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "wire"
+    notes: "type of event notification indicator n; code 0 is the SRVCC handover cancelled indicator, values 1..255 are unused and ignored on receipt"
+  }];
+  uint32 length_of_event_notification_indicator = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-EVENT-INDICATOR-LENGTH"
+    notes: "one-octet length of event notification indicator n: the length in octets of the value of event notification indicator n"
+  }];
+  bytes indicator_value = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "wire"
+    notes: "value of event notification indicator n; the value shall not be included (length 0) when the type is the SRVCC handover cancelled indicator; values of unused indicator types are ignored on receipt"
+  }];
+  reserved 4 to 23;
+}
+
+// Payload container contents for Payload container type "Multiple payloads"
+// (figure 9.11.3.39.2): a one-octet number of entries followed by that many
+// payload container entries.
+message PayloadContainerMultiplePayloads {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-MULTIPLE-LAYOUT"
+  };
+  uint32 number_of_entries = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-PAYLOAD-CONTAINER-ENTRY-COUNT"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    notes: "one-octet number of entries: the total number of payload container entries"
+  }];
+  repeated PayloadContainerEntry entries = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-ENTRY-LAYOUT"
+    count_source_field: "number_of_entries"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+  }];
+  reserved 3 to 22;
+}
+
+// One payload container entry (figures 9.11.3.39.3 and 9.11.3.39.4): a 2-octet
+// length of the entry, the octet carrying the number of optional IEs (bits 8 to
+// 5) and the payload container type (bits 4 to 1), the optional IEs and the
+// payload container entry contents.
+message PayloadContainerEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-ENTRY-LAYOUT"
+  };
+  uint32 length_of_entry = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 1
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-ENTRY-LENGTH"
+    notes: "2-octet length of the payload container entry; counts the octets after this length field within the entry: the number-of-optional-IEs and payload-container-type octet, the optional IEs and the payload container entry contents"
+  }];
+  uint32 number_of_optional_ies = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    count_rule_id: "R-5GMM-PAYLOAD-CONTAINER-OPTIONAL-IE-COUNT"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    notes: "number of optional IEs: the total number of optional IEs associated with the payload container entry contents field"
+  }];
+  PayloadContainerTypeValue payload_container_type = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "wire"
+    notes: "payload container type value as described in clause 9.11.3.40"
+  }];
+  repeated PayloadContainerOptionalIe optional_ies = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-OPTIONAL-IE-LAYOUT"
+    count_source_field: "number_of_optional_ies"
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+  }];
+  bytes payload_container_entry_contents = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-ENTRY-CONTENTS"
+    notes: "the coding of the payload container entry contents is dependent on the particular application and on the payload container type nibble; the remainder of the entry (length of entry minus the octets already consumed) bounds it"
+  }];
+  reserved 6 to 25;
+}
+
+// One optional IE of a payload container entry (figure 9.11.3.39.4): a
+// one-octet type of optional IE (the IEI of the referred IE), a one-octet
+// length and the value part of the referred IE.
+message PayloadContainerOptionalIe {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAYLOAD-CONTAINER-OPTIONAL-IE-LAYOUT"
+  };
+  PayloadContainerOptionalIeType type_of_optional_ie = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "wire"
+    notes: "type of optional IE: the IEI of the optional IE; other values are unknown IEIs and the optional IE is ignored on receipt"
+  }];
+  uint32 length_of_optional_ie = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-OPTIONAL-IE-LENGTH"
+    notes: "binary coded length of the value of the optional IE entry"
+  }];
+  bytes ie_value = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    spec_clause: "TS 24.501 9.11.3.39"
+    spec_table: "9.11.3.39.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-PAYLOAD-CONTAINER-OPTIONAL-IE-VALUE"
+    notes: "value of the optional IE entry: the value part of the referred IE selected by the IEI (PDU session identity 2 clause 9.11.3.41, additional information clause 9.11.2.1, 5GMM cause clause 9.11.3.2, GPRS timer 3 clause 9.11.2.5, request type clause 9.11.3.47, S-NSSAI clause 9.11.2.8, DNN clause 9.11.2.1B, release assistance indication clause 9.11.3.46A, MA PDU session information clause 9.11.3.31A). For request type, release assistance indication and MA PDU session information the one-octet value part is encoded in bits 1 to 4 with bits 5 to 8 zero."
+  }];
+  reserved 4 to 23;
 }
 
 // ==========================================================================
@@ -3859,17 +4591,57 @@ message PduSessionReactivationResultErrorCause {
     value_min_octets: 2
     value_max_octets: 512
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.43 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-REACTIVATION-ERROR-CAUSE-LAYOUT"
+    notes: "The value part is a concatenation of two-octet (PDU session ID, cause value) pairs with no count and no per-pair length; figure 9.11.3.43.1 draws only the first and the last pair. The 512-octet maximum allows up to 256 pairs. The IE is a type 6 element, so the value ends at the length given in octets 2 and 3."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated PduSessionReactivationResultErrorCauseEntry entries = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-REACTIVATION-ERROR-CAUSE-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.43"
+    spec_table: "9.11.3.43.1"
+    notes: "one to 256 (PDU session ID, cause value) pairs; one or more pairs are present"
+  }];
+  reserved 2 to 21;
+}
+
+// One (PDU session ID, cause value) pair of the PDU session reactivation result
+// error cause IE (figure 9.11.3.43.1, value octets 1 and 2 of each pair).
+message PduSessionReactivationResultErrorCauseEntry {
+  // Value octet 1: PDU session ID. TS 24.501 table 9.11.3.43.1 says the field is
+  // coded as the PDU session ID IE, which clause 9.4 defines as the whole octet
+  // (1..15 are assigned; 0 is not a PDU session identity).
+  uint32 pdu_session_id = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 15
     spec_clause: "TS 24.501 9.11.3.43"
     spec_table: "9.11.3.43.1"
     value_source: "wire"
-    notes: "unmodelled value part carried as raw octets"
+    notes: "PDU session ID coded per TS 24.501 clause 9.4; value range 1..15"
   }];
-  reserved 2 to 20;
+
+  // Value octet 2: cause value. TS 24.501 table 9.11.3.43.1 says it is coded as
+  // the second octet of the 5GMM cause IE (clause 9.11.3.2). That code point
+  // table belongs to clause 9.11.3.2; this field keeps the numeric 8-bit value,
+  // matching the existing FiveGmmCause.cause_value model, instead of duplicating
+  // the 5GMM cause enumeration here.
+  uint32 cause_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.43"
+    spec_table: "9.11.3.43.1"
+    value_source: "wire"
+    notes: "cause value coded as the second octet of the 5GMM cause IE (TS 24.501 9.11.3.2); the 5GMM cause code points are owned by clause 9.11.3.2 and are not restated here"
+  }];
+  reserved 3 to 22;
 }
 
 // ==========================================================================
@@ -4335,6 +5107,15 @@ message PlmnList {
 // ==========================================================================
 // RejectedNssai: TS 24.501 clause 9.11.3.46 (Rejected NSSAI)
 // ==========================================================================
+// Cause value of one rejected S-NSSAI (table 9.11.3.46.1, low nibble of the
+// first octet of a rejected S-NSSAI). Values 3..15 are reserved.
+enum RejectedNssaiCauseValue {
+  REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_IN_CURRENT_PLMN_OR_SNPN = 0;
+  REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_IN_CURRENT_REGISTRATION_AREA = 1;
+  REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_DUE_TO_FAILED_OR_REVOKED_NSSAA = 2;
+  reserved 3 to 15;
+}
+
 message RejectedNssai {
   option (nascodec.v1.nas_ie) = {
     name: "Rejected NSSAI"
@@ -4344,17 +5125,79 @@ message RejectedNssai {
     value_min_octets: 2
     value_max_octets: 40
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.46 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-REJECTED-NSSAI-LAYOUT"
+    notes: "The value part is one or more rejected S-NSSAI entries concatenated with no count; the IE length bounds the list. Table 9.11.3.46.1 NOTE 0 limits the list to eight rejected S-NSSAIs; a receiver stores the first eight and ignores the remaining octets."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated RejectedNssaiEntry rejected_snssais = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-REJECTED-NSSAI-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.46"
+    spec_table: "9.11.3.46.1"
+    notes: "one or more rejected S-NSSAI entries; each entry is self-delimiting through its 4-bit length field"
+  }];
+  reserved 2 to 21;
+}
+
+// One rejected S-NSSAI (figure 9.11.3.46.2). The first octet carries the 4-bit
+// length of the rejected S-NSSAI in its high nibble and the 4-bit cause value in
+// its low nibble. The length counts the octets after the first octet: 1 for the
+// SST alone and 4 for the SST and the 24-bit SD.
+message RejectedNssaiEntry {
+  uint32 length_of_rejected_snssai = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 4
+    value_min: 1
+    value_max: 4
+    spec_clause: "TS 24.501 9.11.3.46"
+    spec_table: "9.11.3.46.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-REJECTED-NSSAI-LENGTH"
+    notes: "high nibble of the first octet; counts the rejected S-NSSAI octets after the first octet: 1 (SST only) or 4 (SST and SD)"
+  }];
+
+  RejectedNssaiCauseValue cause_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
     spec_clause: "TS 24.501 9.11.3.46"
     spec_table: "9.11.3.46.1"
     value_source: "wire"
-    notes: "Rejected S-NSSAI 1"
+    notes: "low nibble of the first octet; values 3..15 are reserved"
   }];
-  reserved 2 to 20;
+
+  uint32 sst = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.46"
+    spec_table: "9.11.3.46.1"
+    value_source: "wire"
+    notes: "8-bit slice/service type; the SST value coding is defined in 3GPP TS 23.003"
+  }];
+
+  optional uint32 sd = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-REJECTED-NSSAI-SD-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.46 table 9.11.3.46.1 NOTE 1"
+    spec_clause: "TS 24.501 9.11.3.46"
+    spec_table: "9.11.3.46.1"
+    value_source: "wire"
+    notes: "24-bit slice differentiator, present when length_of_rejected_snssai is 4; the SD value coding is defined in 3GPP TS 23.003"
+  }];
+  reserved 5 to 24;
 }
 
 // ==========================================================================
@@ -4475,6 +5318,15 @@ message S1UeSecurityCapability {
 // ==========================================================================
 // ServiceAreaList: TS 24.501 clause 9.11.3.49 (Service area list)
 // ==========================================================================
+// Type of list of a partial service area list (table 9.11.3.49.1, octet 1 bits
+// 7 and 6). All four codes are defined.
+enum ServiceAreaListTypeOfList {
+  SERVICE_AREA_LIST_TYPE_OF_LIST_NON_CONSECUTIVE_TACS_ONE_PLMN = 0;
+  SERVICE_AREA_LIST_TYPE_OF_LIST_CONSECUTIVE_TACS_ONE_PLMN = 1;
+  SERVICE_AREA_LIST_TYPE_OF_LIST_DIFFERENT_PLMNS = 2;
+  SERVICE_AREA_LIST_TYPE_OF_LIST_ALL_TAIS_IN_ALLOWED_AREA = 3;
+}
+
 message ServiceAreaList {
   option (nascodec.v1.nas_ie) = {
     name: "Service area list"
@@ -4484,17 +5336,322 @@ message ServiceAreaList {
     value_min_octets: 4
     value_max_octets: 112
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.49 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-LAYOUT"
+    notes: "The value part is one or several partial service area lists concatenated with no count; each partial list is self-delimiting through its type of list and number of elements octet. The IE can contain at most 16 tracking area identities. Table 9.11.3.49.1 requires the allowed type fields of all partial lists to have the same value; the closed rule vocabulary cannot express that cross-element equality, so it is stated here."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated ServiceAreaListPartialList partial_lists = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-PARTIAL-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    notes: "one or several partial service area lists; each partial list carries the allowed type in bit 8 of its first octet"
+  }];
+  reserved 2 to 21;
+}
+
+// One partial service area list (figures 9.11.3.49.2 to 9.11.3.49.5). The
+// first octet carries the allowed type (bit 8), the 2-bit type of list (bits 7
+// and 6) and the 5-bit number of elements (bits 5 to 1). The type of list
+// selects the list body.
+message ServiceAreaListPartialList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-PARTIAL-LAYOUT"
+  };
+
+  bool allowed_type = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "allowed type: 0 the TAIs in the list are in the allowed area, 1 they are in the non-allowed area; all partial service area lists of one IE shall carry the same value"
+  }];
+
+  ServiceAreaListTypeOfList type_of_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 7
+    bit_width: 2
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "type of list; selects the partial service area list body variant"
+  }];
+
+  uint32 number_of_elements = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 5
+    bit_width: 5
+    value_min: 0
+    value_max: 31
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "number of elements: codes 0 to 15 encode 1 to 16 elements; codes 16 to 31 are unused and are interpreted as 16 when received. The closed count vocabulary cannot express the encoded count minus one, so the count relation is stated here and in the element layout rule rather than in a COUNT rule. For type of list 11 the field shall be ignored."
+  }];
+
+  oneof content {
+    ServiceAreaListPlmnTacs non_consecutive_tac_list = 4 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SERVICE-AREA-LIST-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.49 table 9.11.3.49.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_list"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceAreaListPartialList"
+      spec_clause: "TS 24.501 9.11.3.49"
+      spec_table: "9.11.3.49.1"
+      value_source: "wire"
+      notes: "type of list 00: one PLMN and a list of non-consecutive TACs belonging to it"
+    }];
+
+    ServiceAreaListConsecutiveTacList consecutive_tac_list = 5 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SERVICE-AREA-LIST-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.49 table 9.11.3.49.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_list"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceAreaListPartialList"
+      spec_clause: "TS 24.501 9.11.3.49"
+      spec_table: "9.11.3.49.1"
+      value_source: "wire"
+      notes: "type of list 01: one PLMN and the TAC of the first TAI; the remaining TACs are consecutive successors"
+    }];
+
+    ServiceAreaListDifferentPlmnTais different_plmn_tai_list = 6 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SERVICE-AREA-LIST-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.49 table 9.11.3.49.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_list"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceAreaListPartialList"
+      spec_clause: "TS 24.501 9.11.3.49"
+      spec_table: "9.11.3.49.1"
+      value_source: "wire"
+      notes: "type of list 10: one PLMN and one TAC for each TAI belonging to the partial list"
+    }];
+
+    ServiceAreaListAllTais all_tais = 7 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SERVICE-AREA-LIST-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.49 table 9.11.3.49.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_list"
+      discriminator_source_message: "ca.protocol.nas.v1.ServiceAreaListPartialList"
+      spec_clause: "TS 24.501 9.11.3.49"
+      spec_table: "9.11.3.49.1"
+      value_source: "wire"
+      notes: "type of list 11: all TAIs belonging to the PLMNs in the registration area are in the allowed area; the MCC/MNC octets can be ignored"
+    }];
+  }
+  reserved 8 to 27;
+}
+
+// A 3-octet PLMN identity (MCC and MNC) inside a partial service area list.
+// The digit layout is the same as octets 2 to 4 of the partial service area list
+// figures: MNC digit 3 is coded 1111 when the MNC has only two digits.
+message ServiceAreaListPlmn {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-PLMN-LAYOUT"
+  };
+  uint32 mcc_digit_1 = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MCC digit 1"
+  }];
+  uint32 mcc_digit_2 = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MCC digit 2"
+  }];
+  uint32 mcc_digit_3 = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 2
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MCC digit 3"
+  }];
+  uint32 mnc_digit_3 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MNC digit 3 (1111 when the MNC has two digits)"
+  }];
+  uint32 mnc_digit_1 = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 3
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MNC digit 1"
+  }];
+  uint32 mnc_digit_2 = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MNC digit 2"
+  }];
+  reserved 7 to 26;
+}
+
+// A 3-octet tracking area code inside a partial service area list. Bit 8 of the
+// first octet is the most significant bit and bit 1 of the third octet the
+// least significant bit.
+message ServiceAreaListTac {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-TAC-LAYOUT"
+  };
+  uint32 tac = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "TAC, 3 octets, most significant bit in bit 8 of the first octet"
+  }];
+  reserved 2 to 21;
+}
+
+// Type of list 00 body: one PLMN identity followed by the TAC of each TAI
+// belonging to the partial list. The number of TAC elements follows the
+// number_of_elements field of the enclosing partial list plus one (0 encodes 1
+// element, 15 encodes 16 elements).
+message ServiceAreaListPlmnTacs {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-NON-CONSECUTIVE-LAYOUT"
+    notes: "PLMN identity at body octets 1 to 3, then the 3-octet TAC elements concatenated to the end of the partial list."
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.49"
     spec_table: "9.11.3.49.1"
     value_source: "wire"
-    notes: "Partial service area list 1"
   }];
-  reserved 2 to 20;
+  repeated ServiceAreaListTac tacs = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-TAC-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    notes: "one TAC per element of the partial list; the count is the number_of_elements field of the enclosing partial list plus one"
+  }];
+  reserved 3 to 22;
+}
+
+// Type of list 01 body: one PLMN identity and the TAC of the first TAI. The TAC
+// values of the other elements are TAC+1, TAC+2, ... up to TAC+k-1, where k is
+// the number of elements. The body is always 6 octets.
+message ServiceAreaListConsecutiveTacList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-CONSECUTIVE-LAYOUT"
+    notes: "Fixed body: the 3-octet PLMN identity followed by the 3-octet TAC of the first TAI; the remaining TACs are derived by incrementing the first TAC."
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+  }];
+  ServiceAreaListTac first_tac = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "TAC of the first TAI of the partial list"
+  }];
+  reserved 3 to 22;
+}
+
+// One TAI (PLMN identity and TAC) of a type of list 10 body.
+message ServiceAreaListTai {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-TAI-LAYOUT"
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+  }];
+  ServiceAreaListTac tac = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+  }];
+  reserved 3 to 22;
+}
+
+// Type of list 10 body: for each element of the partial list one PLMN identity
+// followed by one 3-octet TAC. The element count is the number_of_elements
+// field of the enclosing partial list plus one (0 encodes 1 element, 15 encodes
+// 16 elements).
+message ServiceAreaListDifferentPlmnTais {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-DIFFERENT-PLMNS-LAYOUT"
+    notes: "A concatenation of 6-octet TAI elements (3-octet PLMN identity and 3-octet TAC) running to the end of the partial list; the count is the number_of_elements field of the enclosing partial list plus one."
+  };
+  repeated ServiceAreaListTai tais = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-TAI-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    notes: "one TAI per element of the partial list; the count is the number_of_elements field of the enclosing partial list plus one"
+  }];
+  reserved 2 to 21;
+}
+
+// Type of list 11 body: the 3-octet MCC/MNC of octets 2 to 4. Table
+// 9.11.3.49.1 states that the allowed type shall be coded as 0 and the number of
+// elements shall be ignored, and the MCC/MNC octets can be ignored.
+message ServiceAreaListAllTais {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-ALL-TAIS-LAYOUT"
+    notes: "Fixed body: the 3-octet MCC/MNC of octets 2 to 4; all TAIs belonging to the PLMNs in the registration area are in the allowed area."
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.49"
+    spec_table: "9.11.3.49.1"
+    value_source: "wire"
+    notes: "MCC/MNC of octets 2 to 4; can be ignored for type of list 11"
+  }];
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -4573,17 +5730,1419 @@ message SorTransparentContainer {
     value_min_octets: 17
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.51 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-SOR-CONTAINER-LAYOUT"
+    notes: "The value part starts with a one-octet SOR header. Bit 1 is the SOR data type: 0 selects the update body of figure 9.11.3.51.1/51.2/51.2A (SOR-MAC-IAUSF, CounterSOR, then a secured packet, a PLMN ID and access technology list, or the additional parameters with SOR-CMCI, SOR-SNPN-SI and SOR-SNPN-SI-LS) and 1 selects the acknowledgement body of figure 9.11.3.51.4 (SOR-MAC-IUE). The remaining header bits are read differently per SOR data type (figures 9.11.3.51.5 and 9.11.3.51.6). The clause minimum of 20 octets corresponds to the 17-octet value part of the acknowledgement form. The geographical area descriptions payload has an unknown NAS boundary; that gap is recorded as a spec conflict and the shape description rule is classified INCOMPLETE."
+    spec_conflicts {
+      id: "C-9.11.3.51-SOR-GAD-SHAPE-DESCRIPTION-BOUNDARY"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.3.51"
+      clause_assertion: "The shape description is coded as specified in clause 7.3 in 3GPP TS 23.032, and the type of shape is coded as specified in table 2a in 3GPP TS 23.032."
+      table: "3GPP TS 24.501 V19.6.2 figure 9.11.3.51.11C"
+      table_assertion: "The geographical area descriptions field is a count followed by type of shape and shape description pairs; the figure gives no NAS length or count that delimits each shape description."
+      schema_resolution: "The shape description is carried as a typed delegated payload whose start is fixed after the type of shape. The NAS descriptor cannot compute its end because the width follows the external TS 23.032 shape type table and at least one shape type is variable; rule R-5GMM-SOR-GAD-SHAPE-DESCRIPTION is classified INCOMPLETE so a strict engine fails closed on the geographical area descriptions until the external shape widths are supplied."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+      rule_ids: "R-5GMM-SOR-GAD-SHAPE-DESCRIPTION"
+    }
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-CONTAINER-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 3
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      notes: "bits 8 to 6 of the SOR header octet are spare and coded as zero for both SOR data types"
+    }
+  };
+
+  SorDataType sor_data_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
     spec_clause: "TS 24.501 9.11.3.51"
     spec_table: "9.11.3.51.1"
     value_source: "wire"
-    notes: "Secured packet"
+    notes: "SOR data type: 0 the container carries steering of roaming information, 1 the container carries an acknowledgement"
   }];
-  reserved 2 to 20;
+
+  optional bool ap = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 5
+    bit_width: 1
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-AP-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "additional parameters bit for SOR data type 0: 0 no additional parameters, 1 additional parameters included. For SOR data type 1 bit 5 of the header octet is spare and coded as zero."
+  }];
+
+  oneof bit4_flag {
+    bool ack = 3 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      bit_octet: 1
+      bit_msb: 4
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT4-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "ACK (bit 4) for SOR data type 0: 0 acknowledgement not requested, 1 acknowledgement requested"
+    }];
+    bool msssnpnsils = 4 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      bit_octet: 1
+      bit_msb: 4
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT4-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "ME support of SOR-SNPN-SI-LS indicator (MSSSNPNSILS, bit 4) for SOR data type 1: 0 not supported, 1 supported"
+    }];
+  }
+
+  oneof bit3_flag {
+    bool list_type = 5 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      bit_octet: 1
+      bit_msb: 3
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT3-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "list type (bit 3) for SOR data type 0: 0 the list type is a secured packet, 1 the list type is a PLMN ID and access technology list"
+    }];
+    bool mssnpnsi = 6 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      bit_octet: 1
+      bit_msb: 3
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT3-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "ME support of SOR-SNPN-SI indicator (MSSNPNSI, bit 3) for SOR data type 1: 0 not supported, 1 supported"
+    }];
+  }
+
+  oneof bit2_flag {
+    bool list_indication = 7 [(nascodec.v1.nas) = {
+      encoding_order: 5
+      bit_octet: 1
+      bit_msb: 2
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT2-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "list indication (bit 2) for SOR data type 0: 0 the PLMN ID and access technology list is not provided, 1 the list is provided"
+    }];
+    bool mssi = 8 [(nascodec.v1.nas) = {
+      encoding_order: 5
+      bit_octet: 1
+      bit_msb: 2
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-HEADER-BIT2-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.5 and 9.11.3.51.6"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "ME support of SOR-CMCI indicator (MSSI, bit 2) for SOR data type 1: 0 not supported, 1 supported"
+    }];
+  }
+
+  oneof payload {
+    SorUpdateData update_data = 9 [(nascodec.v1.nas) = {
+      encoding_order: 6
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-PAYLOAD-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.1 to 9.11.3.51.3"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "steering of roaming information body for SOR data type 0"
+    }];
+    SorAcknowledgementData acknowledgement_data = 10 [(nascodec.v1.nas) = {
+      encoding_order: 6
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-PAYLOAD-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.4"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "sor_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.1"
+      value_source: "wire"
+      notes: "acknowledgement body for SOR data type 1"
+    }];
+  }
+  reserved 11 to 30;
+}
+
+// SOR data type (table 9.11.3.51.1, bit 1 of the SOR header octet).
+enum SorDataType {
+  SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION = 0;
+  SOR_DATA_TYPE_ACKNOWLEDGEMENT = 1;
+}
+
+// Criterion type of a SOR-CMCI rule (table 9.11.3.51.3, one-octet criterion
+// type field). Codes 0x00 and 0x09..0xFE are spare; the receiving entity
+// ignores a SOR-CMCI rule whose criterion type is a spare value.
+enum SorCmciCriterionType {
+  SOR_CMCI_CRITERION_TYPE_SPARE_0 = 0;
+  SOR_CMCI_CRITERION_TYPE_DNN = 1;
+  SOR_CMCI_CRITERION_TYPE_SNSSAI_SST = 2;
+  SOR_CMCI_CRITERION_TYPE_SNSSAI_SST_AND_SD = 3;
+  SOR_CMCI_CRITERION_TYPE_IMS_REGISTRATION_RELATED_SIGNALLING = 4;
+  SOR_CMCI_CRITERION_TYPE_MMTEL_VOICE_CALL = 5;
+  SOR_CMCI_CRITERION_TYPE_MMTEL_VIDEO_CALL = 6;
+  SOR_CMCI_CRITERION_TYPE_SMS_OVER_NAS_OR_SMS_OVER_IP = 7;
+  SOR_CMCI_CRITERION_TYPE_SOR_SECURITY_CHECK_NOT_SUCCESSFUL = 8;
+  SOR_CMCI_CRITERION_TYPE_MATCH_ALL = 255;
+}
+
+// Steering of roaming information body for SOR data type 0. The SOR header
+// follows: SOR-MAC-IAUSF (16 octets), CounterSOR (2 octets) and then either a
+// secured packet (list type 0), a PLMN ID and access technology list (list
+// type 1 with list indication 1 and no additional parameters) or the additional
+// parameters (list type 1 with AP 1). The PLMN list carries a one-octet length
+// only when the AP bit is 1.
+message SorUpdateData {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-UPDATE-DATA-LAYOUT"
+  };
+  bytes sor_mac_iausf = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-MAC-IAUSF"
+    notes: "SOR-MAC-IAUSF (16 octets, layout octets 5 to 20 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  bytes counter_sor = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 17
+    bit_msb: 8
+    bit_width: 16
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-COUNTER"
+    notes: "CounterSOR (2 octets, layout octets 21 and 22 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  optional bytes secured_packet = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-SECURED-PACKET-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.1"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-SECURED-PACKET"
+    notes: "secured packet of figure 9.11.3.51.1 (list type 0): the remaining octets of the container; coded as specified in 3GPP TS 31.115; see 3GPP TS 23.122 annex C for its use"
+  }];
+  optional SorPlmnAccessTechnologyList plmn_id_and_access_technology_list = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-PLMN-LIST-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.2 and 9.11.3.51.2A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "PLMN ID and access technology list for list type 1 with list indication 1; it carries a one-octet length prefix only when the AP bit is 1"
+  }];
+  optional SorAdditionalParameters additional_parameters = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-ADDITIONAL-PARAMETERS-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.2A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "additional parameters for SOR data type 0 with list type 1 and AP 1: the octet o flags, SOR-CMCI, SOR-SNPN-SI and SOR-SNPN-SI-LS"
+  }];
+  reserved 6 to 25;
+}
+
+// Acknowledgement body for SOR data type 1 (figure 9.11.3.51.4).
+message SorAcknowledgementData {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-ACK-DATA-LAYOUT"
+  };
+  bytes sor_mac_iue = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-MAC-IUE"
+    notes: "SOR-MAC-IUE (16 octets, layout octets 5 to 20 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  reserved 2 to 21;
+}
+
+// PLMN ID and access technology list (figures 9.11.3.51.2, 9.11.3.51.2A and
+// 9.11.3.51.3): an optional one-octet length followed by zero to 16 five-octet
+// entries. The length prefix is present only when the AP bit of the SOR header
+// is 1; without it the list runs to the end of the container.
+message SorPlmnAccessTechnologyList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-PLMN-LIST-LAYOUT"
+    notes: "One-octet length prefix when the AP bit is 1, then zero to 16 five-octet entries; without the prefix the entries run to the end of the enclosing container."
+  };
+  optional uint32 length_of_plmn_id_and_access_technology_list = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-PLMN-LIST-LENGTH-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.2A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-PLMN-LIST-LENGTH"
+    notes: "one-octet length of the PLMN ID and access technology list; present only when the AP bit is 1 and the list indication bit is 1; counts the list octets after it"
+  }];
+  repeated SorPlmnAccessTechnologyEntry entries = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-SOR-PLMN-ACCESS-TECH-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    notes: "zero to 16 PLMN ID and access technology identifier entries in decreasing order of priority"
+  }];
+  reserved 3 to 22;
+}
+
+// One entry of the PLMN ID and access technology list (figure 9.11.3.51.3): a
+// three-octet PLMN ID followed by a two-octet access technology identifier.
+message SorPlmnAccessTechnologyEntry {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-PLMN-ACCESS-TECH-ENTRY-LAYOUT"
+  };
+  bytes plmn_id = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 24
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-PLMN-ID"
+    notes: "PLMN ID (3 octets) coded as specified in 3GPP TS 31.102 clause 4.2.5"
+  }];
+  bytes access_technology_identifier = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 4
+    bit_msb: 8
+    bit_width: 16
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-ACCESS-TECH-ID"
+    notes: "access technology identifier (2 octets) coded as specified in 3GPP TS 31.102 clause 4.2.5"
+  }];
+  reserved 3 to 22;
+}
+
+// Additional parameters of the SOR transparent container (figure 9.11.3.51.2A):
+// the octet o flags (bits 8 to 5 spare, SSSLI bit 4, SSSI bit 3, SSCMI bit 2,
+// SI bit 1) followed by SOR-CMCI, SOR-SNPN-SI and SOR-SNPN-SI-LS when the
+// matching flag bit is 1.
+message SorAdditionalParameters {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-ADDITIONAL-PARAMETERS-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.2A"
+      notes: "bits 8 to 5 of the octet o flags octet are spare and coded as zero"
+    }
+  };
+  bool si = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-CMCI indicator (SI): 0 SOR-CMCI absent, 1 present"
+  }];
+  bool sscmi = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-CMCI stored in the ME indicator (SSCMI): 0 request to store SOR-CMCI not present, 1 present"
+  }];
+  bool sssi = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-SNPN-SI indicator (SSSI): 0 SOR-SNPN-SI absent, 1 present"
+  }];
+  bool sssli = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-SNPN-SI-LS indicator (SSSLI): 0 SOR-SNPN-SI-LS absent, 1 present"
+  }];
+  optional SorCmci sor_cmci = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-CMCI-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.2"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-CMCI field (figures 9.11.3.51.7 and 9.11.3.51.8); present when the SI bit is 1"
+  }];
+  optional SorSnpnSi sor_snpn_si = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-SNPN-SI-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-SNPN-SI field (figure 9.11.3.51.9); present when the SSSI bit is 1"
+  }];
+  optional SorSnpnSiLs sor_snpn_si_ls = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-SNPN-SI-LS-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.1"
+    value_source: "wire"
+    notes: "SOR-SNPN-SI-LS field (figure 9.11.3.51.9A); present when the SSSLI bit is 1"
+  }];
+  reserved 8 to 27;
+}
+
+// SOR-CMCI (figures 9.11.3.51.7 and 9.11.3.51.8): a 2-octet length of the
+// SOR-CMCI contents followed by a sequence of SOR-CMCI rules.
+message SorCmci {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-CMCI-LAYOUT"
+  };
+  uint32 length_of_sor_cmci_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 0
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.2"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-CMCI-LENGTH"
+    notes: "2-octet length of the SOR-CMCI contents: counts the rule octets that follow it"
+  }];
+  repeated SorCmciRule rules = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SOR-CMCI-RULE-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.2"
+    notes: "one or more SOR-CMCI rules; each rule is length-prefixed"
+  }];
+  reserved 3 to 22;
+}
+
+// One SOR-CMCI rule (figure 9.11.3.51.8): a 2-octet length of the rule
+// contents, the Tsor-cm timer value octet, the criterion type octet and an
+// optional criterion value selected by the criterion type. If the length
+// indicates more octets than the rule fields consume, the receiving entity
+// ignores the superfluous octets at the end of the rule.
+message SorCmciRule {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-CMCI-RULE-LAYOUT"
+    notes: "The criterion value is present only for criterion types DNN (a DNN length and value), S-NSSAI SST (one octet) and S-NSSAI SST and SD (one octet plus three octets). Octets after the criterion value up to the declared rule length are ignored."
+  };
+  uint32 length_of_sor_cmci_rule_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 2
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-CMCI-RULE-LENGTH"
+    notes: "2-octet length of the SOR-CMCI rule contents: counts the octets after it (timer value, criterion type and criterion value)"
+  }];
+  uint32 tsor_cm_timer_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-CMCI-TIMER-VALUE"
+    notes: "Tsor-cm timer value (1 octet): coded according to octet 2 of the GPRS timer IE as specified in 3GPP TS 24.008 clause 10.5.7.3"
+  }];
+  SorCmciCriterionType criterion_type = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 4
+    bit_msb: 8
+    bit_width: 8
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "wire"
+    notes: "criterion type; codes 0x00 and 0x09..0xFE are spare and the receiving entity ignores a rule with a spare criterion type"
+  }];
+  oneof criterion_value {
+    SorCmciDnnCriterion dnn = 4 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-CMCI-CRITERION-VALUE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.3"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criterion_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorCmciRule"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.3"
+      value_source: "wire"
+      notes: "criterion value for criterion type DNN: the length and value part of the DNN IE (clause 9.11.2.1B) starting with the second octet, i.e. one-octet DNN length and the DNN value"
+    }];
+    uint32 snssai_sst = 5 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-CMCI-CRITERION-VALUE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.3"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criterion_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorCmciRule"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.3"
+      value_source: "wire"
+      notes: "criterion value for criterion type S-NSSAI SST: one octet SST field; the SST value coding is defined in 3GPP TS 23.003"
+    }];
+    SorCmciSnssaiSstSd snssai_sst_and_sd = 6 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-SOR-CMCI-CRITERION-VALUE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.3"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "criterion_type"
+      discriminator_source_message: "ca.protocol.nas.v1.SorCmciRule"
+      spec_clause: "TS 24.501 9.11.3.51"
+      spec_table: "9.11.3.51.3"
+      value_source: "wire"
+      notes: "criterion value for criterion type S-NSSAI SST and SD: one octet SST field followed by three octets SD field"
+    }];
+  }
+  reserved 7 to 26;
+}
+
+// DNN criterion value of a SOR-CMCI rule: a one-octet DNN length followed by
+// the DNN value.
+message SorCmciDnnCriterion {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-CMCI-DNN-LAYOUT"
+  };
+  uint32 dnn_length = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-CMCI-DNN-LENGTH"
+    notes: "DNN value length octet; the criterion value is the length and value part of the DNN IE starting with its second octet"
+  }];
+  bytes dnn_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "wire"
+    notes: "DNN value; the DNN value coding is defined in 3GPP TS 23.003"
+  }];
+  reserved 3 to 22;
+}
+
+// Criterion value for the S-NSSAI SST and SD criterion type: a one-octet SST
+// and a three-octet SD.
+message SorCmciSnssaiSstSd {
+  uint32 sst = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "wire"
+    notes: "one-octet SST field; the SST value coding is defined in 3GPP TS 23.003"
+  }];
+  uint32 sd = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.3"
+    value_source: "wire"
+    notes: "three-octet SD field; the SD value coding is defined in 3GPP TS 23.003"
+  }];
+  reserved 3 to 22;
+}
+
+// SOR-SNPN-SI (figure 9.11.3.51.9): a 2-octet length of the SOR-SNPN-SI
+// contents, the octet p+3 flags (bits 8 to 3 spare, CLGI bit 2, CLSI bit 1) and
+// the optional CH controlled prioritized list of preferred SNPNs and list of
+// GINs.
+message SorSnpnSi {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-SI-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.9"
+      notes: "bits 8 to 3 of the octet p+3 flags octet are spare and coded as zero"
+    }
+  };
+  uint32 length_of_sor_snpn_si_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 1
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-SNPN-SI-LENGTH"
+    notes: "2-octet length of the SOR-SNPN-SI contents: counts the octets after it (flags octet and the optional lists)"
+  }];
+  bool clsi = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 3
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred SNPNs indicator (CLSI): 0 list absent, 1 list present"
+  }];
+  bool clgi = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of GINs indicator (CLGI): 0 list absent, 1 list present"
+  }];
+  optional SorSnpnList ch_controlled_prioritized_list_of_preferred_snpns = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-SNPN-LIST-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred SNPNs (figure 9.11.3.51.10); present when CLSI is 1"
+  }];
+  optional SorGinList ch_controlled_prioritized_list_of_gins = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-GIN-LIST-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of GINs (figure 9.11.3.51.12); present when CLGI is 1"
+  }];
+  reserved 6 to 25;
+}
+
+// CH controlled prioritized list of preferred SNPNs (figure 9.11.3.51.10): a
+// 2-octet length of the list contents followed by the SNPN identities.
+message SorSnpnList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-LIST-LAYOUT"
+  };
+  uint32 length_of_list_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 9
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-SNPN-LIST-LENGTH"
+    notes: "2-octet length of the CH controlled prioritized list of preferred SNPNs contents: counts the SNPN identity octets that follow it"
+  }];
+  repeated SorSnpnIdentity snpn_identities = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SOR-SNPN-IDENTITY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one or more SNPN identities in decreasing order of priority"
+  }];
+  reserved 3 to 22;
+}
+
+// CH controlled prioritized list of GINs (figure 9.11.3.51.12): a 2-octet
+// length of the list contents followed by the GINs. Each GIN has the same
+// 9-octet PLMN + NID layout as an SNPN identity (figure 9.11.3.51.13).
+message SorGinList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-GIN-LIST-LAYOUT"
+  };
+  uint32 length_of_list_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 9
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.6"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-GIN-LIST-LENGTH"
+    notes: "2-octet length of the CH controlled prioritized list of GINs contents: counts the GIN octets that follow it"
+  }];
+  repeated SorSnpnIdentity gins = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SOR-SNPN-IDENTITY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.6"
+    notes: "one or more GINs in decreasing order of priority; each GIN is the 9-octet PLMN + NID structure of figure 9.11.3.51.13, the same layout as the SNPN identity of figure 9.11.3.51.11"
+  }];
+  reserved 3 to 22;
+}
+
+// SNPN identity of figure 9.11.3.51.11, and the identical GIN layout of figure
+// 9.11.3.51.13: a 3-octet PLMN, a 4-bit NID assignment mode in bits 4 to 1 of
+// the fourth octet (bits 8 to 5 spare zero) and a 5-octet NID value.
+message SorSnpnIdentity {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-IDENTITY-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 4
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.11"
+      notes: "bits 8 to 5 of the NID assignment mode octet are spare and coded as zero"
+    }
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "3-octet PLMN identity (MCC and MNC) with the same BCD digit layout as the service area list PLMN helper"
+  }];
+  uint32 nid_assignment_mode = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 4
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "NID assignment mode (4 bits); coded as specified in 3GPP TS 23.003. The NID coding of this IE deviates from the NID IE (clause 9.11.3.79) and the NID field of the SNPN list (clause 9.11.3.92); the value codepoints are defined in TS 23.003 and are not restated here."
+  }];
+  bytes nid_value = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 5
+    bit_msb: 8
+    bit_width: 40
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-NID-VALUE"
+    notes: "5-octet NID value; coded as specified in 3GPP TS 23.003 (the NID coding of this IE deviates from the NID IE and the SNPN list NID field)"
+  }];
+  reserved 4 to 23;
+}
+
+// SOR-SNPN-SI-LS (figure 9.11.3.51.9A): a 2-octet length of the SOR-SNPN-SI-LS
+// contents, the octet u+3 flags (bits 8 to 3 spare, CLGLSI bit 2, CLSLSI bit 1)
+// and the optional lists of preferred SNPNs and GINs for access for localized
+// services in SNPN.
+message SorSnpnSiLs {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-SI-LS-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 6
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.9A"
+      notes: "bits 8 to 3 of the octet u+3 flags octet are spare and coded as zero"
+    }
+  };
+  uint32 length_of_sor_snpn_si_ls_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 1
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4A"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-SNPN-SI-LS-LENGTH"
+    notes: "2-octet length of the SOR-SNPN-SI-LS contents: counts the octets after it (flags octet and the optional lists)"
+  }];
+  bool clslsi = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 3
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4A"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred SNPNs for access for localized services in SNPN indicator (CLSLSI): 0 list absent, 1 list present"
+  }];
+  bool clglsi = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4A"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred GINs for access for localized services in SNPN indicator (CLGLSI): 0 list absent, 1 list present"
+  }];
+  optional SorSnpnInfoList ch_controlled_prioritized_list_of_preferred_snpns_for_localized_services = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-SNPN-LIST-LS-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4A"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred SNPNs for access for localized services in SNPN (figure 9.11.3.51.10A); present when CLSLSI is 1"
+  }];
+  optional SorGinInfoList ch_controlled_prioritized_list_of_preferred_gins_for_localized_services = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-GIN-LIST-LS-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.4A"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.4A"
+    value_source: "wire"
+    notes: "CH controlled prioritized list of preferred GINs for access for localized services in SNPN (figure 9.11.3.51.12A); present when CLGLSI is 1"
+  }];
+  reserved 6 to 25;
+}
+
+// CH controlled prioritized list of preferred SNPNs for access for localized
+// services in SNPN (figure 9.11.3.51.10A): a 2-octet length of the list
+// contents followed by the SNPN info entries.
+message SorSnpnInfoList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-INFO-LIST-LAYOUT"
+  };
+  uint32 length_of_list_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 9
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-SNPN-INFO-LIST-LENGTH"
+    notes: "2-octet length of the list contents: counts the SNPN info octets that follow it"
+  }];
+  repeated SorSnpnInfo snpn_infos = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SOR-SNPN-INFO-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one or more SNPN info entries (figure 9.11.3.51.10B) in decreasing order of priority"
+  }];
+  reserved 3 to 22;
+}
+
+// CH controlled prioritized list of preferred GINs for access for localized
+// services in SNPN (figure 9.11.3.51.12A): a 2-octet length of the list
+// contents followed by the GIN info entries. GIN info (figure 9.11.3.51.12B)
+// has the same structure as SNPN info (figure 9.11.3.51.10B) with a GIN in
+// place of the SNPN identity; the location assistance information row is not
+// drawn in figure 9.11.3.51.12B but table 9.11.3.51.6 places it between the
+// time validity and the location validity information.
+message SorGinInfoList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-GIN-INFO-LIST-LAYOUT"
+  };
+  uint32 length_of_list_contents = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 9
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.6"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-GIN-INFO-LIST-LENGTH"
+    notes: "2-octet length of the list contents: counts the GIN info octets that follow it"
+  }];
+  repeated SorSnpnInfo gin_infos = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SOR-SNPN-INFO-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.6"
+    notes: "one or more GIN info entries in decreasing order of priority; each has the layout of SNPN info with a GIN (figure 9.11.3.51.13) in place of the SNPN identity"
+  }];
+  reserved 3 to 22;
+}
+
+// SNPN info (figure 9.11.3.51.10B) and GIN info (figure 9.11.3.51.12B): a
+// 2-octet length of the info contents, a flags octet (bits 8 to 4 spare, LVII
+// bit 3, LAII bit 2, Time Ind bit 1), the 9-octet SNPN identity (or GIN) and
+// the optional time validity, location assistance and location validity
+// information.
+message SorSnpnInfo {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-SNPN-INFO-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figures 9.11.3.51.10B and 9.11.3.51.12B"
+      notes: "bits 8 to 4 of the flags octet are spare and coded as zero"
+    }
+  };
+  uint32 length_of_snpn_info = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 16
+    value_min: 10
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-SOR-SNPN-INFO-LENGTH"
+    notes: "2-octet length of the SNPN info (or GIN info) contents: counts the octets after it (flags, 9-octet identity and the optional information fields)"
+  }];
+  bool time_ind = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 3
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "time indication: 0 time validity information not included, 1 included"
+  }];
+  bool laii = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 3
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "location assistance information indicator (LAII): 0 location assistance information not included, 1 included"
+  }];
+  bool lvii = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 3
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "location validity information indicator (LVII): 0 location validity information not included, 1 included"
+  }];
+  SorSnpnIdentity snpn_identity = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "SNPN identity (figure 9.11.3.51.11); for GIN info the same 9-octet layout carries the GIN of figure 9.11.3.51.13"
+  }];
+  optional SorTimeValidityInformation time_validity_information = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-TIME-VALIDITY-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "time validity information (figure 9.11.3.51.11A); present when Time Ind is 1"
+  }];
+  optional SorLocationAssistanceInformation location_assistance_information = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-LOCATION-ASSISTANCE-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "location assistance information (figure 9.11.3.51.11B); present when LAII is 1"
+  }];
+  optional SorLocationValidityInformation location_validity_information = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-LOCATION-VALIDITY-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "location validity information (figure 9.11.3.51.11I); present when LVII is 1"
+  }];
+  reserved 9 to 28;
+}
+
+// Time validity information (figure 9.11.3.51.11A): a one-octet number of time
+// periods followed by that many 16-octet time periods.
+message SorTimeValidityInformation {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TIME-VALIDITY-LAYOUT"
+  };
+  uint32 number_of_time_periods = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    count_rule_id: "R-5GMM-SOR-TIME-PERIOD-COUNT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    notes: "one-octet number of time periods"
+  }];
+  repeated SorTimePeriod time_periods = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-SOR-TIME-PERIOD-LAYOUT"
+    count_source_field: "number_of_time_periods"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one 16-octet time period per counted element"
+  }];
+  reserved 3 to 22;
+}
+
+// One 16-octet time period of a time validity information field. The time
+// period is coded as the route selection descriptor component value field for
+// the time window type in 3GPP TS 24.526 table 5.2.1.
+message SorTimePeriod {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TIME-PERIOD-LAYOUT"
+  };
+  bytes time_period = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-TIME-PERIOD"
+    notes: "16-octet time period coded as the route selection descriptor component value field for the time window type in 3GPP TS 24.526 table 5.2.1"
+  }];
+  reserved 2 to 21;
+}
+
+// Location assistance information (figure 9.11.3.51.11B): a one-octet flags
+// field (bits 8 to 4 spare, TAISI bit 3, TAIPI bit 2, GADI bit 1) followed by
+// the optional geographical area descriptions, tracking area information of
+// PLMNs and tracking area information of SNPNs.
+message SorLocationAssistanceInformation {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-LOCATION-ASSISTANCE-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.11B"
+      notes: "bits 8 to 4 of the octet s+1 flags octet are spare and coded as zero"
+    }
+  };
+  bool gadi = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "geographical area description indicator (GADI): 0 geographical area descriptions not included, 1 included"
+  }];
+  bool taipi = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "tracking area information of PLMNs indicator (TAIPI): 0 not included, 1 included"
+  }];
+  bool taisi = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "tracking area information of SNPNs indicator (TAISI): 0 not included, 1 included"
+  }];
+  optional SorGeographicalAreaDescriptions geographical_area_descriptions = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-GAD-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "geographical area descriptions (figure 9.11.3.51.11C); present when GADI is 1"
+  }];
+  optional SorTaiOfPlmnList tracking_area_information_of_plmns = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-TAI-PLMN-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "tracking area information of PLMNs (figure 9.11.3.51.11D); present when TAIPI is 1"
+  }];
+  optional SorTaiOfSnpnList tracking_area_information_of_snpns = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-TAI-SNPN-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 table 9.11.3.51.5"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "tracking area information of SNPNs (figure 9.11.3.51.11G); present when TAISI is 1"
+  }];
+  reserved 7 to 26;
+}
+
+// Geographical area descriptions (figure 9.11.3.51.11C): a one-octet number of
+// geographical area descriptions followed by that many type of shape and shape
+// description pairs.
+message SorGeographicalAreaDescriptions {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-GAD-LAYOUT"
+  };
+  uint32 number_of_geographical_area_descriptions = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    count_rule_id: "R-5GMM-SOR-GAD-COUNT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    notes: "one-octet number of geographical area descriptions"
+  }];
+  repeated SorGeographicalAreaDescription descriptions = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-SOR-GAD-ENTRY-LAYOUT"
+    count_source_field: "number_of_geographical_area_descriptions"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one type of shape and shape description pair per counted element"
+  }];
+  reserved 3 to 22;
+}
+
+// One geographical area description: a one-octet type of shape and a shape
+// description whose coding and width are defined by 3GPP TS 23.032.
+message SorGeographicalAreaDescription {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-GAD-ENTRY-LAYOUT"
+  };
+  uint32 type_of_shape = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "type of shape; coded as specified in Table 2a in 3GPP TS 23.032 (version not stated in TS 24.501 V19.6.2); the shape type determines the width of the following shape description"
+  }];
+  bytes shape_description = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-SOR-GAD-SHAPE-DESCRIPTION"
+    notes: "shape description; coded as specified in clause 7.3 in 3GPP TS 23.032. The width depends on the type of shape (table 2a of TS 23.032) and at least one shape type is variable, so the NAS descriptor fixes the start but not the end of this payload."
+  }];
+  reserved 3 to 22;
+}
+
+// Tracking area information of PLMNs (figure 9.11.3.51.11D): a one-octet
+// number of tracking area information of PLMN entries followed by that many
+// entries.
+message SorTaiOfPlmnList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TAI-PLMN-LIST-LAYOUT"
+  };
+  uint32 number_of_tai_of_plmns = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    count_rule_id: "R-5GMM-SOR-TAI-PLMN-COUNT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    notes: "one-octet number of tracking area information of PLMN entries"
+  }];
+  repeated SorTaiOfPlmn tais = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-SOR-TAI-OF-PLMN-LAYOUT"
+    count_source_field: "number_of_tai_of_plmns"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one tracking area information of PLMN entry per counted element"
+  }];
+  reserved 3 to 22;
+}
+
+// Tracking area information of PLMN (figure 9.11.3.51.11E): an MCC and MNC of
+// a PLMN identity and a TAC list.
+message SorTaiOfPlmn {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TAI-OF-PLMN-LAYOUT"
+  };
+  ServiceAreaListPlmn plmn = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "3-octet MCC and MNC of a PLMN identity"
+  }];
+  SorTacList tac_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "TAC list (figure 9.11.3.51.11F) containing one or more tracking area codes"
+  }];
+  reserved 3 to 22;
+}
+
+// Tracking area information of SNPNs (figure 9.11.3.51.11G): a one-octet
+// number of tracking area information of SNPN entries followed by that many
+// entries.
+message SorTaiOfSnpnList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TAI-SNPN-LIST-LAYOUT"
+  };
+  uint32 number_of_tai_of_snpns = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    count_rule_id: "R-5GMM-SOR-TAI-SNPN-COUNT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    notes: "one-octet number of tracking area information of SNPN entries"
+  }];
+  repeated SorTaiOfSnpn tais = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-SOR-TAI-OF-SNPN-LAYOUT"
+    count_source_field: "number_of_tai_of_snpns"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one tracking area information of SNPN entry per counted element"
+  }];
+  reserved 3 to 22;
+}
+
+// Tracking area information of SNPN (figure 9.11.3.51.11H): an SNPN identity
+// and a TAC list.
+message SorTaiOfSnpn {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TAI-OF-SNPN-LAYOUT"
+  };
+  SorSnpnIdentity snpn_identity = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "9-octet SNPN identity (figure 9.11.3.51.11)"
+  }];
+  SorTacList tac_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "TAC list (figure 9.11.3.51.11F) containing one or more tracking area codes"
+  }];
+  reserved 3 to 22;
+}
+
+// TAC list (figure 9.11.3.51.11F): a one-octet number of TACs followed by that
+// many 3-octet tracking area codes.
+message SorTacList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-TAC-LIST-LAYOUT"
+  };
+  uint32 number_of_tacs = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
+    value_min: 1
+    value_max: 255
+    count_rule_id: "R-5GMM-SOR-TAC-COUNT"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "derived"
+    notes: "one-octet number of TACs; the TAC list contains one or more tracking area codes"
+  }];
+  repeated ServiceAreaListTac tacs = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-SERVICE-AREA-LIST-TAC-LAYOUT"
+    count_source_field: "number_of_tacs"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    notes: "one 3-octet TAC per counted element; bit 8 of the first octet is the most significant bit and bit 1 of the third octet the least significant bit"
+  }];
+  reserved 3 to 22;
+}
+
+// Location validity information (figure 9.11.3.51.11I): a one-octet flags
+// field (bits 8 to 2 spare, TACI bit 1) followed by the optional TAC list.
+message SorLocationValidityInformation {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-SOR-LOCATION-VALIDITY-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 7
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.11I"
+      notes: "bits 8 to 2 of the octet q+1 flags octet are spare and coded as zero"
+    }
+  };
+  bool taci = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "TAC list indicator (TACI): 0 TAC list not included, 1 TAC list included"
+  }];
+  optional SorTacList tac_list = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-SOR-LOCATION-VALIDITY-TAC-LIST-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.51 figure 9.11.3.51.11I"
+    spec_clause: "TS 24.501 9.11.3.51"
+    spec_table: "9.11.3.51.5"
+    value_source: "wire"
+    notes: "TAC list (figure 9.11.3.51.11F); present when TACI is 1. If the location validity information indicator is set to included but the TAC list indicator is 0, the UE ignores the location validity information."
+  }];
+  reserved 3 to 22;
 }
 
 // ==========================================================================
@@ -4676,17 +7235,449 @@ message UeParametersUpdateTransparentContainer {
     value_min_octets: 17
     value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.53A (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-UPU-CONTAINER-LAYOUT"
+    notes: "The value part starts with a one-octet UE parameters update header. For UPU data type 0 (octet 4 bit 1 = 0) the header is followed by the 16-octet UPU-MAC-IAUSF, the 2-octet CounterUPU and the optional UE parameters update list; for UPU data type 1 the header is followed by the 16-octet UPU-MAC-IUE (figure 9.11.3.53A.5). The clause minimum of 20 octets corresponds to the 17-octet value part of the data type 1 form."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.53A figures 9.11.3.53A.6 and 9.11.3.53A.7"
+      notes: "bits 8 to 4 of the header octet are spare and coded as zero for both UPU data types"
+    }
+  };
+
+  UeParametersUpdateDataType upu_data_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
     spec_clause: "TS 24.501 9.11.3.53A"
     spec_table: "9.11.3.53A.1"
     value_source: "wire"
-    notes: "UE parameters update list"
+    notes: "UPU data type: 0 the container carries a UE parameters update list (network to UE), 1 the container carries an acknowledgement of successful reception of a UE parameters update list (UE to network)"
   }];
-  reserved 2 to 20;
+
+  optional bool reg = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-UPU-REG-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.53A figures 9.11.3.53A.6 and 9.11.3.53A.7"
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "Re-registration (REG) value: 0 not requested, 1 requested. Present only for UPU data type 0; for UPU data type 1 bit 3 of the header octet is spare and coded as zero."
+  }];
+
+  oneof bit2_flag {
+    bool ack = 3 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      bit_octet: 1
+      bit_msb: 2
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-HEADER-BIT2-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figures 9.11.3.53A.6 and 9.11.3.53A.7"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "upu_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "Acknowledgement (ACK) value for UPU data type 0: 0 acknowledgement not requested, 1 acknowledgement requested"
+    }];
+
+    bool uhp = 4 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      bit_octet: 1
+      bit_msb: 2
+      bit_width: 1
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-HEADER-BIT2-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figures 9.11.3.53A.6 and 9.11.3.53A.7"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "upu_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "UE parameters update header protection (UHP) value for UPU data type 1: 0 not supported, 1 supported"
+    }];
+  }
+
+  oneof payload {
+    UeParametersUpdateListData list_data = 5 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-PAYLOAD-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "upu_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "UPU-MAC-IAUSF, CounterUPU and the optional UE parameters update list for UPU data type 0"
+    }];
+
+    UeParametersUpdateAckData ack_data = 6 [(nascodec.v1.nas) = {
+      encoding_order: 4
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-PAYLOAD-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.5"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "upu_data_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateTransparentContainer"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "UPU-MAC-IUE for UPU data type 1"
+    }];
+  }
+  reserved 7 to 26;
+}
+
+// UE parameters update (UPU) data type (table 9.11.3.53A.1, octet 4 bit 1).
+enum UeParametersUpdateDataType {
+  UE_PARAMETERS_UPDATE_DATA_TYPE_UPDATE_LIST = 0;
+  UE_PARAMETERS_UPDATE_DATA_TYPE_ACKNOWLEDGEMENT = 1;
+}
+
+// UE parameters update data set type (table 9.11.3.53A.1, bits 4 to 1 of the
+// first octet of a data set). Value 0 is not defined and values 6..15 are
+// reserved; all values other than 1..5 are reserved by the table.
+enum UeParametersUpdateDataSetType {
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_RESERVED_0 = 0;
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_ROUTING_INDICATOR_UPDATE_DATA = 1;
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_DEFAULT_CONFIGURED_NSSAI_UPDATE_DATA = 2;
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_DISASTER_ROAMING_INFORMATION_UPDATE_DATA = 3;
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_ME_ROUTING_INDICATOR_UPDATE_DATA = 4;
+  UE_PARAMETERS_UPDATE_DATA_SET_TYPE_PROTECTED_UE_PARAMETERS_UPDATE_HEADER_INFORMATION = 5;
+  reserved 6 to 15;
+}
+
+// Body of the container for UPU data type 0 (figure 9.11.3.53A.1).
+message UeParametersUpdateListData {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-UPU-LIST-DATA-LAYOUT"
+  };
+  bytes upu_mac_iausf = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-UPU-MAC-IAUSF"
+    notes: "UPU-MAC-IAUSF (16 octets, layout octets 5 to 20 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  bytes counter_upu = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 17
+    bit_msb: 8
+    bit_width: 16
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-UPU-COUNTER"
+    notes: "CounterUPU (2 octets, layout octets 21 and 22 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  repeated UeParametersUpdateDataSet update_data_sets = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    repetition: NAS_IE_REPETITION_REPEATED_OPTIONAL
+    element_layout_rule_id: "R-5GMM-UPU-DATA-SET-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    notes: "the UE parameters update list of figure 9.11.3.53A.2: zero or more update data sets, each length-prefixed"
+  }];
+  reserved 4 to 23;
+}
+
+// Body of the container for UPU data type 1 (figure 9.11.3.53A.5).
+message UeParametersUpdateAckData {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-UPU-ACK-DATA-LAYOUT"
+  };
+  bytes upu_mac_iue = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 128
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "delegated"
+    delegation_rule_id: "R-5GMM-UPU-MAC-IUE"
+    notes: "UPU-MAC-IUE (16 octets, layout octets 5 to 20 of the IE); coded as specified in 3GPP TS 33.501"
+  }];
+  reserved 2 to 21;
+}
+
+// One UE parameters update data set (figure 9.11.3.53A.2).
+message UeParametersUpdateDataSet {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-UPU-DATA-SET-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.2"
+      notes: "bits 8 to 5 of the data set type octet are spare and coded as zero"
+    }
+  };
+  UeParametersUpdateDataSetType data_set_type = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "UE parameters update data set type; values 1..5 are defined, 0 and 6..15 are reserved"
+  }];
+  uint32 length_of_data_set = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 16
+    value_min: 1
+    value_max: 65535
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-UPU-DATA-SET-LENGTH"
+    notes: "2-octet length of the UE parameters update data set: counts the octets of the data set value that follow it"
+  }];
+  oneof data_set {
+    bytes secured_packet = 3 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-DATA-SET-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.3"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "data_set_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateDataSet"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "delegated"
+      delegation_rule_id: "R-5GMM-UPU-SECURED-PACKET"
+      notes: "data set value for data set type 0001 (routing indicator update data): a secured packet coded as specified in 3GPP TS 31.115; the data set length bounds it"
+    }];
+
+    Nssai default_configured_nssai = 4 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-DATA-SET-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "data_set_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateDataSet"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "data set value for data set type 0010 (default configured NSSAI update data): the default configured NSSAI encoded as the value part of the NSSAI IE (clause 9.11.3.37); the data set length bounds it"
+    }];
+
+    UeParametersUpdateDisasterRoamingInformation disaster_roaming_information = 5 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-DATA-SET-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4A"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "data_set_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateDataSet"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "data set value for data set type 0011 (disaster roaming information update data): one octet with DREIEPS, AOL and DREI"
+    }];
+
+    UeParametersUpdateRoutingIndicator me_routing_indicator = 6 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-DATA-SET-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4B"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "data_set_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateDataSet"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "data set value for data set type 0100 (ME routing indicator update data): the routing indicator field of the 5GS mobile identity IE (clause 9.11.3.4)"
+    }];
+
+    UeParametersUpdateProtectedHeader protected_header_information = 7 [(nascodec.v1.nas) = {
+      encoding_order: 3
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-UPU-DATA-SET-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4C"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "data_set_type"
+      discriminator_source_message: "ca.protocol.nas.v1.UeParametersUpdateDataSet"
+      spec_clause: "TS 24.501 9.11.3.53A"
+      spec_table: "9.11.3.53A.1"
+      value_source: "wire"
+      notes: "data set value for data set type 0101 (protected UE parameters update header information): one octet with REG, ACK and UPU data type"
+    }];
+  }
+  reserved 8 to 27;
+}
+
+// One-octet disaster roaming information data set (figure 9.11.3.53A.4A):
+// bits 8 to 4 spare, DREIEPS in bit 3, AOL in bit 2 and DREI in bit 1.
+message UeParametersUpdateDisasterRoamingInformation {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4A"
+      notes: "bits 8 to 4 are spare and coded as zero"
+    }
+  };
+  bool drei = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "Disaster Roaming Enabled Indication (DREI): 0 disaster roaming disabled in the UE, 1 enabled"
+  }];
+  bool aol = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "AOL: applicability of the list of PLMNs to be used in disaster condition provided by a VPLMN: 0 false, 1 true"
+  }];
+  bool dreieps = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "Disaster Roaming Enabled Indication in EPS (DREIEPS): 0 disaster roaming in EPS disabled, 1 enabled"
+  }];
+  reserved 4 to 23;
+}
+
+// Two-octet routing indicator of the ME routing indicator update data set
+// (figure 9.11.3.53A.4B): octet 1 carries digit 2 in bits 8 to 5 and digit 1 in
+// bits 4 to 1; octet 2 carries digit 4 in bits 8 to 5 and digit 3 in bits 4 to
+// 1. The same four-digit layout is used by the routing indicator field of the
+// 5GS mobile identity IE (clause 9.11.3.4).
+message UeParametersUpdateRoutingIndicator {
+  uint32 routing_indicator_digit_1 = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "routing indicator digit 1 (bits 4 to 1 of octet e)"
+  }];
+  uint32 routing_indicator_digit_2 = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "routing indicator digit 2 (bits 8 to 5 of octet e)"
+  }];
+  uint32 routing_indicator_digit_3 = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 2
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "routing indicator digit 3 (bits 4 to 1 of octet e+1)"
+  }];
+  uint32 routing_indicator_digit_4 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "routing indicator digit 4 (bits 8 to 5 of octet e+1)"
+  }];
+  reserved 5 to 24;
+}
+
+// One-octet protected UE parameters update header information data set
+// (figure 9.11.3.53A.4C): bits 8 to 4 spare, REG in bit 3, ACK in bit 2 and
+// the UPU data type in bit 1. Table 9.11.3.53A.1 NOTE 4 requires the UPU data
+// type to be 0 in this data set.
+message UeParametersUpdateProtectedHeader {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 5
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.53A figure 9.11.3.53A.4C"
+      notes: "bits 8 to 4 are spare and coded as zero"
+    }
+  };
+  bool reg = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "Re-registration (REG) value: 0 not requested, 1 requested"
+  }];
+  bool ack = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "Acknowledgement (ACK) value: 0 acknowledgement not requested, 1 acknowledgement requested"
+  }];
+  UeParametersUpdateDataType upu_data_type = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.53A"
+    spec_table: "9.11.3.53A.1"
+    value_source: "wire"
+    notes: "UPU data type; table 9.11.3.53A.1 NOTE 4 requires the value to be 0 in the protected UE parameters update header information data set"
+  }];
+  reserved 4 to 23;
 }
 
 // ==========================================================================
@@ -5865,6 +8856,24 @@ message AdditionalConfigurationIndication {
 // ==========================================================================
 // ExtendedRejectedNssai: TS 24.501 clause 9.11.3.75 (Extended rejected NSSAI)
 // ==========================================================================
+// Type of list of a partial extended rejected NSSAI list (table 9.11.3.75.1,
+// octet 3 bits 5 to 7). Values 2..7 are reserved.
+enum ExtendedRejectedNssaiTypeOfList {
+  EXTENDED_REJECTED_NSSAI_TYPE_OF_LIST_WITHOUT_BACK_OFF_TIMER = 0;
+  EXTENDED_REJECTED_NSSAI_TYPE_OF_LIST_WITH_BACK_OFF_TIMER = 1;
+  reserved 2 to 7;
+}
+
+// Cause value of one rejected S-NSSAI in an extended rejected NSSAI list
+// (table 9.11.3.75.1, octet x bits 1 to 4). Values 4..15 are reserved.
+enum ExtendedRejectedNssaiCauseValue {
+  EXTENDED_REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_IN_CURRENT_PLMN_OR_SNPN = 0;
+  EXTENDED_REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_IN_CURRENT_REGISTRATION_AREA = 1;
+  EXTENDED_REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_DUE_TO_FAILED_OR_REVOKED_NSSAA = 2;
+  EXTENDED_REJECTED_NSSAI_CAUSE_VALUE_NOT_AVAILABLE_DUE_TO_MAXIMUM_NUMBER_OF_UES_REACHED = 3;
+  reserved 4 to 15;
+}
+
 message ExtendedRejectedNssai {
   option (nascodec.v1.nas_ie) = {
     name: "Extended rejected NSSAI"
@@ -5874,17 +8883,179 @@ message ExtendedRejectedNssai {
     value_min_octets: 3
     value_max_octets: 88
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.75 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-LAYOUT"
+    notes: "The value part is one or more partial extended rejected NSSAI lists concatenated with no count; the IE length bounds the list. Table 9.11.3.75.1 NOTE 0 limits the list to eight rejected S-NSSAIs; a receiver stores the first eight and ignores the remaining octets."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  repeated ExtendedRejectedNssaiPartialList partial_lists = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-PARTIAL-LIST-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    notes: "one or more partial extended rejected NSSAI lists; each partial list is self-delimiting through its type of list and number of elements octet"
+  }];
+  reserved 2 to 21;
+}
+
+// One partial extended rejected NSSAI list (figures 9.11.3.75.2 and
+// 9.11.3.75.3). The first octet carries a spare bit 8, the 3-bit type of list in
+// bits 7 to 5 and the 4-bit number of elements in bits 4 to 1.
+message ExtendedRejectedNssaiPartialList {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-PARTIAL-LIST-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.75 table 9.11.3.75.1"
+      notes: "bit 8 of the first octet is spare and shall be coded as zero"
+    }
+  };
+
+  ExtendedRejectedNssaiTypeOfList type_of_list = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 7
+    bit_width: 3
     spec_clause: "TS 24.501 9.11.3.75"
     spec_table: "9.11.3.75.1"
     value_source: "wire"
-    notes: "Partial extended rejected NSSAI list 1"
+    notes: "type of list; values 2..7 are reserved. Type 000 states that the partial list carries a list of S-NSSAIs without a back-off timer; type 001 states that a back-off timer value applies to the list."
   }];
-  reserved 2 to 20;
+
+  uint32 number_of_elements = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    value_min: 0
+    value_max: 15
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "number of elements: codes 0 to 7 encode 1 to 8 rejected S-NSSAIs; codes 8 to 15 are unused and are interpreted as 8 when received. The closed count vocabulary cannot express the encoded count minus one, so the count relation is stated here and in the element layout rule rather than in a COUNT rule."
+  }];
+
+  optional uint32 back_off_timer_value = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-BACK-OFF-TIMER-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.75 table 9.11.3.75.1"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "back-off timer value coded as the value part of GPRS timer 3 (3GPP TS 24.008 clause 10.5.7.4a); present only for type of list 001 and applies to all S-NSSAIs in the partial list"
+  }];
+
+  repeated ExtendedRejectedNssaiRejectedSnssai rejected_snssais = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    repetition: NAS_IE_REPETITION_REPEATED_REQUIRED
+    element_layout_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-ENTRY-LAYOUT"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    notes: "the rejected S-NSSAI entries of this partial list; the number of elements field decodes one more than its encoded value (0..7 encode 1..8 elements)"
+  }];
+  reserved 5 to 24;
+}
+
+// One rejected S-NSSAI of an extended rejected NSSAI partial list (figure
+// 9.11.3.75.4). The first octet carries the 4-bit length of the rejected
+// S-NSSAI in bits 8 to 5 and the 4-bit cause value in bits 4 to 1. The length
+// counts the octets after the first octet: 1 (SST), 4 (SST and SD), 5 (SST and
+// mapped HPLMN SST) or 8 (SST, SD, mapped HPLMN SST and mapped HPLMN SD).
+message ExtendedRejectedNssaiRejectedSnssai {
+  uint32 length_of_rejected_snssai = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 4
+    value_min: 1
+    value_max: 8
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "derived"
+    length_derivation_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-ENTRY-LENGTH"
+    notes: "high nibble of the first octet; counts the octets after the first octet: 1 (SST), 4 (SST and SD), 5 (SST and mapped HPLMN SST) or 8 (SST, SD, mapped HPLMN SST and mapped HPLMN SD)"
+  }];
+
+  ExtendedRejectedNssaiCauseValue cause_value = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "low nibble of the first octet; values 4..15 are reserved"
+  }];
+
+  uint32 sst = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "8-bit slice/service type; the SST value coding is defined in 3GPP TS 23.003"
+  }];
+
+  optional uint32 sd = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 3
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-SD-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.75 table 9.11.3.75.1 NOTE 2"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "24-bit slice differentiator, present when length_of_rejected_snssai is 4 or 8; if octet x+2 is included then octets x+3 and x+4 must be included"
+  }];
+
+  optional uint32 mapped_hplmn_sst = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 6
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 255
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-MAPPED-SST-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.75 table 9.11.3.75.1 NOTE 3"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "8-bit mapped HPLMN SST, present when length_of_rejected_snssai is 5 or 8"
+  }];
+
+  optional uint32 mapped_hplmn_sd = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    bit_octet: 7
+    bit_msb: 8
+    bit_width: 24
+    value_min: 0
+    value_max: 16777215
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-EXTENDED-REJECTED-NSSAI-MAPPED-SD-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.75 table 9.11.3.75.1 NOTE 4"
+    spec_clause: "TS 24.501 9.11.3.75"
+    spec_table: "9.11.3.75.1"
+    value_source: "wire"
+    notes: "24-bit mapped HPLMN SD, present when length_of_rejected_snssai is 8; if octet x+6 is included then octets x+7 and x+8 must be included"
+  }];
+  reserved 7 to 26;
 }
 
 // ==========================================================================
@@ -5916,6 +9087,17 @@ message UeRequestType {
 // ==========================================================================
 // PagingRestriction: TS 24.501 clause 9.11.3.77 (Paging restriction)
 // ==========================================================================
+// Paging restriction type (table 9.11.3.77.1, bits 4 to 1 of octet 3). Code 0
+// is reserved; values 5..15 are reserved.
+enum PagingRestrictionType {
+  PAGING_RESTRICTION_TYPE_RESERVED_0 = 0;
+  PAGING_RESTRICTION_TYPE_ALL_PAGING_RESTRICTED = 1;
+  PAGING_RESTRICTION_TYPE_ALL_PAGING_RESTRICTED_EXCEPT_VOICE = 2;
+  PAGING_RESTRICTION_TYPE_ALL_PAGING_RESTRICTED_EXCEPT_SPECIFIED_PDU_SESSIONS = 3;
+  PAGING_RESTRICTION_TYPE_ALL_PAGING_RESTRICTED_EXCEPT_VOICE_AND_SPECIFIED_PDU_SESSIONS = 4;
+  reserved 5 to 15;
+}
+
 message PagingRestriction {
   option (nascodec.v1.nas_ie) = {
     name: "Paging restriction"
@@ -5925,17 +9107,237 @@ message PagingRestriction {
     value_min_octets: 1
     value_max_octets: 33
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.77 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-PAGING-RESTRICTION-LAYOUT"
+    notes: "Figure 9.11.3.77.1 (types 1 and 2) ends after the type octet; figure 9.11.3.77.2 (types 3 and 4) adds the 16-bit PSI bitmap in octets 4 and 5 and up to 30 trailing spare octets in octets 6 to 35."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 8
+      bit_width: 4
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.77 table 9.11.3.77.1"
+      notes: "bits 5 to 8 of octet 3 are spare and shall be coded as zero"
+    }
+  };
+
+  PagingRestrictionType paging_restriction_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 4
     spec_clause: "TS 24.501 9.11.3.77"
     spec_table: "9.11.3.77.1"
     value_source: "wire"
-    notes: "unmodelled value part carried as raw octets"
+    notes: "paging restriction type (bits 4 to 1 of octet 3); code 0 and values 5..15 are reserved"
   }];
-  reserved 2 to 20;
+
+  optional PagingRestrictionPduSessionMasks pdu_session_masks = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-5GMM-PAGING-RESTRICTION-MASK-PRESENCE"
+    condition_spec_ref: "TS 24.501 9.11.3.77 figures 9.11.3.77.1 and 9.11.3.77.2"
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI bitmap in octets 4 and 5 and optional trailing spare octets in octets 6 to 35; present only for types 3 and 4"
+  }];
+  reserved 3 to 22;
+}
+
+// PSI bitmap of the paging restriction IE (figure 9.11.3.77.2). Its value
+// octet 1 is IE octet 4 (PSI 7..0) and its value octet 2 is IE octet 5
+// (PSI 15..8). Bit 1 of value octet 1 is PSI(0), which is spare and coded as
+// zero. PSI(1)..PSI(15) are flags: 0 means paging is restricted for the PDU
+// session, 1 means it is not restricted.
+message PagingRestrictionPduSessionMasks {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PAGING-RESTRICTION-MASK-LAYOUT"
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 1
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.77 table 9.11.3.77.1"
+      notes: "PSI(0), bit 1 of octet 4, is spare and shall be coded as zero"
+    }
+  };
+
+  bool psi_1 = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(1): 0 paging restricted for the PDU session, 1 paging not restricted"
+  }];
+
+  bool psi_2 = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(2)"
+  }];
+
+  bool psi_3 = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(3)"
+  }];
+
+  bool psi_4 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 1
+    bit_msb: 5
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(4)"
+  }];
+
+  bool psi_5 = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 1
+    bit_msb: 6
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(5)"
+  }];
+
+  bool psi_6 = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    bit_octet: 1
+    bit_msb: 7
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(6)"
+  }];
+
+  bool psi_7 = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(7)"
+  }];
+
+  bool psi_8 = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    bit_octet: 2
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(8)"
+  }];
+
+  bool psi_9 = 9 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    bit_octet: 2
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(9)"
+  }];
+
+  bool psi_10 = 10 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    bit_octet: 2
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(10)"
+  }];
+
+  bool psi_11 = 11 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    bit_octet: 2
+    bit_msb: 4
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(11)"
+  }];
+
+  bool psi_12 = 12 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    bit_octet: 2
+    bit_msb: 5
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(12)"
+  }];
+
+  bool psi_13 = 13 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    bit_octet: 2
+    bit_msb: 6
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(13)"
+  }];
+
+  bool psi_14 = 14 [(nascodec.v1.nas) = {
+    encoding_order: 14
+    bit_octet: 2
+    bit_msb: 7
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(14)"
+  }];
+
+  bool psi_15 = 15 [(nascodec.v1.nas) = {
+    encoding_order: 15
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "PSI(15)"
+  }];
+
+  // Zero to 30 octets (IE octets 6 to 35). Every bit is spare and shall be coded
+  // as zero if the octet is included; their number is not fixed by the figure.
+  bytes trailing_spare_octets = 16 [(nascodec.v1.nas) = {
+    encoding_order: 16
+    spec_clause: "TS 24.501 9.11.3.77"
+    spec_table: "9.11.3.77.1"
+    value_source: "wire"
+    notes: "zero to 30 trailing octets; all bits are spare and shall be coded as zero when an octet is included"
+  }];
+  reserved 17 to 36;
 }
 
 // ==========================================================================
@@ -5967,6 +9369,43 @@ message Nid {
 // ==========================================================================
 // PeipsAssistanceInformation: TS 24.501 clause 9.11.3.80 (PEIPS assistance information)
 // ==========================================================================
+// Type of information of the PEIPS assistance information type parameter
+// (table 9.11.3.80.1, octet 3 bits 8..6). Values 2..7 are reserved.
+enum PeipsAssistanceInformationType {
+  PEIPS_ASSISTANCE_INFORMATION_TYPE_PAGING_SUBGROUP_ID = 0;
+  PEIPS_ASSISTANCE_INFORMATION_TYPE_UE_PAGING_PROBABILITY = 1;
+  reserved 2 to 7;
+}
+
+// UE paging probability information value (table 9.11.3.80.1, octet 3 bits
+// 5..1) used when the type of information is "UE paging probability
+// information". Code 20 is "p100"; values 21..31 are unused and are interpreted
+// as 20 (10100) by this version of the protocol.
+enum PeipsUePagingProbability {
+  PEIPS_UE_PAGING_PROBABILITY_P00 = 0;
+  PEIPS_UE_PAGING_PROBABILITY_P05 = 1;
+  PEIPS_UE_PAGING_PROBABILITY_P10 = 2;
+  PEIPS_UE_PAGING_PROBABILITY_P15 = 3;
+  PEIPS_UE_PAGING_PROBABILITY_P20 = 4;
+  PEIPS_UE_PAGING_PROBABILITY_P25 = 5;
+  PEIPS_UE_PAGING_PROBABILITY_P30 = 6;
+  PEIPS_UE_PAGING_PROBABILITY_P35 = 7;
+  PEIPS_UE_PAGING_PROBABILITY_P40 = 8;
+  PEIPS_UE_PAGING_PROBABILITY_P45 = 9;
+  PEIPS_UE_PAGING_PROBABILITY_P50 = 10;
+  PEIPS_UE_PAGING_PROBABILITY_P55 = 11;
+  PEIPS_UE_PAGING_PROBABILITY_P60 = 12;
+  PEIPS_UE_PAGING_PROBABILITY_P65 = 13;
+  PEIPS_UE_PAGING_PROBABILITY_P70 = 14;
+  PEIPS_UE_PAGING_PROBABILITY_P75 = 15;
+  PEIPS_UE_PAGING_PROBABILITY_P80 = 16;
+  PEIPS_UE_PAGING_PROBABILITY_P85 = 17;
+  PEIPS_UE_PAGING_PROBABILITY_P90 = 18;
+  PEIPS_UE_PAGING_PROBABILITY_P95 = 19;
+  PEIPS_UE_PAGING_PROBABILITY_P100 = 20;
+  reserved 21 to 31;
+}
+
 message PeipsAssistanceInformation {
   option (nascodec.v1.nas_ie) = {
     name: "PEIPS assistance information"
@@ -5976,17 +9415,75 @@ message PeipsAssistanceInformation {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    definition_source: "3GPP TS 24.501 9.11.3.80 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    value_layout_rule_id: "R-5GMM-PEIPS-VALUE-LAYOUT"
+    notes: "The value part is one PEIPS assistance information type parameter (octet 3). Figure 9.11.3.80.1 draws the parameter as one 8-bit field; figures 9.11.3.80.2 and 9.11.3.80.3 decompose it into a 3-bit type of information and a 5-bit value whose interpretation is selected by the type. The decomposition is carried by the PeipsAssistanceInformationTypeParameter message."
   };
-  bytes raw_value = 1 [(nascodec.v1.nas) = {
+  PeipsAssistanceInformationTypeParameter type_parameter = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.80"
     spec_table: "9.11.3.80.1"
     value_source: "wire"
-    notes: "unmodelled value part carried as raw octets"
+    notes: "one PEIPS assistance information type parameter (octet 3); its bit decomposition is in PeipsAssistanceInformationTypeParameter"
   }];
-  reserved 2 to 20;
+  reserved 2 to 21;
+}
+
+// PEIPS assistance information type parameter (octet 3, figures 9.11.3.80.2
+// and 9.11.3.80.3): a 3-bit type of information in bits 8 to 6 and a 5-bit
+// value in bits 5 to 1 whose interpretation is selected by the type.
+message PeipsAssistanceInformationTypeParameter {
+  option (nascodec.v1.nas_wire) = {
+    layout_rule_id: "R-5GMM-PEIPS-PARAMETER-LAYOUT"
+  };
+  PeipsAssistanceInformationType type_of_information = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 3
+    spec_clause: "TS 24.501 9.11.3.80"
+    spec_table: "9.11.3.80.1"
+    value_source: "wire"
+    notes: "type of information; values 2..7 are reserved"
+  }];
+
+  oneof information_value {
+    uint32 paging_subgroup_id = 2 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      bit_octet: 1
+      bit_msb: 5
+      bit_width: 5
+      value_min: 0
+      value_max: 7
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-PEIPS-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.80 table 9.11.3.80.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_information"
+      discriminator_source_message: "ca.protocol.nas.v1.PeipsAssistanceInformationTypeParameter"
+      spec_clause: "TS 24.501 9.11.3.80"
+      spec_table: "9.11.3.80.1"
+      value_source: "wire"
+      notes: "paging subgroup ID value for type of information 000; valid range 0..7, other 5-bit values are unused and are interpreted as 0"
+    }];
+
+    PeipsUePagingProbability ue_paging_probability = 3 [(nascodec.v1.nas) = {
+      encoding_order: 2
+      bit_octet: 1
+      bit_msb: 5
+      bit_width: 5
+      presence: NAS_IE_PRESENCE_CONDITIONAL
+      condition_rule_id: "R-5GMM-PEIPS-TYPE-VARIANT"
+      condition_spec_ref: "TS 24.501 9.11.3.80 table 9.11.3.80.1"
+      discriminator_source_kind: NAS_DISCRIMINATOR_SOURCE_KIND_SIBLING_FIELD
+      discriminator_source_field: "type_of_information"
+      discriminator_source_message: "ca.protocol.nas.v1.PeipsAssistanceInformationTypeParameter"
+      spec_clause: "TS 24.501 9.11.3.80"
+      spec_table: "9.11.3.80.1"
+      value_source: "wire"
+      notes: "UE paging probability information value for type of information 001; values 21..31 are interpreted as p100 (20)"
+    }];
+  }
+  reserved 4 to 23;
 }
 
 // ==========================================================================

@@ -209,7 +209,7 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-EPCO-CONTAINER-LAYOUT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.6, TS 24.008 clause 10.5.6.3, table 10.5.154"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.6, 3GPP TS 24.008 V19.5.0 clause 10.5.6.3A and clause 10.5.6.3, table 10.5.154"
     summary: "The ePCO value part is one configuration protocol octet, then the configuration protocol options list, then the additional parameters list. The boundary is semantic: the first 2-octet unit whose identifier equals a container identifier starts the additional parameters list."
     readiness: NAS_RULE_READINESS_EXECUTABLE
     element_layout {
@@ -552,6 +552,8 @@ option (nascodec.v1.nas_file) = {
         id: "packet-filter-identifiers"
         kind: NAS_LAYOUT_STEP_KIND_FIELD
         field: "packet_filter_identifiers"
+        element_layout_rule_id: "R-PACKET-FILTER-IDENTIFIERS-LAYOUT"
+        notes: "the packet filter identifiers wrapper is bounded by the QoS rule length"
       }
       steps {
         id: "packet-filters"
@@ -1051,7 +1053,7 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-URSP-CONNECTION-CAPABILITY-IDENTIFIER-ELEMENT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2; 3GPP TS 24.526 table 5.2.1"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.38, figure 9.11.4.38.2; 3GPP TS 24.526 Release 19 (non-specific reference [19]; exact version not established) table 5.2.1"
     summary: "Connection capability identifiers have no per-element length octet in this IE; each identifier occupies one octet on the wire, as shown by consecutive identifiers at consecutive octets in figure 9.11.4.38.2. The identifier value coding is delegated to TS 24.526 table 5.2.1."
     readiness: NAS_RULE_READINESS_EXECUTABLE
     element_layout {
@@ -2306,41 +2308,41 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-PCO-UNIT-CONTENTS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154"
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.3A (ePCO; contents coded as octet 3 and above of PCO) and clause 10.5.6.3, table 10.5.154"
     summary: "The contents of a configuration protocol option unit are defined by the protocol identified by the two-octet protocol identifier (for example IETF RFC 1661, RFC 1334, RFC 1994, RFC 1332). NAS framing is the length-delimited contents field."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "IETF RFC 1661 / RFC 1334 / RFC 1994 / RFC 1332 (protocol identifier contents)"
-      clause: "protocol-specific"
+      specification: "IETF RFC 1661 / RFC 1334 / RFC 1994 / RFC 1332 (protocol identifier contents; no RFC section is cited by TS 24.008 V19.5.0)"
+      clause: "protocol-specific contents (TS 24.008 V19.5.0 table 10.5.154 lists the protocol identifiers; no RFC clause is cited)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.008 table 10.5.154"
+      boundary_spec_ref: "3GPP TS 24.008 V19.5.0 table 10.5.154 (length of the protocol identifier contents)"
     }
   }
   rules {
     id: "R-DELEGATED-EPS-PARAMETER-CONTENTS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.301 clause 9.9.4 and 3GPP TS 24.008 clauses 10.5.144/10.5.162 (depending on identifier)"
+    spec_ref: "3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clauses 9.9.4.2/9.9.4.3/9.9.4.29/9.9.4.30; 3GPP TS 24.008 V19.5.0 clause 10.5.144, table 10.5.162 (parameter contents coding by EPS parameter identifier)"
     summary: "EPS bearer context parameter payloads are defined outside TS 24.501. The NAS container carries a one-octet length, so the boundary is fully known and the payload is preserved as typed octets."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 / 3GPP TS 24.008"
-      clause: "9.9.4.x (24.301) and 10.5.144 / 10.5.162 (24.008) depending on the parameter identifier"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established) / 3GPP TS 24.008 V19.5.0"
+      clause: "by EPS parameter identifier: 01H TS 24.301 clause 9.9.4.3; 02H TS 24.301 clause 9.9.4.30; 03H TS 24.008 V19.5.0 clause 10.5.144, table 10.5.162; 04H TS 24.301 clause 9.9.4.2; 05H TS 24.301 clause 9.9.4.29"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.501 clause 9.11.4.8, figure 9.11.4.8.3"
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.8, figure 9.11.4.8.3 (one-octet EPS parameter contents length)"
     }
   }
   rules {
     id: "R-DELEGATED-PORT-MGMT-CONTAINER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.27; TS 24.539 clause 8"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.27; 3GPP TS 24.539 Release 19 (non-specific reference [19BA]; exact version not established) clause 8"
     summary: "The port management information container carries a TS 24.539 port management service message. The IE length field delimits the payload, which is preserved as typed octets."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.539"
+      specification: "3GPP TS 24.539 Release 19 (non-specific reference [19BA] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "clause 8"
       boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
       value_domain_delegated: true
@@ -2351,59 +2353,61 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-TMGI"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003"
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003 V19.8.0 clause 30.2"
     summary: "The MBMS Service ID value domain of a TMGI is defined by TS 23.003 and the allocating administration. The NAS descriptor fixes its 3-octet width and the TMGI length octet that precedes it, so the boundary is fully known and the TMGI framing is executable."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 23.003"
-      clause: "TMGI structure (MBMS Service ID value domain)"
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 30.2 (5GS MBS TMGI structure; MBS Service ID value domain)"
       boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
       fixed_octets: 3
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.008 clause 10.5.6.13 figure 10.5.154/table 10.5.168 (MBMS Service ID octets 3..5)"
-      note: "The TMGI width ambiguity recorded earlier was resolved: TS 24.501 clause 9.11.4.30 starts the embedded TMGI at TS 24.008 octet 2, so the NAS length octet is part of the embedded TMGI and delimits it."
+      boundary_spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13 figure 10.5.154/table 10.5.168 (MBMS Service ID octets 3..5)"
+      note: "The TMGI width ambiguity recorded earlier was resolved: TS 24.501 clause 9.11.4.30 starts the embedded TMGI at TS 24.008 octet 2, so the NAS length octet is part of the embedded TMGI and delimits it. TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
     }
   }
   rules {
     id: "R-DELEGATED-TMGI-MCC-MNC"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003; ITU-T Rec. E.212 Annex A"
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, table 10.5.168; 3GPP TS 23.003 V19.8.0 clause 30.2; ITU-T Rec. E.212 Annex A (E.212 version not established)"
     summary: "The optional MCC/MNC block is a 3-octet value: MCC in octet 6 and octet 7 bits 1..4 (ITU-T Rec. E.212 Annex A) and MNC in octet 7 bits 5..8 and octet 8 (BCD; 2 or 3 digits; bits 5..8 of octet 7 are 1111 for a 2-digit MNC). The NAS descriptor fixes the block width and its presence condition, so the boundary is fully known; only the digit coding is delegated."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 23.003 / ITU-T Rec. E.212"
-      clause: "TMGI structure; MCC and MNC coding"
+      specification: "3GPP TS 23.003 V19.8.0 / ITU-T Rec. E.212 Annex A (E.212 version not established)"
+      clause: "clause 30.2 (TMGI structure); ITU-T Rec. E.212 Annex A (MCC coding); MNC BCD coding per TS 24.008 V19.5.0 clause 10.5.6.13"
       boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
       fixed_octets: 3
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.008 clause 10.5.6.13 figure 10.5.154 (if octet 6 is included then octets 7 and 8 are included)"
+      boundary_spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13 figure 10.5.154 (if octet 6 is included then octets 7 and 8 are included)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json. ITU-T Rec. E.212 Annex A is cited by TS 24.008 V19.5.0 clause 10.5.6.13; its version is not established and it was not verified locally."
     }
   }
   rules {
     id: "R-DELEGATED-NON-3GPP-DEVICE-ID"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 23.003 (non-3GPP device identifier structure); 3GPP TS 24.501 clause 9.11.4.41"
+    spec_ref: "3GPP TS 23.003 V19.8.0 clause 28.22 (Format of Non-3GPP Device Identifier); 3GPP TS 24.501 V19.6.2 clause 9.11.4.41"
     summary: "The non-3GPP device identifier structure is defined by TS 23.003. NAS gives its octet length in the identifier length field, so the boundary is fully known."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 23.003"
-      clause: "non-3GPP device identifier"
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 28.22 (Format of Non-3GPP Device Identifier)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
       boundary_spec_ref: "3GPP TS 24.501 figure 9.11.4.41.2 (identifier length field)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
     }
   }
   rules {
     id: "R-DELEGATED-URSP-CC-ID-VALUE"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.526 table 5.2.1; 3GPP TS 24.501 clause 9.11.4.38"
+    spec_ref: "3GPP TS 24.526 Release 19 (non-specific reference [19]; exact version not established) table 5.2.1; 3GPP TS 24.501 V19.6.2 clause 9.11.4.38"
     summary: "The connection capability identifier value coding and namespace are defined by TS 24.526 table 5.2.1. TS 24.501 figure 9.11.4.38.2 places consecutive identifiers in consecutive octets, so the NAS framing is one octet per identifier; only the value domain is delegated."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.526"
+      specification: "3GPP TS 24.526 Release 19 (non-specific reference [19] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "table 5.2.1"
       table: "5.2.1"
       boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
@@ -2416,42 +2420,43 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-FQDN"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 23.003 clause 19.4.2.1; 3GPP TS 24.501 clause 9.11.2.12"
+    spec_ref: "3GPP TS 23.003 V19.8.0 clause 19.4.2.1; 3GPP TS 24.501 V19.6.2 clause 9.11.2.12"
     summary: "The Service-level-AA server address FQDN is encoded per TS 23.003 (label/length form), not as a UTF-8 string. The NAS parameter length field delimits the payload."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 23.003"
-      clause: "19.4.2.1"
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 19.4.2.1 (General FQDN label encoding)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
       boundary_spec_ref: "3GPP TS 24.501 table 9.11.2.10.1 (parameter length)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
     }
   }
   rules {
     id: "R-DELEGATED-IPHC-CONTAINER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 clause 9.11.4.24, table 9.11.4.24.1"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1; 3GPP TS 23.501 Release 19 (non-specific reference [8]; exact version not established); IETF RFC 5795"
     summary: "The additional IP header compression context setup parameters container is defined per ROHC profile. It is the remaining octets of the IE value part, so the NAS boundary is fully known and the payload is preserved as typed octets."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.501 table 9.11.4.24.1 and the referenced ROHC profile"
-      clause: "9.11.4.24"
+      specification: "3GPP TS 23.501 Release 19 (non-specific reference [8] of TS 24.501 V19.6.2 clause 2; exact version not established) and IETF RFC 5795 (ROHC profile-specific information)"
+      clause: "additional header compression context setup parameters (TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1) and profile-specific information in the ROHC IR packet header (IETF RFC 5795; clauses not cited by TS 24.501 V19.6.2)"
       boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.501 table 9.11.4.24.1 (last field of the IE value part)"
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, figure 9.11.4.24.1 (octets 7 to n, the last field of the IE value part)"
     }
   }
   rules {
     id: "R-DELEGATED-SERVICE-LEVEL-AA-PAYLOAD"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 clause 9.11.2.13"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.13, table 9.11.2.10.1"
     summary: "The Service-level-AA payload is transparent upper-layer data; TS 24.501 defines the parameter length and leaves the contents to the application. The NAS boundary is length-delimited and fully known."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "Upper-layer C2/UUAA payload (application data)"
-      clause: "transparent payload"
+      specification: "Upper-layer C2/UUAA payload (application data; no external specification or clause is cited by TS 24.501 V19.6.2)"
+      clause: "transparent upper-layer payload (TS 24.501 V19.6.2 clause 9.11.2.13; no external specification is cited)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
@@ -2461,16 +2466,16 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-UNKNOWN-EPCO-CONTAINER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.008 clause 10.5.6.3, table 10.5.154"
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.3A (ePCO) and clause 10.5.6.3, table 10.5.154"
     summary: "An ePCO container identifier not typed by this schema is preserved as typed octets. The container length field (width from R-EPCO-CONTAINER-LENGTH-WIDTH) frames the payload."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "Container identifier owner (not modelled by this NAS schema)"
-      clause: "unknown container"
+      specification: "Unidentified container-identifier owner (forward-compatibility; not modelled by this NAS schema; no external specification is cited by TS 24.008 V19.5.0)"
+      clause: "container identifier not modelled by this schema (TS 24.008 V19.5.0 clause 10.5.6.3, table 10.5.154)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
-      boundary_spec_ref: "3GPP TS 24.008 table 10.5.154"
+      boundary_spec_ref: "3GPP TS 24.008 V19.5.0 table 10.5.154 (container length field; width selected by R-EPCO-CONTAINER-LENGTH-WIDTH)"
     }
   }
   rules {
@@ -2480,8 +2485,8 @@ option (nascodec.v1.nas_file) = {
     summary: "A QoS flow parameter identifier not typed by this schema is preserved as typed octets; the parameter length octet frames the payload."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "Parameter identifier owner (not modelled by this NAS schema)"
-      clause: "unknown parameter"
+      specification: "Unidentified parameter-identifier owner (forward-compatibility; not modelled by this NAS schema; no external specification is cited by TS 24.501 V19.6.2)"
+      clause: "parameter identifier not modelled by this schema (TS 24.501 V19.6.2 table 9.11.4.12.1)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
@@ -2495,8 +2500,8 @@ option (nascodec.v1.nas_file) = {
     summary: "A Service-level-AA embedded parameter type not typed by this schema is preserved as typed octets; the embedded parameter length (width from R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH) frames the payload."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "Embedded IE owner (not modelled by this NAS schema)"
-      clause: "unknown embedded parameter"
+      specification: "Unidentified embedded-IE owner (forward-compatibility; not modelled by this NAS schema; no external specification is cited by TS 24.501 V19.6.2)"
+      clause: "embedded IE not modelled by this schema (TS 24.501 V19.6.2 table 9.11.2.10.1)"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
       boundary_known: true
@@ -2541,8 +2546,8 @@ option (nascodec.v1.nas_file) = {
     readiness: NAS_RULE_READINESS_INCOMPLETE
     readiness_note: "Forward-compatibility path: preserve the type octet and remaining packet filter contents only when the enclosing length makes the boundary unambiguous; otherwise fail closed."
     delegated {
-      specification: "Forward-compatibility component type (not modelled by this NAS schema)"
-      clause: "unknown component type"
+      specification: "Unidentified component-type owner (forward-compatibility; not modelled by this NAS schema; no external specification is cited by TS 24.501 V19.6.2)"
+      clause: "component type not modelled by this schema (TS 24.501 V19.6.2 table 9.11.4.13.1)"
       boundary: NAS_DELEGATION_BOUNDARY_UNSPECIFIED
       value_domain_delegated: true
       boundary_known: false
@@ -2653,11 +2658,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-GPRS_TIMER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.3; 3GPP TS 24.008 clause 10.5.7.3"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.3; 3GPP TS 24.008 V19.5.0 clause 10.5.7.3"
     summary: "TS 24.501 clause 9.11.2.3 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.3. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.7.3"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2669,11 +2674,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-GPRS_TIMER2"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.4; 3GPP TS 24.008 clause 10.5.7.4"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.4; 3GPP TS 24.008 V19.5.0 clause 10.5.7.4"
     summary: "TS 24.501 clause 9.11.2.4 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.7.4"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2685,11 +2690,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-GPRS_TIMER3"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.5; 3GPP TS 24.008 clause 10.5.7.4a"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.5; 3GPP TS 24.008 V19.5.0 clause 10.5.7.4a"
     summary: "TS 24.501 clause 9.11.2.5 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4a. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.7.4a"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2701,11 +2706,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-TIME_DURATION"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.19; 3GPP TS 24.301 clause 9.9.3.68"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.19; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.68"
     summary: "TS 24.501 clause 9.11.2.19 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.68. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.68"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2717,11 +2722,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-UNAVAILABILITY_INFORMATION"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.20; 3GPP TS 24.301 clause 9.9.3.69"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.20; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.69"
     summary: "TS 24.501 clause 9.11.2.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.69. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.69"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2733,11 +2738,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-UNAVAILABILITY_CONFIGURATION"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.21; 3GPP TS 24.301 clause 9.9.3.70"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.21; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.70"
     summary: "TS 24.501 clause 9.11.2.21 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.70. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.70"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2749,11 +2754,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-AUTHENTICATION_FAILURE_PARAMETER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.14; 3GPP TS 24.008 clause 10.5.3.2.2"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.14; 3GPP TS 24.008 V19.5.0 clause 10.5.3.2.2"
     summary: "TS 24.501 clause 9.11.3.14 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.2.2. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.2.2"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2765,11 +2770,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-AUTHENTICATION_PARAMETER_AUTN"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.15; 3GPP TS 24.008 clause 10.5.3.1.1"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.15; 3GPP TS 24.008 V19.5.0 clause 10.5.3.1.1"
     summary: "TS 24.501 clause 9.11.3.15 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.1.1"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2781,11 +2786,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-AUTHENTICATION_PARAMETER_RAND"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.16; 3GPP TS 24.008 clause 10.5.3.1"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.16; 3GPP TS 24.008 V19.5.0 clause 10.5.3.1"
     summary: "TS 24.501 clause 9.11.3.16 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.1"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2797,11 +2802,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-AUTHENTICATION_RESPONSE_PARAMETER"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.17; 3GPP TS 24.301 clause 9.9.3.4"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.17; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.4"
     summary: "TS 24.501 clause 9.11.3.17 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.4. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.4"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2813,11 +2818,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-DAYLIGHT_SAVING_TIME"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.19; 3GPP TS 24.008 clause 10.5.3.12"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.19; 3GPP TS 24.008 V19.5.0 clause 10.5.3.12"
     summary: "TS 24.501 clause 9.11.3.19 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.12. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.12"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2829,11 +2834,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-EMERGENCY_NUMBER_LIST"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.23; 3GPP TS 24.008 clause 10.5.3.13"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.23; 3GPP TS 24.008 V19.5.0 clause 10.5.3.13"
     summary: "TS 24.501 clause 9.11.3.23 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.13. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.13"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2845,11 +2850,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-EPS_BEARER_CONTEXT_STATUS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.23A; 3GPP TS 24.301 clause 9.9.2.1"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.23A; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.2.1"
     summary: "TS 24.501 clause 9.11.3.23A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.2.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.2.1"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2861,11 +2866,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-EPS_NAS_SECURITY_ALGORITHMS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.25; 3GPP TS 24.301 clause 9.9.3.23"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.25; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.23"
     summary: "TS 24.501 clause 9.11.3.25 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.23. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.23"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2877,11 +2882,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-EXTENDED_EMERGENCY_NUMBER_LIST"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.26; 3GPP TS 24.301 clause 9.9.3.37A"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.26; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.37A"
     summary: "TS 24.501 clause 9.11.3.26 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.37A. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.37A"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2893,11 +2898,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-EXTENDED_DRX_PARAMETERS"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.26A; 3GPP TS 24.008 clause 10.5.5.32"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.26A; 3GPP TS 24.008 V19.5.0 clause 10.5.5.32"
     summary: "TS 24.501 clause 9.11.3.26A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.32. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.5.32"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2909,11 +2914,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-IMEISV_REQUEST"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.28; 3GPP TS 24.008 clause 10.5.5.10"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.28; 3GPP TS 24.008 V19.5.0 clause 10.5.5.10"
     summary: "TS 24.501 clause 9.11.3.28 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.10. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.5.10"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2925,11 +2930,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-MOBILE_STATION_CLASSMARK2"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31C; 3GPP TS 24.008 clause 10.5.1.6"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31C; 3GPP TS 24.008 V19.5.0 clause 10.5.1.6"
     summary: "TS 24.501 clause 9.11.3.31C delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.6. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.1.6"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2941,11 +2946,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-NETWORK_NAME"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.35; 3GPP TS 24.008 clause 10.5.3.5a"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.35; 3GPP TS 24.008 V19.5.0 clause 10.5.3.5a"
     summary: "TS 24.501 clause 9.11.3.35 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.5a. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.5a"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2957,11 +2962,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-NON3GPP_NW_PROVIDED_POLICIES"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.36A; 3GPP TS 24.008 clause 10.5.5.37"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.36A; 3GPP TS 24.008 V19.5.0 clause 10.5.5.37"
     summary: "TS 24.501 clause 9.11.3.36A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.37. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.5.37"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2973,11 +2978,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-PLMN_LIST"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.45; 3GPP TS 24.008 clause 10.5.1.13"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.45; 3GPP TS 24.008 V19.5.0 clause 10.5.1.13"
     summary: "TS 24.501 clause 9.11.3.45 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.13. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.1.13"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -2989,11 +2994,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-RELEASE_ASSISTANCE_INDICATION"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.46A; 3GPP TS 24.301 clause 9.9.4.25"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.46A; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.4.25"
     summary: "TS 24.501 clause 9.11.3.46A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.25. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.4.25"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3005,11 +3010,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-S1_UE_NETWORK_CAPABILITY"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.48; 3GPP TS 24.301 clause 9.9.3.34"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.48; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.34"
     summary: "TS 24.501 clause 9.11.3.48 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.34. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.34"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3021,11 +3026,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-S1_UE_SECURITY_CAPABILITY"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.48A; 3GPP TS 24.301 clause 9.9.3.36"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.48A; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.36"
     summary: "TS 24.501 clause 9.11.3.48A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.36. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.36"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3037,11 +3042,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-SUPPORTED_CODEC_LIST"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.51A; 3GPP TS 24.008 clause 10.5.4.32"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.51A; 3GPP TS 24.008 V19.5.0 clause 10.5.4.32"
     summary: "TS 24.501 clause 9.11.3.51A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.4.32. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.4.32"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3053,11 +3058,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-TIME_ZONE"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.52; 3GPP TS 24.008 clause 10.5.3.8"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.52; 3GPP TS 24.008 V19.5.0 clause 10.5.3.8"
     summary: "TS 24.501 clause 9.11.3.52 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.8. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.8"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3069,11 +3074,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-TIME_ZONE_AND_TIME"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.53; 3GPP TS 24.008 clause 10.5.3.9"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.53; 3GPP TS 24.008 V19.5.0 clause 10.5.3.9"
     summary: "TS 24.501 clause 9.11.3.53 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.9. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.008 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.008 V19.5.0"
       clause: "10.5.3.9"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3085,11 +3090,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-WUS_ASSISTANCE_INFORMATION"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.71; 3GPP TS 24.301 clause 9.9.3.62"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.71; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.62"
     summary: "TS 24.501 clause 9.11.3.71 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.62. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.62"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3101,11 +3106,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-UE_REQUEST_TYPE"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.76; 3GPP TS 24.301 clause 9.9.3.65"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.76; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.65"
     summary: "TS 24.501 clause 9.11.3.76 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.65. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.65"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3117,11 +3122,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-NID"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.79; 3GPP TS 24.502 clause 9.2.7"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.79; 3GPP TS 24.502 Release 19 (non-specific reference [18]; exact version not established) clause 9.2.7"
     summary: "TS 24.501 clause 9.11.3.79 delegates the value-part structure to 3GPP TS 24.502 clause 9.2.7. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.502 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.502 Release 19 (non-specific reference [18] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.2.7"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3133,11 +3138,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-ACCESS_TECHNOLOGY_UTILIZATION_CONTROL"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.110; 3GPP TS 24.301 clause 9.9.3.3A"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.110; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.3.3A"
     summary: "TS 24.501 clause 9.11.3.110 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.3A. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.3.3A"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -3149,11 +3154,11 @@ option (nascodec.v1.nas_file) = {
   rules {
     id: "R-DELEGATED-SERVING_PLMN_RATE_CONTROL"
     kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.20; 3GPP TS 24.301 clause 9.9.4.28"
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.20; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established) clause 9.9.4.28"
     summary: "TS 24.501 clause 9.11.4.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.28. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification."
     readiness: NAS_RULE_READINESS_DELEGATED
     delegated {
-      specification: "3GPP TS 24.301 (version as recorded in the source specification record)"
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
       clause: "9.9.4.28"
       boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
       value_domain_delegated: true
@@ -19571,6 +19576,556 @@ option (nascodec.v1.nas_file) = {
   // R2-RULES-CONDITION-END
 
   // R2-RULES-LAYOUT-START
+  // Round-2 lower-level rule audit: delegated structures added for complete IEs
+  // whose value coding is owned by another specification, and element layouts
+  // for the non-3GPP connection information variants and packet filter
+  // identifiers wrapper. External versions are pinned where the repository
+  // holds a verified artefact (TS 24.008 V19.5.0, TS 23.003 V19.8.0) and are
+  // otherwise stated as not established from the non-specific TS 24.501
+  // normative references.
+  rules {
+    id: "R-DELEGATED-EAP-MESSAGE"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.2, table 9.11.2.2.1; IETF RFC 3748 section 4 (EAP Packet Format)"
+    summary: "The EAP message value part carries an EAP packet as specified in IETF RFC 3748. TS 24.501 supplies the type 6 length, so the NAS boundary is fully known and the payload is preserved as typed octets."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "IETF RFC 3748"
+      clause: "section 4 (EAP Packet Format)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.2, figure 9.11.2.2.1 (type 6 TLV-E length)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-EPS-NAS-MESSAGE-CONTAINER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.24, table 9.11.3.24.1; 3GPP TS 24.301 Release 19 (non-specific reference [15]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    summary: "The EPS NAS message container value part carries an EPS NAS message owned by TS 24.301. TS 24.501 supplies the type 6 length; the exact TS 24.301 version is not established because TS 24.501 cites it non-specifically."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.301 Release 19 (non-specific reference [15] of TS 24.501 V19.6.2 clause 2; exact version not established)"
+      clause: "EPS NAS message (TS 24.501 V19.6.2 clause 9.11.3.24 does not cite a TS 24.301 clause)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.24, figure 9.11.3.24.1 (type 6 TLV-E length)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-NAS-MESSAGE-CONTAINER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.33, table 9.11.3.33.1; clauses 5.5.1, 5.5.2.2.1 and 5.6.1 (encapsulated messages)"
+    summary: "The NAS message container value part carries a complete plain 5GS NAS message or the non-cleartext IEs of a control plane service request, as defined by the cited TS 24.501 clauses. The descriptor carries the encapsulated message as typed octets; the containing type 6 length is the boundary."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.501 V19.6.2"
+      clause: "clauses 5.5.1, 5.5.2.2.1 and 5.6.1 (encapsulated messages; same specification as the containing schema)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.33, figure 9.11.3.33.1 (type 6 TLV-E length)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ABBA"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.10, table 9.11.3.10.1; 3GPP TS 33.501 Release 19 (non-specific reference [24]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    summary: "The ABBA contents indicate the set of 5GS security features described in TS 33.501. TS 24.501 supplies the type 4 length; the exact TS 33.501 version and clause are not established from the non-specific reference."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 33.501 Release 19 (non-specific reference [24] of TS 24.501 V19.6.2 clause 2; exact version not established)"
+      clause: "ABBA contents (TS 24.501 V19.6.2 clause 9.11.3.10 cites TS 33.501 without a clause)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.10, figure 9.11.3.10.1 (type 4 IE length octet)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-UE-RADIO-CAPABILITY-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.68, table 9.11.3.68.1; 3GPP TS 23.003 V19.8.0 clause 29.2"
+    summary: "The UE radio capability ID value structure (type field, vendor ID and following elements) is specified in TS 23.003 clause 29.2; TS 24.501 adds the hexadecimal-digit packing and the odd-digit padding rule. The type 4 length delimits the payload, so the NAS boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 29.2 (UE radio capability ID)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.68, figure 9.11.3.68.1 (type 4 IE length octet)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-SM-PDU-DN-REQUEST-CONTAINER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.15, table 9.11.4.15.1; IETF RFC 7542 (Network Access Identifier)"
+    summary: "The DN-specific identity is a Network Access Identifier encoded as a UTF-8 string, with the NAI format owned by IETF RFC 7542. The type 4 length octet delimits the payload."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "IETF RFC 7542"
+      clause: "Network Access Identifier (NAI) format (clause not cited by TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.15, figure 9.11.4.15.1 (type 4 IE length octet)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ATSSS-CONTAINER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.22, table 9.11.4.22.1; 3GPP TS 24.193 Release 19 (non-specific reference [13B]; exact version not established; clause not cited by TS 24.501 V19.6.2)"
+    summary: "The ATSSS container contents are defined in TS 24.193. TS 24.501 supplies the type 6 length; the exact TS 24.193 version and clause are not established from the non-specific reference."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.193 Release 19 (non-specific reference [13B] of TS 24.501 V19.6.2 clause 2; exact version not established)"
+      clause: "ATSSS container contents (TS 24.501 V19.6.2 clause 9.11.4.22 cites TS 24.193 without a clause)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.22, figure 9.11.4.22.1 (type 6 TLV-E length)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-DNN"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.1B, table 9.11.2.1B.1; 3GPP TS 23.003 V19.8.0 clause 9.1 (Structure of APN)"
+    summary: "The DNN value field carries an APN as defined in TS 23.003 clause 9.1, whose labels are length-prefixed ASCII strings. The type 4 length delimits the value, so the NAS boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 9.1 (Structure of APN)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.1B, figure 9.11.2.1B.1 (type 4 IE length octet)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ADDITIONAL-INFORMATION"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.1, table 9.11.2.1.1"
+    summary: "The coding of the additional information value depends on the LCS application; TS 24.501 specifies only the type 4 framing. The payload is preserved as typed octets until the application-specific structure is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "LCS application (no external specification or clause is cited by TS 24.501 V19.6.2 clause 9.11.2.1)"
+      clause: "additional information value coding dependent on the LCS application (TS 24.501 V19.6.2 table 9.11.2.1.1)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.1, figure 9.11.2.1.1 (type 4 IE length octet)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-SNSSAI-SST"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, table 9.11.2.8.1; 3GPP TS 23.003 V19.8.0 clause 28.4.2 (Format of the S-NSSAI)"
+    summary: "The SST value semantics (standardized 0..127 and operator-specific 128..255 ranges) are defined in TS 23.003 clause 28.4.2. The NAS descriptor fixes the one-octet field width, so the boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 28.4.2 (Format of the S-NSSAI: SST value ranges)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 1
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, figure 9.11.2.8.1 (one-octet SST fields)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-SNSSAI-SD"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, table 9.11.2.8.1; 3GPP TS 23.003 V19.8.0 clause 28.4.2 (Format of the S-NSSAI)"
+    summary: "The SD value is a 24-bit field whose coding (including the reserved all-ones value) is defined in TS 23.003 clause 28.4.2. The NAS descriptor fixes the three-octet field width, so the boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003 V19.8.0"
+      clause: "clause 28.4.2 (Format of the S-NSSAI: SD value)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.2.8, figure 9.11.2.8.1 (three-octet SD fields)"
+      note: "TS 24.501 V19.6.2 clause 2 [4] references TS 23.003 non-specifically; V19.8.0 is the Release 19 verification artefact recorded in evidence/toolchain.json."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-REGISTRATION-WAIT-RANGE"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.84, table 9.11.3.84.1; 3GPP TS 24.008 V19.5.0 clause 10.5.7.3, figure 10.5.146, table 10.5.172"
+    summary: "Each registration wait time octet is coded as octet 2 of the GPRS timer information element in TS 24.008 clause 10.5.7.3. The NAS descriptor fixes the one-octet width of each field, so the boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0"
+      clause: "clause 10.5.7.3 (GPRS timer octet 2 coding), table 10.5.172"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 1
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.84, table 9.11.3.84.1 (one-octet minimum and maximum wait times)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-PLMN-IDENTITY"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.85, table 9.11.3.85.1; 3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154, table 10.5.168"
+    summary: "The MCC and MNC digits of the PLMN identity are coded as octets 6 to 8 of the TS 24.008 TMGI information element. The six digit fields of the NAS descriptor together form that three-octet block."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0"
+      clause: "clause 10.5.6.13, figure 10.5.154, table 10.5.168 (MCC and MNC digits in octets 6 to 8 of the TMGI IE)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.85 (three-octet PLMN identity value part)"
+      note: "Attached to the six 4-bit digit fields that together encode the three-octet MCC/MNC block; the boundary width is the combined block."
+    }
+  }
+  rules {
+    id: "R-DELEGATED-UE-DS-TT-RESIDENCE-TIME"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.26, table 9.11.4.26.1; IEEE Std 1588-2019 (correctionField)"
+    summary: "The eight-octet UE-DS-TT residence time is coded as the correctionField defined in IEEE Std 1588-2019, with the least significant bit placed in bit 1 of the first octet. The NAS descriptor fixes the eight-octet width."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "IEEE Std 1588-2019"
+      clause: "correctionField coding (clause not cited by TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 8
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.26, figure 9.11.4.26.1 (eight-octet value part)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-VLAN-TAG-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6; IEEE Std 802.1Q-2022"
+    summary: "The VLAN tag ID of the Ethernet connection information is defined as specified in IEEE Std 802.1Q-2022. TS 24.501 fixes its two-octet width and bit order, so the NAS boundary and value position are fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "IEEE Std 802.1Q-2022"
+      clause: "VLAN tag ID definition (clause not cited by TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 2
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6 (VLAN tag ID at octets s+8 to s+9)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-IPHC-MAX-CID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, table 9.11.4.24.1; 3GPP TS 36.323 Release 19 (non-specific reference [25]; exact version not established)"
+    summary: "MAX_CID is the value specified in TS 36.323; TS 24.501 fixes its two-octet binary coding and narrows the valid range to 1..16383. The two-octet width makes the boundary fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 36.323 Release 19 (non-specific reference [25] of TS 24.501 V19.6.2 clause 2; exact version not established)"
+      clause: "MAX_CID (clause not cited by TS 24.501 V19.6.2; TS 24.501 table 9.11.4.24.1 restricts the range to 1..16383)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 2
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.24, figure 9.11.4.24.1 (MAX_CID octets 4 to 5)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-PDU-SESSION-IDENTITY-2"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.41, table 9.11.3.41.1; 3GPP TS 24.007 V19.5.0 clause 11.2.3.1b (PDU session identity)"
+    summary: "The PDU session identity 2 value is coded identically to the PDU session identity value defined in TS 24.007 clause 11.2.3.1b. The NAS descriptor fixes its one-octet width, so the boundary is fully known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.007 V19.5.0"
+      clause: "clause 11.2.3.1b (PDU session identity value coding)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 1
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.41, figure 9.11.3.41.1 (one-octet value part)"
+    }
+  }
+  rules {
+    id: "R-PACKET-FILTER-IDENTIFIERS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.13, figure 9.11.4.13.3"
+    summary: "The packet filter identifiers list used by the modify-existing-and-delete-packet-filters operation is a concatenation of one-octet identifiers whose end is bounded by the enclosing QoS rule length; there is no inner count."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PacketFilterIdentifiers"
+      steps {
+        id: "identifiers"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "identifiers"
+        element_layout_rule_id: "R-PACKET-FILTER-IDENTIFIER-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-IPV4-CONNECTION-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.3"
+    summary: "An IPv4 connection information block is one indicator octet, the optional four-octet IPv4 address, and the optional one-octet port range count followed by the port range list. Each optional block is gated by its indicator bit."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Ipv4ConnectionInformation"
+      steps {
+        id: "ipv4-address-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_address_present"
+      }
+      steps {
+        id: "ipv4-port-range-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_port_range_present"
+      }
+      steps {
+        id: "ipv4-address-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
+        steps {
+          id: "ipv4-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "ipv4_address"
+        }
+      }
+      steps {
+        id: "ipv4-port-range-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4-CONNECTION"
+        steps {
+          id: "number-of-ipv4-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "number_of_ipv4_port_ranges"
+        }
+        steps {
+          id: "ipv4-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          field: "ipv4_port_ranges"
+          element_layout_rule_id: "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT"
+          count_rule_id: "R-COUNT-NON-3GPP-IPV4-PORT-RANGES"
+          termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-IPV6-CONNECTION-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.4"
+    summary: "An IPv6 connection information block is one indicator octet, the selected IPv6 address or IPv6 prefix, and the optional one-octet port range count followed by the port range list. The address/prefix selection and the port range block are gated by the indicator bits."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Ipv6ConnectionInformation"
+      steps {
+        id: "ipv6-prefix-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_prefix_present"
+      }
+      steps {
+        id: "ipv6-port-range-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_port_range_present"
+      }
+      steps {
+        id: "ipv6-address-or-prefix-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
+        steps {
+          id: "ipv6-address-or-prefix"
+          kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+          field: "ipv6_address_or_prefix"
+        }
+      }
+      steps {
+        id: "ipv6-port-range-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV6-CONNECTION"
+        steps {
+          id: "number-of-ipv6-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "number_of_ipv6_port_ranges"
+        }
+        steps {
+          id: "ipv6-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          field: "ipv6_port_ranges"
+          element_layout_rule_id: "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT"
+          count_rule_id: "R-COUNT-NON-3GPP-IPV6-PORT-RANGES"
+          termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-IPV4V6-CONNECTION-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.5"
+    summary: "An IPv4v6 connection information block is one indicator octet, then the optional IPv4 address, the optional IPv4 port range count and list, the selected IPv6 address or prefix, and the optional IPv6 port range count and list, in that order. Each block is gated by its indicator bits."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Ipv4v6ConnectionInformation"
+      steps {
+        id: "ipv4-address-presence-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_address_presence"
+      }
+      steps {
+        id: "ipv4-port-range-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_port_range_present"
+      }
+      steps {
+        id: "ipv6-address-or-prefix-presence-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_address_or_prefix_presence"
+      }
+      steps {
+        id: "ipv6-port-range-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_port_range_present"
+      }
+      steps {
+        id: "ipv4-address-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+        steps {
+          id: "ipv4-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "ipv4_address"
+        }
+      }
+      steps {
+        id: "ipv4-port-range-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+        steps {
+          id: "number-of-ipv4-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "number_of_ipv4_port_ranges"
+        }
+        steps {
+          id: "ipv4-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          field: "ipv4_port_ranges"
+          element_layout_rule_id: "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT"
+          count_rule_id: "R-COUNT-NON-3GPP-IPV4V6-IPV4-PORT-RANGES"
+          termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+        }
+      }
+      steps {
+        id: "ipv6-address-or-prefix-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+        steps {
+          id: "ipv6-address-or-prefix"
+          kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+          field: "ipv6_address_or_prefix"
+        }
+      }
+      steps {
+        id: "ipv6-port-range-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-IPV4V6-CONNECTION"
+        steps {
+          id: "number-of-ipv6-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "number_of_ipv6_port_ranges"
+        }
+        steps {
+          id: "ipv6-port-ranges"
+          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          field: "ipv6_port_ranges"
+          element_layout_rule_id: "R-NON-3GPP-DEVICE-PORT-RANGE-ELEMENT"
+          count_rule_id: "R-COUNT-NON-3GPP-IPV4V6-IPV6-PORT-RANGES"
+          termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ETHERNET-CONNECTION-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.6"
+    summary: "An Ethernet connection information block is one indicator octet, the mandatory six-octet MAC address, and the optional two-octet VLAN tag ID gated by VTPI."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EthernetConnectionInformation"
+      steps {
+        id: "vlan-tag-id-present-indicator"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "vlan_tag_id_present"
+      }
+      steps {
+        id: "mac-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mac_address"
+      }
+      steps {
+        id: "vlan-tag-id-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-NON-3GPP-DEVICE-ETHERNET-CONNECTION"
+        steps {
+          id: "vlan-tag-id"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "vlan_tag_id"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-NON-3GPP-DEVICE-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.41, figure 9.11.4.41.1, table 9.11.4.41.1"
+    summary: "The non-3GPP device information value part starts with the one-octet PDU session type indicator and continues with a list of non-3GPP device entries terminated by the type 6 container end; there is no outer count."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Non3gppDeviceInformation"
+      steps {
+        id: "pdu-session-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "pdu_session_type"
+      }
+      steps {
+        id: "devices"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "devices"
+        element_layout_rule_id: "R-NON-3GPP-DEVICE-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
   // R2-RULES-LAYOUT-END
 
   // R2-CONFLICTS-RULES-START

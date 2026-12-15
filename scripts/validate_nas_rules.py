@@ -1262,14 +1262,11 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
                 )
                 if meta.presence == options.NAS_IE_PRESENCE_UNSPECIFIED:
                     fail(errors, f"{message_name}.{field.name}: IEI without presence")
-                if (
-                    meta.presence == options.NAS_IE_PRESENCE_OPTIONAL
-                    and not meta.condition_rule_id
-                ):
-                    fail(
-                        errors,
-                        f"{message_name}.{field.name}: optional IE without condition rule",
-                    )
+                # An OPTIONAL occurrence is not automatically a hidden
+                # conditional IE: it may be genuinely optional. A condition
+                # rule is required only for CONDITIONAL presence (checked
+                # below); an OPTIONAL occurrence that does carry one is still
+                # validated against the registry.
                 if not (
                     (meta.HasField("value_min_octets") and meta.HasField("value_max_octets"))
                     or meta.value_bits
@@ -1827,8 +1824,6 @@ def ie_occurrence_errors(index: SchemaIndex, message_name: str, errors: Errors) 
                 fail(errors, f"{message_name}.{field.name}: IEI without presence")
             if not meta.encoding_order:
                 fail(errors, f"{message_name}.{field.name}: IEI without encoding_order")
-            if meta.presence == options.NAS_IE_PRESENCE_OPTIONAL and not meta.condition_rule_id:
-                fail(errors, f"{message_name}.{field.name}: optional IE without condition rule")
             if meta.format in {
                 options.NAS_IE_FORMAT_LV,
                 options.NAS_IE_FORMAT_TLV,

@@ -52,6 +52,65 @@ PRESENCE = {"M": 1, "O": 2, "C": 3}
 LENGTH_INDICATOR = {"NONE": 0, "ONE_OCTET": 1, "TWO_OCTETS": 2}
 FORMAT_OVERHEAD = {"V": 0, "T": 0, "TV": 1, "TLV": 2, "TLV-E": 3, "LV": 1, "LV-E": 2}
 DELEGATED_STRUCTURE_KIND = 9
+RULE_KIND = {
+    "CONDITIONAL": 1,
+    "ELEMENT_LAYOUT": 2,
+    "PLACEMENT": 3,
+    "LENGTH_WIDTH": 4,
+    "ALTERNATE_IEI": 5,
+    "COUNT": 6,
+    "LENGTH_DERIVATION": 7,
+    "CONSISTENCY": 8,
+    "DELEGATED_STRUCTURE": 9,
+}
+RULE_READINESS = {
+    "EXECUTABLE": 1,
+    "EXECUTABLE_WITH_CONTEXT": 2,
+    "DELEGATED": 3,
+    "INCOMPLETE": 4,
+}
+
+# One record per specification contradiction named by the round-2 requirements.
+# A strict verifier must fail if one of these is missing or has no valid
+# structured resolution; the schema's NasSpecConflict records are the evidence.
+REQUIRED_CONFLICTS = {
+    "C-9.11.2.2-EAP-MESSAGE-MAX-LENGTH": "9.11.2.2",
+    "C-8.2.37-EAP-MESSAGE-LV-E-ROW": "9.11.2.2",
+    "C-9.11.3.18C-CIPHERING-KEY-DATA-MAX-LENGTH": "9.11.3.18C",
+    "C-9.11.3.31B-MAPPED-NSSAI-MIN-LENGTH": "9.11.3.31B",
+    "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH": "9.11.4.37",
+    "C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY": "9.11.4.37",
+    "C-8.2.34.1-RELAY-KEY-REQUEST-LV-MAX": "9.11.3.89",
+    "C-8.3.2-AUTHORIZED-QOS-RULES-LV-E-MAX": "9.11.4.13",
+    "C-9.11.4.13-QOS-RULES-MAX-LENGTH": "9.11.4.13",
+    "C-8.3.17-SERVICE-LEVEL-AA-CONTAINER-LV-E-MAX": "9.11.2.10",
+    "C-8.3.18-SERVICE-LEVEL-AA-CONTAINER-LV-E-MAX": "9.11.2.10",
+}
+
+SCHEMA_FILES = (
+    "nas_5gmm.proto",
+    "nas_5gmm_common.proto",
+    "nas_5gmm_ies.proto",
+    "nas_5gsm.proto",
+    "nas_5gsm_common.proto",
+    "nas_5gsm_ies.proto",
+    "nas_common_ies.proto",
+    "nas_rules.proto",
+)
+
+# Header fields of the 58 message content tables (including the security header
+# of the 8.2.28 wrapper). Rows without an IEI that are neither header nor spare
+# are mandatory imperative IE occurrences.
+HEADER_FIELD_NAMES = {
+    "extended_protocol_discriminator",
+    "security_header_type",
+    "message_type",
+    "pdu_session_identity",
+    "procedure_transaction_identity",
+    "message_authentication_code",
+    "sequence_number",
+    "plain_5gs_nas_message",
+}
 
 STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
@@ -69,6 +128,11 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def sha256_text_file(path: Path) -> str:
+    """Hash a text source with CRLF normalised to LF (same policy as the generator)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def ensure_outside_repo(path: Path) -> Path:
@@ -134,6 +198,7 @@ def load_descriptor(path: Path):
     ext_message = pool.FindExtensionByName("nascodec.v1.nas_message")
     ext_field = pool.FindExtensionByName("nascodec.v1.nas")
     ext_ie = pool.FindExtensionByName("nascodec.v1.nas_ie")
+    ext_wire = pool.FindExtensionByName("nascodec.v1.nas_wire")
     ext_file = pool.FindExtensionByName("nascodec.v1.nas_file")
 
     def option(options, extension):
@@ -145,19 +210,78 @@ def load_descriptor(path: Path):
         rule_kinds = {value.number: value.name for value in enum.values}
 
     rules: dict[str, dict] = {}
+    duplicate_rule_ids: list[str] = []
+    file_metadata: dict[str, object] = {}
     for file_proto in fds.file:
         file_option = option(file_proto.options, ext_file)
+        if file_option is not None:
+            file_metadata[file_proto.name] = file_option
         if file_option is None:
             continue
         for rule in file_option.rules:
+            if rule.id in rules:
+                duplicate_rule_ids.append(rule.id)
             rules[rule.id] = {
                 "id": rule.id,
                 "kind": rule.kind,
                 "kind_name": rule_kinds.get(rule.kind, str(rule.kind)),
                 "spec_ref": rule.spec_ref,
+                "readiness": rule.readiness,
+                "readiness_note": rule.readiness_note if rule.HasField("readiness_note") else "",
+                "raw": rule,
+                "has_condition": rule.HasField("condition"),
+                "has_length_width": rule.HasField("length_width"),
+                "has_element_layout": rule.HasField("element_layout"),
+                "has_placement": rule.HasField("placement"),
+                "has_count": rule.HasField("count"),
+                "has_length_derivation": rule.HasField("length_derivation"),
+                "has_consistency": rule.HasField("consistency"),
+                "has_delegated": rule.HasField("delegated"),
+                "has_alternate_iei": rule.HasField("alternate_iei"),
                 "delegated_clause": rule.delegated.clause if rule.HasField("delegated") else "",
                 "delegated_specification": rule.delegated.specification if rule.HasField("delegated") else "",
+                "delegated_boundary_known": rule.delegated.boundary_known if rule.HasField("delegated") else False,
+                "delegated_boundary": rule.delegated.boundary if rule.HasField("delegated") else 0,
             }
+
+    enums: list[dict] = []
+
+    def add_enum(enum_proto, file_name: str, parent: str | None) -> None:
+        full_name = f"{parent}.{enum_proto.name}" if parent else enum_proto.name
+        values = [
+            {"name": value.name, "number": value.number}
+            for value in enum_proto.value
+        ]
+        reserved = [
+            {"start": rng.start, "end_inclusive": rng.end - 1}
+            for rng in enum_proto.reserved_range
+        ]
+        enums.append(
+            {
+                "file": file_name,
+                "parent": parent,
+                "name": enum_proto.name,
+                "full_name": full_name,
+                "allow_alias": enum_proto.options.allow_alias,
+                "values": values,
+                "reserved_ranges": reserved,
+            }
+        )
+
+    def add_message_enums(message_proto, file_name: str, prefix: str | None) -> None:
+        parent = f"{prefix}.{message_proto.name}" if prefix else message_proto.name
+        for enum_proto in message_proto.enum_type:
+            add_enum(enum_proto, file_name, parent)
+        for nested in message_proto.nested_type:
+            add_message_enums(nested, file_name, parent)
+
+    for file_proto in raw.file:
+        if not file_proto.name.startswith("nas_"):
+            continue
+        for enum_proto in file_proto.enum_type:
+            add_enum(enum_proto, file_proto.name, None)
+        for message_proto in file_proto.message_type:
+            add_message_enums(message_proto, file_proto.name, None)
 
     messages: dict[str, dict] = {}
     ies: dict[str, dict] = {}
@@ -165,6 +289,7 @@ def load_descriptor(path: Path):
         for msg in file_proto.message_type:
             message_option = option(msg.options, ext_message)
             ie_option = option(msg.options, ext_ie)
+            wire_option = option(msg.options, ext_wire)
             fields = []
             for field in msg.field:
                 field_option = option(field.options, ext_field)
@@ -174,14 +299,25 @@ def load_descriptor(path: Path):
                     "name": msg.name,
                     "meta": message_option,
                     "fields": fields,
+                    "wire": wire_option,
                 }
             if ie_option is not None:
                 ies[ie_option.clause] = {
                     "name": msg.name,
                     "meta": ie_option,
                     "fields": fields,
+                    "wire": wire_option,
                 }
-    return {"messages": messages, "ies": ies, "rules": rules, "pool": pool}
+    return {
+        "messages": messages,
+        "ies": ies,
+        "rules": rules,
+        "pool": pool,
+        "enums": enums,
+        "file_names": sorted(file_proto.name for file_proto in raw.file),
+        "file_metadata": file_metadata,
+        "duplicate_rule_ids": duplicate_rule_ids,
+    }
 
 
 def field_value(nas, name, default=None):
@@ -191,6 +327,633 @@ def field_value(nas, name, default=None):
         return getattr(nas, name) if nas.HasField(name) else default
     except ValueError:
         return getattr(nas, name, default)
+
+
+def _iter_messages_and_ies(model):
+    for kind in ("messages", "ies"):
+        for clause, item in model[kind].items():
+            yield kind, clause, item
+
+
+def occurrence_breakdown(model: dict) -> dict:
+    """Count message content rows by role (round-2 counting convention)."""
+    counts = {
+        "rows_total": 0,
+        "header_fields": 0,
+        "spare_half_octets": 0,
+        "iei_bearing": 0,
+        "mandatory_imperative_ie": 0,
+        "ie_occurrences_total": 0,
+    }
+    for item in model["messages"].values():
+        for field in item["fields"]:
+            nas = field["nas"]
+            if nas is None or nas.decoder_only:
+                continue
+            counts["rows_total"] += 1
+            if field_value(nas, "iei") is not None:
+                counts["iei_bearing"] += 1
+                counts["ie_occurrences_total"] += 1
+            elif field["name"].startswith("spare_half_octet"):
+                counts["spare_half_octets"] += 1
+            elif field["name"] in HEADER_FIELD_NAMES:
+                counts["header_fields"] += 1
+            else:
+                counts["mandatory_imperative_ie"] += 1
+                counts["ie_occurrences_total"] += 1
+    return counts
+
+
+def _direct_rule_refs(item) -> set[str]:
+    """Every rule id referenced directly by a field, IE or wire option."""
+    refs: set[str] = set()
+    for field in item["fields"]:
+        nas = field["nas"]
+        if nas is None:
+            continue
+        for attr in (
+            "condition_rule_id",
+            "length_width_rule_id",
+            "length_derivation_rule_id",
+            "count_rule_id",
+            "element_layout_rule_id",
+            "placement_rule_id",
+            "delegation_rule_id",
+            "consistency_rule_id",
+        ):
+            value = field_value(nas, attr)
+            if value:
+                refs.add(value)
+        for alternate in nas.alternate_iei:
+            if alternate.condition_rule_id:
+                refs.add(alternate.condition_rule_id)
+    meta = item["meta"]
+    value = field_value(meta, "value_layout_rule_id")
+    if value:
+        refs.add(value)
+    wire = item.get("wire")
+    if wire is not None:
+        value = field_value(wire, "layout_rule_id")
+        if value:
+            refs.add(value)
+    return refs
+
+
+def _layout_step_refs(steps) -> set[str]:
+    refs: set[str] = set()
+    for step in steps:
+        for attr in (
+            "condition_rule_id",
+            "length_derivation_rule_id",
+            "element_layout_rule_id",
+            "count_rule_id",
+            "delegation_rule_id",
+        ):
+            value = getattr(step, attr, "")
+            if value:
+                refs.add(value)
+        refs |= _layout_step_refs(step.steps)
+    return refs
+
+
+def _nested_rule_refs(rule: dict) -> set[str]:
+    """Rule ids referenced from inside another rule's structured payload."""
+    refs: set[str] = set()
+    raw = rule["raw"]
+    if rule["kind"] == RULE_KIND["ELEMENT_LAYOUT"] and raw.HasField("element_layout"):
+        refs |= _layout_step_refs(raw.element_layout.steps)
+    if rule["kind"] == RULE_KIND["LENGTH_DERIVATION"] and raw.HasField("length_derivation"):
+        value = raw.length_derivation.length_width_rule_id
+        if value:
+            refs.add(value)
+    return refs
+
+
+def _rule_closure(item, model: dict) -> set[str]:
+    """Direct rule references of an IE plus references reachable through rules."""
+    closure = set(_direct_rule_refs(item))
+    frontier = list(closure)
+    while frontier:
+        rule_id = frontier.pop()
+        rule = model["rules"].get(rule_id)
+        if rule is None:
+            continue
+        for nested in _nested_rule_refs(rule):
+            if nested not in closure:
+                closure.add(nested)
+                frontier.append(nested)
+    return closure
+
+
+def classify_ie_axes(fields, meta, delegation) -> dict:
+    """Classify an IE on independent structure and external-ownership axes."""
+    names = [name for name, _ in fields]
+    raw_value = any(name == "raw_value" for name in names)
+    definition_source = field_value(meta, "definition_source") or ""
+    delegated_fields = [
+        name
+        for name, nas in fields
+        if field_value(nas, "value_source") == "delegated"
+    ]
+    delegation_rule_ids = [
+        nas.delegation_rule_id
+        for _, nas in fields
+        if field_value(nas, "delegation_rule_id")
+    ]
+    # "not yet modelled" is a round-1 partial-IE placeholder, not an external
+    # specification owner; the completeness check rejects it separately.
+    external_definition = bool(definition_source) and (
+        "not yet modelled" not in definition_source.casefold()
+    )
+    external_delegation = bool(
+        delegation is not None
+        or external_definition
+        or delegated_fields
+        or delegation_rule_ids
+    )
+    coordinate_fields = [
+        name
+        for name, nas in fields
+        if "spare" not in name.casefold()
+        and "reserved" not in name.casefold()
+        and (
+            field_value(nas, "bit_octet") is not None
+            or field_value(nas, "bit_msb") is not None
+            or field_value(nas, "bit_width") is not None
+        )
+    ]
+    if raw_value:
+        structure_status = "partial"
+        structure_kind = "partial"
+    else:
+        structure_status = "complete"
+        if coordinate_fields:
+            structure_kind = "bit_structured"
+        elif fields and all(
+            field_value(nas, "value_source") == "delegated"
+            for _, nas in fields
+        ):
+            structure_kind = "delegated_payload"
+        elif len(fields) == 1 and fields[0][0] == "value":
+            structure_kind = "octet_string"
+        else:
+            structure_kind = "nested_typed"
+    if external_delegation and not delegated_fields:
+        delegation_mode = "local_structure_with_external_subfields"
+    elif delegated_fields and len(delegated_fields) == len(fields):
+        delegation_mode = "external_payload_only"
+    elif delegated_fields:
+        delegation_mode = "local_container_with_external_payload"
+    else:
+        delegation_mode = "none"
+    return {
+        "structure_status": structure_status,
+        "structure_kind": structure_kind,
+        "external_delegation": external_delegation,
+        "delegation_mode": delegation_mode,
+        "raw_value": raw_value,
+        "definition_source": definition_source,
+        "delegated_payload_fields": delegated_fields,
+        "delegation_rule_ids": delegation_rule_ids,
+    }
+
+
+def check_descriptor_sources(descriptor_path: Path, model: dict, record: Record) -> None:
+    """Descriptor identity and source-file consistency (schema vs descriptor)."""
+    identity_path = descriptor_path.with_name("nas_schema.descriptor.identity.json")
+    if not identity_path.is_file():
+        record.add(
+            "source_consistency",
+            "descriptor identity record",
+            STATUS_FAIL,
+            f"missing {identity_path}",
+        )
+        return
+    try:
+        identity = json.loads(identity_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        record.add("source_consistency", "descriptor identity record", STATUS_FAIL, str(exc))
+        return
+    actual_descriptor_sha = sha256_file(descriptor_path)
+    record.add(
+        "source_consistency",
+        "descriptor sha256 matches identity",
+        STATUS_PASS
+        if identity.get("descriptor_sha256") == actual_descriptor_sha
+        else STATUS_FAIL,
+        f"identity={identity.get('descriptor_sha256')} actual={actual_descriptor_sha}",
+    )
+    schema_hashes = identity.get("schema_file_sha256", {})
+    record.add(
+        "source_consistency",
+        "identity lists the expected schema sources",
+        STATUS_PASS if set(schema_hashes) == set(SCHEMA_FILES) else STATUS_FAIL,
+        f"identity={sorted(schema_hashes)} expected={sorted(SCHEMA_FILES)}",
+    )
+    for name in SCHEMA_FILES:
+        source = PACKAGE / name
+        if not source.is_file():
+            record.add("source_consistency", f"{name} source exists", STATUS_FAIL, str(source))
+            continue
+        actual = sha256_text_file(source)
+        expected = schema_hashes.get(name)
+        record.add(
+            "source_consistency",
+            f"{name} source sha256 matches identity",
+            STATUS_PASS if actual == expected else STATUS_FAIL,
+            f"identity={expected} actual={actual}",
+        )
+    nas_files = sorted(name for name in model["file_names"] if name.startswith("nas_"))
+    record.add(
+        "source_consistency",
+        "descriptor contains exactly the schema proto files",
+        STATUS_PASS if nas_files == sorted(SCHEMA_FILES) else STATUS_FAIL,
+        f"descriptor nas files={nas_files}",
+    )
+    record.add(
+        "source_consistency",
+        "descriptor imports the vendored options contract and google descriptor.proto",
+        STATUS_PASS
+        if "nascodec/v1/nas_options.proto" in model["file_names"]
+        and "google/protobuf/descriptor.proto" in model["file_names"]
+        else STATUS_FAIL,
+        f"files={model['file_names']}",
+    )
+    identities = identity.get("schema", {}).get("schema_identities", {})
+    for name in SCHEMA_FILES:
+        meta = model["file_metadata"].get(name)
+        actual_identity = field_value(meta, "schema_identity")
+        record.add(
+            "source_consistency",
+            f"{name} schema_identity matches identity",
+            STATUS_PASS
+            if actual_identity == identities.get(name)
+            else STATUS_FAIL,
+            f"identity={identities.get(name)} descriptor={actual_identity}",
+        )
+        actual_version = field_value(meta, "schema_version")
+        record.add(
+            "source_consistency",
+            f"{name} schema_version matches identity",
+            STATUS_PASS
+            if actual_version == identity.get("schema", {}).get("schema_version")
+            else STATUS_FAIL,
+            f"identity={identity.get('schema', {}).get('schema_version')} descriptor={actual_version}",
+        )
+    identity_rule_count = identity.get("schema", {}).get("rule_count")
+    record.add(
+        "source_consistency",
+        "descriptor rule count matches identity",
+        STATUS_PASS
+        if identity_rule_count == len(model["rules"])
+        else STATUS_FAIL,
+        f"identity={identity_rule_count} descriptor={len(model['rules'])}",
+    )
+    rules_meta = model["file_metadata"].get("nas_rules.proto")
+    descriptor_registry_version = field_value(rules_meta, "rules_registry_version")
+    identity_registry_version = identity.get("schema", {}).get("rules_registry_version")
+    record.add(
+        "source_consistency",
+        "rule registry version matches identity",
+        STATUS_PASS
+        if descriptor_registry_version == identity_registry_version
+        else STATUS_FAIL,
+        f"identity={identity_registry_version} descriptor={descriptor_registry_version}",
+    )
+    generated = PACKAGE / "generated/python"
+    for name in SCHEMA_FILES:
+        module = name.replace(".proto", "_pb2.py")
+        record.add(
+            "source_consistency",
+            f"generated Python for {name} exists",
+            STATUS_PASS if (generated / module).is_file() else STATUS_FAIL,
+            str(generated / module),
+        )
+
+
+def _expression_context_keys(expression) -> set[str]:
+    """Collect context keys used by a conditional expression tree."""
+    node = expression.WhichOneof("node")
+    if node == "operand":
+        operand = expression.operand
+        if operand.kind == 1 and operand.context_key:
+            return {operand.context_key}
+        return set()
+    if node in ("all_of", "any_of"):
+        group = getattr(expression, node)
+        keys: set[str] = set()
+        for child in group.operands:
+            keys |= _expression_context_keys(child)
+        return keys
+    if node == "not":
+        return _expression_context_keys(getattr(expression, "not"))
+    return set()
+
+
+def check_rule_integrity(model: dict, record: Record) -> None:
+    """Check every rule reference resolves, matches its kind and payload/readiness."""
+    rules = model["rules"]
+    if model["duplicate_rule_ids"]:
+        record.add(
+            "rule_reference",
+            "rule ids are unique",
+            STATUS_FAIL,
+            f"duplicates={sorted(set(model['duplicate_rule_ids']))}",
+        )
+    else:
+        record.add("rule_reference", "rule ids are unique", STATUS_PASS, f"rules={len(rules)}")
+
+    expected_kind = {
+        "condition_rule_id": RULE_KIND["CONDITIONAL"],
+        "length_width_rule_id": RULE_KIND["LENGTH_WIDTH"],
+        "length_derivation_rule_id": RULE_KIND["LENGTH_DERIVATION"],
+        "count_rule_id": RULE_KIND["COUNT"],
+        "element_layout_rule_id": RULE_KIND["ELEMENT_LAYOUT"],
+        "placement_rule_id": RULE_KIND["PLACEMENT"],
+        "delegation_rule_id": RULE_KIND["DELEGATED_STRUCTURE"],
+        "consistency_rule_id": RULE_KIND["CONSISTENCY"],
+    }
+    payload_flag = {
+        RULE_KIND["CONDITIONAL"]: "has_condition",
+        RULE_KIND["LENGTH_WIDTH"]: "has_length_width",
+        RULE_KIND["LENGTH_DERIVATION"]: "has_length_derivation",
+        RULE_KIND["COUNT"]: "has_count",
+        RULE_KIND["ELEMENT_LAYOUT"]: "has_element_layout",
+        RULE_KIND["PLACEMENT"]: "has_placement",
+        RULE_KIND["DELEGATED_STRUCTURE"]: "has_delegated",
+        RULE_KIND["CONSISTENCY"]: "has_consistency",
+        RULE_KIND["ALTERNATE_IEI"]: "has_alternate_iei",
+    }
+
+    def check_ref(owner: str, ref_id: str, kind: int, attr: str) -> None:
+        rule = rules.get(ref_id)
+        label = f"{owner} {attr}={ref_id}"
+        if rule is None:
+            record.add("rule_reference", label, STATUS_FAIL, "rule not registered")
+            return
+        kind_ok = rule["kind"] == kind
+        record.add(
+            "rule_reference",
+            label,
+            STATUS_PASS if kind_ok else STATUS_FAIL,
+            f"rule kind={rule['kind_name']} expected={kind}",
+        )
+
+    def check_rule_shape(rule_id: str, rule: dict) -> None:
+        payloads = [
+            flag
+            for flag in (
+                "has_condition",
+                "has_length_width",
+                "has_element_layout",
+                "has_placement",
+                "has_count",
+                "has_length_derivation",
+                "has_consistency",
+                "has_delegated",
+                "has_alternate_iei",
+            )
+            if rule[flag]
+        ]
+        expected_flag = payload_flag.get(rule["kind"])
+        shape_ok = expected_flag in payloads and len(payloads) == 1
+        record.add(
+            "rule_consistency",
+            f"{rule_id} structured payload",
+            STATUS_PASS if shape_ok else STATUS_FAIL,
+            f"kind={rule['kind_name']} payloads={payloads}",
+        )
+        valid_readiness = rule["readiness"] in RULE_READINESS.values()
+        record.add(
+            "rule_consistency",
+            f"{rule_id} readiness classification",
+            STATUS_PASS if valid_readiness else STATUS_FAIL,
+            f"readiness={rule['readiness']}",
+        )
+        if not rule["spec_ref"]:
+            record.add("rule_consistency", f"{rule_id} spec_ref", STATUS_FAIL, "empty spec_ref")
+        if rule["readiness"] == RULE_READINESS["DELEGATED"] and rule["kind"] == RULE_KIND["DELEGATED_STRUCTURE"]:
+            record.add(
+                "rule_consistency",
+                f"{rule_id} delegated boundary",
+                STATUS_PASS
+                if rule["has_delegated"]
+                and rule["delegated_specification"]
+                and rule["delegated_clause"]
+                and rule["delegated_boundary_known"]
+                else STATUS_FAIL,
+                f"spec={rule['delegated_specification']!r} clause={rule['delegated_clause']!r} boundary_known={rule['delegated_boundary_known']}",
+            )
+        elif rule["readiness"] == RULE_READINESS["DELEGATED"]:
+            record.add(
+                "rule_consistency",
+                f"{rule_id} delegated readiness reference",
+                STATUS_PASS if bool(rule["spec_ref"]) else STATUS_FAIL,
+                f"kind={rule['kind_name']} readiness=DELEGATED spec_ref={rule['spec_ref']!r}",
+            )
+        if rule["kind"] == RULE_KIND["CONDITIONAL"] and rule["has_condition"]:
+            raw = rule["raw"]
+            bindings = list(raw.condition.bindings)
+            record.add(
+                "rule_consistency",
+                f"{rule_id} condition bindings",
+                STATUS_PASS if bindings else STATUS_FAIL,
+                f"bindings={len(bindings)}",
+            )
+            context_keys: set[str] = set()
+            for binding in bindings:
+                context_keys |= _expression_context_keys(binding.expression)
+            readiness = rule["readiness"]
+            if readiness == RULE_READINESS["EXECUTABLE_WITH_CONTEXT"]:
+                ok = bool(context_keys)
+            elif readiness == RULE_READINESS["EXECUTABLE"]:
+                ok = not context_keys
+            else:
+                ok = True
+            record.add(
+                "rule_consistency",
+                f"{rule_id} context readiness matches expression",
+                STATUS_PASS if ok else STATUS_FAIL,
+                f"readiness={readiness} context_keys={sorted(context_keys)}",
+            )
+
+    for kind, clause, item in _iter_messages_and_ies(model):
+        owner_prefix = f"{kind}:{clause}.{item['name']}"
+        for field in item["fields"]:
+            nas = field["nas"]
+            if nas is None:
+                continue
+            for attr, expected in expected_kind.items():
+                ref_id = field_value(nas, attr)
+                if ref_id:
+                    check_ref(f"{owner_prefix}.{field['name']}", ref_id, expected, attr)
+            for alternate in nas.alternate_iei:
+                ref_id = alternate.condition_rule_id
+                if ref_id:
+                    check_ref(
+                        f"{owner_prefix}.{field['name']} alternate_iei",
+                        ref_id,
+                        RULE_KIND["ALTERNATE_IEI"],
+                        "alternate.condition_rule_id",
+                    )
+        meta = item["meta"]
+        ref_id = field_value(meta, "value_layout_rule_id")
+        if ref_id:
+            check_ref(owner_prefix, ref_id, RULE_KIND["ELEMENT_LAYOUT"], "value_layout_rule_id")
+        wire = item.get("wire")
+        if wire is not None:
+            ref_id = field_value(wire, "layout_rule_id")
+            if ref_id:
+                check_ref(owner_prefix, ref_id, RULE_KIND["ELEMENT_LAYOUT"], "wire.layout_rule_id")
+
+    for rule_id, rule in sorted(rules.items()):
+        check_rule_shape(rule_id, rule)
+
+
+def check_conflicts(model: dict, record: Record) -> None:
+    """Required specification contradictions must have structured records."""
+    conflicts = []
+    for clause, item in model["ies"].items():
+        for conflict in item["meta"].spec_conflicts:
+            conflicts.append((clause, item["name"], item, conflict))
+    by_id: dict[str, list] = {}
+    for item in conflicts:
+        by_id.setdefault(item[3].id, []).append(item)
+    for conflict_id, entries in sorted(by_id.items()):
+        if len(entries) > 1:
+            record.add(
+                "spec_conflict",
+                f"conflict id {conflict_id}",
+                STATUS_FAIL,
+                f"duplicate conflict id on {[f'{e[0]}:{e[1]}' for e in entries]}",
+            )
+    for conflict_id, expected_clause in sorted(REQUIRED_CONFLICTS.items()):
+        entries = by_id.get(conflict_id)
+        if not entries:
+            record.add(
+                "spec_conflict",
+                f"required conflict {conflict_id}",
+                STATUS_FAIL,
+                f"no structured NasSpecConflict record for clause {expected_clause}",
+            )
+            continue
+        clause, name, item, conflict = entries[0]
+        if clause != expected_clause:
+            record.add(
+                "spec_conflict",
+                f"required conflict {conflict_id}",
+                STATUS_FAIL,
+                f"recorded on clause {clause}, expected {expected_clause}",
+            )
+            continue
+        required_fields = {
+            "clause": conflict.clause,
+            "clause_assertion": conflict.clause_assertion,
+            "table": conflict.table,
+            "table_assertion": conflict.table_assertion,
+            "schema_resolution": conflict.schema_resolution,
+        }
+        missing = [key for key, value in required_fields.items() if not value.strip()]
+        treatment_ok = (
+            conflict.validator_treatment != 0
+            and conflict.validator_treatment != 1  # never ENFORCE a disputed bound
+        )
+        record.add(
+            "spec_conflict",
+            f"required conflict {conflict_id}",
+            STATUS_PASS if not missing and treatment_ok else STATUS_FAIL,
+            f"IE={clause} {name}; missing={missing}; treatment={conflict.validator_treatment}",
+        )
+
+    # General semantic checks and rule references for all conflict records.
+    conflict_rule_ids: set[str] = set()
+    for clause, name, item, conflict in conflicts:
+        required_fields = {
+            "clause": conflict.clause,
+            "clause_assertion": conflict.clause_assertion,
+            "table": conflict.table,
+            "table_assertion": conflict.table_assertion,
+            "schema_resolution": conflict.schema_resolution,
+        }
+        missing = [key for key, value in required_fields.items() if not value.strip()]
+        record.add(
+            "spec_conflict",
+            f"{clause} {name} {conflict.id} fields",
+            STATUS_PASS if not missing and conflict.validator_treatment != 0 else STATUS_FAIL,
+            f"missing={missing}; treatment={conflict.validator_treatment}",
+        )
+        direct_refs = _rule_closure(item, model)
+        for rule_id in conflict.rule_ids:
+            conflict_rule_ids.add(rule_id)
+            resolved = model["rules"].get(rule_id)
+            record.add(
+                "spec_conflict",
+                f"{conflict.id} rule {rule_id}",
+                STATUS_PASS
+                if resolved is not None and rule_id in direct_refs
+                else STATUS_FAIL,
+                f"resolved={resolved is not None} directly_referenced_by_IE={rule_id in direct_refs}",
+            )
+    for rule_id, rule in sorted(model["rules"].items()):
+        if rule["readiness"] == RULE_READINESS["INCOMPLETE"]:
+            if "forward" in rule["readiness_note"].casefold():
+                continue
+            record.add(
+                "spec_conflict",
+                f"INCOMPLETE rule {rule_id} is named by a conflict",
+                STATUS_PASS if rule_id in conflict_rule_ids else STATUS_FAIL,
+                f"rule readiness=INCOMPLETE; named_by_conflict={rule_id in conflict_rule_ids}",
+            )
+
+
+def check_enum_integrity(model: dict, record: Record) -> None:
+    """Enum code points are exact, unique, and reserved ranges are explicit."""
+    required_reserved = {
+        # Enums whose specification tables contain reserved or extension code
+        # points. Values and ranges are checked below from the schema itself.
+    }
+    for enum in model["enums"]:
+        name = enum["full_name"]
+        values = enum["values"]
+        numbers = [value["number"] for value in values]
+        value_names = [value["name"] for value in values]
+        problems = []
+        if not values:
+            problems.append("no values")
+        if 0 not in numbers:
+            problems.append("no zero value")
+        if len(set(value_names)) != len(value_names):
+            problems.append("duplicate value names")
+        if not enum["allow_alias"] and len(set(numbers)) != len(numbers):
+            problems.append("duplicate numbers without allow_alias")
+        record.add(
+            "enum_codepoint",
+            f"{name} values",
+            STATUS_PASS if not problems else STATUS_FAIL,
+            f"values={len(values)} problems={problems}",
+        )
+        reserved = []
+        for rng in enum["reserved_ranges"]:
+            if rng["start"] > rng["end_inclusive"] or rng["start"] < 0:
+                problems = ["invalid reserved range"]
+            reserved.append((rng["start"], rng["end_inclusive"]))
+        overlap = [n for n in numbers if any(lo <= n <= hi for lo, hi in reserved)]
+        record.add(
+            "enum_codepoint",
+            f"{name} reserved ranges",
+            STATUS_PASS if not overlap else STATUS_FAIL,
+            f"reserved={reserved} values_in_reserved={sorted(set(overlap))}",
+        )
+        expected_ranges = required_reserved.get(enum["name"])
+        if expected_ranges is not None:
+            record.add(
+                "enum_codepoint",
+                f"{name} required reserved ranges",
+                STATUS_PASS
+                if sorted(reserved) == sorted(expected_ranges)
+                else STATUS_FAIL,
+                f"expected={sorted(expected_ranges)} actual={sorted(reserved)}",
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -779,6 +1542,27 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
     ies = model["ies"]
     rules = model["rules"]
 
+    # 1b. descriptor/source consistency and structured metadata integrity -----
+    check_descriptor_sources(descriptor_path, model, record)
+    check_rule_integrity(model, record)
+    check_conflicts(model, record)
+    check_enum_integrity(model, record)
+    breakdown = occurrence_breakdown(model)
+    expected_breakdown = {
+        "rows_total": 669,
+        "header_fields": 196,
+        "spare_half_octets": 46,
+        "iei_bearing": 365,
+        "mandatory_imperative_ie": 62,
+        "ie_occurrences_total": 427,
+    }
+    record.add(
+        "catalog",
+        "message row decomposition (669 = 196 header + 46 spare + 427 IE occurrences)",
+        STATUS_PASS if breakdown == expected_breakdown else STATUS_FAIL,
+        f"observed={breakdown} expected={expected_breakdown}",
+    )
+
     # 2. catalogue ----------------------------------------------------------
     record.add(
         "catalog",
@@ -1169,7 +1953,9 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 tracking = False
 
     # 5. IE clauses ---------------------------------------------------------
-    classification = Counter()
+    ie_structure = Counter()
+    ie_kinds = Counter()
+    ie_delegation_axes = Counter()
     for clause_spec in spec["nonvoid_clauses"]:
         clause = clause_spec["clause"]
         title = clause_spec["title"]
@@ -1210,6 +1996,51 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
             ),
             None,
         )
+        axes = classify_ie_axes(fields, meta, delegation)
+        ie_structure[axes["structure_status"]] += 1
+        ie_kinds[axes["structure_kind"]] += 1
+        ie_delegation_axes[
+            "with_external_delegation"
+            if axes["external_delegation"]
+            else "without_external_delegation"
+        ] += 1
+        record.add(
+            "ie_completeness",
+            subject,
+            STATUS_PASS
+            if axes["structure_status"] == "complete"
+            else STATUS_PARTIAL,
+            f"structure_status={axes['structure_status']} structure_kind={axes['structure_kind']} "
+            f"external_delegation={axes['external_delegation']} fields={len(fields)}",
+        )
+        if axes["definition_source"] and "not yet modelled" in axes["definition_source"].casefold():
+            record.add(
+                "ie_completeness",
+                f"{subject} definition_source",
+                STATUS_FAIL,
+                "definition_source carries the round-1 'not yet modelled' placeholder; "
+                f"a complete IE must not use it ({axes['definition_source']!r})",
+            )
+        elif (
+            axes["definition_source"]
+            and delegation is None
+            and not axes["delegation_rule_ids"]
+            and not axes["delegated_payload_fields"]
+        ):
+            record.add(
+                "ie_completeness",
+                f"{subject} definition_source",
+                STATUS_FAIL,
+                "external definition_source without a registered delegation rule or delegated payload field "
+                f"(definition_source={axes['definition_source']!r})",
+            )
+        if delegation is not None and not axes["definition_source"]:
+            record.add(
+                "ie_completeness",
+                f"{subject} definition_source",
+                STATUS_FAIL,
+                "clause delegates to another specification but definition_source is empty",
+            )
         if raw_value:
             status = STATUS_PARTIAL
             record.add(
@@ -1218,9 +2049,7 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 STATUS_PARTIAL,
                 "value part carried as bytes raw_value (unmodelled internal structure)",
             )
-            classification["partial"] += 1
         elif delegation is not None:
-            classification["delegated"] += 1
             # definition_source
             definition_source = meta.definition_source if meta.HasField("definition_source") else ""
             expected_spec = delegation["spec"]  # e.g. "TS 24.008"
@@ -1426,7 +2255,6 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
             if not coord_fields:
                 single_value = len(fields) == 1 and fields[0][0] == "value"
                 if single_value:
-                    classification["octet_string"] += 1
                     if len(format_grids) == 1:
                         _, parsed_fields = parse_grid_fields(format_grids[0], ie_type)
                         record.add(
@@ -1443,7 +2271,6 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                             f"format_grids={len(format_grids)}",
                         )
                 else:
-                    classification["nested_typed"] += 1
                     record.add(
                         "ie_bit_grid",
                         f"{subject} fields",
@@ -1451,7 +2278,6 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                         "schema models nested/typed fields without top-level bit coordinates",
                     )
                 continue
-            classification["bit_structured"] += 1
             non_coord = [
                 name
                 for name, nas in fields
@@ -1575,17 +2401,42 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 )
 
     # 6. summary ------------------------------------------------------------
+    classification = {
+        "structure_status": dict(sorted(ie_structure.items())),
+        "structure_kind": dict(sorted(ie_kinds.items())),
+        "external_delegation": dict(sorted(ie_delegation_axes.items())),
+    }
     record.add(
         "catalog",
-        "IE classification (observed)",
+        "IE structure status",
         STATUS_PASS,
-        ", ".join(f"{k}={v}" for k, v in sorted(classification.items())),
+        ", ".join(f"{k}={v}" for k, v in sorted(ie_structure.items())),
+    )
+    record.add(
+        "catalog",
+        "IE structure kinds",
+        STATUS_PASS,
+        ", ".join(f"{k}={v}" for k, v in sorted(ie_kinds.items())),
+    )
+    record.add(
+        "catalog",
+        "IE external delegation axis",
+        STATUS_PASS,
+        ", ".join(f"{k}={v}" for k, v in sorted(ie_delegation_axes.items())),
+    )
+    ie_total = sum(ie_structure.values())
+    partial_count = ie_structure.get("partial", 0)
+    record.add(
+        "ie_completeness",
+        "all 177 IEs structurally complete (no raw_value placeholder)",
+        STATUS_PASS if ie_total == 177 and partial_count == 0 else STATUS_FAIL,
+        f"total={ie_total} complete={ie_structure.get('complete', 0)} partial={partial_count}",
     )
     counts = record.counts()
     return {
         "counts": counts,
         "group_counts": record.group_counts(),
-        "classification": dict(classification),
+        "classification": classification,
         "anomalies": record.anomalies,
         "failures": record.failures,
         "skips": [item for item in record.checks if item["status"] == STATUS_SKIP],

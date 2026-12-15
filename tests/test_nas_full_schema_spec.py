@@ -43,8 +43,8 @@ class NasFullSchemaSpecVerifierTests(unittest.TestCase):
         self.assertIn("FAIL=0", output)
         self.assertIn("FAIL (0):", output)
         self.assertIn("IE classification:", output)
-        self.assertIn("'partial': 45", output)
-        self.assertIn("PARTIAL=45", output)
+        self.assertIn("'partial': 0", output)
+        self.assertIn("PARTIAL=0", output)
         self.assertIn("source docx sha256: b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa", output)
         self.assertIn("Per-group check counts:", output)
 

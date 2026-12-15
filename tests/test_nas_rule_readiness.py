@@ -498,14 +498,21 @@ class C09MetadataCoverageTests(unittest.TestCase):
         self.assertEqual(counts["messages_5gmm"], 37)
         self.assertEqual(counts["messages_5gsm"], 20)
         self.assertEqual(counts["security_protected_wrappers"], 1)
-        self.assertEqual(counts["message_field_occurrences"], 669)
+        self.assertEqual(counts["message_content_rows_total"], 669)
+        self.assertEqual(counts["message_content_rows_header_fields"], 196)
+        self.assertEqual(counts["message_content_rows_spare_half_octets"], 46)
+        self.assertEqual(counts["message_content_rows_ie_occurrences"], 427)
+        self.assertEqual(counts["ie_occurrences_total"], 427)
+        self.assertEqual(counts["ie_occurrences_iei_bearing"], 365)
+        self.assertEqual(counts["ie_occurrences_mandatory_imperative"], 62)
         self.assertEqual(counts["ie_definitions_total"], 177)
         self.assertEqual(
-            counts["ie_definitions_complete"]
-            + counts["ie_definitions_delegated"]
+            counts["ie_definitions_structurally_complete"]
             + counts["ie_definitions_partial"],
             177,
         )
+        self.assertEqual(counts["ie_definitions_partial"], 0)
+        self.assertGreater(counts["ie_definitions_with_external_delegation"], 0)
         # The projection must be reproducible from the committed descriptor.
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts/nas_coverage_report.py"), "--check"],
@@ -1209,11 +1216,24 @@ class IeiEncodingOrderTests(unittest.TestCase):
         ).encoding_order
         self.assertIn("duplicates", validate_error(descriptor_set))
 
-    def test_optional_ie_metadata_requires_condition_rule(self):
+    def test_optional_ie_metadata_does_not_require_condition_rule(self):
+        """An OPTIONAL occurrence may be genuinely optional.
+
+        Only a CONDITIONAL occurrence must carry a condition rule; an OPTIONAL
+        occurrence may still carry one, but its absence is not an error.
+        """
         descriptor_set, message = self._root()
         self._meta(message, "five_gsm_capability").ClearField("condition_rule_id")
-        self.assertIn(
+        self.assertNotIn(
             "optional IE without condition rule", validate_error(descriptor_set)
+        )
+        # CONDITIONAL presence still requires a rule (the gate is not gone).
+        self._meta(message, "five_gsm_capability").presence = (
+            options.NAS_IE_PRESENCE_CONDITIONAL
+        )
+        self.assertIn(
+            "conditional presence without condition_rule_id",
+            validate_error(descriptor_set),
         )
 
     def test_iei_uniqueness_is_per_message_not_global(self):

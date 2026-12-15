@@ -12294,6 +12294,1648 @@ option (nascodec.v1.nas_file) = {
   // R2-GROUP-B-RULES-END
 
   // R2-GROUP-C-RULES-START
+  // ------------------------------------------------------------------------
+  // 9.11.3.82 NSSRG information
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-NSSRG-VALUES-FOR-SNSSAI-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.82, figure 9.11.3.82.2, table 9.11.3.82.1"
+    summary: "Each 'NSSRG values for S-NSSAI' block starts with a one-octet length of the block contents, followed by the S-NSSAI (its own one-octet length and the S-NSSAI value part) and then one or more 8-bit NSSRG values. The lengths delimit consecutive blocks; the block length determines how many NSSRG values are present."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NssrgValuesForSnssai"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSSRG-BLOCK-LENGTH"
+      }
+      steps {
+        id: "snssai-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "snssai_length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSSRG-SNSSAI-LENGTH"
+      }
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        length_from_field: "snssai_length"
+      }
+      steps {
+        id: "nssrg-values"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "nssrg_values"
+        element_layout_rule_id: "R-5GMM-NSSRG-VALUE-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSRG-BLOCK-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.82, figure 9.11.3.82.2, table 9.11.3.82.1"
+    summary: "The length of NSSRG values for S-NSSAI counts the octets that follow the length octet inside the same block: the S-NSSAI length octet, the S-NSSAI value octets and the 8-bit NSSRG values. The block length therefore delimits both the S-NSSAI and the NSSRG value list of the block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NssrgValuesForSnssai"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSRG-SNSSAI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.82, table 9.11.3.82.1; clause 9.11.2.8, figure 9.11.2.8.1, table 9.11.2.8.1"
+    summary: "The S-NSSAI inside an NSSRG block is coded as the length and value part of the S-NSSAI IE from its second octet, so this octet is the length of the S-NSSAI contents: 1 (SST), 2 (SST and mapped HPLMN SST), 4 (SST and SD), 5 (SST, SD and mapped HPLMN SST) or 8 (SST, SD, mapped HPLMN SST and mapped HPLMN SD); other values are reserved by table 9.11.2.8.1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NssrgValuesForSnssai"
+        field: "snssai_length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.NssrgValuesForSnssai"
+        field: "snssai"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSRG-VALUE-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.82, figure 9.11.3.82.2"
+    summary: "Each NSSRG value is a single 8-bit field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NssrgValue"
+      steps {
+        id: "nssrg-value"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nssrg_value"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSRG-BLOCK-TRAILER"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.82, figure 9.11.3.82.2"
+    summary: "The NSSRG value list follows the variable-length S-NSSAI value inside the block, so its octet offset depends on the encoded S-NSSAI length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "snssai"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.NssrgValuesForSnssai"
+          field: "nssrg_values"
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.83 List of PLMNs to be used in disaster condition
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-DISASTER-PLMN-LIST-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.83, figure 9.11.3.83.2; clause 9.11.3.85, table 9.11.3.85.1"
+    summary: "Each list element is a 3-octet PLMN ID coded as the PLMN identity value part: MCC digit 2 and MCC digit 1 in the first octet, MNC digit 3 and MCC digit 3 in the second, MNC digit 2 and MNC digit 1 in the third. PLMN IDs are concatenated without a count or per-element length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PlmnIdentity"
+      steps {
+        id: "mcc-digit-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_1"
+      }
+      steps {
+        id: "mcc-digit-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_2"
+      }
+      steps {
+        id: "mcc-digit-3"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_3"
+      }
+      steps {
+        id: "mnc-digit-3"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_3"
+      }
+      steps {
+        id: "mnc-digit-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_1"
+      }
+      steps {
+        id: "mnc-digit-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mnc_digit_2"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.86 Extended CAG information list
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-EXT-CAG-ENTRY-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2 (printed with a duplicated 9.11.3.86.1 caption), table 9.11.3.86.1"
+    summary: "Each entry starts with a two-octet length of the entry contents, followed by the 3-octet PLMN ID and the flags octet. When the LCI bit is 1 the two-octet length of the CAG-ID list follows; the 4-octet CAG-IDs then follow in all cases (NOTE 4 allows them whether LCI is 0 or 1). When the CAILI bit is 1 (which requires LCI=1) the two-octet length of the CAG-ID with additional information list and its items follow. The entry length delimits the entry; superfluous trailing octets are ignored by the receiver."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+      steps {
+        id: "length-of-entry-contents"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_entry_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-5GMM-EXT-CAG-ENTRY-LENGTH"
+      }
+      steps {
+        id: "plmn-identity"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "plmn_identity"
+      }
+      steps {
+        id: "cag-only"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "cag_only"
+      }
+      steps {
+        id: "lci"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "lci"
+      }
+      steps {
+        id: "caili"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "caili"
+      }
+      steps {
+        id: "cag-id-list-length-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-EXT-CAG-LCI-LENGTH-PRESENCE"
+        steps {
+          id: "length-of-cag-id-list"
+          kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+          field: "length_of_cag_id_list"
+          length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+          length_derivation_rule_id: "R-5GMM-EXT-CAG-LCI-LENGTH"
+        }
+      }
+      steps {
+        id: "cag-ids"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "cag_ids"
+        element_layout_rule_id: "R-5GMM-EXT-CAG-CAG-ID-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "additional-info-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-PRESENCE"
+        steps {
+          id: "length-of-additional-info-list"
+          kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+          field: "length_of_additional_info_list"
+          length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+          length_derivation_rule_id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-LIST-LENGTH"
+        }
+        steps {
+          id: "additional-info-items"
+          kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+          field: "additional_info_items"
+          element_layout_rule_id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-ELEMENT"
+          termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ENTRY-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2, table 9.11.3.86.1"
+    summary: "The length of entry contents counts the octets that follow the two-octet length field inside the entry: the 3-octet PLMN ID, the flags octet and the optional CAG-ID and CAG-ID-with-additional-information blocks. It is 4 when there is no allowed CAG-ID for the PLMN (NOTE 2). If it declares more than the entry structure occupies, the receiver ignores the superfluous octets at the end of the entry contents."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+        field: "length_of_entry_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-LCI-LENGTH-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, table 9.11.3.86.1 (LCI)"
+    summary: "The length of CAG-ID without additional information list field is present when the LCI bit is set to 1 and absent when it is 0. If a UE does not support enhanced CAG information, the LCI bit is 0."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the CAG-ID list length field inside an entry, decided from the LCI bit of the flags octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+          field: "length_of_cag_id_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "lci" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-LCI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2, table 9.11.3.86.1"
+    summary: "The length of CAG-ID without additional information list counts the octets of the CAG-ID fields that follow, four octets per CAG-ID. It is a multiple of four; when no CAG-ID is allowed for the PLMN the entry length is 4 (NOTE 2), so the length field is absent and LCI is 0."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+        field: "length_of_cag_id_list"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+        field: "cag_ids"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-CAG-ID-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2"
+    summary: "Each CAG-ID field is a single 32-bit CAG-ID (four octets)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedCagId"
+      steps {
+        id: "cag-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "cag_id"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-CAG-ID-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2, table 9.11.3.86.1; 3GPP TS 23.003 (CAG-Identifier)"
+    summary: "The 32-bit CAG-ID value domain is the CAG-Identifier defined in 3GPP TS 23.003. TS 24.501 fixes the four-octet width, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003"
+      clause: "CAG-Identifier (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 4
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.86 figure 9.11.3.86.2 and table 9.11.3.86.1 (32-bit CAG-ID)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 23.003 for the CAG-Identifier without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, table 9.11.3.86.1 (CAILI and LCI)"
+    summary: "The CAG-ID with additional information list (its two-octet length and its items) is present when the CAILI bit is 1. The same table requires the CAILI bit to be 0 when the LCI bit is 0, so the encoding requires both CAILI=1 and LCI=1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the CAG-ID with additional information list inside an entry, decided from the CAILI and LCI bits of the flags octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+          field: "length_of_additional_info_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "caili" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "lci" }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+          field: "additional_info_items"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "caili" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "lci" }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-LIST-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figures 9.11.3.86.3 and 9.11.3.86.4 (printed with duplicated 9.11.3.86.3 captions), table 9.11.3.86.1"
+    summary: "The length of CAG-ID with additional information list contents counts the octets of the CAG-ID with additional information items that follow. Each item is itself delimited by its own two-octet length; the list is present only when CAILI=1 (which requires LCI=1)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+        field: "length_of_additional_info_list"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+        field: "additional_info_items"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ENTRY-TRAILERS"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.2, table 9.11.3.86.1"
+    summary: "The CAG-ID with additional information list block follows the variable-length CAG-ID list inside the entry, so its octet offset depends on the encoded CAG-ID count."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "cag_ids"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+          field: "length_of_additional_info_list"
+        }
+      }
+      segments {
+        segment: 2
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedCagInformationListEntry"
+          field: "additional_info_items"
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.4 (printed with a duplicated 9.11.3.86.3 caption), table 9.11.3.86.1"
+    summary: "Each CAG-ID with additional information starts with a two-octet length of its contents, then the 32-bit CAG-ID, the SVII/TVII flags octet and, when TVII=1, the time validity information block. If the length declares more than the structure occupies, the receiver ignores the superfluous octets at the end of the contents."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedCagIdWithAdditionalInfo"
+      steps {
+        id: "length-of-contents"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-CONTENTS-LENGTH"
+      }
+      steps {
+        id: "cag-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "cag_id"
+        element_layout_rule_id: "R-5GMM-EXT-CAG-CAG-ID-ELEMENT"
+      }
+      steps {
+        id: "svii"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "svii"
+      }
+      steps {
+        id: "tvii"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tvii"
+      }
+      steps {
+        id: "time-validity-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-EXT-CAG-TIME-VALIDITY-PRESENCE"
+        steps {
+          id: "time-validity-information"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "time_validity_information"
+          element_layout_rule_id: "R-5GMM-EXT-CAG-TIME-VALIDITY-ELEMENT"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-ADDITIONAL-INFO-CONTENTS-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.4, table 9.11.3.86.1"
+    summary: "The length of CAG-ID with additional information contents counts the octets that follow the two-octet length field inside the item: the 32-bit CAG-ID, the flags octet and, when TVII=1, the time validity information block. It is 5 when TVII=0 and 6 + 16*o when TVII=1 with o time periods. If it declares more than the structure occupies, the receiver ignores the superfluous octets at the end of the contents."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedCagIdWithAdditionalInfo"
+        field: "length_of_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-TIME-VALIDITY-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, table 9.11.3.86.1 (TVII)"
+    summary: "The time validity information block is present when the TVII bit is 1 and absent when it is 0."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the time validity information block inside a CAG-ID with additional information, decided from the TVII bit."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ExtendedCagIdWithAdditionalInfo"
+          field: "time_validity_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "tvii" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-TIME-VALIDITY-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.5, table 9.11.3.86.1"
+    summary: "The time validity information block is a one-octet number of time periods followed by that many 16-octet time periods. This structure is the one drawn in figure 9.11.3.86.5; the 16-octet extent drawn for the same field in figure 9.11.3.86.4 is recorded as a specification conflict."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedCagTimeValidityInformation"
+      steps {
+        id: "number-of-time-periods"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_time_periods"
+      }
+      steps {
+        id: "time-periods"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "time_periods"
+        element_layout_rule_id: "R-5GMM-EXT-CAG-TIME-PERIOD-ELEMENT"
+        count_rule_id: "R-5GMM-EXT-CAG-COUNT-TIME-PERIODS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-COUNT-TIME-PERIODS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.5"
+    summary: "The one-octet number of time periods equals the number of encoded 16-octet time periods. Time period 1 is drawn without an optionality marker, so at least one time period is required."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.ExtendedCagTimeValidityInformation"
+        field: "number_of_time_periods"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.ExtendedCagTimeValidityInformation"
+        field: "time_periods"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 1
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-TIME-PERIOD-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.5"
+    summary: "Each time period is a single 16-octet block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedCagTimePeriod"
+      steps {
+        id: "time-period"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "time_period"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-CAG-TIME-PERIOD-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.86, figure 9.11.3.86.5, table 9.11.3.86.1; 3GPP TS 24.526 table 5.2.1"
+    summary: "A time period is coded as the route selection descriptor component value field for time window type in 3GPP TS 24.526 table 5.2.1. TS 24.501 fixes the 16-octet width, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.526"
+      clause: "5.2.1"
+      table: "5.2.1"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 16
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.86 figure 9.11.3.86.5 (16-octet time period)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.526 table 5.2.1 without a version; the referenced version is not pinned in its reference list."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.87 NSAG information
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-NSAG-ENTRY-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.2, table 9.11.3.87.1"
+    summary: "Each NSAG block starts with a one-octet length of its contents, followed by the NSAG identifier, the S-NSSAI list of NSAG block, the NSAG priority octet and, when present, the TAI list block. The NSAG priority and TAI list follow the variable-length S-NSSAI list; the TAI list is emitted only when the optional block is present, which the remaining octets of the Length of NSAG block determine."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NsagEntry"
+      steps {
+        id: "length-of-nsag"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_nsag"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSAG-ENTRY-LENGTH"
+      }
+      steps {
+        id: "nsag-identifier"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nsag_identifier"
+      }
+      steps {
+        id: "snssai-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai_list"
+        element_layout_rule_id: "R-5GMM-NSAG-SNSSAI-LIST-ELEMENT"
+      }
+      steps {
+        id: "nsag-priority"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nsag_priority"
+      }
+      steps {
+        id: "tai-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tai_list"
+        element_layout_rule_id: "R-5GMM-NSAG-TAI-LIST-ELEMENT"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-ENTRY-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.2, table 9.11.3.87.1"
+    summary: "The length of NSAG counts the octets that follow the one-octet length field inside the NSAG block: the NSAG identifier, the S-NSSAI list of NSAG block, the NSAG priority and the optional TAI list block. Its maximum of 196 octets is 1 (identifier) + 81 (S-NSSAI list block) + 1 (priority) + 113 (TAI list block), consistent with the 3143-octet NSAG information maximum for 32 entries with at most 4 TAI lists."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NsagEntry"
+        field: "length_of_nsag"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-ENTRY-TRAILERS"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.2, table 9.11.3.87.1"
+    summary: "The NSAG priority octet and the optional TAI list block follow the variable-length S-NSSAI list of NSAG, so their octet offsets depend on the encoded S-NSSAI list length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "snssai_list"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.NsagEntry"
+          field: "nsag_priority"
+        }
+      }
+      segments {
+        segment: 2
+        fields {
+          message: "ca.protocol.nas.v1.NsagEntry"
+          field: "tai_list"
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-SNSSAI-LIST-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.3, table 9.11.3.87.1"
+    summary: "The S-NSSAI list of NSAG block is a one-octet length of the list contents followed by one or more S-NSSAIs, each coded as its one-octet length and the S-NSSAI value part without the mapped HPLMN fields."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NsagSnssaiList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSAG-SNSSAI-LIST-LENGTH"
+      }
+      steps {
+        id: "snssais"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "snssais"
+        element_layout_rule_id: "R-5GMM-NSAG-SNSSAI-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-SNSSAI-LIST-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.3, table 9.11.3.87.1"
+    summary: "The length of S-NSSAI list of NSAG counts the octets of the length-prefixed S-NSSAI values that follow. The maximum of 80 octets follows from the 3143-octet NSAG information maximum for 28 entries without and 4 entries with a maximum TAI list. The S-NSSAI values are length-prefixed, so their count follows from the list length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NsagSnssaiList"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-SNSSAI-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.3, table 9.11.3.87.1; clause 9.11.2.8, figure 9.11.2.8.1"
+    summary: "Each S-NSSAI of the NSAG list is a one-octet length followed by the S-NSSAI value part: the 8-bit SST and, only when the length is 4, the 24-bit SD. The mapped HPLMN SST and mapped HPLMN SD fields are excluded by table 9.11.3.87.1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NsagSnssai"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSAG-SNSSAI-LENGTH"
+      }
+      steps {
+        id: "sst"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "sst"
+      }
+      steps {
+        id: "sd-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-NSAG-SNSSAI-SD-PRESENCE"
+        steps {
+          id: "sd"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "sd"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-SNSSAI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.3, table 9.11.3.87.1; clause 9.11.2.8, table 9.11.2.8.1"
+    summary: "An S-NSSAI of the NSAG list is coded as the length and value part of the S-NSSAI IE from its second octet, without the mapped HPLMN fields, so this octet is 1 (SST) or 4 (SST and SD)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NsagSnssai"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-SNSSAI-SD-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, table 9.11.3.87.1; clause 9.11.2.8, table 9.11.2.8.1"
+    summary: "The 24-bit SD is present when the S-NSSAI length is 4 and absent when it is 1 (the only lengths allowed for an NSAG S-NSSAI, which excludes the mapped HPLMN fields)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the SD field of an NSAG S-NSSAI, decided from the S-NSSAI length octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.NsagSnssai"
+          field: "sd"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "length" }
+            integer_values: 4
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-TAI-LIST-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, figure 9.11.3.87.2, table 9.11.3.87.1; clause 9.11.3.9"
+    summary: "The optional TAI list block of an NSAG is a one-octet length followed by the 5GS tracking area identity list value part of clause 9.11.3.9. The embedded TAI list starts with its own length octet, which is this block's length field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NsagTaiList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSAG-TAI-LIST-LENGTH"
+      }
+      steps {
+        id: "tai-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tai_list"
+        length_from_field: "length"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSAG-TAI-LIST-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.87, table 9.11.3.87.1; clause 9.11.3.9"
+    summary: "The TAI list length counts the octets of the 5GS tracking area identity list contents that follow. Clause 9.11.3.9 defines a type 4 IE of 9 to 114 octets, i.e. a 7 to 112-octet value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NsagTaiList"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.89 Relay key request parameters
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, figures 9.11.3.89.1 and 9.11.3.89.2, table 9.11.3.89.1"
+    summary: "The value part is the 3-octet relay service code, the 16-octet Nonce_1, the UIT octet and the UE ID variant selected by UIT. The selected UE ID starts at octet 23+1 of the IE and occupies the remaining octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RelayKeyRequestParameters"
+      steps {
+        id: "relay-service-code"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "relay_service_code"
+      }
+      steps {
+        id: "nonce-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nonce_1"
+      }
+      steps {
+        id: "ue-id-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ue_id_type"
+      }
+      steps {
+        id: "ue-id"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "ue_id"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-UE-ID-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, table 9.11.3.89.1 (UIT)"
+    summary: "The UE ID is a SUCI coded as the 5GS mobile identity IE when UIT is 0, and a CP-PRUK ID when UIT is 1. The two variants are mutually exclusive and occupy the same octets after the UIT octet."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the UE ID variant inside a relay key request, decided from the UIT field."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RelayKeyRequestParameters"
+          field: "suci"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "ue_id_type" }
+            enum_values: "RELAY_KEY_UE_ID_TYPE_SUCI"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RelayKeyRequestParameters"
+          field: "cp_pruk_id"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "ue_id_type" }
+            enum_values: "RELAY_KEY_UE_ID_TYPE_CP_PRUK_ID"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-SUCI-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, table 9.11.3.89.1; clause 9.11.3.4"
+    summary: "A SUCI UE ID is the 5GS mobile identity IE from its octet 2: the two-octet length of the 5GS mobile identity contents followed by its value part with Type of identity set to SUCI."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RelayKeySuciUeId"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-5GMM-RELAYKEY-REQUEST-SUCI-LENGTH"
+      }
+      steps {
+        id: "mobile-identity"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mobile_identity"
+        length_from_field: "length"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-SUCI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, table 9.11.3.89.1; clause 9.11.3.4, figure 9.11.3.4.1"
+    summary: "The two-octet length is the 5GS mobile identity octets 2 and 3, i.e. it counts the 5GS mobile identity contents that follow. The embedded value must be a 5GS mobile identity with Type of identity set to SUCI."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.RelayKeySuciUeId"
+        field: "length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-RELAY-SERVICE-CODE-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, figure 9.11.3.89.1, table 9.11.3.89.1; 3GPP TS 24.554"
+    summary: "The 24-bit relay service code value domain is defined in 3GPP TS 24.554. TS 24.501 fixes the three-octet width, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.554"
+      clause: "relay service code definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.89 figure 9.11.3.89.1 and table 9.11.3.89.1 (octets 4 to 6)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.554 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-NONCE-1-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, figure 9.11.3.89.1, table 9.11.3.89.1; 3GPP TS 24.554"
+    summary: "The 128-bit Nonce_1 value is defined in 3GPP TS 24.554. TS 24.501 fixes the 16-octet width, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.554"
+      clause: "Nonce_1 definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 16
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.89 figure 9.11.3.89.1 and table 9.11.3.89.1 (octets 7 to 22)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.554 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-REQUEST-CP-PRUK-ID-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.89, figures 9.11.3.89.1 and 9.11.3.89.2, table 9.11.3.89.1; 3GPP TS 33.503"
+    summary: "The CP-PRUK ID value is defined in 3GPP TS 33.503. TS 24.501 places it in the octets after the UIT octet up to the end of the value part, so the boundary is the enclosing remaining octets and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 33.503"
+      clause: "CP-PRUK ID definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.89 figure 9.11.3.89.2 and table 9.11.3.89.1 (UE ID octet 23+1 to n)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 33.503 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.90 Relay key response parameters
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-RELAYKEY-RESPONSE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.90, figure 9.11.3.90.1, table 9.11.3.90.1"
+    summary: "The value part is the 32-octet Key KNR_ProSe, the 16-octet Nonce_2 and the variable-length CP-PRUK ID that occupies the remaining octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RelayKeyResponseParameters"
+      steps {
+        id: "key-knr-prose"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "key_knr_prose"
+      }
+      steps {
+        id: "nonce-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nonce_2"
+      }
+      steps {
+        id: "cp-pruk-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "cp_pruk_id"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-RESPONSE-KEY-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.90, figure 9.11.3.90.1, table 9.11.3.90.1; 3GPP TS 33.503"
+    summary: "The 256-bit root key KNR_ProSe is defined in 3GPP TS 33.503. TS 24.501 fixes the 32-octet width at octets 4 to 35, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 33.503"
+      clause: "KNR_ProSe definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 32
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.90 figure 9.11.3.90.1 and table 9.11.3.90.1 (octets 4 to 35; 256-bit key)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 33.503 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-RESPONSE-NONCE-2-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.90, figure 9.11.3.90.1, table 9.11.3.90.1; 3GPP TS 24.554"
+    summary: "The 128-bit Nonce_2 value is defined in 3GPP TS 24.554. TS 24.501 fixes the 16-octet width at octets 36 to 51, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.554"
+      clause: "Nonce_2 definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 16
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.90 figure 9.11.3.90.1 and table 9.11.3.90.1 (octets 36 to 51)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.554 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+  rules {
+    id: "R-5GMM-RELAYKEY-RESPONSE-CP-PRUK-ID-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.90, figure 9.11.3.90.1, table 9.11.3.90.1; 3GPP TS 33.503"
+    summary: "The CP-PRUK ID value is defined in 3GPP TS 33.503. TS 24.501 places it in the octets from octet 52 to the end of the value part, so the boundary is the enclosing remaining octets and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 33.503"
+      clause: "CP-PRUK ID definition (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.90 figure 9.11.3.90.1 and table 9.11.3.90.1 (CP-PRUK ID octet 52 to m)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 33.503 without a clause number and does not pin the referenced version in its reference list; the external clause and version are a recorded gap."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.92 SNPN list
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-SNPN-LIST-IDENTITY-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.92, figure 9.11.3.92.2, table 9.11.3.92.2"
+    summary: "Each SNPN identity is a 3-octet MCC/MNC partial identity (coded as the PLMN identity value part) followed by the 6-octet NID. Consecutive SNPN identities are concatenated without a count or per-element length; each occupies 9 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnpnIdentity"
+      steps {
+        id: "plmn-identity"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "plmn_identity"
+      }
+      steps {
+        id: "nid"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nid"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-SNPN-LIST-NID-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.92, figure 9.11.3.92.2, table 9.11.3.92.2; 3GPP TS 24.502 clause 9.2.7, figure 9.2.7-2, table 9.2.7-2"
+    summary: "The NID field of an SNPN identity is coded as the NID field of the NID IE in 3GPP TS 24.502 figure 9.2.7-2 and table 9.2.7-2 from octet 3 to octet 8. TS 24.501 fixes the six-octet width, so the NAS boundary is fully known and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.502"
+      clause: "9.2.7"
+      table: "9.2.7-2"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 6
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.92 figure 9.11.3.92.2 and table 9.11.3.92.2 (NID octet i*9-3 to i*9+2)"
+      note: "TS 24.501 V19.6.2 cites 3GPP TS 24.502 clause 9.2.7 without a version; the referenced version is not pinned in its reference list."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.93 N3IWF identifier
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-N3IWF-IDENTIFIER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.93, figure 9.11.3.93.1, table 9.11.3.93.1"
+    summary: "The value part is the one-octet N3IWF identifier type followed by the identifier entry variant selected by that type: IPv4 address, IPv6 address, IPv4 followed by IPv6, or FQDN."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3iwfIdentifier"
+      steps {
+        id: "identifier-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "n3iwf_identifier_type"
+      }
+      steps {
+        id: "identifier-entry"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "identifier_entry"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-N3IWF-IDENTIFIER-ENTRY-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.93, table 9.11.3.93.1"
+    summary: "The N3IWF identifier entry is a 4-octet IPv4 address when the type is IPv4, a 16-octet IPv6 address when it is IPv6, an IPv4 address followed by an IPv6 address when it is IPv4v6, and an FQDN when it is FQDN. All other type values are reserved."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the N3IWF identifier entry variant, decided from the N3IWF identifier type octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3iwfIdentifier"
+          field: "ipv4_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "n3iwf_identifier_type" }
+            enum_values: "N3IWF_IDENTIFIER_TYPE_IPV4"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3iwfIdentifier"
+          field: "ipv6_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "n3iwf_identifier_type" }
+            enum_values: "N3IWF_IDENTIFIER_TYPE_IPV6"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3iwfIdentifier"
+          field: "ipv4v6_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "n3iwf_identifier_type" }
+            enum_values: "N3IWF_IDENTIFIER_TYPE_IPV4V6"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3iwfIdentifier"
+          field: "fqdn"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "n3iwf_identifier_type" }
+            enum_values: "N3IWF_IDENTIFIER_TYPE_FQDN"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-N3IWF-IPV4V6-ADDRESS-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.93, figure 9.11.3.93.2, table 9.11.3.93.1"
+    summary: "An IPv4v6 entry contains the 4-octet IPv4 address followed by the 16-octet IPv6 address."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3iwfIpv4v6Address"
+      steps {
+        id: "ipv4-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_address"
+      }
+      steps {
+        id: "ipv6-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_address"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-N3IWF-FQDN-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.93, figure 9.11.3.93.3, table 9.11.3.93.1; 3GPP TS 23.003 clauses 28.3.2.2.2, 28.3.2.2.3, 28.3.2.2.8, 28.3.2.2.9"
+    summary: "The N3IWF FQDN is encoded as defined in 3GPP TS 23.003 clauses 28.3.2.2.2, 28.3.2.2.3, 28.3.2.2.8 or 28.3.2.2.9. It occupies the octets from octet 4 to the end of the value part, so the boundary is the enclosing remaining octets and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 23.003"
+      clause: "28.3.2.2.2, 28.3.2.2.3, 28.3.2.2.8, 28.3.2.2.9"
+      boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.93 figure 9.11.3.93.3 and table 9.11.3.93.1 (N3IWF FQDN octet 4 to octet n)"
+      note: "TS 24.501 V19.6.2 does not pin the referenced 3GPP TS 23.003 version in its reference list; the version is a recorded gap."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.94 TNAN information
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-TNAN-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, figure 9.11.3.94.1, table 9.11.3.94.1"
+    summary: "The value part starts with the flags octet (SSID ind and TNGF ID ind). When TNGF ID ind is 1, the one-octet TNGF ID length and the TNGF ID follow; when SSID ind is 1, the one-octet SSID length and the SSID follow after the TNGF ID block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.TnanInformation"
+      steps {
+        id: "tngf-id-ind"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tngf_id_ind"
+      }
+      steps {
+        id: "ssid-ind"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ssid_ind"
+      }
+      steps {
+        id: "tngf-id-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-TNAN-TNGF-ID-PRESENCE"
+        steps {
+          id: "tngf-id-length"
+          kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+          field: "tngf_id_length"
+          length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+          length_derivation_rule_id: "R-5GMM-TNAN-TNGF-ID-LENGTH"
+        }
+        steps {
+          id: "tngf-id"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "tngf_id"
+          length_from_field: "tngf_id_length"
+        }
+      }
+      steps {
+        id: "ssid-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-TNAN-SSID-PRESENCE"
+        steps {
+          id: "ssid-length"
+          kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+          field: "ssid_length"
+          length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+          length_derivation_rule_id: "R-5GMM-TNAN-SSID-LENGTH"
+        }
+        steps {
+          id: "ssid"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "ssid"
+          length_from_field: "ssid_length"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TNAN-TNGF-ID-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, table 9.11.3.94.1 (TNGF ID ind)"
+    summary: "The TNGF ID length field and the TNGF ID field are present when the TNGF ID ind bit is 1 and absent when it is 0."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the TNGF ID length and TNGF ID fields, decided from the TNGF ID ind bit."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.TnanInformation"
+          field: "tngf_id_length"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "tngf_id_ind" }
+            integer_values: 1
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.TnanInformation"
+          field: "tngf_id"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "tngf_id_ind" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TNAN-SSID-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, table 9.11.3.94.1 (SSID ind)"
+    summary: "The SSID length field and the SSID field are present when the SSID ind bit is 1 and absent when it is 0."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the SSID length and SSID fields, decided from the SSID ind bit."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.TnanInformation"
+          field: "ssid_length"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "ssid_ind" }
+            integer_values: 1
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.TnanInformation"
+          field: "ssid"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "ssid_ind" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TNAN-TNGF-ID-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, figure 9.11.3.94.1, table 9.11.3.94.1"
+    summary: "The TNGF ID length octet indicates the length in octets of the TNGF ID octet string that follows."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.TnanInformation"
+        field: "tngf_id_length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.TnanInformation"
+        field: "tngf_id"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TNAN-SSID-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, figure 9.11.3.94.1, table 9.11.3.94.1"
+    summary: "The SSID length octet indicates the length in octets of the SSID octet string that follows; the SSID has a maximum length of 32 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.TnanInformation"
+        field: "ssid_length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.TnanInformation"
+        field: "ssid"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TNAN-SSID-DELEGATED"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.94, table 9.11.3.94.1; IEEE Std 802.11"
+    summary: "The SSID value domain is defined by IEEE Std 802.11; TS 24.501 bounds it to an octet string of at most 32 octets that follows the one-octet SSID length. The boundary is therefore length-delimited and only the value domain is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "IEEE Std 802.11"
+      clause: "SSID (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 9.11.3.94 table 9.11.3.94.1 (SSID length octet; SSID maximum 32 octets)"
+      note: "TS 24.501 V19.6.2 cites IEEE Std 802.11 without a version or clause; the external version and clause are a recorded gap."
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9.11.3.96 Extended LADN information
+  // ------------------------------------------------------------------------
+  rules {
+    id: "R-5GMM-EXT-LADN-ENTRY-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.96, figure 9.11.3.96.2, table 9.11.3.96.1"
+    summary: "Each LADN is a one-octet length of the DNN value followed by the DNN value, then the S-NSSAI length and value, then the 5GS tracking area identity list length and value. Each length octet measures the field that follows it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+      steps {
+        id: "length-of-dnn-value"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_dnn_value"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-EXT-LADN-DNN-VALUE-LENGTH"
+      }
+      steps {
+        id: "dnn-value"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "dnn_value"
+        length_from_field: "length_of_dnn_value"
+      }
+      steps {
+        id: "snssai-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "snssai_length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-EXT-LADN-SNSSAI-LENGTH"
+      }
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        length_from_field: "snssai_length"
+      }
+      steps {
+        id: "tai-list-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "tai_list_length"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-EXT-LADN-TAI-LIST-LENGTH"
+      }
+      steps {
+        id: "tai-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tai_list"
+        length_from_field: "tai_list_length"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-LADN-DNN-VALUE-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.96, figure 9.11.3.96.2, table 9.11.3.96.1; clause 9.11.2.1B"
+    summary: "The length of DNN value counts the octets of the DNN value that follows. The DNN value part is 1 to 100 octets (the DNN IE is a type 4 IE of 3 to 102 octets); the DNN value is coded as the DNN value part of the DNN information element starting at its third octet."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "length_of_dnn_value"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "dnn_value"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-LADN-SNSSAI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.96, figure 9.11.3.96.2, table 9.11.3.96.1; clause 9.11.2.8, table 9.11.2.8.1"
+    summary: "The S-NSSAI is coded as the length and value part of the S-NSSAI IE from its second octet, so this length octet is the length of the S-NSSAI contents: 1, 2, 4, 5 or 8 octets per table 9.11.2.8.1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "snssai_length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "snssai"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-LADN-TAI-LIST-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.96, figure 9.11.3.96.2, table 9.11.3.96.1; clause 9.11.3.9"
+    summary: "The 5GS tracking area identity list is coded as the length and value part of the 5GS tracking area identity list IE from its second octet, so this length octet counts the list contents that follow. Clause 9.11.3.9 gives a type 4 IE of 9 to 114 octets, i.e. 7 to 112 octets of value."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "tai_list_length"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+        field: "tai_list"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-EXT-LADN-ENTRY-TRAILERS"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.96, figure 9.11.3.96.2, table 9.11.3.96.1"
+    summary: "The S-NSSAI length and value and the 5GS tracking area identity list length and value follow the variable-length DNN value inside the LADN, so their octet offsets depend on the encoded DNN value length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "dnn_value"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+          field: "snssai_length"
+        }
+      }
+      segments {
+        segment: 2
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+          field: "snssai"
+        }
+      }
+      segments {
+        segment: 3
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+          field: "tai_list_length"
+        }
+      }
+      segments {
+        segment: 4
+        fields {
+          message: "ca.protocol.nas.v1.ExtendedLadnEntry"
+          field: "tai_list"
+        }
+      }
+    }
+  }
+
   // R2-GROUP-C-RULES-END
 
   // R2-GROUP-D-RULES-START

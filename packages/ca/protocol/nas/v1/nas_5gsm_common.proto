@@ -27,15 +27,24 @@ option (nascodec.v1.nas_file) = {
 };
 
 // Extended protocol discriminator, TS 24.007 table 11.2.3.1.1A.1 /
-// TS 24.501 clause 9.2. Only the values needed by this message family are
-// enumerated; unknown values remain representable through the open enum.
+// TS 24.501 clause 9.2. Only the two values used by the 5GS NAS protocol are
+// enumerated; TS 24.501 9.2 defers the full EPD assignment to TS 24.007, so
+// the other EPD values are not "reserved" in TS 24.501 and are deliberately
+// not declared reserved here. An unknown EPD is preserved by the open enum and
+// is not dispatched to 5GMM/5GSM message handling.
 enum ExtendedProtocolDiscriminator {
   EXTENDED_PROTOCOL_DISCRIMINATOR_UNSPECIFIED = 0;
   EXTENDED_PROTOCOL_DISCRIMINATOR_5GSM = 0x2E;  // 46, 5GS session management
   EXTENDED_PROTOCOL_DISCRIMINATOR_5GMM = 0x7E;  // 126, 5GS mobility management
 }
 
-// 5GSM message types, TS 24.501 table 9.7.2.
+// 5GSM message types, TS 24.501 clause 9.7 table 9.7.2 (bits 8..1 of the
+// message type IE). The table assigns only the values listed here and has no
+// explicit "reserved" row; ranges that no 5GSM message type uses in this
+// release are declared reserved so a later author does not reuse them without
+// review. A message type not defined for the EPD is handled per TS 24.501
+// clause 7.4 (the receiver returns a status message with cause #97); unknown
+// numeric values are preserved by the open enum.
 enum NasMessageType {
   NAS_MESSAGE_TYPE_UNSPECIFIED = 0;
   NAS_MESSAGE_TYPE_PDU_SESSION_ESTABLISHMENT_REQUEST = 0xC1;  // PDU SESSION ESTABLISHMENT REQUEST
@@ -58,10 +67,18 @@ enum NasMessageType {
   NAS_MESSAGE_TYPE_SERVICE_LEVEL_AUTHENTICATION_COMPLETE = 0xD9;  // SERVICE-LEVEL AUTHENTICATION COMPLETE
   NAS_MESSAGE_TYPE_REMOTE_UE_REPORT = 0xDA;  // REMOTE UE REPORT
   NAS_MESSAGE_TYPE_REMOTE_UE_REPORT_RESPONSE = 0xDB;  // REMOTE UE REPORT RESPONSE
+  // Unassigned in V19.6.2: 0x01..0xC0, 0xC4, 0xC8, 0xCE..0xD0, 0xD5, 0xD7,
+  // 0xDC..0xFF.
+  reserved 1 to 192, 196, 200, 206 to 208, 213, 215, 220 to 255;
 }
 
 // 5GSM cause values, TS 24.501 table 9.11.4.2.1. Values are octet 2 of the
-// 5GSM cause IE.
+// 5GSM cause IE. The table defines the values below and then states that any
+// other value received by the UE is treated as 0x1F "Request rejected,
+// unspecified" and any other value received by the network is treated as 0x6F
+// "Protocol error, unspecified". No value is marked "reserved", so no reserved
+// range is declared; the receiver rule is applied by the consumer and an
+// unknown numeric value survives decode/encode through the open enum.
 enum FiveGsmCauseValue {
   FIVE_GSM_CAUSE_UNSPECIFIED = 0;
   FIVE_GSM_CAUSE_OPERATOR_DETERMINED_BARRING = 0x08;
@@ -113,7 +130,8 @@ enum FiveGsmCauseValue {
 }
 
 // QoS rule operation code, TS 24.501 table 9.11.4.13.1 (bits 8 to 6 of the
-// operation octet). Values are the encoded 3-bit code.
+// operation octet). Values are the encoded 3-bit code: 000 and 111 are
+// reserved; 001..110 are defined below.
 enum QosRuleOperationCode {
   QOS_RULE_OPERATION_CODE_UNSPECIFIED = 0;
   QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE = 1;
@@ -122,19 +140,22 @@ enum QosRuleOperationCode {
   QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS = 4;
   QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS = 5;
   QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS = 6;
+  reserved 7;
 }
 
 // QoS flow description operation code, TS 24.501 table 9.11.4.12.1 (bits 8 to
-// 6 of octet 5).
+// 6 of octet 5). 000 and 100..111 are reserved; 001..011 are defined below.
 enum QosFlowOperationCode {
   QOS_FLOW_OPERATION_CODE_UNSPECIFIED = 0;
   QOS_FLOW_OPERATION_CODE_CREATE_NEW_QOS_FLOW_DESCRIPTION = 1;
   QOS_FLOW_OPERATION_CODE_DELETE_EXISTING_QOS_FLOW_DESCRIPTION = 2;
   QOS_FLOW_OPERATION_CODE_MODIFY_EXISTING_QOS_FLOW_DESCRIPTION = 3;
+  reserved 4 to 7;
 }
 
 // Mapped EPS bearer context operation code, TS 24.501 table 9.11.4.8.1 (bits 8
-// to 7 of octet 7).
+// to 7 of octet 7). 00 is reserved; 01..11 are defined below (the 2-bit domain
+// has no other unassigned code).
 enum EpsBearerOperationCode {
   EPS_BEARER_OPERATION_CODE_UNSPECIFIED = 0;
   EPS_BEARER_OPERATION_CODE_CREATE_NEW_EPS_BEARER = 1;
@@ -143,7 +164,7 @@ enum EpsBearerOperationCode {
 }
 
 // Packet filter direction, TS 24.501 table 9.11.4.13.1 (bits 6 and 5 of the
-// packet filter first octet).
+// packet filter first octet). 00 is reserved; 01..11 are defined below.
 enum PacketFilterDirection {
   PACKET_FILTER_DIRECTION_UNSPECIFIED = 0;
   PACKET_FILTER_DIRECTION_DOWNLINK_ONLY = 1;
@@ -152,7 +173,10 @@ enum PacketFilterDirection {
 }
 
 // Packet filter component type identifiers, TS 24.501 table 9.11.4.13.1.
-// The wire identifier is one octet and equals the enum number.
+// The wire identifier is one octet and equals the enum number. The table
+// states "All other values are reserved."; every unassigned octet value is
+// declared reserved below (0 is the enum placeholder and is also reserved by
+// the table).
 enum PacketFilterComponentType {
   PACKET_FILTER_COMPONENT_TYPE_UNSPECIFIED = 0;
   PACKET_FILTER_COMPONENT_TYPE_MATCH_ALL = 0x01;
@@ -180,9 +204,12 @@ enum PacketFilterComponentType {
   PACKET_FILTER_COMPONENT_TYPE_DESTINATION_MAC_ADDRESS_RANGE = 0x88;
   PACKET_FILTER_COMPONENT_TYPE_SOURCE_MAC_ADDRESS_RANGE = 0x89;
   PACKET_FILTER_COMPONENT_TYPE_S_RTP_MULTIPLEXED_MEDIA_IDENTIFICATION_INFORMATION = 0x91;
+  reserved 2 to 15, 18 to 32, 34, 36 to 47, 49 to 63, 66 to 79, 82 to 95, 97 to 111, 113 to 127, 140 to 144, 146 to 255;
 }
 
-// QoS flow parameter identifiers, TS 24.501 table 9.11.4.12.1.
+// QoS flow parameter identifiers, TS 24.501 table 9.11.4.12.1. 01H..07H are
+// specified; a parameter identifier not supported by the receiver is
+// discarded, so other values are not marked reserved.
 enum QosFlowParameterIdentifier {
   QOS_FLOW_PARAMETER_IDENTIFIER_UNSPECIFIED = 0;
   QOS_FLOW_PARAMETER_IDENTIFIER_5QI = 0x01;
@@ -195,7 +222,8 @@ enum QosFlowParameterIdentifier {
 }
 
 // Mapped EPS bearer context EPS parameter identifiers, TS 24.501 table
-// 9.11.4.8.1.
+// 9.11.4.8.1. 01H..05H are specified; a parameter identifier not supported by
+// the receiver is discarded, so other values are not marked reserved.
 enum EpsParameterIdentifier {
   EPS_PARAMETER_IDENTIFIER_UNSPECIFIED = 0;
   EPS_PARAMETER_IDENTIFIER_MAPPED_EPS_QOS_PARAMETERS = 0x01;
@@ -205,15 +233,18 @@ enum EpsParameterIdentifier {
   EPS_PARAMETER_IDENTIFIER_EXTENDED_APN_AMBR = 0x05;
 }
 
-// MBS operation, TS 24.501 table 9.11.4.30.1 (bits 3 and 4 of octet 4).
+// MBS operation, TS 24.501 table 9.11.4.30.1 (bits 4 and 3 of octet 4). 01
+// and 10 are defined; the table states "All other values are reserved.": 00
+// and 11 are reserved.
 enum MbsOperation {
   MBS_OPERATION_UNSPECIFIED = 0;
   MBS_OPERATION_JOIN_MULTICAST_MBS_SESSION = 1;
   MBS_OPERATION_LEAVE_MULTICAST_MBS_SESSION = 2;
+  reserved 3;
 }
 
 // Type of multicast MBS session ID, TS 24.501 table 9.11.4.30.1 (bits 1 and 2
-// of octet 4).
+// of octet 4). 01, 10 and 11 are defined; 00 is reserved.
 enum MulticastMbsSessionIdType {
   MULTICAST_MBS_SESSION_ID_TYPE_UNSPECIFIED = 0;
   MULTICAST_MBS_SESSION_ID_TYPE_TMGI = 1;
@@ -222,7 +253,9 @@ enum MulticastMbsSessionIdType {
 }
 
 // Service-level-AA parameter types, TS 24.501 table 9.11.2.10.1. The parameter
-// type is the IEI of the embedded information element.
+// type is the IEI of the embedded information element; a parameter with an
+// unknown IEI is ignored by the receiver, so other values are not marked
+// reserved.
 enum ServiceLevelAaParameterType {
   SERVICE_LEVEL_AA_PARAMETER_TYPE_UNSPECIFIED = 0;
   SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_DEVICE_ID = 0x10;
@@ -235,7 +268,8 @@ enum ServiceLevelAaParameterType {
 }
 
 // Service-level-AA result (SLAR) and C2 authorization result (C2AR) values,
-// TS 24.501 table 9.11.2.14.1.
+// TS 24.501 table 9.11.2.14.1. 00 = no information, 01 = successful, 10 = not
+// successful or revoked, 11 = reserved (represented by the *_RESERVED value).
 enum ServiceLevelAaResult {
   SERVICE_LEVEL_AA_RESULT_NO_INFORMATION = 0;
   SERVICE_LEVEL_AA_RESULT_SUCCESSFUL = 1;
@@ -243,7 +277,9 @@ enum ServiceLevelAaResult {
   SERVICE_LEVEL_AA_RESULT_RESERVED = 3;
 }
 
-// Service-level-AA payload type, TS 24.501 table 9.11.2.15.1.
+// Service-level-AA payload type, TS 24.501 table 9.11.2.15.1. 0000 0001
+// (UUAA) and 0000 0010 (C2 authorization) are defined; all other values are
+// spare and are ignored by the receiving entity.
 enum ServiceLevelAaPayloadTypeValue {
   SERVICE_LEVEL_AA_PAYLOAD_TYPE_VALUE_UNSPECIFIED = 0;
   SERVICE_LEVEL_AA_PAYLOAD_TYPE_VALUE_UUAA_PAYLOAD = 1;
@@ -256,25 +292,33 @@ enum ServiceLevelAaPayloadTypeValue {
 // PDU session type codes as TS 24.501 table 9.11.4.11.1: 001 IPv4, 010 IPv6,
 // 011 IPv4v6, 101 Ethernet. (The plain-text extraction of the table duplicates
 // the merged "bit 2" column and can be misread as a four-bit field.)
+// Table 9.11.4.41.1 states "All other values are reserved.": 100 and 110/111
+// are reserved (000 is the enum placeholder).
 enum Non3gppPduSessionType {
   NON_3GPP_PDU_SESSION_TYPE_UNSPECIFIED = 0;
   NON_3GPP_PDU_SESSION_TYPE_IPV4 = 1;
   NON_3GPP_PDU_SESSION_TYPE_IPV6 = 2;
   NON_3GPP_PDU_SESSION_TYPE_IPV4V6 = 3;
   NON_3GPP_PDU_SESSION_TYPE_ETHERNET = 5;
+  reserved 4, 6 to 7;
 }
 
 // ATSSS steering functionality/mode combination, TS 24.501 table 9.11.4.1.1
-// (bits 4 to 7 of octet 3).
+// (bits 4 to 7 of octet 3). The 4-bit value is 0000 (not supported), 0001
+// (ATSSS-LL with any steering mode), 0010 (MPTCP any steering mode and
+// ATSSS-LL active-standby) or 0011 (MPTCP any steering mode and ATSSS-LL any
+// steering mode); the table states "All other values are reserved."
 enum AtsssSteering {
   ATSSS_STEERING_NOT_SUPPORTED = 0;
   ATSSS_STEERING_ATSSS_LL_WITH_ANY_STEERING_MODE = 1;
   ATSSS_STEERING_MPTCP_ANY_STEERING_MODE_AND_ATSSS_LL_ACTIVE_STANDBY = 2;
   ATSSS_STEERING_MPTCP_ANY_STEERING_MODE_AND_ATSSS_LL_ANY_STEERING_MODE = 3;
+  reserved 4 to 15;
 }
 
 // ATSSS-LL functionality support, TS 24.501 table 9.11.4.1.1 (bits 4 and 5 of
-// octet 4).
+// octet 4). 00, 01 and 10 are defined; 11 is marked "spare" (not reserved) in
+// the table and is preserved by the open enum.
 enum AtsssLlSupport {
   ATSSS_LL_SUPPORT_NOT_SUPPORTED = 0;
   ATSSS_LL_SUPPORT_ACTIVE_STANDBY_STEERING_MODE_ONLY = 1;
@@ -282,19 +326,110 @@ enum AtsssLlSupport {
 }
 
 // Integrity protection maximum data rate values, TS 24.501 table 9.11.4.7.2.
-// All other values are interpreted as 64 kbps by the receiver and are not
-// enumerated; proto3 open enums preserve them.
+// 0 (64 kbps), 1 (NULL) and 255 (full data rate) are defined; all other
+// values are spare, shall not be sent by a UE of this version, and are
+// interpreted as 64 kbps by the receiver. They are not enumerated; proto3 open
+// enums preserve them.
 enum IntegrityProtectionDataRate {
   INTEGRITY_PROTECTION_DATA_RATE_64_KBPS = 0;
   INTEGRITY_PROTECTION_DATA_RATE_NULL = 1;
   INTEGRITY_PROTECTION_DATA_RATE_FULL = 0xFF;
 }
 
-// Ethernet header compression CID length, TS 24.501 table 9.11.4.28.1.
+// Ethernet header compression CID length, TS 24.501 table 9.11.4.28.1. 00, 01
+// and 10 are defined; 11 and any other value are interpreted as "7 bits" and
+// are not enumerated.
 enum EthernetHeaderCompressionCidLength {
   ETHERNET_HEADER_COMPRESSION_CID_LENGTH_NOT_USED = 0;
   ETHERNET_HEADER_COMPRESSION_CID_LENGTH_7_BITS = 1;
   ETHERNET_HEADER_COMPRESSION_CID_LENGTH_15_BITS = 2;
+}
+
+// Bit-rate unit code point, TS 24.501 table 9.11.4.14.1 (Session-AMBR unit
+// octets 3 and 6) and table 9.11.4.12.1 (unit octet of the GFBR/MFBR
+// parameters). The same 8-bit code points apply to both: 0 means "value is
+// not used" (in this release a receiver interprets a received 0 as 1 Kbps),
+// 1..25 are the multipliers below, and any other value is interpreted as
+// multiples of 256 Pbps. No value is marked reserved; the receiver
+// interpretation is a consumer rule and unknown values stay representable.
+enum BitRateUnitValue {
+  BIT_RATE_UNIT_VALUE_NOT_USED = 0;
+  BIT_RATE_UNIT_1_KBPS = 1;
+  BIT_RATE_UNIT_4_KBPS = 2;
+  BIT_RATE_UNIT_16_KBPS = 3;
+  BIT_RATE_UNIT_64_KBPS = 4;
+  BIT_RATE_UNIT_256_KBPS = 5;
+  BIT_RATE_UNIT_1_MBPS = 6;
+  BIT_RATE_UNIT_4_MBPS = 7;
+  BIT_RATE_UNIT_16_MBPS = 8;
+  BIT_RATE_UNIT_64_MBPS = 9;
+  BIT_RATE_UNIT_256_MBPS = 10;
+  BIT_RATE_UNIT_1_GBPS = 11;
+  BIT_RATE_UNIT_4_GBPS = 12;
+  BIT_RATE_UNIT_16_GBPS = 13;
+  BIT_RATE_UNIT_64_GBPS = 14;
+  BIT_RATE_UNIT_256_GBPS = 15;
+  BIT_RATE_UNIT_1_TBPS = 16;
+  BIT_RATE_UNIT_4_TBPS = 17;
+  BIT_RATE_UNIT_16_TBPS = 18;
+  BIT_RATE_UNIT_64_TBPS = 19;
+  BIT_RATE_UNIT_256_TBPS = 20;
+  BIT_RATE_UNIT_1_PBPS = 21;
+  BIT_RATE_UNIT_4_PBPS = 22;
+  BIT_RATE_UNIT_16_PBPS = 23;
+  BIT_RATE_UNIT_64_PBPS = 24;
+  BIT_RATE_UNIT_256_PBPS = 25;
+}
+
+// PDU session type value, TS 24.501 clause 9.11.4.11 table 9.11.4.11.1 (bits
+// 3..1 of octet 1). 001..101 are defined, 111 is reserved, and any other value
+// (including 000 and 110) is unused and is interpreted as "IPv4v6" by the UE
+// or the network.
+enum PduSessionTypeValue {
+  PDU_SESSION_TYPE_UNSPECIFIED = 0;
+  PDU_SESSION_TYPE_IPV4 = 1;
+  PDU_SESSION_TYPE_IPV6 = 2;
+  PDU_SESSION_TYPE_IPV4V6 = 3;
+  PDU_SESSION_TYPE_UNSTRUCTURED = 4;
+  PDU_SESSION_TYPE_ETHERNET = 5;
+  reserved 7;
+}
+
+// SSC mode value, TS 24.501 clause 9.11.4.16 table 9.11.4.16.1 (bits 3..1 of
+// octet 1). 001..011 are defined, 000 and 111 are reserved, and 100/101/110
+// are unused and are interpreted as SSC mode 1/2/3 by the network.
+enum SscModeValue {
+  SSC_MODE_VALUE_RESERVED_0 = 0;
+  SSC_MODE_VALUE_SSC_MODE_1 = 1;
+  SSC_MODE_VALUE_SSC_MODE_2 = 2;
+  SSC_MODE_VALUE_SSC_MODE_3 = 3;
+  reserved 7;
+}
+
+// RSN value, TS 24.501 clause 9.11.4.33 table 9.11.4.33.1 (octet 3). 0 = v1
+// and 1 = v2 are defined; all other values are spare and shall not be used by
+// a UE of this version.
+enum RsnValue {
+  RSN_V1 = 0;
+  RSN_V2 = 1;
+}
+
+// Additional IP header compression context parameters type, TS 24.501 clause
+// 9.11.4.24 table 9.11.4.24.1 (octet 6). The octet is an index 0..8 whose
+// value names the ROHC profile associated with the profile-specific
+// container; it is not the 16-bit ROHC profile number. 0..7 map to profiles
+// 0x0000, 0x0002, 0x0003, 0x0004, 0x0006, 0x0102, 0x0103 and 0x0104, 8 means
+// "other", and 9..255 are spare (preserved by the open enum).
+enum IphcAdditionalContextParametersType {
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0000_NO_COMPRESSION = 0;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0002_UDP_IP = 1;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0003_ESP_IP = 2;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0004_IP = 3;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0006_TCP_IP = 4;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0102_UDP_IP = 5;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0103_ESP_IP = 6;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_ROHC_PROFILE_0X0104_IP = 7;
+  IPHC_ADDITIONAL_CONTEXT_PARAMETERS_TYPE_OTHER = 8;
 }
 
 // NOTE: the configuration protocol octet of PCO/ePCO has the single defined

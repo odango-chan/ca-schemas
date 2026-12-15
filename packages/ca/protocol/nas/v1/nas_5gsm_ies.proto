@@ -164,6 +164,7 @@ message FiveGsmCapability {
     spec_clause: "TS 24.501 9.11.4.1"
     spec_table: "9.11.4.1.1"
     value_source: "wire"
+    notes: "ATSSS-LL functionality support; 11 is spare in table 9.11.4.1.1"
   }];
 
   // Octet 2, bit 6: MPTCP with any steering mode.
@@ -500,7 +501,7 @@ message IpHeaderCompressionConfiguration {
   // Value octet 4: additional IP header compression context parameters type.
   // The profile-specific mapping is defined by TS 24.501 table 9.11.4.24.1 and
   // the corresponding ROHC profile; the type octet is preserved as a number.
-  optional uint32 additional_context_parameters_type = 9 [(nascodec.v1.nas) = {
+  optional IphcAdditionalContextParametersType additional_context_parameters_type = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 4
     bit_msb: 8
@@ -509,7 +510,7 @@ message IpHeaderCompressionConfiguration {
     condition_rule_id: "R-IPHC-ADDITIONAL-PARAMETERS"
     condition_spec_ref: "TS 24.501 9.11.4.24"
     value_source: "wire"
-    notes: "present together with the container; profile-specific semantics are defined by TS 24.501 table 9.11.4.24.1 and IETF RFC 5795"
+    notes: "Additional IP header compression context parameters type; present together with the container; the octet is an index (0..8) naming the ROHC profile associated with the container, not the profile number; 9..255 are spare"
   }];
 
   // Value octets 5..n: additional IP header compression context setup
@@ -906,6 +907,7 @@ message MappedEpsBearerContext {
     spec_clause: "TS 24.501 9.11.4.8"
     spec_table: "9.11.4.8.1"
     value_source: "wire"
+    notes: "operation code; 00 is reserved"
   }];
 
   bool e_bit = 4 [(nascodec.v1.nas) = {
@@ -1043,6 +1045,7 @@ message QosRule {
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "wire"
+    notes: "rule operation code; 000 and 111 are reserved"
   }];
 
   bool dqr = 4 [(nascodec.v1.nas) = {
@@ -1223,6 +1226,7 @@ message PacketFilter {
     spec_clause: "TS 24.501 9.11.4.13"
     spec_table: "9.11.4.13.1"
     value_source: "wire"
+    notes: "packet filter direction; 00 is reserved"
   }];
 
   uint32 identifier = 2 [(nascodec.v1.nas) = {
@@ -2043,6 +2047,7 @@ message QosFlowDescription {
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
+    notes: "operation code; 000 and 100..111 are reserved"
   }];
 
   // Value octet 3: E bit in bit 7, number of parameters in bits 6..1, bit 8
@@ -2236,7 +2241,7 @@ message FiveQi {
 // point. This limitation is recorded in evidence/conformance.json and
 // evidence/commands.md.
 message QosFlowBitRate {
-  uint32 unit = 1 [(nascodec.v1.nas) = {
+  BitRateUnitValue unit = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -2245,7 +2250,7 @@ message QosFlowBitRate {
     spec_clause: "TS 24.501 9.11.4.12"
     spec_table: "9.11.4.12.1"
     value_source: "wire"
-    notes: "unit coding per table 9.11.4.12.1: 0 not used for sending, received 0 means 1 Kbps per NOTE 2; 1 = 1 Kbps, 2 = 4 Kbps, ..."
+    notes: "unit coding per table 9.11.4.12.1: 0 not used for sending, received 0 means 1 Kbps per NOTE 2; 1 = 1 Kbps, 2 = 4 Kbps, ...; other values mean 256 Pbps. No value_min/value_max is set because the same metadata serves encode and decode and a received 0 must not be rejected."
   }];
   uint32 value = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
@@ -2354,6 +2359,7 @@ message MulticastMbsSessionInformation {
     spec_clause: "TS 24.501 9.11.4.30"
     spec_table: "9.11.4.30.1"
     value_source: "wire"
+    notes: "MBS operation; 00 and 11 are reserved"
   }];
 
   MulticastMbsSessionIdType type_of_multicast_mbs_session_id = 2 [(nascodec.v1.nas) = {
@@ -2364,7 +2370,7 @@ message MulticastMbsSessionInformation {
     spec_clause: "TS 24.501 9.11.4.30"
     spec_table: "9.11.4.30.1"
     value_source: "wire"
-    notes: "value 0 is reserved"
+    notes: "Type of multicast MBS session ID; value 0 is reserved, 01..11 are defined"
   }];
 
   oneof multicast_mbs_session_id {
@@ -2661,6 +2667,9 @@ message ServiceLevelAaServerAddress {
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
 
+  // Service-level-AA server address type, TS 24.501 table 9.11.2.12.1: 1 IPv4,
+  // 2 IPv6, 3 IPv4v6, 4 FQDN. All other values are spare and are ignored if
+  // received; no value is marked reserved, so the open enum keeps them.
   enum ServerAddressType {
     SERVER_ADDRESS_TYPE_UNSPECIFIED = 0;
     SERVER_ADDRESS_TYPE_IPV4 = 1;
@@ -3133,7 +3142,7 @@ message Non3gppDeviceInformation {
     spec_clause: "TS 24.501 9.11.4.41"
     spec_table: "9.11.4.41.1"
     value_source: "wire"
-    notes: "three-bit PDU session type: 001 IPv4, 010 IPv6, 011 IPv4v6, 101 Ethernet (same codes as table 9.11.4.11.1)"
+    notes: "three-bit PDU session type: 001 IPv4, 010 IPv6, 011 IPv4v6, 101 Ethernet (same codes as table 9.11.4.11.1); 000, 100 and 110/111 are reserved by table 9.11.4.41.1"
   }];
 
   repeated Non3gppDevice devices = 2 [(nascodec.v1.nas) = {
@@ -3445,6 +3454,9 @@ message Ipv4v6ConnectionInformation {
     }
   };
 
+  // I4API, TS 24.501 table 9.11.4.41.1: 00 no IPv4 address applicable,
+  // 01 applicable IPv4 address included, 10 applicable IPv4 address not
+  // included (the PDU session IPv4 address applies), 11 reserved.
   enum Ipv4AddressPresence {
     IPV4_ADDRESS_PRESENCE_NO_IPV4_ADDRESS_APPLICABLE = 0;
     IPV4_ADDRESS_PRESENCE_APPLICABLE_IPV4_ADDRESS_INCLUDED = 1;
@@ -3452,6 +3464,8 @@ message Ipv4v6ConnectionInformation {
     IPV4_ADDRESS_PRESENCE_RESERVED = 3;
   }
 
+  // I6APPI, TS 24.501 table 9.11.4.41.1: 00 no IPv6 address or prefix
+  // included, 01 IPv6 address included, 10 IPv6 prefix included, 11 reserved.
   enum Ipv6AddressOrPrefixPresence {
     IPV6_ADDRESS_OR_PREFIX_PRESENCE_NONE = 0;
     IPV6_ADDRESS_OR_PREFIX_PRESENCE_ADDRESS = 1;
@@ -3776,7 +3790,7 @@ message PduSessionType {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 pdu_session_type_value = 1 [(nascodec.v1.nas) = {
+  PduSessionTypeValue pdu_session_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -3784,7 +3798,7 @@ message PduSessionType {
     spec_clause: "TS 24.501 9.11.4.11"
     spec_table: "9.11.4.11.1"
     value_source: "wire"
-    notes: "PDU session type value"
+    notes: "PDU session type value; 111 is reserved and unused values (including 000 and 110) are interpreted as IPv4v6 by the UE or the network"
   }];
 
   reserved 2 to 21;
@@ -3803,7 +3817,7 @@ message SessionAmbr {
     value_max_octets: 6
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 unit_for_session_ambr_for_downlink = 1 [(nascodec.v1.nas) = {
+  BitRateUnitValue unit_for_session_ambr_for_downlink = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -3811,7 +3825,7 @@ message SessionAmbr {
     spec_clause: "TS 24.501 9.11.4.14"
     spec_table: "9.11.4.14.1"
     value_source: "wire"
-    notes: "Unit for Session-AMBR for downlink"
+    notes: "Unit for Session-AMBR for downlink; code 0 is not used for sending and a received 0 is interpreted as 1 Kbps; 1..25 are the multiplier code points; other values mean 256 Pbps"
   }];
 
   uint32 session_ambr_for_downlink = 2 [(nascodec.v1.nas) = {
@@ -3825,7 +3839,7 @@ message SessionAmbr {
     notes: "Session-AMBR for downlink"
   }];
 
-  uint32 unit_for_session_ambr_for_uplink = 3 [(nascodec.v1.nas) = {
+  BitRateUnitValue unit_for_session_ambr_for_uplink = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 4
     bit_msb: 8
@@ -3833,7 +3847,7 @@ message SessionAmbr {
     spec_clause: "TS 24.501 9.11.4.14"
     spec_table: "9.11.4.14.1"
     value_source: "wire"
-    notes: "Unit for Session-AMBR for uplink"
+    notes: "Unit for Session-AMBR for uplink; coding is identical to the downlink unit octet"
   }];
 
   uint32 session_ambr_for_uplink = 4 [(nascodec.v1.nas) = {
@@ -3897,7 +3911,7 @@ message SscMode {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 ssc_mode_value = 1 [(nascodec.v1.nas) = {
+  SscModeValue ssc_mode_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -3905,7 +3919,7 @@ message SscMode {
     spec_clause: "TS 24.501 9.11.4.16"
     spec_table: "9.11.4.16.1"
     value_source: "wire"
-    notes: "SSC mode value"
+    notes: "SSC mode value; 000 and 111 are reserved; 100/101/110 are unused and interpreted as SSC mode 1/2/3 by the network"
   }];
 
   reserved 2 to 21;
@@ -4232,7 +4246,7 @@ message ControlPlaneOnlyIndication {
     spec_clause: "TS 24.501 9.11.4.23"
     spec_table: "9.11.4.23.1"
     value_source: "wire"
-    notes: "CPOI value"
+    notes: "CPOI value; kept as a bool flag (1-bit field): 0 is reserved and a receiver treats it as if the IE were not included, 1 means the PDU session is for control plane CIoT 5GS optimization only"
   }];
 
   reserved 2 to 21;
@@ -4360,10 +4374,12 @@ message PduSessionPairId {
     bit_octet: 1
     bit_msb: 8
     bit_width: 8
+    value_min: 0
+    value_max: 6
     spec_clause: "TS 24.501 9.11.4.32"
     spec_table: "9.11.4.32.1"
     value_source: "wire"
-    notes: "PDU session pair ID"
+    notes: "PDU session pair ID; kept numeric: a bounded value range (0..6), not a named code-point domain. Table 9.11.4.32.1 marks 7..255 reserved."
   }];
 
   reserved 2 to 21;
@@ -4382,7 +4398,7 @@ message Rsn {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 rsn = 1 [(nascodec.v1.nas) = {
+  RsnValue rsn = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
@@ -4390,7 +4406,7 @@ message Rsn {
     spec_clause: "TS 24.501 9.11.4.33"
     spec_table: "9.11.4.33.1"
     value_source: "wire"
-    notes: "RSN"
+    notes: "RSN; 0 = v1 and 1 = v2; other values are spare and shall not be used by a UE of this version"
   }];
 
   reserved 2 to 21;

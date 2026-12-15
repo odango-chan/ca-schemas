@@ -8,6 +8,7 @@ syntax = "proto3";
 package ca.protocol.nas.v1;
 
 import "nascodec/v1/nas_options.proto";
+import "nas_5gmm_common.proto";
 
 option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
@@ -67,7 +68,7 @@ message AccessType {
       notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 access_type = 1 [(nascodec.v1.nas) = {
+  AccessTypeValue access_type = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 2
@@ -75,7 +76,7 @@ message AccessType {
     spec_clause: "TS 24.501 9.11.2.1A"
     spec_table: "9.11.2.1A.1"
     value_source: "wire"
-    notes: "Access type"
+    notes: "Access type; 00 and 11 are reserved by table 9.11.2.1A.1"
   }];
 
   reserved 2 to 21;
@@ -241,7 +242,7 @@ message IntraN1ModeNasTransparentContainer {
     notes: "Message authentication code"
   }];
 
-  uint32 type_of_integrity_protection_algorithm = 2 [(nascodec.v1.nas) = {
+  FiveGIntegrityProtectionAlgorithm type_of_integrity_protection_algorithm = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 5
     bit_msb: 4
@@ -249,10 +250,10 @@ message IntraN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.6"
     spec_table: "9.11.2.6.1"
     value_source: "wire"
-    notes: "Type of integrity protection algorithm"
+    notes: "Type of integrity protection algorithm; coded as in TS 24.501 9.11.3.34 table 9.11.3.34.1 (8..15 reserved)"
   }];
 
-  uint32 type_of_ciphering_algorithm = 3 [(nascodec.v1.nas) = {
+  FiveGCipheringAlgorithm type_of_ciphering_algorithm = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 5
     bit_msb: 8
@@ -260,7 +261,7 @@ message IntraN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.6"
     spec_table: "9.11.2.6.1"
     value_source: "wire"
-    notes: "Type of ciphering algorithm"
+    notes: "Type of ciphering algorithm; coded as in TS 24.501 9.11.3.34 table 9.11.3.34.1 (8..15 reserved)"
   }];
 
   uint32 key_set_identifier_in_5_g = 4 [(nascodec.v1.nas) = {
@@ -271,7 +272,7 @@ message IntraN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.6"
     spec_table: "9.11.2.6.1"
     value_source: "wire"
-    notes: "Key set identifier in 5G"
+    notes: "Key set identifier in 5G; a 3-bit identifier range, not a named code-point domain: 0..6 are key set identifiers and 111 means no key is available / reserved, as coded in TS 24.501 9.11.3.32 table 9.11.3.32.1. Kept numeric."
   }];
 
   bool tsc = 5 [(nascodec.v1.nas) = {
@@ -358,7 +359,7 @@ message Snssai {
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
     value_source: "wire"
-    notes: "SST"
+    notes: "SST (slice/service type), 8-bit value. TS 24.501 9.11.2.8 delegates the coding of the SST value part to TS 23.003; TS 24.501 defines no SST code-point table, so the octet stays numeric and is not a false enum."
   }];
 
   optional uint32 sd = 2 [(nascodec.v1.nas) = {
@@ -370,7 +371,7 @@ message Snssai {
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
     value_source: "wire"
-    notes: "SD"
+    notes: "SD (slice differentiator), 24-bit value; coding delegated to TS 23.003 by TS 24.501 9.11.2.8, kept numeric"
   }];
 
   optional uint32 mapped_hplmn_sst = 3 [(nascodec.v1.nas) = {
@@ -382,7 +383,7 @@ message Snssai {
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
     value_source: "wire"
-    notes: "Mapped HPLMN SST"
+    notes: "Mapped HPLMN SST; coding delegated to TS 23.003 by TS 24.501 9.11.2.8, kept numeric"
   }];
 
   optional uint32 mapped_hplmn_sd = 4 [(nascodec.v1.nas) = {
@@ -394,7 +395,7 @@ message Snssai {
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
     value_source: "wire"
-    notes: "Mapped HPLMN SD"
+    notes: "Mapped HPLMN SD; coding delegated to TS 23.003 by TS 24.501 9.11.2.8, kept numeric"
   }];
 
   reserved 5 to 24;
@@ -450,7 +451,7 @@ message S1ModeToN1ModeNasTransparentContainer {
     notes: "Message authentication code"
   }];
 
-  uint32 type_of_integrity_protection_algorithm = 2 [(nascodec.v1.nas) = {
+  FiveGIntegrityProtectionAlgorithm type_of_integrity_protection_algorithm = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 5
     bit_msb: 4
@@ -458,10 +459,10 @@ message S1ModeToN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.9"
     spec_table: "9.11.2.9.1"
     value_source: "wire"
-    notes: "Type of integrity protection algorithm"
+    notes: "Type of integrity protection algorithm; coded as in TS 24.501 9.11.3.34 table 9.11.3.34.1 (8..15 reserved)"
   }];
 
-  uint32 type_of_ciphering_algorithm = 3 [(nascodec.v1.nas) = {
+  FiveGCipheringAlgorithm type_of_ciphering_algorithm = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 5
     bit_msb: 8
@@ -469,7 +470,7 @@ message S1ModeToN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.9"
     spec_table: "9.11.2.9.1"
     value_source: "wire"
-    notes: "Type of ciphering algorithm"
+    notes: "Type of ciphering algorithm; coded as in TS 24.501 9.11.3.34 table 9.11.3.34.1 (8..15 reserved)"
   }];
 
   uint32 key_set_identifier_in_5_g = 4 [(nascodec.v1.nas) = {
@@ -480,7 +481,7 @@ message S1ModeToN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.9"
     spec_table: "9.11.2.9.1"
     value_source: "wire"
-    notes: "Key set identifier in 5G"
+    notes: "Key set identifier in 5G; a 3-bit identifier range, not a named code-point domain: 0..6 are key set identifiers and 111 means no key is available / reserved, as coded in TS 24.501 9.11.3.32 table 9.11.3.32.1. Kept numeric."
   }];
 
   bool tsc = 5 [(nascodec.v1.nas) = {
@@ -502,7 +503,7 @@ message S1ModeToN1ModeNasTransparentContainer {
     spec_clause: "TS 24.501 9.11.2.9"
     spec_table: "9.11.2.9.1"
     value_source: "wire"
-    notes: "NCC"
+    notes: "NCC (next hop chaining counter); 3-bit counter value 0..7, not a code-point table"
   }];
 
   reserved 7 to 26;

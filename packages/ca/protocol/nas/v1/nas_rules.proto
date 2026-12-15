@@ -12288,6 +12288,1185 @@ option (nascodec.v1.nas_file) = {
   }
 
   // R2-GROUP-A-RULES-START
+  // ----- 9.11.3.4 5GS mobile identity -----
+  rules {
+    id: "R-5GMM-MOBILE-IDENTITY-OCTET1-BITS"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4, table 9.11.3.4.1"
+    summary: "Bits 4 to 8 of value octet 1 of the 5GS mobile identity depend on the type of identity in bits 1 to 3: bits 8 to 4 are 11110 for 5G-GUTI and 5G-S-TMSI; identity digit 1 and the odd/even indication are present for IMEI and IMEISV; the SUPI format and two spare zero bits are present for SUCI; the MAURI bit and four spare zero bits are present for the MAC address; five spare zero bits are present for no identity and for EUI-64. Each binding gives the presence condition of one type-dependent field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the type-dependent bits 4 to 8 of value octet 1 by type of identity."
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "guti_or_stmsi_fixed_bits" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_GUTI"
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_S_TMSI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "identity_digit_1" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEI"
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "odd_even_indication" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEI"
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "supi_format" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci_spare_bit8" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci_spare_bit4" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mauri" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mac_spare_bits" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "no_identity_spare_bits" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_NO_IDENTITY"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "eui64_spare_bits" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_EUI_64"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-MOBILE-IDENTITY-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4, table 9.11.3.4.1, figures 9.11.3.4.1 to 9.11.3.4.8"
+    summary: "The identity variant carried after value octet 1 is selected by the type of identity: the 5G-GUTI variant for 5G-GUTI, the IMEI/IMEISV variant for IMEI and IMEISV, the SUCI variant for SUCI, the 5G-S-TMSI variant for 5G-S-TMSI, the MAC address variant for MAC address, the EUI-64 variant for EUI-64 and the empty no-identity variant for no identity."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the identity variant by the type of identity."
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "five_g_guti" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_GUTI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "imei_or_imeisv" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEI"
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "five_g_s_tmsi" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_S_TMSI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mac_address" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "eui64" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_EUI_64"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "no_identity" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_identity" }
+            enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_NO_IDENTITY"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-MOBILE-IDENTITY-SUCI-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4, table 9.11.3.4.1, figure 9.11.3.4.3 and figure 9.11.3.4.4"
+    summary: "Within the SUCI variant the SUPI format in value octet 1 selects the IMSI layout (MCC/MNC, routing indicator, protection scheme, home network public key identifier and scheme output) or the NAI layout (only the SUCI NAI field)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the SUCI content layout by the SUPI format of the enclosing 5GS mobile identity."
+      bindings {
+        field { message: "ca.protocol.nas.v1.SuciIdentity" field: "suci_imsi" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "supi_format" }
+            enum_values: "SUPI_FORMAT_IMSI"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.SuciIdentity" field: "suci_nai" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "supi_format" }
+            enum_values: "SUPI_FORMAT_NETWORK_SPECIFIC_IDENTIFIER"
+            enum_values: "SUPI_FORMAT_GCI"
+            enum_values: "SUPI_FORMAT_GLI"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-MOBILE-IDENTITY-SCHEME-OUTPUT-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4, table 9.11.3.4.1, figure 9.11.3.4.3a"
+    summary: "The scheme output of a SUCI with SUPI format IMSI is the BCD-coded MSIN when the protection scheme identifier is the null scheme, and hexadecimal digits for an ECIES or operator-specific protection scheme."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the scheme output coding by the protection scheme identifier."
+      bindings {
+        field { message: "ca.protocol.nas.v1.SuciImsiContent" field: "msin_digits" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "protection_scheme_id" }
+            enum_values: "PROTECTION_SCHEME_ID_NULL_SCHEME"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.SuciImsiContent" field: "encrypted_scheme_output" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "protection_scheme_id" }
+            enum_values: "PROTECTION_SCHEME_ID_ECIES_SCHEME_PROFILE_A"
+            enum_values: "PROTECTION_SCHEME_ID_ECIES_SCHEME_PROFILE_B"
+            enum_values: "PROTECTION_SCHEME_ID_OPERATOR_SPECIFIC_12"
+            enum_values: "PROTECTION_SCHEME_ID_OPERATOR_SPECIFIC_13"
+            enum_values: "PROTECTION_SCHEME_ID_OPERATOR_SPECIFIC_14"
+            enum_values: "PROTECTION_SCHEME_ID_OPERATOR_SPECIFIC_15"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-MOBILE-IDENTITY-SUCI-IMSI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4, figure 9.11.3.4.3 and figure 9.11.3.4.3a"
+    summary: "The SUCI IMSI variant continues after value octet 1 with MCC/MNC (3 octets), the routing indicator (2 octets), the protection scheme identifier with four spare zero bits (1 octet), the home network public key identifier (1 octet) and the scheme output, which ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SuciImsiContent"
+      steps { id: "mcc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_1" }
+      steps { id: "mcc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_2" }
+      steps { id: "mcc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_3" }
+      steps { id: "mnc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_3" }
+      steps { id: "mnc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_1" }
+      steps { id: "mnc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_2" }
+      steps { id: "routing-indicator-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "routing_indicator_digit_1" }
+      steps { id: "routing-indicator-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "routing_indicator_digit_2" }
+      steps { id: "routing-indicator-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "routing_indicator_digit_3" }
+      steps { id: "routing-indicator-digit-4" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "routing_indicator_digit_4" }
+      steps { id: "protection-scheme-id" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "protection_scheme_id" }
+      steps { id: "home-network-pki" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "home_network_public_key_identifier" }
+      steps { id: "scheme-output" kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT field: "scheme_output" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  // ----- 9.11.3.9 5GS tracking area identity list -----
+  rules {
+    id: "R-5GMM-TAI-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figure 9.11.3.9.1"
+    summary: "The value part of the 5GS tracking area identity list is a concatenation of partial tracking area identity lists that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.FiveGsTrackingAreaIdentityList"
+      steps {
+        id: "partial-lists"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "partial_tracking_area_identity_lists"
+        element_layout_rule_id: "R-5GMM-TAI-LIST-PARTIAL-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-PARTIAL-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figures 9.11.3.9.2 to 9.11.3.9.4, table 9.11.3.9.1"
+    summary: "Each partial tracking area identity list starts with one header octet (spare bit, type of list and number of elements) and continues with the body variant selected by the type of list. The header octet determines the length of the partial list: for type 00 the body is a PLMN identity plus one 3-octet TAC per element; for type 01 the body is a PLMN identity plus the TAC of the first element only (other TACs are consecutive values); for type 10 the body is one 6-octet TAI per element. The number of elements is encoded as the element count minus one, saturating at 16; the closed count vocabulary cannot express that relation, so the body lists terminate with the partial list element."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList"
+      steps { id: "type-of-list" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "type_of_list" }
+      steps { id: "number-of-elements" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "number_of_elements" }
+      steps { id: "content" kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT field: "content" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-TYPE-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, table 9.11.3.9.1"
+    summary: "The type of list in the first octet of a partial tracking area identity list selects the body: type 00 is a list of non-consecutive TACs of one PLMN, type 01 is a list of consecutive TACs of one PLMN, and type 10 is a list of tracking area identities of different PLMNs. Type 11 is reserved."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the partial tracking area identity list body by the type of list."
+      bindings {
+        field { message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList" field: "non_consecutive_tac_list" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_list" }
+            enum_values: "TRACKING_AREA_LIST_TYPE_NON_CONSECUTIVE_TACS_ONE_PLMN"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList" field: "consecutive_tac_list" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_list" }
+            enum_values: "TRACKING_AREA_LIST_TYPE_CONSECUTIVE_TACS_ONE_PLMN"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList" field: "different_plmn_tai_list" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "type_of_list" }
+            enum_values: "TRACKING_AREA_LIST_TYPE_DIFFERENT_PLMNS"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-NON-CONSECUTIVE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figure 9.11.3.9.2"
+    summary: "For type of list 00 the partial list body is a 3-octet PLMN identity followed by one 3-octet TAC per element, concatenated to the end of the partial list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NonConsecutiveTacList"
+      steps { id: "plmn" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "plmn" }
+      steps {
+        id: "tacs"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "tacs"
+        element_layout_rule_id: "R-5GMM-TAI-LIST-TAC-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-CONSECUTIVE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figure 9.11.3.9.3, table 9.11.3.9.1"
+    summary: "For type of list 01 the partial list body is a 3-octet PLMN identity followed by the 3-octet TAC of the first element; the elements after the first carry consecutive TAC values and are not on the wire."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ConsecutiveTacList"
+      steps { id: "plmn" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "plmn" }
+      steps { id: "first-tac" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "first_tac" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-DIFFERENT-PLMN-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figure 9.11.3.9.4, table 9.11.3.9.1"
+    summary: "For type of list 10 the partial list body is a concatenation of 6-octet tracking area identities (a 3-octet PLMN identity followed by a 3-octet TAC) to the end of the partial list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.DifferentPlmnTaiList"
+      steps {
+        id: "tai-entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "tai_entries"
+        element_layout_rule_id: "R-5GMM-TAI-LIST-TAI-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-TAC-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figures 9.11.3.9.2 and 9.11.3.9.3"
+    summary: "One tracking area code element is a single 3-octet TAC field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.TrackingAreaCode"
+      steps { id: "tac" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "tac" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-TAI-LIST-TAI-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.9, figure 9.11.3.9.4; clause 9.11.3.8, table 9.11.3.8.1"
+    summary: "One type-10 tracking area identity element is the 6-octet value part of the 5GS tracking area identity IE: MCC/MNC in the first three octets (shared with the PLMN digit layout) followed by the 3-octet TAC."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.FiveGsTrackingAreaIdentity"
+      steps { id: "mcc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_1" }
+      steps { id: "mcc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_2" }
+      steps { id: "mcc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_3" }
+      steps { id: "mnc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_3" }
+      steps { id: "mnc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_1" }
+      steps { id: "mnc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_2" }
+      steps { id: "tac" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "tac" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  // ----- 9.11.3.18A CAG information list -----
+  rules {
+    id: "R-5GMM-CAG-INFORMATION-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18A, figure 9.11.3.18A.1"
+    summary: "The value part of the CAG information list is a concatenation of entries that ends with the IE value part; a zero-length value part carries no entry."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CagInformationList"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-5GMM-CAG-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CAG-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18A, figure 9.11.3.18A.2, table 9.11.3.18A.1"
+    summary: "Each entry is a one-octet length of the entry contents, the 3-octet MCC/MNC, one octet with spare bits and the CAG only indication, and the 4-octet CAG-IDs concatenated to the end of the entry. The number of CAG-IDs follows from the entry length (the entry contents are 4 octets plus four octets per CAG-ID)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CagInformationListEntry"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_entry_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-CAG-ENTRY-LENGTH"
+      }
+      steps { id: "mcc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_1" }
+      steps { id: "mcc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_2" }
+      steps { id: "mcc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mcc_digit_3" }
+      steps { id: "mnc-digit-3" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_3" }
+      steps { id: "mnc-digit-1" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_1" }
+      steps { id: "mnc-digit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mnc_digit_2" }
+      steps { id: "spare-bit-2" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "spare_bit_2" }
+      steps { id: "cag-only" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "cag_only" }
+      steps {
+        id: "cag-ids"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "cag_ids"
+        element_layout_rule_id: "R-5GMM-CAG-ID-ELEMENT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CAG-ID-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18A, figure 9.11.3.18A.2, table 9.11.3.18A.1"
+    summary: "One CAG-ID element is a single 4-octet CAG-ID field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CagId"
+      steps { id: "cag-id" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "cag_id" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CAG-ENTRY-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18A, figure 9.11.3.18A.2, table 9.11.3.18A.1"
+    summary: "The length of the entry contents measures the octets that follow the length octet inside the entry: the MCC/MNC and CAG only octets plus the CAG-ID list. It is 4 when the entry carries no CAG-ID."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.CagInformationListEntry"
+        field: "length_of_entry_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  // ----- 9.11.3.18B CIoT small data container -----
+  rules {
+    id: "R-5GMM-CIOT-CONTAINER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, figures 9.11.3.18B.2 to 9.11.3.18B.4"
+    summary: "The CIoT small data container value part starts with the data type in bits 8 to 6 of the first octet; the selected contents variant continues in bits 5 to 1 of that same octet and the octets after it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CiotSmallDataContainer"
+      steps { id: "data-type" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "data_type" }
+      steps {
+        id: "contents"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "contents"
+        shares_discriminator_octet: true
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIOT-DATA-TYPE-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, table 9.11.3.18B.1"
+    summary: "The data type selects the CIoT small data container contents variant: control plane user data, SMS or the location services message container."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the CIoT small data container contents by the data type."
+      bindings {
+        field { message: "ca.protocol.nas.v1.CiotSmallDataContainer" field: "control_plane_user_data" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "data_type" }
+            enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_CONTROL_PLANE_USER_DATA"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.CiotSmallDataContainer" field: "sms_data" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "data_type" }
+            enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_SMS"
+          }
+        }
+      }
+      bindings {
+        field { message: "ca.protocol.nas.v1.CiotSmallDataContainer" field: "location_services_message" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "data_type" }
+            enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_LOCATION_SERVICES_MESSAGE_CONTAINER"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIOT-CONTROL-PLANE-USER-DATA-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, figure 9.11.3.18B.2"
+    summary: "For data type Control plane user data the DDX field (bits 5 and 4) and the PDU session identity (bits 3 to 1) share the first value octet with the data type; the control plane user data occupies the remaining value octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CiotControlPlaneUserData"
+      steps { id: "ddx" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "ddx" }
+      steps { id: "pdu-session-identity" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "pdu_session_identity" }
+      steps { id: "control-plane-user-data" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "control_plane_user_data" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIOT-SMS-DATA-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, figure 9.11.3.18B.4"
+    summary: "For data type SMS bits 5 to 1 of the first value octet are spare zero and the SMS message occupies the remaining value octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CiotSmsData"
+      steps { id: "spare-bits" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "spare_bits" }
+      steps { id: "sms-message" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "sms_message" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIOT-LOCATION-SERVICES-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, figure 9.11.3.18B.3"
+    summary: "For data type Location services message container the DDX field (bits 5 and 4) and the three spare zero bits (bits 3 to 1) share the first value octet; then a one-octet length of the additional information, the additional information and the location services message payload follow."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CiotLocationServicesMessage"
+      steps { id: "ddx" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "ddx" }
+      steps { id: "spare-bits" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "spare_bits" }
+      steps {
+        id: "additional-information-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_additional_information"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-CIOT-ADDITIONAL-INFORMATION-LENGTH"
+      }
+      steps {
+        id: "additional-information"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "additional_information"
+        length_from_field: "length_of_additional_information"
+      }
+      steps { id: "location-services-message" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "location_services_message" }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIOT-ADDITIONAL-INFORMATION-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18B, figure 9.11.3.18B.3, table 9.11.3.18B.1"
+    summary: "The length of the additional information is the octet count of the additional information field that follows it; it is zero when the upper layer location services application provides no routing information."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.CiotLocationServicesMessage"
+        field: "length_of_additional_information"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.CiotLocationServicesMessage"
+        field: "additional_information"
+      }
+    }
+  }
+  // ----- 9.11.3.18C Ciphering key data -----
+  rules {
+    id: "R-5GMM-CIPHERING-KEY-DATA-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, figure 9.11.3.18C.1"
+    summary: "The value part of the ciphering key data is a concatenation of ciphering data sets that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CipheringKeyData"
+      steps {
+        id: "ciphering-data-sets"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "ciphering_data_sets"
+        element_layout_rule_id: "R-5GMM-CIPHERING-DATA-SET-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIPHERING-DATA-SET-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, figure 9.11.3.18C.2, table 9.11.3.18C.1"
+    summary: "Each ciphering data set is a 2-octet ciphering set ID, a 16-octet ciphering key, the c0 length octet, the c0 counter (length given by c0 length), the E-UTRA posSIB length octet and applicability mask, the NR posSIB length octet and applicability mask, the 5-octet validity start time, the 2-octet validity duration, and the TAIs list as a one-octet length followed by the list value part (the list is absent when the length is zero). The fields after the c0 counter have variable offsets and are ordered by this layout and by the placement rule R-5GMM-CIPHERING-DATA-SET-TRAILER."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.CipheringDataSet"
+      steps { id: "ciphering-set-id" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "ciphering_set_id" }
+      steps { id: "ciphering-key" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "ciphering_key" }
+      steps { id: "c0-length" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "c0_length" }
+      steps {
+        id: "c0"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "c0"
+        length_from_field: "c0_length"
+      }
+      steps { id: "eutra-pos-sib-length-spare-bits" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "eutra_pos_sib_length_spare_bits" }
+      steps { id: "eutra-pos-sib-length" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "eutra_pos_sib_length" }
+      steps {
+        id: "eutra-pos-sib-applicability"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "eutra_pos_sib_applicability"
+        length_from_field: "eutra_pos_sib_length"
+      }
+      steps { id: "nr-pos-sib-length-spare-bits" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "nr_pos_sib_length_spare_bits" }
+      steps { id: "nr-pos-sib-length" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "nr_pos_sib_length" }
+      steps {
+        id: "nr-pos-sib-applicability"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nr_pos_sib_applicability"
+        length_from_field: "nr_pos_sib_length"
+      }
+      steps { id: "validity-start-time" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "validity_start_time" }
+      steps { id: "validity-duration" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "validity_duration" }
+      steps {
+        id: "tais-list-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_tais_list"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-CIPHERING-DATA-SET-TAIS-LIST-LENGTH"
+      }
+      steps {
+        id: "tais-list-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-CIPHERING-DATA-SET-TAIS-LIST-PRESENCE"
+        steps {
+          id: "tais-list"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "tais_list"
+          length_from_field: "length_of_tais_list"
+        }
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIPHERING-DATA-SET-TRAILER"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, figure 9.11.3.18C.2"
+    summary: "The data set fields after the c0 counter have variable offsets because they follow the c0 counter. Their order is: E-UTRA posSIB length octet (four spare zero bits and the 4-bit length), E-UTRA posSIB applicability mask, NR posSIB length octet (four spare zero bits and the 4-bit length), NR posSIB applicability mask, validity start time, validity duration, length of the TAIs list and the TAIs list. Each segment is its own field or field pair; the mask lengths are the preceding posSIB length fields and the TAIs list length is its own length field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "c0"
+      segments {
+        segment: 1
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "eutra_pos_sib_length_spare_bits" }
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "eutra_pos_sib_length" }
+      }
+      segments {
+        segment: 2
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "eutra_pos_sib_applicability" }
+      }
+      segments {
+        segment: 3
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "nr_pos_sib_length_spare_bits" }
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "nr_pos_sib_length" }
+      }
+      segments {
+        segment: 4
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "nr_pos_sib_applicability" }
+      }
+      segments {
+        segment: 5
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "validity_start_time" }
+      }
+      segments {
+        segment: 6
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "validity_duration" }
+      }
+      segments {
+        segment: 7
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "length_of_tais_list" }
+      }
+      segments {
+        segment: 8
+        fields { message: "ca.protocol.nas.v1.CipheringDataSet" field: "tais_list" }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIPHERING-DATA-SET-TAIS-LIST-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, figure 9.11.3.18C.2, table 9.11.3.18C.1"
+    summary: "The length of the TAIs list measures the octets of the TAIs list value part that follow it inside the data set; the list is coded as the length and value part of the 5GS tracking area identity list IE starting with its second octet, and a zero length means the list is empty."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.CipheringDataSet"
+        field: "length_of_tais_list"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-CIPHERING-DATA-SET-TAIS-LIST-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, table 9.11.3.18C.1"
+    summary: "The TAIs list value part is present only when the length of the TAIs list is non-zero; a zero length means the TAIs list is empty and the ciphering data set applies to the entire serving PLMN."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the TAIs list value part by the TAIs list length."
+      bindings {
+        field { message: "ca.protocol.nas.v1.CipheringDataSet" field: "tais_list" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_NOT_IN
+            field { field: "length_of_tais_list" }
+            integer_values: 0
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-CIPHERING-DATA-SET-VALIDITY-START-TIME"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C, table 9.11.3.18C.1; 3GPP TS 24.008 V19.5.0 clause 10.5.3.9"
+    summary: "TS 24.501 clause 9.11.3.18C encodes the validity start time as octets 2 to 6 of the Time zone and time IE of 3GPP TS 24.008 clause 10.5.3.9. The NAS descriptor fixes the 5-octet boundary; the value domain and field structure belong to TS 24.008."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0"
+      clause: "10.5.3.9"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 5
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "TS 24.501 clause 9.11.3.18C table 9.11.3.18C.1"
+    }
+  }
+  // ----- 9.11.3.29 LADN indication -----
+  rules {
+    id: "R-5GMM-LADN-INDICATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.29, figure 9.11.3.29.1"
+    summary: "The value part of the LADN indication is a concatenation of LADN DNN values that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LadnIndication"
+      steps {
+        id: "ladn-dnn-values"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "ladn_dnn_values"
+        element_layout_rule_id: "R-5GMM-LADN-DNN-VALUE-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-DNN-VALUE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.29, figure 9.11.3.29.1"
+    summary: "Each LADN DNN value is a one-octet length of the DNN value followed by that many DNN value octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LadnDnnValue"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_dnn_value"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-LADN-DNN-VALUE-LENGTH"
+      }
+      steps {
+        id: "dnn-value"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "dnn_value"
+        length_from_field: "length_of_dnn_value"
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-DNN-VALUE-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.29, table 9.11.3.29.1"
+    summary: "The length of the LADN DNN value is the octet count of the DNN value that follows it; the DNN value is the length and value part of the DNN IE starting with its second octet."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.LadnDnnValue"
+        field: "length_of_dnn_value"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.LadnDnnValue"
+        field: "dnn_value"
+      }
+    }
+  }
+  // ----- 9.11.3.30 LADN information -----
+  rules {
+    id: "R-5GMM-LADN-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.30, figure 9.11.3.30.1"
+    summary: "The value part of the LADN information is a concatenation of LADNs that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LadnInformation"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-5GMM-LADN-INFORMATION-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-INFORMATION-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.30, figure 9.11.3.30.2"
+    summary: "Each LADN is a one-octet length of the DNN value, the DNN value, a one-octet length of the tracking area identity list value part, and that list value part. The two lengths determine the LADN boundary."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.LadnInformationEntry"
+      steps {
+        id: "dnn-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_dnn_value"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-LADN-INFORMATION-DNN-LENGTH"
+      }
+      steps {
+        id: "dnn-value"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "dnn_value"
+        length_from_field: "length_of_dnn_value"
+      }
+      steps {
+        id: "tai-list-length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_tracking_area_identity_list"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-LADN-INFORMATION-TAI-LENGTH"
+      }
+      steps {
+        id: "tai-list"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tracking_area_identity_list"
+        length_from_field: "length_of_tracking_area_identity_list"
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-INFORMATION-DNN-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.30, table 9.11.3.30.1"
+    summary: "The length of the DNN value in a LADN is the octet count of the DNN value field that follows it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.LadnInformationEntry"
+        field: "length_of_dnn_value"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.LadnInformationEntry"
+        field: "dnn_value"
+      }
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-INFORMATION-TAI-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.30, table 9.11.3.30.1"
+    summary: "The length of the tracking area identity list in a LADN measures the list value part that follows it inside the LADN; the list is coded as the length and value part of the 5GS tracking area identity list IE starting with its second octet."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.LadnInformationEntry"
+        field: "length_of_tracking_area_identity_list"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-LADN-INFORMATION-TAI-TRAILER"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.30, figure 9.11.3.30.2"
+    summary: "The tracking area identity list of a LADN follows the variable-length DNN value: the one-octet list length comes first and then the list value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "dnn_value"
+      segments {
+        segment: 1
+        fields { message: "ca.protocol.nas.v1.LadnInformationEntry" field: "length_of_tracking_area_identity_list" }
+      }
+      segments {
+        segment: 2
+        fields { message: "ca.protocol.nas.v1.LadnInformationEntry" field: "tracking_area_identity_list" }
+      }
+    }
+  }
+  // ----- 9.11.3.31B Mapped NSSAI -----
+  rules {
+    id: "R-5GMM-MAPPED-NSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31B, figure 9.11.3.31B.1"
+    summary: "The value part of the mapped NSSAI is a concatenation of mapped S-NSSAI contents that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.MappedNssai"
+      steps {
+        id: "mapped-snssai-contents"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "mapped_snssai_contents"
+        element_layout_rule_id: "R-5GMM-MAPPED-NSSAI-CONTENT-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-MAPPED-NSSAI-CONTENT-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31B, figure 9.11.3.31B.2"
+    summary: "Each mapped S-NSSAI content is a one-octet length of the mapped S-NSSAI content, the mapped HPLMN SST and, when the length is 4, the mapped HPLMN SD."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.MappedSnssaiContent"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_mapped_snssai_content"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-MAPPED-NSSAI-CONTENT-LENGTH"
+      }
+      steps { id: "mapped-hplmn-sst" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mapped_hplmn_sst" }
+      steps {
+        id: "mapped-hplmn-sd-block"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-5GMM-MAPPED-NSSAI-SD-PRESENCE"
+        steps { id: "mapped-hplmn-sd" kind: NAS_LAYOUT_STEP_KIND_FIELD field: "mapped_hplmn_sd" }
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-MAPPED-NSSAI-CONTENT-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31B, figure 9.11.3.31B.2"
+    summary: "The length of the mapped S-NSSAI content measures the octets that follow it inside the element: the mapped HPLMN SST and the optional mapped HPLMN SD (1 or 4 octets)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.MappedSnssaiContent"
+        field: "length_of_mapped_snssai_content"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-5GMM-MAPPED-NSSAI-SD-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31B, table 9.11.3.31B.1"
+    summary: "The mapped HPLMN SD (3 octets) is present only when the length of the mapped S-NSSAI content is 4; when octet 5 is included octets 6 and 7 are included as well."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the mapped HPLMN SD by the mapped S-NSSAI content length."
+      bindings {
+        field { message: "ca.protocol.nas.v1.MappedSnssaiContent" field: "mapped_hplmn_sd" }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "length_of_mapped_snssai_content" }
+            integer_values: 4
+          }
+        }
+      }
+    }
+  }
+  // ----- 9.11.3.37 NSSAI -----
+  rules {
+    id: "R-5GMM-NSSAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.37, figure 9.11.3.37.1"
+    summary: "The value part of the NSSAI is a concatenation of S-NSSAI values that ends with the IE value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.Nssai"
+      steps {
+        id: "snssai-values"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "snssai_values"
+        element_layout_rule_id: "R-5GMM-NSSAI-VALUE-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSAI-VALUE-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.37, figure 9.11.3.37.1, table 9.11.3.37.1"
+    summary: "Each S-NSSAI value is a one-octet length followed by the S-NSSAI value part, which is the value part of the S-NSSAI IE (clause 9.11.2.8)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.SnssaiValue"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_snssai_value"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-5GMM-NSSAI-VALUE-LENGTH"
+      }
+      steps {
+        id: "snssai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "snssai"
+        length_from_field: "length_of_snssai_value"
+      }
+      steps { id: "end" kind: NAS_LAYOUT_STEP_KIND_END }
+    }
+  }
+  rules {
+    id: "R-5GMM-NSSAI-VALUE-LENGTH"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.37, table 9.11.3.37.1"
+    summary: "The length of the S-NSSAI value is the octet count of the S-NSSAI value part that follows it inside the element; the value part is the length and value part of the S-NSSAI IE starting with its second octet."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.SnssaiValue"
+        field: "length_of_snssai_value"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
   // R2-GROUP-A-RULES-END
 
   // R2-GROUP-B-RULES-START

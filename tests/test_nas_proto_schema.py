@@ -44,6 +44,7 @@ PROTO_FILES = [
     "nas_rules.proto",
     "nas_5gsm.proto",
     "nas_5gmm.proto",
+    "nas_newnas.proto",
 ]
 CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
 RULE_REGISTRY_PROTO = "nas_rules.proto"
@@ -960,7 +961,7 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
         self.assertEqual(meta.schema_version, "2.2.0")
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.rules_registry_version, 6)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1521,7 +1522,7 @@ class VersionConsistencyTests(unittest.TestCase):
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.rules_registry_version, 6)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

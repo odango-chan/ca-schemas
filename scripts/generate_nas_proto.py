@@ -66,6 +66,7 @@ PROTO_FILES = [
     "nas_rules.proto",
     "nas_5gsm.proto",
     "nas_5gmm.proto",
+    "nas_newnas.proto",
 ]
 # Public custom-options contract, vendored byte-for-byte from the pinned
 # nas-codec commit (see evidence/toolchain.json public_contracts). It is

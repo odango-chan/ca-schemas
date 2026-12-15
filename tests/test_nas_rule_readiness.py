@@ -46,6 +46,7 @@ PROTO_FILES = [
     "nas_rules.proto",
     "nas_5gsm.proto",
     "nas_5gmm.proto",
+    "nas_newnas.proto",
 ]
 DESCRIPTOR = PKG / "evidence/nas_schema.descriptor.pb"
 IDENTITY = PKG / "evidence/nas_schema.descriptor.identity.json"
@@ -157,7 +158,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
         self.assertEqual(schema["schema_version"], "2.2.0")
-        self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
+        self.assertEqual(schema["specification"], "CA NAS schema rule registry (3GPP TS 24.501 V19.6.2 + NewNAS v0.5)")
         self.assertEqual(schema["rules_registry_version"], 5)
         self.assertEqual(
             set(schema["schema_identities"]),
@@ -200,7 +201,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.rules_registry_version, 6)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -215,7 +216,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 5)
+        self.assertEqual(registry.meta.rules_registry_version, 6)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)

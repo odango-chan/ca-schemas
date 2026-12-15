@@ -20,7 +20,9 @@ The script writes (or with --check verifies) four kinds of artifact:
   * generated/python/*_pb2.py and *_pb2.pyi;
   * evidence/nas_schema.descriptor.pb (FileDescriptorSet with imports);
   * conditional-rules.json, the deterministic projection of the rule registry
-    embedded in the (nas_file).rules option of nas_options.proto. The registry
+    embedded in the (nascodec.v1.nas_file).rules option of nas_rules.proto (the public
+    options contract nascodec/v1/nas_options.proto is vendored at repo-root
+    contracts/ and imported, not duplicated). The registry
     is authoritative and is carried inside the descriptor set; the JSON file is
     a reviewed, byte-checked mirror for humans and tooling, not an independent
     source;

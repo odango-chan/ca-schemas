@@ -66,10 +66,10 @@ class IntraN1ModeNasTransparentContainer(_message.Message):
     def __init__(self, message_authentication_code: _Optional[int] = ..., type_of_integrity_protection_algorithm: _Optional[int] = ..., type_of_ciphering_algorithm: _Optional[int] = ..., key_set_identifier_in_5_g: _Optional[int] = ..., tsc: _Optional[bool] = ..., kacf: _Optional[bool] = ..., sequence_number: _Optional[int] = ...) -> None: ...
 
 class N1ModeToS1ModeNasTransparentContainer(_message.Message):
-    __slots__ = ("value",)
-    VALUE_FIELD_NUMBER: _ClassVar[int]
-    value: bytes
-    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("sequence_number",)
+    SEQUENCE_NUMBER_FIELD_NUMBER: _ClassVar[int]
+    sequence_number: int
+    def __init__(self, sequence_number: _Optional[int] = ...) -> None: ...
 
 class Snssai(_message.Message):
     __slots__ = ("sst", "sd", "mapped_hplmn_sst", "mapped_hplmn_sd")

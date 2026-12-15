@@ -29,8 +29,8 @@ message AdditionalInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.1"
     table: "9.11.2.1.1"
-    value_min_octets: 1
-    value_max_octets: 253
+    value_min_octets: 2
+    value_max_octets: 254
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -39,7 +39,7 @@ message AdditionalInformation {
     spec_clause: "TS 24.501 9.11.2.1"
     spec_table: "9.11.2.1.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "Additional information value"
   }];
   reserved 2 to 20;
 }
@@ -53,7 +53,7 @@ message AccessType {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.1A"
     table: "9.11.2.1A.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -64,7 +64,7 @@ message AccessType {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.2.1A"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 access_type = 1 [(nascodec.v1.nas) = {
@@ -100,7 +100,7 @@ message Dnn {
     spec_clause: "TS 24.501 9.11.2.1B"
     spec_table: "9.11.2.1B.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "DNN value"
   }];
   reserved 2 to 20;
 }
@@ -115,7 +115,7 @@ message EapMessage {
     clause: "9.11.2.2"
     table: "9.11.2.2.1"
     value_min_octets: 4
-    value_max_octets: 1501
+    value_max_octets: 1500
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -124,7 +124,7 @@ message EapMessage {
     spec_clause: "TS 24.501 9.11.2.2"
     spec_table: "9.11.2.2.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "EAP message"
   }];
   reserved 2 to 20;
 }
@@ -138,8 +138,6 @@ message GprsTimer {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.3"
     table: "9.11.2.3.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.3"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.3; only the NAS framing is modelled here."
@@ -150,7 +148,7 @@ message GprsTimer {
     spec_table: "9.11.2.3.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-GPRS_TIMER"
-    notes: "delegated to 3GPP TS 24.008 10.5.7.3"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -164,8 +162,6 @@ message GprsTimer2 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.4"
     table: "9.11.2.4.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.4"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.4; only the NAS framing is modelled here."
@@ -176,7 +172,7 @@ message GprsTimer2 {
     spec_table: "9.11.2.4.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-GPRS_TIMER2"
-    notes: "delegated to 3GPP TS 24.008 10.5.7.4"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -190,8 +186,6 @@ message GprsTimer3 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.5"
     table: "9.11.2.5.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.4a"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.4a; only the NAS framing is modelled here."
@@ -202,7 +196,7 @@ message GprsTimer3 {
     spec_table: "9.11.2.5.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-GPRS_TIMER3"
-    notes: "delegated to 3GPP TS 24.008 10.5.7.4a"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -227,7 +221,7 @@ message IntraN1ModeNasTransparentContainer {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.2.6"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: 0"
     }
     fixed_bit_regions {
       bit_octet: 6
@@ -235,7 +229,7 @@ message IntraN1ModeNasTransparentContainer {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.2.6"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 6
@@ -243,14 +237,14 @@ message IntraN1ModeNasTransparentContainer {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.2.6"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: 0"
     }
   };
   uint32 message_authentication_code = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
-    bit_width: 8
+    bit_width: 32
     spec_clause: "TS 24.501 9.11.2.6"
     spec_table: "9.11.2.6.1"
     value_source: "wire"
@@ -338,16 +332,19 @@ message N1ModeToS1ModeNasTransparentContainer {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  uint32 sequence_number = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
     spec_clause: "TS 24.501 9.11.2.7"
     spec_table: "9.11.2.7.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "Sequence number"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -378,7 +375,7 @@ message Snssai {
     encoding_order: 2
     bit_octet: 2
     bit_msb: 8
-    bit_width: 8
+    bit_width: 24
     presence: NAS_IE_PRESENCE_OPTIONAL
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
@@ -402,7 +399,7 @@ message Snssai {
     encoding_order: 4
     bit_octet: 6
     bit_msb: 8
-    bit_width: 8
+    bit_width: 24
     presence: NAS_IE_PRESENCE_OPTIONAL
     spec_clause: "TS 24.501 9.11.2.8"
     spec_table: "9.11.2.8.1"
@@ -433,7 +430,7 @@ message S1ModeToN1ModeNasTransparentContainer {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.2.9"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 7
@@ -441,7 +438,7 @@ message S1ModeToN1ModeNasTransparentContainer {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.2.9"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 8
@@ -449,14 +446,14 @@ message S1ModeToN1ModeNasTransparentContainer {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.2.9"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 message_authentication_code = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 8
-    bit_width: 8
+    bit_width: 32
     spec_clause: "TS 24.501 9.11.2.9"
     spec_table: "9.11.2.9.1"
     value_source: "wire"
@@ -540,7 +537,7 @@ message TimeDuration {
     spec_table: "9.11.2.19.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-TIME_DURATION"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.68"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -554,8 +551,6 @@ message UnavailabilityInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.20"
     table: "9.11.2.20.1"
-    value_min_octets: 1
-    value_max_octets: 7
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.69"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.69; only the NAS framing is modelled here."
@@ -566,7 +561,7 @@ message UnavailabilityInformation {
     spec_table: "9.11.2.20.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-UNAVAILABILITY_INFORMATION"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.69"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -580,8 +575,6 @@ message UnavailabilityConfiguration {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.21"
     table: "9.11.2.21.1"
-    value_min_octets: 1
-    value_max_octets: 4
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.70"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.70; only the NAS framing is modelled here."
@@ -592,7 +585,7 @@ message UnavailabilityConfiguration {
     spec_table: "9.11.2.21.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-UNAVAILABILITY_CONFIGURATION"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.70"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }

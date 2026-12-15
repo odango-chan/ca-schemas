@@ -3261,7 +3261,7 @@
       "id": "R-AUTHREQ-AUTHENTICATION-PARAMETER-RAND",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.1.2",
-      "summary": "Authentication parameter RAND IE is included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure.",
+      "summary": "Included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3281,14 +3281,14 @@
             }
           }
         ],
-        "context_description": "Authentication parameter RAND IE is included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure."
+        "context_description": "Included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure."
       }
     },
     {
       "id": "R-AUTHREQ-AUTHENTICATION-PARAMETER-AUTN",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.1.3",
-      "summary": "Authentication parameter AUTN IE is included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure.",
+      "summary": "Included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3308,14 +3308,14 @@
             }
           }
         ],
-        "context_description": "Authentication parameter AUTN IE is included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure."
+        "context_description": "Included if the AUTHENTICATION REQUEST message is used in a 5G AKA authentication procedure."
       }
     },
     {
       "id": "R-AUTHREQ-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.1.5",
-      "summary": "EAP message IE is included if the AUTHENTICATION REQUEST message is used in an EAP based primary authentication and key agreement procedure.",
+      "summary": "Included if the AUTHENTICATION REQUEST message is used in an EAP based primary authentication and key agreement procedure.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3335,7 +3335,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the AUTHENTICATION REQUEST message is used in an EAP based primary authentication and key agreement procedure."
+        "context_description": "Included if the AUTHENTICATION REQUEST message is used in an EAP based primary authentication and key agreement procedure."
       }
     },
     {
@@ -3369,7 +3369,7 @@
       "id": "R-AUTHRESP-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.2.3",
-      "summary": "EAP message IE is included if the EAP message received in a related AUTHENTICATION REQUEST message was an EAP-request.",
+      "summary": "Included if the EAP message received in a related AUTHENTICATION REQUEST message was an EAP-request.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3389,7 +3389,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the EAP message received in a related AUTHENTICATION REQUEST message was an EAP-request."
+        "context_description": "Included if the EAP message received in a related AUTHENTICATION REQUEST message was an EAP-request."
       }
     },
     {
@@ -3477,7 +3477,7 @@
       "id": "R-AUTHREJ-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.5.2",
-      "summary": "EAP message IE is included if the AUTHENTICATION REJECT message is used to convey EAP-failure message.",
+      "summary": "Included if the AUTHENTICATION REJECT message is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3497,7 +3497,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the AUTHENTICATION REJECT message is used to convey EAP-failure message."
+        "context_description": "Included if the AUTHENTICATION REJECT message is used to convey EAP-failure message."
       }
     },
     {
@@ -3639,7 +3639,7 @@
       "id": "R-REGREQ-S1-UE-NETWORK-CAPABILITY",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.6.7",
-      "summary": "A UE supporting S1 mode shall include the IE, unless the UE performs a periodic registration updating procedure.",
+      "summary": "Included when the UE supports S1 mode, unless the UE performs a periodic registration updating procedure.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3659,7 +3659,7 @@
             }
           }
         ],
-        "context_description": "A UE supporting S1 mode shall include the IE, unless the UE performs a periodic registration updating procedure."
+        "context_description": "Included when the UE supports S1 mode, unless the UE performs a periodic registration updating procedure."
       }
     },
     {
@@ -3774,7 +3774,7 @@
       "id": "R-REGREQ-ADDITIONAL-GUTI",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.6.12",
-      "summary": "the IE shall be included: a) if the UE performs the registration procedure due to inter-system change from S1 mode to N1 mode, the UE operates in single-registration mode and the UE has a valid 5G-GUTI; or b) the UE ...",
+      "summary": "Included: a) if the UE performs the registration procedure due to inter-system change from S1 mode to N1 mode, the UE operates in single-registration mode and the UE has a valid 5G-GUTI; or b) the UE holds two valid ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3794,7 +3794,7 @@
             }
           }
         ],
-        "context_description": "the IE shall be included: a) if the UE performs the registration procedure due to inter-system change from S1 mode to N1 mode, the UE operates in single-registration mode and the UE has a valid 5G-GUTI; or b) the UE ..."
+        "context_description": "Included: a) if the UE performs the registration procedure due to inter-system change from S1 mode to N1 mode, the UE operates in single-registration mode and the UE has a valid 5G-GUTI; or b) the UE holds two valid ..."
       }
     },
     {
@@ -3882,7 +3882,7 @@
       "id": "R-REGREQ-EPS-NAS-MESSAGE-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.6.16",
-      "summary": "The UE operating in the single-registration mode shall include this information element as specified in clause 5.5.1.3.2 if the UE performs mobility from S1 mode to N1 mode in 5GMM-IDLE mode.",
+      "summary": "UE includes the IE as specified in clause 5.5.1.3.2 if the UE performs mobility from S1 mode to N1 mode in 5GMM-IDLE mode.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3902,7 +3902,7 @@
             }
           }
         ],
-        "context_description": "The UE operating in the single-registration mode shall include this information element as specified in clause 5.5.1.3.2 if the UE performs mobility from S1 mode to N1 mode in 5GMM-IDLE mode."
+        "context_description": "UE includes the IE as specified in clause 5.5.1.3.2 if the UE performs mobility from S1 mode to N1 mode in 5GMM-IDLE mode."
       }
     },
     {
@@ -3963,7 +3963,7 @@
       "id": "R-REGREQ-PAYLOAD-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.6.18",
-      "summary": "Within a PLMN, the IE shall be included if: a) the UE has one or more stored UE policy sections identified by a UPSI with the PLMN ID part indicating the HPLMN or the selected PLMN for the registration procedure for ...",
+      "summary": "Within a PLMN, included if a) the UE has one or more stored UE policy sections identified by a UPSI with the PLMN ID part indicating the HPLMN or the selected PLMN for the registration procedure for mobility and ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -3983,7 +3983,7 @@
             }
           }
         ],
-        "context_description": "Within a PLMN, the IE shall be included if: a) the UE has one or more stored UE policy sections identified by a UPSI with the PLMN ID part indicating the HPLMN or the selected PLMN for the registration procedure for ..."
+        "context_description": "Within a PLMN, included if a) the UE has one or more stored UE policy sections identified by a UPSI with the PLMN ID part indicating the HPLMN or the selected PLMN for the registration procedure for mobility and ..."
       }
     },
     {
@@ -4746,7 +4746,7 @@
       "id": "R-REGACC-ALLOWED-NSSAI",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.5",
-      "summary": "the IE shall be included: a) if: 1) one or more S-NSSAIs in the requested NSSAI of the REGISTRATION REQUEST message are allowed by the network for a network not supporting NSSAA; 2) one or more S-NSSAIs in the requested ...",
+      "summary": "Included: a) if 1) one or more S-NSSAIs in the requested NSSAI of the REGISTRATION REQUEST message are allowed by the network for a network not supporting NSSAA; 2) one or more S-NSSAIs in the requested NSSAI of the ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -4766,7 +4766,7 @@
             }
           }
         ],
-        "context_description": "the IE shall be included: a) if: 1) one or more S-NSSAIs in the requested NSSAI of the REGISTRATION REQUEST message are allowed by the network for a network not supporting NSSAA; 2) one or more S-NSSAIs in the requested ..."
+        "context_description": "Included: a) if 1) one or more S-NSSAIs in the requested NSSAI of the REGISTRATION REQUEST message are allowed by the network for a network not supporting NSSAA; 2) one or more S-NSSAIs in the requested NSSAI of the ..."
       }
     },
     {
@@ -4881,7 +4881,7 @@
       "id": "R-REGACC-PDU-SESSION-REACTIVATION-RESULT",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.10",
-      "summary": "the IE shall be included: - if the Uplink data status IE is included in the REGISTRATION REQUEST message; or - if the Allowed PDU session status IE is included in the REGISTRATION REQUEST message and there is at least ...",
+      "summary": "Included: - if the Uplink data status IE is included in the REGISTRATION REQUEST message; or - if the Allowed PDU session status IE is included in the REGISTRATION REQUEST message and there is at least one PDU session ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -4901,14 +4901,14 @@
             }
           }
         ],
-        "context_description": "the IE shall be included: - if the Uplink data status IE is included in the REGISTRATION REQUEST message; or - if the Allowed PDU session status IE is included in the REGISTRATION REQUEST message and there is at least ..."
+        "context_description": "Included: - if the Uplink data status IE is included in the REGISTRATION REQUEST message; or - if the Allowed PDU session status IE is included in the REGISTRATION REQUEST message and there is at least one PDU session ..."
       }
     },
     {
       "id": "R-REGACC-PDU-SESSION-REACTIVATION-RESULT-ERROR-CAUSE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.11",
-      "summary": "the IE may be included, if the PDU session reactivation result IE is included and there exist one or more PDU sessions for which the user-plane resources cannot be re-established, to indicate the cause of failure to ...",
+      "summary": "May be included if the PDU session reactivation result IE is included and there exist one or more PDU sessions for which the user-plane resources cannot be re-established, to indicate the cause of failure to ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -4928,7 +4928,7 @@
             }
           }
         ],
-        "context_description": "the IE may be included, if the PDU session reactivation result IE is included and there exist one or more PDU sessions for which the user-plane resources cannot be re-established, to indicate the cause of failure to ..."
+        "context_description": "May be included if the PDU session reactivation result IE is included and there exist one or more PDU sessions for which the user-plane resources cannot be re-established, to indicate the cause of failure to ..."
       }
     },
     {
@@ -4962,7 +4962,7 @@
       "id": "R-REGACC-MICO-INDICATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.13",
-      "summary": "The network shall include the MICO indication IE if: a)- the UE included the MICO indication IE in the REGISTRATION REQUEST message; and b) the network supports and accepts the use of MICO mode.",
+      "summary": "Network includes the IE if a)- the UE included the MICO indication IE in the REGISTRATION REQUEST message; and b) the network supports and accepts the use of MICO mode.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -4982,7 +4982,7 @@
             }
           }
         ],
-        "context_description": "The network shall include the MICO indication IE if: a)- the UE included the MICO indication IE in the REGISTRATION REQUEST message; and b) the network supports and accepts the use of MICO mode."
+        "context_description": "Network includes the IE if a)- the UE included the MICO indication IE in the REGISTRATION REQUEST message; and b) the network supports and accepts the use of MICO mode."
       }
     },
     {
@@ -5124,7 +5124,7 @@
       "id": "R-REGACC-EMERGENCY-NUMBER-LIST",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.19",
-      "summary": "the IE may be sent by the network.",
+      "summary": "May be sent by the network.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5144,14 +5144,14 @@
             }
           }
         ],
-        "context_description": "the IE may be sent by the network."
+        "context_description": "May be sent by the network."
       }
     },
     {
       "id": "R-REGACC-EXTENDED-EMERGENCY-NUMBER-LIST",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.20",
-      "summary": "the IE may be sent by the network.",
+      "summary": "May be sent by the network.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5171,14 +5171,14 @@
             }
           }
         ],
-        "context_description": "the IE may be sent by the network."
+        "context_description": "May be sent by the network."
       }
     },
     {
       "id": "R-REGACC-SOR-TRANSPARENT-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.21",
-      "summary": "the IE may be sent by the network.",
+      "summary": "May be sent by the network.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5198,14 +5198,14 @@
             }
           }
         ],
-        "context_description": "the IE may be sent by the network."
+        "context_description": "May be sent by the network."
       }
     },
     {
       "id": "R-REGACC-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.22",
-      "summary": "EAP message IE is included if the REGISTRATION ACCEPT message is sent as part of registration for emergency services and is used to convey EAP-failure message.",
+      "summary": "Included if the REGISTRATION ACCEPT message is sent as part of registration for emergency services and is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5225,7 +5225,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the REGISTRATION ACCEPT message is sent as part of registration for emergency services and is used to convey EAP-failure message."
+        "context_description": "Included if the REGISTRATION ACCEPT message is sent as part of registration for emergency services and is used to convey EAP-failure message."
       }
     },
     {
@@ -5313,7 +5313,7 @@
       "id": "R-REGACC-NON-3GPP-NW-POLICIES",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.26",
-      "summary": "the network shall not include the IE during a registration procedure over non-3GPP access.",
+      "summary": "Network does not include the IE during a registration procedure over non-3GPP access.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5333,7 +5333,7 @@
             }
           }
         ],
-        "context_description": "the network shall not include the IE during a registration procedure over non-3GPP access."
+        "context_description": "Network does not include the IE during a registration procedure over non-3GPP access."
       }
     },
     {
@@ -5367,7 +5367,7 @@
       "id": "R-REGACC-NEGOTIATED-EXTENDED-DRX-PARAMETERS",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.27",
-      "summary": "The network shall include the Negotiated extended DRX parameters IE if: - the UE included the Requested extended DRX parameters IE in the REGISTRATION REQUEST message; and - the network supports eDRX and accepts the use ...",
+      "summary": "Network includes the IE if - the UE included the Requested extended DRX parameters IE in the REGISTRATION REQUEST message; and - the network supports eDRX and accepts the use of eDRX.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5387,14 +5387,14 @@
             }
           }
         ],
-        "context_description": "The network shall include the Negotiated extended DRX parameters IE if: - the UE included the Requested extended DRX parameters IE in the REGISTRATION REQUEST message; and - the network supports eDRX and accepts the use ..."
+        "context_description": "Network includes the IE if - the UE included the Requested extended DRX parameters IE in the REGISTRATION REQUEST message; and - the network supports eDRX and accepts the use of eDRX."
       }
     },
     {
       "id": "R-REGACC-T3447-VALUE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.28",
-      "summary": "The network may include T3447 value IE if: - the UE has indicated support for service gap control in the REGISTRATION REQUEST message; and - the 5GMM context contains a service gap time value.",
+      "summary": "Network may include the IE if - the UE has indicated support for service gap control in the REGISTRATION REQUEST message; and - the 5GMM context contains a service gap time value.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5414,7 +5414,7 @@
             }
           }
         ],
-        "context_description": "The network may include T3447 value IE if: - the UE has indicated support for service gap control in the REGISTRATION REQUEST message; and - the 5GMM context contains a service gap time value."
+        "context_description": "Network may include the IE if - the UE has indicated support for service gap control in the REGISTRATION REQUEST message; and - the 5GMM context contains a service gap time value."
       }
     },
     {
@@ -5610,7 +5610,7 @@
       "id": "R-REGACC-TRUNCATED-FIVE-G-S-TMSI-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.37",
-      "summary": "Network may include the IE if: - the UE is in NB-N1 mode; - the UE requests \"control plane CIoT 5GS optimization\" in the 5GS update type IE of REGISTRATION REQUEST message; - the network decides to accept the requested ...",
+      "summary": "Network may include the IE if - the UE is in NB-N1 mode; - the UE requests \"control plane CIoT 5GS optimization\" in the 5GS update type IE of REGISTRATION REQUEST message; - the network decides to accept the requested ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5630,14 +5630,14 @@
             }
           }
         ],
-        "context_description": "Network may include the IE if: - the UE is in NB-N1 mode; - the UE requests \"control plane CIoT 5GS optimization\" in the 5GS update type IE of REGISTRATION REQUEST message; - the network decides to accept the requested ..."
+        "context_description": "Network may include the IE if - the UE is in NB-N1 mode; - the UE requests \"control plane CIoT 5GS optimization\" in the 5GS update type IE of REGISTRATION REQUEST message; - the network decides to accept the requested ..."
       }
     },
     {
       "id": "R-REGACC-NEGOTIATED-WUS-ASSISTANCE-INFORMATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.39",
-      "summary": "The network shall include the Negotiated WUS assistance information IE if: - the UE supports WUS assistance information; - the network supports and accepts the use of WUS assistance information; - the UE is not ...",
+      "summary": "Network includes the IE if - the UE supports WUS assistance information; - the network supports and accepts the use of WUS assistance information; - the UE is not performing the initial registration for emergency ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5657,14 +5657,14 @@
             }
           }
         ],
-        "context_description": "The network shall include the Negotiated WUS assistance information IE if: - the UE supports WUS assistance information; - the network supports and accepts the use of WUS assistance information; - the UE is not ..."
+        "context_description": "Network includes the IE if - the UE supports WUS assistance information; - the network supports and accepts the use of WUS assistance information; - the UE is not performing the initial registration for emergency ..."
       }
     },
     {
       "id": "R-REGACC-NEGOTIATED-NB-N1-MODE-DRX-PARAMETERS",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.38",
-      "summary": "The network shall include the Negotiated NB-N1 mode DRX parameters IE if the requested NB-N1 mode DRX parameters IE was included in the REGISTRATION REQUEST message.",
+      "summary": "Network includes the IE if the requested NB-N1 mode DRX parameters IE was included in the REGISTRATION REQUEST message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5684,7 +5684,7 @@
             }
           }
         ],
-        "context_description": "The network shall include the Negotiated NB-N1 mode DRX parameters IE if the requested NB-N1 mode DRX parameters IE was included in the REGISTRATION REQUEST message."
+        "context_description": "Network includes the IE if the requested NB-N1 mode DRX parameters IE was included in the REGISTRATION REQUEST message."
       }
     },
     {
@@ -5745,7 +5745,7 @@
       "id": "R-REGACC-NEGOTIATED-PEIPS-ASSISTANCE-INFORMATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.42",
-      "summary": "The network shall include the Negotiated PEIPS assistance information IE if the network needs to provide the PEIPS assistance information to the UE.",
+      "summary": "Network includes the IE if the network needs to provide the PEIPS assistance information to the UE.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -5765,7 +5765,7 @@
             }
           }
         ],
-        "context_description": "The network shall include the Negotiated PEIPS assistance information IE if the network needs to provide the PEIPS assistance information to the UE."
+        "context_description": "Network includes the IE if the network needs to provide the PEIPS assistance information to the UE."
       }
     },
     {
@@ -6312,7 +6312,7 @@
       "id": "R-REGACC-NEGOTIATED-LP-WUSPS-ASSISTANCE-INFORMATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.7.63",
-      "summary": "The network shall include the Negotiated LP-WUSPS assistance information IE if the network needs to provide the LP-WUSPS assistance information to the UE.",
+      "summary": "Network includes the IE if the network needs to provide the LP-WUSPS assistance information to the UE.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -6332,7 +6332,7 @@
             }
           }
         ],
-        "context_description": "The network shall include the Negotiated LP-WUSPS assistance information IE if the network needs to provide the LP-WUSPS assistance information to the UE."
+        "context_description": "Network includes the IE if the network needs to provide the LP-WUSPS assistance information to the UE."
       }
     },
     {
@@ -6366,7 +6366,7 @@
       "id": "R-REGCOMP-SOR-TRANSPARENT-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.8.2",
-      "summary": "the IE may be sent by the UE.",
+      "summary": "May be sent by the UE.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -6386,7 +6386,7 @@
             }
           }
         ],
-        "context_description": "the IE may be sent by the UE."
+        "context_description": "May be sent by the UE."
       }
     },
     {
@@ -6447,7 +6447,7 @@
       "id": "R-REGREJ-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.9.4",
-      "summary": "EAP message IE is included if the REGISTRATION REJECT message is used to convey EAP-failure message.",
+      "summary": "Included if the REGISTRATION REJECT message is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -6467,7 +6467,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the REGISTRATION REJECT message is used to convey EAP-failure message."
+        "context_description": "Included if the REGISTRATION REJECT message is used to convey EAP-failure message."
       }
     },
     {
@@ -7770,7 +7770,7 @@
       "id": "R-SERVICEACC-PDU-SESSION-REACTIVATION-RESULT",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.17.3",
-      "summary": "the IE shall be included: - if the Uplink data status IE is included in the SERVICE REQUEST message; or - if the Allowed PDU session status IE is included in the SERVICE REQUEST message and there is at least one PDU ...",
+      "summary": "Included: - if the Uplink data status IE is included in the SERVICE REQUEST message; or - if the Allowed PDU session status IE is included in the SERVICE REQUEST message and there is at least one PDU session indicated ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -7790,7 +7790,7 @@
             }
           }
         ],
-        "context_description": "the IE shall be included: - if the Uplink data status IE is included in the SERVICE REQUEST message; or - if the Allowed PDU session status IE is included in the SERVICE REQUEST message and there is at least one PDU ..."
+        "context_description": "Included: - if the Uplink data status IE is included in the SERVICE REQUEST message; or - if the Allowed PDU session status IE is included in the SERVICE REQUEST message and there is at least one PDU session indicated ..."
       }
     },
     {
@@ -7824,7 +7824,7 @@
       "id": "R-SERVICEACC-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.17.5",
-      "summary": "EAP message IE is included if the SERVICE ACCEPT message is sent to a UE registered for emergency services and is used to convey EAP-failure message.",
+      "summary": "Included if the SERVICE ACCEPT message is sent to a UE registered for emergency services and is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -7844,7 +7844,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the SERVICE ACCEPT message is sent to a UE registered for emergency services and is used to convey EAP-failure message."
+        "context_description": "Included if the SERVICE ACCEPT message is sent to a UE registered for emergency services and is used to convey EAP-failure message."
       }
     },
     {
@@ -8013,7 +8013,7 @@
       "id": "R-SERVICEREJ-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.18.4",
-      "summary": "EAP message IE is included if the SERVICE REJECT message is used to convey EAP-failure message.",
+      "summary": "Included if the SERVICE REJECT message is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -8033,7 +8033,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the SERVICE REJECT message is used to convey EAP-failure message."
+        "context_description": "Included if the SERVICE REJECT message is used to convey EAP-failure message."
       }
     },
     {
@@ -9552,7 +9552,7 @@
       "id": "R-SECMODECMD-IMEISV-REQUEST",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.25.2",
-      "summary": "the network may include this information element to request the UE to send its IMEISV with the corresponding SECURITY MODE COMPLETE message.",
+      "summary": "Network may include the IE to request the UE to send its IMEISV with the corresponding SECURITY MODE COMPLETE message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -9572,7 +9572,7 @@
             }
           }
         ],
-        "context_description": "the network may include this information element to request the UE to send its IMEISV with the corresponding SECURITY MODE COMPLETE message."
+        "context_description": "Network may include the IE to request the UE to send its IMEISV with the corresponding SECURITY MODE COMPLETE message."
       }
     },
     {
@@ -9606,7 +9606,7 @@
       "id": "R-SECMODECMD-ADDITIONAL-FIVE-G-SECURITY-INFORMATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.25.5",
-      "summary": "Network may include the IE if: a) the network needs to provide the UE with horizontal derivation parameter; or b) the applicable initial NAS message (i.e. REGISTRATION REQUEST, CONTROL PLANE SERVICE REQUEST or SERVICE ...",
+      "summary": "Network may include the IE if a) the network needs to provide the UE with horizontal derivation parameter; or b) the applicable initial NAS message (i.e. REGISTRATION REQUEST, CONTROL PLANE SERVICE REQUEST or SERVICE ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -9626,7 +9626,7 @@
             }
           }
         ],
-        "context_description": "Network may include the IE if: a) the network needs to provide the UE with horizontal derivation parameter; or b) the applicable initial NAS message (i.e. REGISTRATION REQUEST, CONTROL PLANE SERVICE REQUEST or SERVICE ..."
+        "context_description": "Network may include the IE if a) the network needs to provide the UE with horizontal derivation parameter; or b) the applicable initial NAS message (i.e. REGISTRATION REQUEST, CONTROL PLANE SERVICE REQUEST or SERVICE ..."
       }
     },
     {
@@ -9768,7 +9768,7 @@
       "id": "R-SECMODECOMP-NAS-MESSAGE-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.26.3",
-      "summary": "The UE shall include this information element: a) if during an ongoing registration procedure or service request procedure, the network included the Additional 5G security information with the RINMR bit set to ...",
+      "summary": "UE includes the IE : a) if during an ongoing registration procedure or service request procedure, the network included the Additional 5G security information with the RINMR bit set to \"Retransmission of the initial NAS ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -9788,14 +9788,14 @@
             }
           }
         ],
-        "context_description": "The UE shall include this information element: a) if during an ongoing registration procedure or service request procedure, the network included the Additional 5G security information with the RINMR bit set to ..."
+        "context_description": "UE includes the IE : a) if during an ongoing registration procedure or service request procedure, the network included the Additional 5G security information with the RINMR bit set to \"Retransmission of the initial NAS ..."
       }
     },
     {
       "id": "R-SECMODECOMP-NON-IMEISV-PEI",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.26.4",
-      "summary": "The 5G-RG or the W-AGF acting on behalf of the FN-RG (or on behalf of the N5GC device) shall include this information element, if the IMEISV was requested within the corresponding SECURITY MODE COMMAND message, the ...",
+      "summary": "Included if the IMEISV was requested within the corresponding SECURITY MODE COMMAND message, the IMEISV is not available but MAC address is available.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -9815,7 +9815,7 @@
             }
           }
         ],
-        "context_description": "The 5G-RG or the W-AGF acting on behalf of the FN-RG (or on behalf of the N5GC device) shall include this information element, if the IMEISV was requested within the corresponding SECURITY MODE COMMAND message, the ..."
+        "context_description": "Included if the IMEISV was requested within the corresponding SECURITY MODE COMMAND message, the IMEISV is not available but MAC address is available."
       }
     },
     {
@@ -10146,7 +10146,7 @@
       "id": "R-RELAYKEYACC-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.35.2",
-      "summary": "the network shall include the EAP message IE if the network has received an EAP-success message from the AUSF.",
+      "summary": "Network includes the IE if the network has received an EAP-success message from the AUSF.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10166,14 +10166,14 @@
             }
           }
         ],
-        "context_description": "the network shall include the EAP message IE if the network has received an EAP-success message from the AUSF."
+        "context_description": "Network includes the IE if the network has received an EAP-success message from the AUSF."
       }
     },
     {
       "id": "R-RELAYKEYREJ-EAP-MESSAGE",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.2.36.2",
-      "summary": "EAP message IE is included if the RELAY KEY REJECT message is used to convey EAP-failure message.",
+      "summary": "Included if the RELAY KEY REJECT message is used to convey EAP-failure message.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10193,7 +10193,7 @@
             }
           }
         ],
-        "context_description": "EAP message IE is included if the RELAY KEY REJECT message is used to convey EAP-failure message."
+        "context_description": "Included if the RELAY KEY REJECT message is used to convey EAP-failure message."
       }
     },
     {
@@ -10389,7 +10389,7 @@
       "id": "R-PDUSESSESTREQ-IP-HEADER-COMPRESSION-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.1.10",
-      "summary": "The UE shall include the IP header compression configuration IE if: - the PDU session type value of the PDU session type IE is set to \"IPv4\", \"IPv6\" or \"IPv4v6\"; - the UE indicates \"Control Plane CIoT 5GS optimization ...",
+      "summary": "UE includes the IE if - the PDU session type value of the PDU session type IE is set to \"IPv4\", \"IPv6\" or \"IPv4v6\"; - the UE indicates \"Control Plane CIoT 5GS optimization supported\" and \"IP header compression for ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10409,7 +10409,7 @@
             }
           }
         ],
-        "context_description": "The UE shall include the IP header compression configuration IE if: - the PDU session type value of the PDU session type IE is set to \"IPv4\", \"IPv6\" or \"IPv4v6\"; - the UE indicates \"Control Plane CIoT 5GS optimization ..."
+        "context_description": "UE includes the IE if - the PDU session type value of the PDU session type IE is set to \"IPv4\", \"IPv6\" or \"IPv4v6\"; - the UE indicates \"Control Plane CIoT 5GS optimization supported\" and \"IP header compression for ..."
       }
     },
     {
@@ -10443,7 +10443,7 @@
       "id": "R-PDUSESSESTREQ-UE-DS-TT-RESIDENCE-TIME",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.1.12",
-      "summary": "Included if: a) the UE supports transfer of port management information containers; and b) the UE-DS-TT residence time is available at the UE.",
+      "summary": "Included if a) the UE supports transfer of port management information containers; and b) the UE-DS-TT residence time is available at the UE.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10463,7 +10463,7 @@
             }
           }
         ],
-        "context_description": "Included if: a) the UE supports transfer of port management information containers; and b) the UE-DS-TT residence time is available at the UE."
+        "context_description": "Included if a) the UE supports transfer of port management information containers; and b) the UE-DS-TT residence time is available at the UE."
       }
     },
     {
@@ -10497,7 +10497,7 @@
       "id": "R-PDUSESSESTREQ-ETHERNET-HEADER-COMPRESSION-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.1.14",
-      "summary": "The UE shall include the Ethernet header compression configuration IE if: - the PDU session type value of the PDU session type IE is set to \"Ethernet\"; - the UE indicated \"Control Plane CIoT 5GS optimization supported\" ...",
+      "summary": "UE includes the IE if - the PDU session type value of the PDU session type IE is set to \"Ethernet\"; - the UE indicated \"Control Plane CIoT 5GS optimization supported\" and \"Ethernet header compression for control plane ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10517,7 +10517,7 @@
             }
           }
         ],
-        "context_description": "The UE shall include the Ethernet header compression configuration IE if: - the PDU session type value of the PDU session type IE is set to \"Ethernet\"; - the UE indicated \"Control Plane CIoT 5GS optimization supported\" ..."
+        "context_description": "UE includes the IE if - the PDU session type value of the PDU session type IE is set to \"Ethernet\"; - the UE indicated \"Control Plane CIoT 5GS optimization supported\" and \"Ethernet header compression for control plane ..."
       }
     },
     {
@@ -10929,7 +10929,7 @@
       "id": "R-PDUSESSESTACC-DNN",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.11",
-      "summary": "The IE shall be included in the message when the PDU session is a non-emergency PDU session and the UE is not registered for onboarding services in SNPN.",
+      "summary": "Included in the message when the PDU session is a non-emergency PDU session and the UE is not registered for onboarding services in SNPN.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -10949,7 +10949,7 @@
             }
           }
         ],
-        "context_description": "The IE shall be included in the message when the PDU session is a non-emergency PDU session and the UE is not registered for onboarding services in SNPN."
+        "context_description": "Included in the message when the PDU session is a non-emergency PDU session and the UE is not registered for onboarding services in SNPN."
       }
     },
     {
@@ -11010,7 +11010,7 @@
       "id": "R-PDUSESSESTACC-ATSSS-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.15",
-      "summary": "The IE shall be included in the message when the PDU session is an MA PDU session.",
+      "summary": "Included in the message when the PDU session is an MA PDU session.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11030,14 +11030,14 @@
             }
           }
         ],
-        "context_description": "The IE shall be included in the message when the PDU session is an MA PDU session."
+        "context_description": "Included in the message when the PDU session is an MA PDU session."
       }
     },
     {
       "id": "R-PDUSESSESTACC-CONTROL-PLANE-ONLY-INDICATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.16",
-      "summary": "The network shall include the control plane only indication IE if the network determines that the associated PDU session is only for control plane CIoT 5GS optimization.",
+      "summary": "Network includes the IE if the network determines that the associated PDU session is only for control plane CIoT 5GS optimization.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11057,14 +11057,14 @@
             }
           }
         ],
-        "context_description": "The network shall include the control plane only indication IE if the network determines that the associated PDU session is only for control plane CIoT 5GS optimization."
+        "context_description": "Network includes the IE if the network determines that the associated PDU session is only for control plane CIoT 5GS optimization."
       }
     },
     {
       "id": "R-PDUSESSESTACC-IP-HEADER-COMPRESSION-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.17",
-      "summary": "the network may include the IP header compression configuration IE if: - the network accepts an IP PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the IP header compression ...",
+      "summary": "Network may include the IE if - the network accepts an IP PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the IP header compression configuration IE in the PDU SESSION ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11084,14 +11084,14 @@
             }
           }
         ],
-        "context_description": "the network may include the IP header compression configuration IE if: - the network accepts an IP PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the IP header compression ..."
+        "context_description": "Network may include the IE if - the network accepts an IP PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the IP header compression configuration IE in the PDU SESSION ..."
       }
     },
     {
       "id": "R-PDUSESSESTACC-ETHERNET-HEADER-COMPRESSION-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.18",
-      "summary": "the network may include the Ethernet header compression configuration IE if: - the network accepts an Ethernet PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the Ethernet ...",
+      "summary": "Network may include the IE if - the network accepts an Ethernet PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the Ethernet header compression configuration IE in the PDU ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11111,14 +11111,14 @@
             }
           }
         ],
-        "context_description": "the network may include the Ethernet header compression configuration IE if: - the network accepts an Ethernet PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the Ethernet ..."
+        "context_description": "Network may include the IE if - the network accepts an Ethernet PDU session type; - control plane CIoT 5GS optimization is selected; and - the UE provided the Ethernet header compression configuration IE in the PDU ..."
       }
     },
     {
       "id": "R-PDUSESSESTACC-SERVICE-LEVEL-AA-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.2.19",
-      "summary": "the network shall include the Service-level-AA container IE if the service-level authentication and authorization procedure is completed successfully by the external DN.",
+      "summary": "Network includes the IE if the service-level authentication and authorization procedure is completed successfully by the external DN.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11138,7 +11138,7 @@
             }
           }
         ],
-        "context_description": "the network shall include the Service-level-AA container IE if the service-level authentication and authorization procedure is completed successfully by the external DN."
+        "context_description": "Network includes the IE if the service-level authentication and authorization procedure is completed successfully by the external DN."
       }
     },
     {
@@ -11901,7 +11901,7 @@
       "id": "R-PDUSESSMODCMD-ATSSS-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.9.11",
-      "summary": "The IE is included in the message when the network needs to indicate that the ATSSS parameters of the MA PDU session are modified.",
+      "summary": "Included when the network needs to indicate that the ATSSS parameters of the MA PDU session are modified.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -11921,7 +11921,7 @@
             }
           }
         ],
-        "context_description": "The IE is included in the message when the network needs to indicate that the ATSSS parameters of the MA PDU session are modified."
+        "context_description": "Included when the network needs to indicate that the ATSSS parameters of the MA PDU session are modified."
       }
     },
     {
@@ -12036,7 +12036,7 @@
       "id": "R-PDUSESSMODCMD-RECEIVED-MBS-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.9.16",
-      "summary": "Network may include the IE if: - the UE has requested to join or leave one or more multicast MBS sessions; - the network wants to remove joined UE from one or more multicast MBS sessions; or - the network wants to ...",
+      "summary": "Network may include the IE if - the UE has requested to join or leave one or more multicast MBS sessions; - the network wants to remove joined UE from one or more multicast MBS sessions; or - the network wants to update ...",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -12056,14 +12056,14 @@
             }
           }
         ],
-        "context_description": "Network may include the IE if: - the UE has requested to join or leave one or more multicast MBS sessions; - the network wants to remove joined UE from one or more multicast MBS sessions; or - the network wants to ..."
+        "context_description": "Network may include the IE if - the UE has requested to join or leave one or more multicast MBS sessions; - the network wants to remove joined UE from one or more multicast MBS sessions; or - the network wants to update ..."
       }
     },
     {
       "id": "R-PDUSESSMODCMD-SERVICE-LEVEL-AA-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.9.17",
-      "summary": "the network shall include the service-level-AA container IE if the service-level authentication and authorization procedure for re-authentication purpose is completed successfully by the external DN.",
+      "summary": "Network includes the IE if the service-level authentication and authorization procedure for re-authentication purpose is completed successfully by the external DN.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -12083,7 +12083,7 @@
             }
           }
         ],
-        "context_description": "the network shall include the service-level-AA container IE if the service-level authentication and authorization procedure for re-authentication purpose is completed successfully by the external DN."
+        "context_description": "Network includes the IE if the service-level authentication and authorization procedure for re-authentication purpose is completed successfully by the external DN."
       }
     },
     {
@@ -12495,7 +12495,7 @@
       "id": "R-PDUSESSRELCMD-SERVICE-LEVEL-AA-CONTAINER",
       "kind": "conditional",
       "spec_ref": "TS 24.501 8.3.14.7",
-      "summary": "the network shall include the service-level-AA container IE if the service-level authentication and authorization procedure for re-authentication purpose is completed unsuccessfully by the external DN.",
+      "summary": "Network includes the IE if the service-level authentication and authorization procedure for re-authentication purpose is completed unsuccessfully by the external DN.",
       "readiness": "executable-with-context",
       "readiness_note": "The decision belongs to the sender implementation; the engine evaluates the declared context key and a caller that does not supply it must get an explicit error.",
       "condition": {
@@ -12515,7 +12515,7 @@
             }
           }
         ],
-        "context_description": "the network shall include the service-level-AA container IE if the service-level authentication and authorization procedure for re-authentication purpose is completed unsuccessfully by the external DN."
+        "context_description": "Network includes the IE if the service-level authentication and authorization procedure for re-authentication purpose is completed unsuccessfully by the external DN."
       }
     },
     {
@@ -12755,15 +12755,14 @@
       "id": "R-DELEGATED-GPRS_TIMER",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.3; 3GPP TS 24.008 clause 10.5.7.3",
-      "summary": "TS 24.501 clause 9.11.2.3 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.3. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.3 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.3. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.7.3",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.2.3"
       }
     },
@@ -12771,15 +12770,14 @@
       "id": "R-DELEGATED-GPRS_TIMER2",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.4; 3GPP TS 24.008 clause 10.5.7.4",
-      "summary": "TS 24.501 clause 9.11.2.4 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.4 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.7.4",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.2.4"
       }
     },
@@ -12787,15 +12785,14 @@
       "id": "R-DELEGATED-GPRS_TIMER3",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.5; 3GPP TS 24.008 clause 10.5.7.4a",
-      "summary": "TS 24.501 clause 9.11.2.5 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4a. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.5 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.7.4a. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.7.4a",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.2.5"
       }
     },
@@ -12803,10 +12800,10 @@
       "id": "R-DELEGATED-TIME_DURATION",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.19; 3GPP TS 24.301 clause 9.9.3.68",
-      "summary": "TS 24.501 clause 9.11.2.19 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.68. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.19 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.68. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.68",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -12818,10 +12815,10 @@
       "id": "R-DELEGATED-UNAVAILABILITY_INFORMATION",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.20; 3GPP TS 24.301 clause 9.9.3.69",
-      "summary": "TS 24.501 clause 9.11.2.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.69. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.69. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.69",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -12833,10 +12830,10 @@
       "id": "R-DELEGATED-UNAVAILABILITY_CONFIGURATION",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.2.21; 3GPP TS 24.301 clause 9.9.3.70",
-      "summary": "TS 24.501 clause 9.11.2.21 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.70. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.2.21 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.70. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.70",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -12848,15 +12845,14 @@
       "id": "R-DELEGATED-AUTHENTICATION_FAILURE_PARAMETER",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.14; 3GPP TS 24.008 clause 10.5.3.2.2",
-      "summary": "TS 24.501 clause 9.11.3.14 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.2.2. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.14 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.2.2. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.2.2",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 14,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.14"
       }
     },
@@ -12864,15 +12860,14 @@
       "id": "R-DELEGATED-AUTHENTICATION_PARAMETER_AUTN",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.15; 3GPP TS 24.008 clause 10.5.3.1.1",
-      "summary": "TS 24.501 clause 9.11.3.15 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1.1. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.15 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.1.1",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 16,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.15"
       }
     },
@@ -12880,15 +12875,14 @@
       "id": "R-DELEGATED-AUTHENTICATION_PARAMETER_RAND",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.16; 3GPP TS 24.008 clause 10.5.3.1",
-      "summary": "TS 24.501 clause 9.11.3.16 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.16 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.1",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 16,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.16"
       }
     },
@@ -12896,15 +12890,14 @@
       "id": "R-DELEGATED-AUTHENTICATION_RESPONSE_PARAMETER",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.17; 3GPP TS 24.301 clause 9.9.3.4",
-      "summary": "TS 24.501 clause 9.11.3.17 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.4. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.17 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.4. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.4",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 16,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.17"
       }
     },
@@ -12912,15 +12905,14 @@
       "id": "R-DELEGATED-DAYLIGHT_SAVING_TIME",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.19; 3GPP TS 24.008 clause 10.5.3.12",
-      "summary": "TS 24.501 clause 9.11.3.19 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.12. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.19 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.12. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.12",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.19"
       }
     },
@@ -12928,10 +12920,10 @@
       "id": "R-DELEGATED-EMERGENCY_NUMBER_LIST",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.23; 3GPP TS 24.008 clause 10.5.3.13",
-      "summary": "TS 24.501 clause 9.11.3.23 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.13. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.23 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.13. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.13",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -12943,15 +12935,14 @@
       "id": "R-DELEGATED-EPS_BEARER_CONTEXT_STATUS",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.23A; 3GPP TS 24.301 clause 9.9.2.1",
-      "summary": "TS 24.501 clause 9.11.3.23A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.2.1. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.23A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.2.1. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.2.1",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 2,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.23A"
       }
     },
@@ -12959,15 +12950,14 @@
       "id": "R-DELEGATED-EPS_NAS_SECURITY_ALGORITHMS",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.25; 3GPP TS 24.301 clause 9.9.3.23",
-      "summary": "TS 24.501 clause 9.11.3.25 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.23. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.25 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.23. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.23",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.25"
       }
     },
@@ -12975,10 +12965,10 @@
       "id": "R-DELEGATED-EXTENDED_EMERGENCY_NUMBER_LIST",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.26; 3GPP TS 24.301 clause 9.9.3.37A",
-      "summary": "TS 24.501 clause 9.11.3.26 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.37A. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.26 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.37A. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.37A",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -12990,10 +12980,10 @@
       "id": "R-DELEGATED-EXTENDED_DRX_PARAMETERS",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.26A; 3GPP TS 24.008 clause 10.5.5.32",
-      "summary": "TS 24.501 clause 9.11.3.26A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.32. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.26A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.32. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.5.32",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13005,10 +12995,10 @@
       "id": "R-DELEGATED-IMEISV_REQUEST",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.28; 3GPP TS 24.008 clause 10.5.5.10",
-      "summary": "TS 24.501 clause 9.11.3.28 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.10. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.28 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.10. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.5.10",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13020,15 +13010,14 @@
       "id": "R-DELEGATED-MOBILE_STATION_CLASSMARK2",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.31C; 3GPP TS 24.008 clause 10.5.1.6",
-      "summary": "TS 24.501 clause 9.11.3.31C delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.6. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.31C delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.6. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.1.6",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 3,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.31C"
       }
     },
@@ -13036,10 +13025,10 @@
       "id": "R-DELEGATED-NETWORK_NAME",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.35; 3GPP TS 24.008 clause 10.5.3.5a",
-      "summary": "TS 24.501 clause 9.11.3.35 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.5a. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.35 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.5a. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.5a",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13051,10 +13040,10 @@
       "id": "R-DELEGATED-NON3GPP_NW_PROVIDED_POLICIES",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.36A; 3GPP TS 24.008 clause 10.5.5.37",
-      "summary": "TS 24.501 clause 9.11.3.36A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.37. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.36A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.5.37. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.5.37",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13066,10 +13055,10 @@
       "id": "R-DELEGATED-PLMN_LIST",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.45; 3GPP TS 24.008 clause 10.5.1.13",
-      "summary": "TS 24.501 clause 9.11.3.45 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.13. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.45 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.1.13. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.1.13",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13081,10 +13070,10 @@
       "id": "R-DELEGATED-RELEASE_ASSISTANCE_INDICATION",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.46A; 3GPP TS 24.301 clause 9.9.4.25",
-      "summary": "TS 24.501 clause 9.11.3.46A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.25. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.46A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.25. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.4.25",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13096,10 +13085,10 @@
       "id": "R-DELEGATED-S1_UE_NETWORK_CAPABILITY",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.48; 3GPP TS 24.301 clause 9.9.3.34",
-      "summary": "TS 24.501 clause 9.11.3.48 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.34. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.48 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.34. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.34",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13111,10 +13100,10 @@
       "id": "R-DELEGATED-S1_UE_SECURITY_CAPABILITY",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.48A; 3GPP TS 24.301 clause 9.9.3.36",
-      "summary": "TS 24.501 clause 9.11.3.48A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.36. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.48A delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.36. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.36",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13126,10 +13115,10 @@
       "id": "R-DELEGATED-SUPPORTED_CODEC_LIST",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.51A; 3GPP TS 24.008 clause 10.5.4.32",
-      "summary": "TS 24.501 clause 9.11.3.51A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.4.32. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.51A delegates the value-part structure to 3GPP TS 24.008 clause 10.5.4.32. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.4.32",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13141,15 +13130,14 @@
       "id": "R-DELEGATED-TIME_ZONE",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.52; 3GPP TS 24.008 clause 10.5.3.8",
-      "summary": "TS 24.501 clause 9.11.3.52 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.8. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.52 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.8. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.8",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.52"
       }
     },
@@ -13157,15 +13145,14 @@
       "id": "R-DELEGATED-TIME_ZONE_AND_TIME",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.53; 3GPP TS 24.008 clause 10.5.3.9",
-      "summary": "TS 24.501 clause 9.11.3.53 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.9. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.53 delegates the value-part structure to 3GPP TS 24.008 clause 10.5.3.9. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.008 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.008 (version as recorded in the source specification record)",
         "clause": "10.5.3.9",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 7,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.53"
       }
     },
@@ -13173,15 +13160,14 @@
       "id": "R-DELEGATED-WUS_ASSISTANCE_INFORMATION",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.71; 3GPP TS 24.301 clause 9.9.3.62",
-      "summary": "TS 24.501 clause 9.11.3.71 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.62. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.71 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.62. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.62",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.71"
       }
     },
@@ -13189,15 +13175,14 @@
       "id": "R-DELEGATED-UE_REQUEST_TYPE",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.76; 3GPP TS 24.301 clause 9.9.3.65",
-      "summary": "TS 24.501 clause 9.11.3.76 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.65. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.76 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.65. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.65",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 1,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.76"
       }
     },
@@ -13205,15 +13190,14 @@
       "id": "R-DELEGATED-NID",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.79; 3GPP TS 24.502 clause 9.2.7",
-      "summary": "TS 24.501 clause 9.11.3.79 delegates the value-part structure to 3GPP TS 24.502 clause 9.2.7. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.79 delegates the value-part structure to 3GPP TS 24.502 clause 9.2.7. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.502 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.502 (version as recorded in the source specification record)",
         "clause": "9.2.7",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 6,
         "boundary_spec_ref": "TS 24.501 clause 9.11.3.79"
       }
     },
@@ -13221,10 +13205,10 @@
       "id": "R-DELEGATED-ACCESS_TECHNOLOGY_UTILIZATION_CONTROL",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.3.110; 3GPP TS 24.301 clause 9.9.3.3A",
-      "summary": "TS 24.501 clause 9.11.3.110 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.3A. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.3.110 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.3.3A. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.3.3A",
         "boundary": "length-delimited",
         "value_domain_delegated": true,
@@ -13236,15 +13220,14 @@
       "id": "R-DELEGATED-SERVING_PLMN_RATE_CONTROL",
       "kind": "delegated-structure",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 9.11.4.20; 3GPP TS 24.301 clause 9.9.4.28",
-      "summary": "TS 24.501 clause 9.11.4.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.28. The NAS framing (length-delimited value part) is modelled; the payload structure and its value domain are owned by the referenced specification.",
+      "summary": "TS 24.501 clause 9.11.4.20 delegates the value-part structure to 3GPP TS 24.301 clause 9.9.4.28. The NAS framing is modelled; the payload structure and its value domain are owned by the referenced specification.",
       "readiness": "delegated",
       "delegated": {
-        "specification": "3GPP TS 24.301 (version as verified in the source specification record)",
+        "specification": "3GPP TS 24.301 (version as recorded in the source specification record)",
         "clause": "9.9.4.28",
-        "boundary": "fixed-octets",
+        "boundary": "length-delimited",
         "value_domain_delegated": true,
         "boundary_known": true,
-        "fixed_octets": 2,
         "boundary_spec_ref": "TS 24.501 clause 9.11.4.20"
       }
     }

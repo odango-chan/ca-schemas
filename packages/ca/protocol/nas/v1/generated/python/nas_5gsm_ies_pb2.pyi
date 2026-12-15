@@ -980,16 +980,16 @@ class ReceivedMbsContainer(_message.Message):
     def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
 
 class PduSessionPairId(_message.Message):
-    __slots__ = ("value",)
-    VALUE_FIELD_NUMBER: _ClassVar[int]
-    value: bytes
-    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("pdu_session_pair_id",)
+    PDU_SESSION_PAIR_ID_FIELD_NUMBER: _ClassVar[int]
+    pdu_session_pair_id: int
+    def __init__(self, pdu_session_pair_id: _Optional[int] = ...) -> None: ...
 
 class Rsn(_message.Message):
-    __slots__ = ("value",)
-    VALUE_FIELD_NUMBER: _ClassVar[int]
-    value: bytes
-    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("rsn",)
+    RSN_FIELD_NUMBER: _ClassVar[int]
+    rsn: int
+    def __init__(self, rsn: _Optional[int] = ...) -> None: ...
 
 class EcsAddress(_message.Message):
     __slots__ = ("raw_value",)

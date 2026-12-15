@@ -40,7 +40,7 @@ message FiveGmmCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.1"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 12
@@ -48,7 +48,7 @@ message FiveGmmCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.1"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 13
@@ -56,7 +56,7 @@ message FiveGmmCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.1"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool s1_mode = 1 [(nascodec.v1.nas) = {
@@ -103,7 +103,7 @@ message FiveGmmCapability {
     notes: "RestrictEC"
   }];
 
-  bool n5_g_cp_c_io_t = 5 [(nascodec.v1.nas) = {
+  bool five_g_cp_cio_t = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 1
     bit_msb: 5
@@ -125,7 +125,7 @@ message FiveGmmCapability {
     notes: "N3 data"
   }];
 
-  bool n5_g_iphc_cp_c_io_t = 7 [(nascodec.v1.nas) = {
+  bool five_g_iphc_cp_cio_t = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_octet: 1
     bit_msb: 7
@@ -147,7 +147,7 @@ message FiveGmmCapability {
     notes: "SGC"
   }];
 
-  optional bool n5_gsrvcc = 9 [(nascodec.v1.nas) = {
+  optional bool five_gs_rvcc = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 2
     bit_msb: 1
@@ -159,7 +159,7 @@ message FiveGmmCapability {
     notes: "5GSRVCC"
   }];
 
-  optional bool n5_g_up_c_io_t = 10 [(nascodec.v1.nas) = {
+  optional bool five_g_up_cio_t = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 2
     bit_msb: 2
@@ -207,7 +207,7 @@ message FiveGmmCapability {
     notes: "V2XCNPC5"
   }];
 
-  optional bool n5_g_lcs = 14 [(nascodec.v1.nas) = {
+  optional bool five_g_lcs = 14 [(nascodec.v1.nas) = {
     encoding_order: 14
     bit_octet: 2
     bit_msb: 6
@@ -279,7 +279,7 @@ message FiveGmmCapability {
     notes: "multipleUP"
   }];
 
-  optional bool n5_g_ehc_cp_c_io_t = 20 [(nascodec.v1.nas) = {
+  optional bool five_g_ehc_cp_cio_t = 20 [(nascodec.v1.nas) = {
     encoding_order: 20
     bit_octet: 3
     bit_msb: 4
@@ -303,7 +303,7 @@ message FiveGmmCapability {
     notes: "ER-NSSAI"
   }];
 
-  optional bool n5_g_pro_se_dd = 22 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_dd = 22 [(nascodec.v1.nas) = {
     encoding_order: 22
     bit_octet: 3
     bit_msb: 6
@@ -315,7 +315,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-dd"
   }];
 
-  optional bool n5_g_pro_se_dc = 23 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_dc = 23 [(nascodec.v1.nas) = {
     encoding_order: 23
     bit_octet: 3
     bit_msb: 7
@@ -327,7 +327,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-dc"
   }];
 
-  optional bool n5_g_pro_se_l2relay = 24 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l2relay = 24 [(nascodec.v1.nas) = {
     encoding_order: 24
     bit_octet: 3
     bit_msb: 8
@@ -339,7 +339,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l2relay"
   }];
 
-  optional bool n5_g_pro_se_l3relay = 25 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l3relay = 25 [(nascodec.v1.nas) = {
     encoding_order: 25
     bit_octet: 4
     bit_msb: 1
@@ -351,7 +351,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l3relay"
   }];
 
-  optional bool n5_g_pro_se_l2rmt = 26 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l2rmt = 26 [(nascodec.v1.nas) = {
     encoding_order: 26
     bit_octet: 4
     bit_msb: 2
@@ -363,7 +363,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l2rmt"
   }];
 
-  optional bool n5_g_pro_se_l3rmt = 27 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l3rmt = 27 [(nascodec.v1.nas) = {
     encoding_order: 27
     bit_octet: 4
     bit_msb: 3
@@ -579,7 +579,7 @@ message FiveGmmCapability {
     notes: "ECI"
   }];
 
-  optional bool ran_timing = 45 [(nascodec.v1.nas) = {
+  optional bool rantiming = 45 [(nascodec.v1.nas) = {
     encoding_order: 45
     bit_octet: 6
     bit_msb: 5
@@ -588,7 +588,7 @@ message FiveGmmCapability {
     spec_clause: "TS 24.501 9.11.3.1"
     spec_table: "9.11.3.1.1"
     value_source: "wire"
-    notes: "RAN timing"
+    notes: "RANtiming"
   }];
 
   optional bool ladn_ds = 46 [(nascodec.v1.nas) = {
@@ -687,7 +687,7 @@ message FiveGmmCapability {
     notes: "RSLPS"
   }];
 
-  optional bool n5_g_pro_se_l2_u2_u_relay = 54 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l2_u2_u_relay = 54 [(nascodec.v1.nas) = {
     encoding_order: 54
     bit_octet: 7
     bit_msb: 6
@@ -699,7 +699,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l2U2U relay"
   }];
 
-  optional bool n5_g_pro_se_l3_u2_u_relay = 55 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l3_u2_u_relay = 55 [(nascodec.v1.nas) = {
     encoding_order: 55
     bit_octet: 7
     bit_msb: 7
@@ -711,7 +711,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l3U2U relay"
   }];
 
-  optional bool n5_g_pro_se_l2end = 56 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l2end = 56 [(nascodec.v1.nas) = {
     encoding_order: 56
     bit_octet: 7
     bit_msb: 8
@@ -723,7 +723,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-l2end"
   }];
 
-  optional bool n5_g_pro_se_l3end = 57 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l3end = 57 [(nascodec.v1.nas) = {
     encoding_order: 57
     bit_octet: 8
     bit_msb: 1
@@ -927,7 +927,7 @@ message FiveGmmCapability {
     notes: "OPHPAE"
   }];
 
-  optional bool n5_g_pro_se_mci = 74 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_mci = 74 [(nascodec.v1.nas) = {
     encoding_order: 74
     bit_octet: 10
     bit_msb: 2
@@ -951,7 +951,7 @@ message FiveGmmCapability {
     notes: "MLCSUP"
   }];
 
-  optional bool n5_g_pro_se_l3_i_mrelay = 76 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l3_imrelay = 76 [(nascodec.v1.nas) = {
     encoding_order: 76
     bit_octet: 10
     bit_msb: 4
@@ -963,7 +963,7 @@ message FiveGmmCapability {
     notes: "5G ProSe-L3IMrelay"
   }];
 
-  optional bool n5_g_pro_se_l2_i_mrelay = 77 [(nascodec.v1.nas) = {
+  optional bool n_5_g_pro_se_l2_imrelay = 77 [(nascodec.v1.nas) = {
     encoding_order: 77
     bit_octet: 10
     bit_msb: 5
@@ -1026,16 +1026,19 @@ message FiveGmmCause {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  uint32 cause_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
     spec_clause: "TS 24.501 9.11.3.2"
     spec_table: "9.11.3.2.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "Cause value"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -1058,7 +1061,7 @@ message FiveGsDrxParameters {
       bit_width: 4
       value: 0
       spec_ref: "TS 24.501 9.11.3.2A"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
   };
   uint32 drx_value = 1 [(nascodec.v1.nas) = {
@@ -1072,18 +1075,7 @@ message FiveGsDrxParameters {
     notes: "DRX value"
   }];
 
-  uint32 drx_value_2 = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 4
-    bit_width: 4
-    spec_clause: "TS 24.501 9.11.3.2A"
-    spec_table: "9.11.3.2A.1"
-    value_source: "wire"
-    notes: "DRX value"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -1103,21 +1095,21 @@ message FiveGsIdentityType {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
-      bit_width: 2
+      bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.3"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 type_of_identity = 1 [(nascodec.v1.nas) = {
+  uint32 type_ofidentity = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_msb: 2
-    bit_width: 2
+    bit_msb: 3
+    bit_width: 3
     spec_clause: "TS 24.501 9.11.3.3"
     spec_table: "9.11.3.3.1"
     value_source: "wire"
-    notes: "Type of identity"
+    notes: "Type ofidentity"
   }];
 
   reserved 2 to 21;
@@ -1133,17 +1125,17 @@ message FiveGsMobileIdentity {
     clause: "9.11.3.4"
     table: "9.11.3.4.1"
     value_min_octets: 1
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.4 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 9 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.4"
     spec_table: "9.11.3.4.1"
     value_source: "wire"
-    notes: "9 figures (alternative structures)"
+    notes: "Scheme output"
   }];
   reserved 2 to 20;
 }
@@ -1168,7 +1160,7 @@ message FiveGsNetworkFeatureSupport {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.5"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool ims_vo_ps_3_gpp = 1 [(nascodec.v1.nas) = {
@@ -1273,7 +1265,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "RestrictEC"
   }];
 
-  optional bool n5_g_cp_c_io_t = 10 [(nascodec.v1.nas) = {
+  optional bool five_g_cp_cio_t = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 2
     bit_msb: 5
@@ -1297,7 +1289,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "N3 data"
   }];
 
-  optional bool n5_g_iphc_cp_c_io_t = 12 [(nascodec.v1.nas) = {
+  optional bool five_g_iphc_cp_cio_t = 12 [(nascodec.v1.nas) = {
     encoding_order: 12
     bit_octet: 2
     bit_msb: 7
@@ -1309,7 +1301,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "5G-IPHC-CP CIoT"
   }];
 
-  optional bool n5_g_up_c_io_t = 13 [(nascodec.v1.nas) = {
+  optional bool five_g_up_cio_t = 13 [(nascodec.v1.nas) = {
     encoding_order: 13
     bit_octet: 2
     bit_msb: 8
@@ -1321,7 +1313,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "5G-UP CIoT"
   }];
 
-  optional bool n5_g_lcs = 14 [(nascodec.v1.nas) = {
+  optional bool five_g_lcs = 14 [(nascodec.v1.nas) = {
     encoding_order: 14
     bit_octet: 3
     bit_msb: 1
@@ -1345,7 +1337,7 @@ message FiveGsNetworkFeatureSupport {
     notes: "ATS-IND"
   }];
 
-  optional bool n5_g_ehc_cp_c_io_t = 16 [(nascodec.v1.nas) = {
+  optional bool five_g_ehc_cp_cio_t = 16 [(nascodec.v1.nas) = {
     encoding_order: 16
     bit_octet: 3
     bit_msb: 3
@@ -1512,10 +1504,10 @@ message FiveGsRegistrationResult {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.6"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 n5_gs_registration_result_value = 1 [(nascodec.v1.nas) = {
+  uint32 five_gs_registration_result_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -1586,7 +1578,7 @@ message FiveGsRegistrationType {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  uint32 n5_gs_registration_type_value = 1 [(nascodec.v1.nas) = {
+  uint32 five_gs_registration_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -1717,14 +1709,14 @@ message FiveGsTrackingAreaIdentityList {
     value_max_octets: 112
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.9 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 4 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.9"
     spec_table: "9.11.3.9.1"
     value_source: "wire"
-    notes: "4 figures (alternative structures)"
+    notes: "Partial tracking area identity list 1"
   }];
   reserved 2 to 20;
 }
@@ -1749,7 +1741,7 @@ message FiveGsUpdateType {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.9A"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool sms_requested = 1 [(nascodec.v1.nas) = {
@@ -1774,7 +1766,7 @@ message FiveGsUpdateType {
     notes: "NG-RAN-RCU"
   }];
 
-  uint32 n5_gs_pnb_c_io_t = 3 [(nascodec.v1.nas) = {
+  uint32 five_gs_pnb_cio_t = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 4
@@ -1785,7 +1777,7 @@ message FiveGsUpdateType {
     notes: "5GS-PNB-CIoT"
   }];
 
-  uint32 eps_pnb_c_io_t = 4 [(nascodec.v1.nas) = {
+  uint32 eps_pnb_cio_t = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 6
@@ -1818,7 +1810,7 @@ message Abba {
     spec_clause: "TS 24.501 9.11.3.10"
     spec_table: "9.11.3.10.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "ABBA contents"
   }];
   reserved 2 to 20;
 }
@@ -1843,7 +1835,7 @@ message Additional5gSecurityInformation {
       bit_width: 6
       value: 0
       spec_ref: "TS 24.501 9.11.3.12"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool hdp = 1 [(nascodec.v1.nas) = {
@@ -1891,7 +1883,7 @@ message AdditionalInformationRequested {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.12A"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool cipher_key = 1 [(nascodec.v1.nas) = {
@@ -1905,18 +1897,7 @@ message AdditionalInformationRequested {
     notes: "CipherKey"
   }];
 
-  bool cipher_key_2 = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 1
-    bit_width: 1
-    spec_clause: "TS 24.501 9.11.3.12A"
-    spec_table: "9.11.3.12A.1"
-    value_source: "wire"
-    notes: "CipherKey"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -1939,7 +1920,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 4
@@ -1947,7 +1928,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 5
@@ -1955,7 +1936,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 6
@@ -1963,7 +1944,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 7
@@ -1971,7 +1952,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 8
@@ -1979,7 +1960,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 9
@@ -1987,7 +1968,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 10
@@ -1995,7 +1976,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 11
@@ -2003,7 +1984,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 12
@@ -2011,7 +1992,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 13
@@ -2019,7 +2000,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 14
@@ -2027,7 +2008,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 15
@@ -2035,7 +2016,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 16
@@ -2043,7 +2024,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 17
@@ -2051,7 +2032,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 18
@@ -2059,7 +2040,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 19
@@ -2067,7 +2048,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 20
@@ -2075,7 +2056,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 21
@@ -2083,7 +2064,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 22
@@ -2091,7 +2072,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 23
@@ -2099,7 +2080,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 24
@@ -2107,7 +2088,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 25
@@ -2115,7 +2096,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 26
@@ -2123,7 +2104,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 27
@@ -2131,7 +2112,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 28
@@ -2139,7 +2120,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 29
@@ -2147,7 +2128,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 30
@@ -2155,7 +2136,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 31
@@ -2163,7 +2144,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 32
@@ -2171,7 +2152,7 @@ message AllowedPduSessionStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.13"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool psi_0 = 1 [(nascodec.v1.nas) = {
@@ -2182,7 +2163,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (0)"
+    notes: "PSI(0)"
   }];
 
   bool psi_1 = 2 [(nascodec.v1.nas) = {
@@ -2193,7 +2174,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (1)"
+    notes: "PSI(1)"
   }];
 
   bool psi_2 = 3 [(nascodec.v1.nas) = {
@@ -2204,7 +2185,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (2)"
+    notes: "PSI(2)"
   }];
 
   bool psi_3 = 4 [(nascodec.v1.nas) = {
@@ -2215,7 +2196,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (3)"
+    notes: "PSI(3)"
   }];
 
   bool psi_4 = 5 [(nascodec.v1.nas) = {
@@ -2226,7 +2207,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (4)"
+    notes: "PSI(4)"
   }];
 
   bool psi_5 = 6 [(nascodec.v1.nas) = {
@@ -2237,7 +2218,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (5)"
+    notes: "PSI(5)"
   }];
 
   bool psi_6 = 7 [(nascodec.v1.nas) = {
@@ -2248,7 +2229,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (6)"
+    notes: "PSI(6)"
   }];
 
   bool psi_7 = 8 [(nascodec.v1.nas) = {
@@ -2259,7 +2240,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (7)"
+    notes: "PSI(7)"
   }];
 
   bool psi_8 = 9 [(nascodec.v1.nas) = {
@@ -2270,7 +2251,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (8)"
+    notes: "PSI(8)"
   }];
 
   bool psi_9 = 10 [(nascodec.v1.nas) = {
@@ -2281,7 +2262,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (9)"
+    notes: "PSI(9)"
   }];
 
   bool psi_10 = 11 [(nascodec.v1.nas) = {
@@ -2292,7 +2273,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (10)"
+    notes: "PSI(10)"
   }];
 
   bool psi_11 = 12 [(nascodec.v1.nas) = {
@@ -2303,7 +2284,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (11)"
+    notes: "PSI(11)"
   }];
 
   bool psi_12 = 13 [(nascodec.v1.nas) = {
@@ -2314,7 +2295,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (12)"
+    notes: "PSI(12)"
   }];
 
   bool psi_13 = 14 [(nascodec.v1.nas) = {
@@ -2325,7 +2306,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (13)"
+    notes: "PSI(13)"
   }];
 
   bool psi_14 = 15 [(nascodec.v1.nas) = {
@@ -2336,7 +2317,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (14)"
+    notes: "PSI(14)"
   }];
 
   bool psi_15 = 16 [(nascodec.v1.nas) = {
@@ -2347,7 +2328,7 @@ message AllowedPduSessionStatus {
     spec_clause: "TS 24.501 9.11.3.13"
     spec_table: "9.11.3.13.1"
     value_source: "wire"
-    notes: "PSI (15)"
+    notes: "PSI(15)"
   }];
 
   reserved 17 to 36;
@@ -2362,8 +2343,6 @@ message AuthenticationFailureParameter {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.14"
     table: "9.11.3.14.1"
-    value_min_octets: 14
-    value_max_octets: 14
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.2.2"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.2.2; only the NAS framing is modelled here."
@@ -2374,7 +2353,7 @@ message AuthenticationFailureParameter {
     spec_table: "9.11.3.14.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-AUTHENTICATION_FAILURE_PARAMETER"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.2.2"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2388,8 +2367,6 @@ message AuthenticationParameterAutn {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.15"
     table: "9.11.3.15.1"
-    value_min_octets: 16
-    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.1.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1.1; only the NAS framing is modelled here."
@@ -2400,7 +2377,7 @@ message AuthenticationParameterAutn {
     spec_table: "9.11.3.15.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-AUTHENTICATION_PARAMETER_AUTN"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.1.1"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2414,8 +2391,6 @@ message AuthenticationParameterRand {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.16"
     table: "9.11.3.16.1"
-    value_min_octets: 16
-    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1; only the NAS framing is modelled here."
@@ -2426,7 +2401,7 @@ message AuthenticationParameterRand {
     spec_table: "9.11.3.16.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-AUTHENTICATION_PARAMETER_RAND"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.1"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2440,8 +2415,6 @@ message AuthenticationResponseParameter {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.17"
     table: "9.11.3.17.1"
-    value_min_octets: 16
-    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.4"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.4; only the NAS framing is modelled here."
@@ -2452,7 +2425,7 @@ message AuthenticationResponseParameter {
     spec_table: "9.11.3.17.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-AUTHENTICATION_RESPONSE_PARAMETER"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.4"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2466,7 +2439,7 @@ message ConfigurationUpdateIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.18"
     table: "9.11.3.18.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -2477,7 +2450,7 @@ message ConfigurationUpdateIndication {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.18"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool ack = 1 [(nascodec.v1.nas) = {
@@ -2515,17 +2488,17 @@ message CagInformationList {
     clause: "9.11.3.18A"
     table: "9.11.3.18A.1"
     value_min_octets: 0
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.18A (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.18A"
     spec_table: "9.11.3.18A.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Entry 1"
   }];
   reserved 2 to 20;
 }
@@ -2543,14 +2516,14 @@ message CiotSmallDataContainer {
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.18B (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 4 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.18B"
     spec_table: "9.11.3.18B.1"
     value_source: "wire"
-    notes: "4 figures (alternative structures)"
+    notes: "CIoT small data container contents"
   }];
   reserved 2 to 20;
 }
@@ -2565,17 +2538,17 @@ message CipheringKeyData {
     clause: "9.11.3.18C"
     table: "9.11.3.18C.1"
     value_min_octets: 31
-    value_max_octets: 65535
+    value_max_octets: 2672
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.18C (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.18C"
     spec_table: "9.11.3.18C.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Ciphering data set 1"
   }];
   reserved 2 to 20;
 }
@@ -2600,10 +2573,10 @@ message ControlPlaneServiceType {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.18D"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  uint32 control_plane_service_type_value = 1 [(nascodec.v1.nas) = {
+  uint32 control_plane_service_typevalue = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 3
@@ -2611,7 +2584,7 @@ message ControlPlaneServiceType {
     spec_clause: "TS 24.501 9.11.3.18D"
     spec_table: "9.11.3.18D.1"
     value_source: "wire"
-    notes: "Control plane service type value"
+    notes: "Control plane service typevalue"
   }];
 
   reserved 2 to 21;
@@ -2626,8 +2599,6 @@ message DaylightSavingTime {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.19"
     table: "9.11.3.19.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.12"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.12; only the NAS framing is modelled here."
@@ -2638,7 +2609,7 @@ message DaylightSavingTime {
     spec_table: "9.11.3.19.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-DAYLIGHT_SAVING_TIME"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.12"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2678,7 +2649,7 @@ message DeRegistrationType {
     notes: "Re-registration required"
   }];
 
-  bool switch_off = 3 [(nascodec.v1.nas) = {
+  bool switchoff = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 4
@@ -2686,7 +2657,7 @@ message DeRegistrationType {
     spec_clause: "TS 24.501 9.11.3.20"
     spec_table: "9.11.3.20.1"
     value_source: "wire"
-    notes: "Switch off"
+    notes: "Switchoff"
   }];
 
   reserved 4 to 23;
@@ -2701,8 +2672,6 @@ message EmergencyNumberList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.23"
     table: "9.11.3.23.1"
-    value_min_octets: 3
-    value_max_octets: 48
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.13; only the NAS framing is modelled here."
@@ -2713,7 +2682,7 @@ message EmergencyNumberList {
     spec_table: "9.11.3.23.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-EMERGENCY_NUMBER_LIST"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.13"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2727,8 +2696,6 @@ message EpsBearerContextStatus {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.23A"
     table: "9.11.3.23A.1"
-    value_min_octets: 2
-    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.2.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.2.1; only the NAS framing is modelled here."
@@ -2739,7 +2706,7 @@ message EpsBearerContextStatus {
     spec_table: "9.11.3.23A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-EPS_BEARER_CONTEXT_STATUS"
-    notes: "delegated to 3GPP TS 24.301 9.9.2.1"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2753,8 +2720,7 @@ message EpsNasMessageContainer {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.24"
     table: "9.11.3.24.1"
-    value_min_octets: 1
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -2763,7 +2729,7 @@ message EpsNasMessageContainer {
     spec_clause: "TS 24.501 9.11.3.24"
     spec_table: "9.11.3.24.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "EPS NAS message container"
   }];
   reserved 2 to 20;
 }
@@ -2777,8 +2743,6 @@ message EpsNasSecurityAlgorithms {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.25"
     table: "9.11.3.25.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.23"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.23; only the NAS framing is modelled here."
@@ -2789,7 +2753,7 @@ message EpsNasSecurityAlgorithms {
     spec_table: "9.11.3.25.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-EPS_NAS_SECURITY_ALGORITHMS"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.23"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2803,8 +2767,6 @@ message ExtendedEmergencyNumberList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.26"
     table: "9.11.3.26.1"
-    value_min_octets: 4
-    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.37A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.37A; only the NAS framing is modelled here."
@@ -2815,7 +2777,7 @@ message ExtendedEmergencyNumberList {
     spec_table: "9.11.3.26.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-EXTENDED_EMERGENCY_NUMBER_LIST"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.37A"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2829,8 +2791,6 @@ message ExtendedDrxParameters {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.26A"
     table: "9.11.3.26A.1"
-    value_min_octets: 1
-    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.32; only the NAS framing is modelled here."
@@ -2841,7 +2801,7 @@ message ExtendedDrxParameters {
     spec_table: "9.11.3.26A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-EXTENDED_DRX_PARAMETERS"
-    notes: "delegated to 3GPP TS 24.008 10.5.5.32"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2855,8 +2815,6 @@ message ImeisvRequest {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.28"
     table: "9.11.3.28.1"
-    value_min_octets: 0
-    value_max_octets: 0
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.10"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.10; only the NAS framing is modelled here."
@@ -2867,7 +2825,7 @@ message ImeisvRequest {
     spec_table: "9.11.3.28.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-IMEISV_REQUEST"
-    notes: "delegated to 3GPP TS 24.008 10.5.5.10"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -2885,14 +2843,14 @@ message LadnIndication {
     value_max_octets: 808
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.29 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.29"
     spec_table: "9.11.3.29.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "LADN DNN value 1"
   }];
   reserved 2 to 20;
 }
@@ -2910,14 +2868,14 @@ message LadnInformation {
     value_max_octets: 1712
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.30 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.30"
     spec_table: "9.11.3.30.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "LADN 1"
   }];
   reserved 2 to 20;
 }
@@ -2931,7 +2889,7 @@ message MicoIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31"
     table: "9.11.3.31.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -2942,7 +2900,7 @@ message MicoIndication {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.31"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool raai = 1 [(nascodec.v1.nas) = {
@@ -2979,7 +2937,7 @@ message MaPduSessionInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31A"
     table: "9.11.3.31A.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3006,18 +2964,18 @@ message MappedNssai {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31B"
     table: "9.11.3.31B.1"
-    value_min_octets: 1
+    value_min_octets: 2
     value_max_octets: 40
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.31B (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.31B"
     spec_table: "9.11.3.31B.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Mapped S-NSSAI content 1"
   }];
   reserved 2 to 20;
 }
@@ -3031,8 +2989,6 @@ message MobileStationClassmark2 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31C"
     table: "9.11.3.31C.1"
-    value_min_octets: 3
-    value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.1.6"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.6; only the NAS framing is modelled here."
@@ -3043,7 +2999,7 @@ message MobileStationClassmark2 {
     spec_table: "9.11.3.31C.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-MOBILE_STATION_CLASSMARK2"
-    notes: "delegated to 3GPP TS 24.008 10.5.1.6"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3057,7 +3013,7 @@ message NasKeySetIdentifier {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.32"
     table: "9.11.3.32.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3095,8 +3051,7 @@ message NasMessageContainer {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.33"
     table: "9.11.3.33.1"
-    value_min_octets: 1
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -3105,7 +3060,7 @@ message NasMessageContainer {
     spec_clause: "TS 24.501 9.11.3.33"
     spec_table: "9.11.3.33.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "NAS message container contents"
   }];
   reserved 2 to 20;
 }
@@ -3157,8 +3112,6 @@ message NetworkName {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.35"
     table: "9.11.3.35.1"
-    value_min_octets: 1
-    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.5a"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.5a; only the NAS framing is modelled here."
@@ -3169,7 +3122,7 @@ message NetworkName {
     spec_table: "9.11.3.35.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-NETWORK_NAME"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.5a"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3183,7 +3136,7 @@ message NetworkSlicingIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.36"
     table: "9.11.3.36.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3194,7 +3147,7 @@ message NetworkSlicingIndication {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.36"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool nssci = 1 [(nascodec.v1.nas) = {
@@ -3231,8 +3184,6 @@ message Non3gppNwProvidedPolicies {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.36A"
     table: "9.11.3.36A.1"
-    value_min_octets: 0
-    value_max_octets: 0
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.37"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.37; only the NAS framing is modelled here."
@@ -3243,7 +3194,7 @@ message Non3gppNwProvidedPolicies {
     spec_table: "9.11.3.36A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-NON3GPP_NW_PROVIDED_POLICIES"
-    notes: "delegated to 3GPP TS 24.008 10.5.5.37"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3261,14 +3212,14 @@ message Nssai {
     value_max_octets: 144
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.37 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.37"
     spec_table: "9.11.3.37.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "S-NSSAI value 1"
   }];
   reserved 2 to 20;
 }
@@ -3282,7 +3233,7 @@ message NssaiInclusionMode {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.37A"
     table: "9.11.3.37A.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3293,7 +3244,7 @@ message NssaiInclusionMode {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.37A"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 nssai_inclusion_mode = 1 [(nascodec.v1.nas) = {
@@ -3323,14 +3274,14 @@ message OperatorDefinedAccessCategoryDefinitions {
     value_max_octets: 8320
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.38 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.38"
     spec_table: "9.11.3.38.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Operator-defined access category definition 1"
   }];
   reserved 2 to 20;
 }
@@ -3348,14 +3299,14 @@ message PayloadContainer {
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.39 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 6 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.39"
     spec_table: "9.11.3.39.1"
     value_source: "wire"
-    notes: "6 figures (alternative structures)"
+    notes: "Payload container contents"
   }];
   reserved 2 to 20;
 }
@@ -3369,33 +3320,22 @@ message PayloadContainerType {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.40"
     table: "9.11.3.40.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
   uint32 payload_container_type_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_msb: 3
-    bit_width: 3
+    bit_msb: 4
+    bit_width: 4
     spec_clause: "TS 24.501 9.11.3.40"
     spec_table: "9.11.3.40.1"
     value_source: "wire"
     notes: "Payload container type value"
   }];
 
-  bool payload_container_type_iei = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 4
-    bit_width: 1
-    spec_clause: "TS 24.501 9.11.3.40"
-    spec_table: "9.11.3.40.1"
-    value_source: "wire"
-    notes: "Payload container type IEI"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -3410,16 +3350,19 @@ message PduSessionIdentity2 {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  uint32 pdu_session_identity_2_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
     spec_clause: "TS 24.501 9.11.3.41"
     spec_table: "9.11.3.41.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "PDU session identity 2 value"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -3434,6 +3377,248 @@ message PduSessionReactivationResult {
     value_min_octets: 2
     value_max_octets: 32
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+  };
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 4
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 5
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 6
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 7
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 8
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 9
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 10
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 11
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 12
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 13
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 14
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 15
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 16
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 17
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 18
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 19
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 20
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 21
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 22
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 23
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 24
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 25
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 26
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 27
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 28
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 29
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 30
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 31
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 32
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.42"
+      notes: "spare/fixed bits: Spare"
+    }
   };
   bool psi_0 = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -3520,7 +3705,7 @@ message PduSessionReactivationResult {
     spec_clause: "TS 24.501 9.11.3.42"
     spec_table: "9.11.3.42.1"
     value_source: "wire"
-    notes: "PSI (7)"
+    notes: "PSI(7)"
   }];
 
   bool psi_8 = 9 [(nascodec.v1.nas) = {
@@ -3629,7 +3814,7 @@ message PduSessionReactivationResultErrorCause {
   };
   uint32 pdu_session_id = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
-    bit_octet: 2
+    bit_octet: 1
     bit_msb: 8
     bit_width: 8
     spec_clause: "TS 24.501 9.11.3.43"
@@ -3640,7 +3825,7 @@ message PduSessionReactivationResultErrorCause {
 
   uint32 cause_value = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
-    bit_octet: 3
+    bit_octet: 2
     bit_msb: 8
     bit_width: 8
     spec_clause: "TS 24.501 9.11.3.43"
@@ -3649,21 +3834,9 @@ message PduSessionReactivationResultErrorCause {
     notes: "cause value"
   }];
 
-  optional uint32 field = 3 [(nascodec.v1.nas) = {
+  optional uint32 pdu_session_id_2 = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
-    bit_octet: 512
-    bit_msb: 8
-    bit_width: 8
-    presence: NAS_IE_PRESENCE_OPTIONAL
-    spec_clause: "TS 24.501 9.11.3.43"
-    spec_table: "9.11.3.43.1"
-    value_source: "wire"
-    notes: "…."
-  }];
-
-  optional uint32 pdu_session_id_2 = 4 [(nascodec.v1.nas) = {
-    encoding_order: 4
-    bit_octet: 512
+    bit_octet: 511
     bit_msb: 8
     bit_width: 8
     presence: NAS_IE_PRESENCE_OPTIONAL
@@ -3673,9 +3846,9 @@ message PduSessionReactivationResultErrorCause {
     notes: "PDU session ID"
   }];
 
-  optional uint32 cause_value_2 = 5 [(nascodec.v1.nas) = {
-    encoding_order: 5
-    bit_octet: 513
+  optional uint32 cause_value_2 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 512
     bit_msb: 8
     bit_width: 8
     presence: NAS_IE_PRESENCE_OPTIONAL
@@ -3685,7 +3858,7 @@ message PduSessionReactivationResultErrorCause {
     notes: "cause value"
   }];
 
-  reserved 6 to 25;
+  reserved 5 to 24;
 }
 
 // ==========================================================================
@@ -3700,16 +3873,426 @@ message PduSessionStatus {
     value_min_octets: 2
     value_max_octets: 32
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  option (nascodec.v1.nas_wire) = {
+    fixed_bit_regions {
+      bit_octet: 3
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 4
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 5
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 6
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 7
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 8
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 9
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 10
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 11
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 12
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 13
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 14
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 15
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 16
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 17
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 18
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 19
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 20
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 21
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 22
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 23
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 24
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 25
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 26
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 27
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 28
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 29
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 30
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 31
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+    fixed_bit_regions {
+      bit_octet: 32
+      bit_msb: 8
+      bit_width: 8
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.44"
+      notes: "spare/fixed bits: spare"
+    }
+  };
+  bool psi_0 = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 1
+    bit_width: 1
     spec_clause: "TS 24.501 9.11.3.44"
     spec_table: "9.11.3.44.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "PSI(0)"
   }];
-  reserved 2 to 20;
+
+  bool psi_1 = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    bit_octet: 1
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(1)"
+  }];
+
+  bool psi_2 = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    bit_octet: 1
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(2)"
+  }];
+
+  bool psi_3 = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    bit_octet: 1
+    bit_msb: 4
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(3)"
+  }];
+
+  bool psi_4 = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    bit_octet: 1
+    bit_msb: 5
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(4)"
+  }];
+
+  bool psi_5 = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    bit_octet: 1
+    bit_msb: 6
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(5)"
+  }];
+
+  bool psi_6 = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    bit_octet: 1
+    bit_msb: 7
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(6)"
+  }];
+
+  bool psi_7 = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(7)"
+  }];
+
+  bool psi_8 = 9 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    bit_octet: 2
+    bit_msb: 1
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(8)"
+  }];
+
+  bool psi_9 = 10 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    bit_octet: 2
+    bit_msb: 2
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(9)"
+  }];
+
+  bool psi_10 = 11 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    bit_octet: 2
+    bit_msb: 3
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(10)"
+  }];
+
+  bool psi_11 = 12 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    bit_octet: 2
+    bit_msb: 4
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(11)"
+  }];
+
+  bool psi_12 = 13 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    bit_octet: 2
+    bit_msb: 5
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(12)"
+  }];
+
+  bool psi_13 = 14 [(nascodec.v1.nas) = {
+    encoding_order: 14
+    bit_octet: 2
+    bit_msb: 6
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(13)"
+  }];
+
+  bool psi_14 = 15 [(nascodec.v1.nas) = {
+    encoding_order: 15
+    bit_octet: 2
+    bit_msb: 7
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(14)"
+  }];
+
+  bool psi_15 = 16 [(nascodec.v1.nas) = {
+    encoding_order: 16
+    bit_octet: 2
+    bit_msb: 8
+    bit_width: 1
+    spec_clause: "TS 24.501 9.11.3.44"
+    spec_table: "9.11.3.44.1"
+    value_source: "wire"
+    notes: "PSI(15)"
+  }];
+
+  reserved 17 to 36;
 }
 
 // ==========================================================================
@@ -3721,8 +4304,6 @@ message PlmnList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.45"
     table: "9.11.3.45.1"
-    value_min_octets: 3
-    value_max_octets: 45
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.1.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.13; only the NAS framing is modelled here."
@@ -3733,7 +4314,7 @@ message PlmnList {
     spec_table: "9.11.3.45.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-PLMN_LIST"
-    notes: "delegated to 3GPP TS 24.008 10.5.1.13"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3751,14 +4332,14 @@ message RejectedNssai {
     value_max_octets: 40
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.46 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.46"
     spec_table: "9.11.3.46.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Rejected S-NSSAI 1"
   }];
   reserved 2 to 20;
 }
@@ -3772,8 +4353,6 @@ message ReleaseAssistanceIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.46A"
     table: "9.11.3.46A.1"
-    value_min_octets: 0
-    value_max_octets: 0
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.4.25"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.4.25; only the NAS framing is modelled here."
@@ -3784,7 +4363,7 @@ message ReleaseAssistanceIndication {
     spec_table: "9.11.3.46A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-RELEASE_ASSISTANCE_INDICATION"
-    notes: "delegated to 3GPP TS 24.301 9.9.4.25"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3798,7 +4377,7 @@ message RequestType {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.47"
     table: "9.11.3.47.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3809,7 +4388,7 @@ message RequestType {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.47"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 request_type_value = 1 [(nascodec.v1.nas) = {
@@ -3835,8 +4414,6 @@ message S1UeNetworkCapability {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.48"
     table: "9.11.3.48.1"
-    value_min_octets: 2
-    value_max_octets: 13
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.34"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.34; only the NAS framing is modelled here."
@@ -3847,7 +4424,7 @@ message S1UeNetworkCapability {
     spec_table: "9.11.3.48.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-S1_UE_NETWORK_CAPABILITY"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.34"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3861,8 +4438,6 @@ message S1UeSecurityCapability {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.48A"
     table: "9.11.3.48A.1"
-    value_min_octets: 2
-    value_max_octets: 5
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.36"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.36; only the NAS framing is modelled here."
@@ -3873,7 +4448,7 @@ message S1UeSecurityCapability {
     spec_table: "9.11.3.48A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-S1_UE_SECURITY_CAPABILITY"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.36"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -3891,14 +4466,14 @@ message ServiceAreaList {
     value_max_octets: 112
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.49 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 5 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.49"
     spec_table: "9.11.3.49.1"
     value_source: "wire"
-    notes: "5 figures (alternative structures)"
+    notes: "Partial service area list 1"
   }];
   reserved 2 to 20;
 }
@@ -3939,7 +4514,7 @@ message SmsIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.50A"
     table: "9.11.3.50A.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -3950,7 +4525,7 @@ message SmsIndication {
       bit_width: 3
       value: 0
       spec_ref: "TS 24.501 9.11.3.50A"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool sai = 1 [(nascodec.v1.nas) = {
@@ -3977,17 +4552,17 @@ message SorTransparentContainer {
     clause: "9.11.3.51"
     table: "9.11.3.51.1"
     value_min_octets: 17
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.51 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 27 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.51"
     spec_table: "9.11.3.51.1"
     value_source: "wire"
-    notes: "27 figures (alternative structures)"
+    notes: "Secured packet"
   }];
   reserved 2 to 20;
 }
@@ -4001,8 +4576,6 @@ message SupportedCodecList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.51A"
     table: "9.11.3.51A.1"
-    value_min_octets: 3
-    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.4.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.4.32; only the NAS framing is modelled here."
@@ -4013,7 +4586,7 @@ message SupportedCodecList {
     spec_table: "9.11.3.51A.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-SUPPORTED_CODEC_LIST"
-    notes: "delegated to 3GPP TS 24.008 10.5.4.32"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -4027,8 +4600,6 @@ message TimeZone {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.52"
     table: "9.11.3.52.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.8"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.8; only the NAS framing is modelled here."
@@ -4039,7 +4610,7 @@ message TimeZone {
     spec_table: "9.11.3.52.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-TIME_ZONE"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.8"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -4053,8 +4624,6 @@ message TimeZoneAndTime {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.53"
     table: "9.11.3.53.1"
-    value_min_octets: 7
-    value_max_octets: 7
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.9"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.9; only the NAS framing is modelled here."
@@ -4065,7 +4634,7 @@ message TimeZoneAndTime {
     spec_table: "9.11.3.53.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-TIME_ZONE_AND_TIME"
-    notes: "delegated to 3GPP TS 24.008 10.5.3.9"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -4080,16 +4649,17 @@ message UeParametersUpdateTransparentContainer {
     clause: "9.11.3.53A"
     table: "9.11.3.53A.1"
     value_min_octets: 17
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.53A (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 9 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.53A"
     spec_table: "9.11.3.53A.1"
     value_source: "wire"
-    notes: "9 figures (alternative structures)"
+    notes: "UE parameters update list"
   }];
   reserved 2 to 20;
 }
@@ -4114,7 +4684,7 @@ message UeSecurityCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 6
@@ -4122,7 +4692,7 @@ message UeSecurityCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 7
@@ -4130,7 +4700,7 @@ message UeSecurityCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 8
@@ -4138,10 +4708,10 @@ message UeSecurityCapability {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  bool n5_g_ea7 = 1 [(nascodec.v1.nas) = {
+  bool five_g_ea7 = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -4152,7 +4722,7 @@ message UeSecurityCapability {
     notes: "5G-EA7"
   }];
 
-  bool n5_g_ea6 = 2 [(nascodec.v1.nas) = {
+  bool five_g_ea6 = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
     bit_msb: 2
@@ -4163,7 +4733,7 @@ message UeSecurityCapability {
     notes: "5G-EA6"
   }];
 
-  bool n5_g_ea5 = 3 [(nascodec.v1.nas) = {
+  bool five_g_ea5 = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 3
@@ -4174,7 +4744,7 @@ message UeSecurityCapability {
     notes: "5G-EA5"
   }];
 
-  bool n5_g_ea4 = 4 [(nascodec.v1.nas) = {
+  bool five_g_ea4 = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 4
@@ -4185,7 +4755,7 @@ message UeSecurityCapability {
     notes: "5G-EA4"
   }];
 
-  bool n128_5_g_ea3 = 5 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ea3 = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 1
     bit_msb: 5
@@ -4193,10 +4763,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-EA3"
+    notes: "128-5G-EA3"
   }];
 
-  bool n128_5_g_ea2 = 6 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ea2 = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     bit_octet: 1
     bit_msb: 6
@@ -4204,10 +4774,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-EA2"
+    notes: "128-5G-EA2"
   }];
 
-  bool n128_5_g_ea1 = 7 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ea1 = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_octet: 1
     bit_msb: 7
@@ -4215,10 +4785,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-EA1"
+    notes: "128-5G-EA1"
   }];
 
-  bool n5_g_ea0 = 8 [(nascodec.v1.nas) = {
+  bool five_g_ea0 = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     bit_octet: 1
     bit_msb: 8
@@ -4229,7 +4799,7 @@ message UeSecurityCapability {
     notes: "5G-EA0"
   }];
 
-  bool n5_g_ia7 = 9 [(nascodec.v1.nas) = {
+  bool five_g_ia7 = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 2
     bit_msb: 1
@@ -4240,7 +4810,7 @@ message UeSecurityCapability {
     notes: "5G-IA7"
   }];
 
-  bool n5_g_ia6 = 10 [(nascodec.v1.nas) = {
+  bool five_g_ia6 = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 2
     bit_msb: 2
@@ -4251,7 +4821,7 @@ message UeSecurityCapability {
     notes: "5G-IA6"
   }];
 
-  bool n5_g_ia5 = 11 [(nascodec.v1.nas) = {
+  bool five_g_ia5 = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     bit_octet: 2
     bit_msb: 3
@@ -4262,7 +4832,7 @@ message UeSecurityCapability {
     notes: "5G-IA5"
   }];
 
-  bool n5_g_ia4 = 12 [(nascodec.v1.nas) = {
+  bool five_g_ia4 = 12 [(nascodec.v1.nas) = {
     encoding_order: 12
     bit_octet: 2
     bit_msb: 4
@@ -4273,7 +4843,7 @@ message UeSecurityCapability {
     notes: "5G-IA4"
   }];
 
-  bool n128_5_g_ia3 = 13 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ia3 = 13 [(nascodec.v1.nas) = {
     encoding_order: 13
     bit_octet: 2
     bit_msb: 5
@@ -4281,10 +4851,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-IA3"
+    notes: "128-5G-IA3"
   }];
 
-  bool n128_5_g_ia2 = 14 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ia2 = 14 [(nascodec.v1.nas) = {
     encoding_order: 14
     bit_octet: 2
     bit_msb: 6
@@ -4292,10 +4862,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-IA2"
+    notes: "128-5G-IA2"
   }];
 
-  bool n128_5_g_ia1 = 15 [(nascodec.v1.nas) = {
+  bool n_128_five_g_ia1 = 15 [(nascodec.v1.nas) = {
     encoding_order: 15
     bit_octet: 2
     bit_msb: 7
@@ -4303,10 +4873,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- 5G-IA1"
+    notes: "128-5G-IA1"
   }];
 
-  bool n5_g_ia0 = 16 [(nascodec.v1.nas) = {
+  bool five_g_ia0 = 16 [(nascodec.v1.nas) = {
     encoding_order: 16
     bit_octet: 2
     bit_msb: 8
@@ -4365,7 +4935,7 @@ message UeSecurityCapability {
     notes: "EEA4"
   }];
 
-  optional bool n128_eea3 = 21 [(nascodec.v1.nas) = {
+  optional bool n_128_eea3 = 21 [(nascodec.v1.nas) = {
     encoding_order: 21
     bit_octet: 3
     bit_msb: 5
@@ -4374,10 +4944,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EEA3"
+    notes: "128-EEA3"
   }];
 
-  optional bool n128_eea2 = 22 [(nascodec.v1.nas) = {
+  optional bool n_128_eea2 = 22 [(nascodec.v1.nas) = {
     encoding_order: 22
     bit_octet: 3
     bit_msb: 6
@@ -4386,10 +4956,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EEA2"
+    notes: "128-EEA2"
   }];
 
-  optional bool n128_eea1 = 23 [(nascodec.v1.nas) = {
+  optional bool n_128_eea1 = 23 [(nascodec.v1.nas) = {
     encoding_order: 23
     bit_octet: 3
     bit_msb: 7
@@ -4398,7 +4968,7 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EEA1"
+    notes: "128-EEA1"
   }];
 
   optional bool eea0 = 24 [(nascodec.v1.nas) = {
@@ -4461,7 +5031,7 @@ message UeSecurityCapability {
     notes: "EIA4"
   }];
 
-  optional bool n128_eia3 = 29 [(nascodec.v1.nas) = {
+  optional bool n_128_eia3 = 29 [(nascodec.v1.nas) = {
     encoding_order: 29
     bit_octet: 4
     bit_msb: 5
@@ -4470,10 +5040,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EIA3"
+    notes: "128-EIA3"
   }];
 
-  optional bool n128_eia2 = 30 [(nascodec.v1.nas) = {
+  optional bool n_128_eia2 = 30 [(nascodec.v1.nas) = {
     encoding_order: 30
     bit_octet: 4
     bit_msb: 6
@@ -4482,10 +5052,10 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EIA2"
+    notes: "128-EIA2"
   }];
 
-  optional bool n128_eia1 = 31 [(nascodec.v1.nas) = {
+  optional bool n_128_eia1 = 31 [(nascodec.v1.nas) = {
     encoding_order: 31
     bit_octet: 4
     bit_msb: 7
@@ -4494,7 +5064,7 @@ message UeSecurityCapability {
     spec_clause: "TS 24.501 9.11.3.54"
     spec_table: "9.11.3.54.1"
     value_source: "wire"
-    notes: "128- EIA1"
+    notes: "128-EIA1"
   }];
 
   optional bool eia0 = 32 [(nascodec.v1.nas) = {
@@ -4532,10 +5102,10 @@ message UeUsageSetting {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.55"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  bool u_es_usage_setting = 1 [(nascodec.v1.nas) = {
+  bool ue_s_usage_setting = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
     bit_msb: 1
@@ -4569,7 +5139,7 @@ message UeStatus {
       bit_width: 6
       value: 0
       spec_ref: "TS 24.501 9.11.3.56"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool s1_mode_reg = 1 [(nascodec.v1.nas) = {
@@ -4617,7 +5187,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 4
@@ -4625,7 +5195,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 5
@@ -4633,7 +5203,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 6
@@ -4641,7 +5211,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 7
@@ -4649,7 +5219,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 8
@@ -4657,7 +5227,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 9
@@ -4665,7 +5235,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 10
@@ -4673,7 +5243,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 11
@@ -4681,7 +5251,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 12
@@ -4689,7 +5259,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 13
@@ -4697,7 +5267,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 14
@@ -4705,7 +5275,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 15
@@ -4713,7 +5283,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 16
@@ -4721,7 +5291,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 17
@@ -4729,7 +5299,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 18
@@ -4737,7 +5307,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 19
@@ -4745,7 +5315,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 20
@@ -4753,7 +5323,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 21
@@ -4761,7 +5331,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 22
@@ -4769,7 +5339,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 23
@@ -4777,7 +5347,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 24
@@ -4785,7 +5355,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 25
@@ -4793,7 +5363,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 26
@@ -4801,7 +5371,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 27
@@ -4809,7 +5379,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 28
@@ -4817,7 +5387,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 29
@@ -4825,7 +5395,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 30
@@ -4833,7 +5403,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 31
@@ -4841,7 +5411,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
     fixed_bit_regions {
       bit_octet: 32
@@ -4849,7 +5419,7 @@ message UplinkDataStatus {
       bit_width: 8
       value: 0
       spec_ref: "TS 24.501 9.11.3.57"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: spare"
     }
   };
   bool psi_0 = 1 [(nascodec.v1.nas) = {
@@ -4860,7 +5430,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (0)"
+    notes: "PSI(0)"
   }];
 
   bool psi_1 = 2 [(nascodec.v1.nas) = {
@@ -4871,7 +5441,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (1)"
+    notes: "PSI(1)"
   }];
 
   bool psi_2 = 3 [(nascodec.v1.nas) = {
@@ -4882,7 +5452,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (2)"
+    notes: "PSI(2)"
   }];
 
   bool psi_3 = 4 [(nascodec.v1.nas) = {
@@ -4893,7 +5463,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (3)"
+    notes: "PSI(3)"
   }];
 
   bool psi_4 = 5 [(nascodec.v1.nas) = {
@@ -4904,7 +5474,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (4)"
+    notes: "PSI(4)"
   }];
 
   bool psi_5 = 6 [(nascodec.v1.nas) = {
@@ -4915,7 +5485,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (5)"
+    notes: "PSI(5)"
   }];
 
   bool psi_6 = 7 [(nascodec.v1.nas) = {
@@ -4926,7 +5496,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (6)"
+    notes: "PSI(6)"
   }];
 
   bool psi_7 = 8 [(nascodec.v1.nas) = {
@@ -4937,7 +5507,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (7)"
+    notes: "PSI(7)"
   }];
 
   bool psi_8 = 9 [(nascodec.v1.nas) = {
@@ -4948,7 +5518,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (8)"
+    notes: "PSI(8)"
   }];
 
   bool psi_9 = 10 [(nascodec.v1.nas) = {
@@ -4959,7 +5529,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (9)"
+    notes: "PSI(9)"
   }];
 
   bool psi_10 = 11 [(nascodec.v1.nas) = {
@@ -4970,7 +5540,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (10)"
+    notes: "PSI(10)"
   }];
 
   bool psi_11 = 12 [(nascodec.v1.nas) = {
@@ -4981,7 +5551,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (11)"
+    notes: "PSI(11)"
   }];
 
   bool psi_12 = 13 [(nascodec.v1.nas) = {
@@ -4992,7 +5562,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (12)"
+    notes: "PSI(12)"
   }];
 
   bool psi_13 = 14 [(nascodec.v1.nas) = {
@@ -5003,7 +5573,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (13)"
+    notes: "PSI(13)"
   }];
 
   bool psi_14 = 15 [(nascodec.v1.nas) = {
@@ -5014,7 +5584,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (14)"
+    notes: "PSI(14)"
   }];
 
   bool psi_15 = 16 [(nascodec.v1.nas) = {
@@ -5025,7 +5595,7 @@ message UplinkDataStatus {
     spec_clause: "TS 24.501 9.11.3.57"
     spec_table: "9.11.3.57.1"
     value_source: "wire"
-    notes: "PSI (15)"
+    notes: "PSI(15)"
   }];
 
   reserved 17 to 36;
@@ -5040,7 +5610,6 @@ message UeRadioCapabilityId {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.68"
     table: "9.11.3.68.1"
-    value_min_octets: 1
     value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
@@ -5050,7 +5619,7 @@ message UeRadioCapabilityId {
     spec_clause: "TS 24.501 9.11.3.68"
     spec_table: "9.11.3.68.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "UE radio capability ID"
   }];
   reserved 2 to 20;
 }
@@ -5064,7 +5633,7 @@ message UeRadioCapabilityIdDeletionIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.69"
     table: "9.11.3.69.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -5072,17 +5641,17 @@ message UeRadioCapabilityIdDeletionIndication {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
-      bit_width: 2
+      bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.69"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 deletion_request = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_msb: 2
-    bit_width: 2
+    bit_msb: 3
+    bit_width: 3
     spec_clause: "TS 24.501 9.11.3.69"
     spec_table: "9.11.3.69.1"
     value_source: "wire"
@@ -5101,8 +5670,7 @@ message Truncated5gSTmsiConfiguration {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.70"
     table: "9.11.3.70.1"
-    value_min_octets: 1
-    value_max_octets: 1
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
   uint32 truncated_amf_pointer_value = 1 [(nascodec.v1.nas) = {
@@ -5139,8 +5707,6 @@ message WusAssistanceInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.71"
     table: "9.11.3.71.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.62"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.62; only the NAS framing is modelled here."
@@ -5151,7 +5717,7 @@ message WusAssistanceInformation {
     spec_table: "9.11.3.71.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-WUS_ASSISTANCE_INFORMATION"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.62"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -5165,7 +5731,7 @@ message N5gcIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.72"
     table: "9.11.3.72.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -5176,7 +5742,7 @@ message N5gcIndication {
       bit_width: 3
       value: 0
       spec_ref: "TS 24.501 9.11.3.72"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool n5_gcreg = 1 [(nascodec.v1.nas) = {
@@ -5213,7 +5779,7 @@ message NbN1ModeDrxParameters {
       bit_width: 4
       value: 0
       spec_ref: "TS 24.501 9.11.3.73"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 nb_n1_mode_drx_value = 1 [(nascodec.v1.nas) = {
@@ -5227,18 +5793,7 @@ message NbN1ModeDrxParameters {
     notes: "NB-N1 mode DRX value"
   }];
 
-  uint32 nb_n1_mode_drx_value_2 = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 4
-    bit_width: 4
-    spec_clause: "TS 24.501 9.11.3.73"
-    spec_table: "9.11.3.73.1"
-    value_source: "wire"
-    notes: "NB-N1 mode DRX value"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -5250,7 +5805,7 @@ message AdditionalConfigurationIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.74"
     table: "9.11.3.74.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -5261,7 +5816,7 @@ message AdditionalConfigurationIndication {
       bit_width: 3
       value: 0
       spec_ref: "TS 24.501 9.11.3.74"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool scmr = 1 [(nascodec.v1.nas) = {
@@ -5291,14 +5846,14 @@ message ExtendedRejectedNssai {
     value_max_octets: 88
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.75 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 4 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.75"
     spec_table: "9.11.3.75.1"
     value_source: "wire"
-    notes: "4 figures (alternative structures)"
+    notes: "Partial extended rejected NSSAI list 1"
   }];
   reserved 2 to 20;
 }
@@ -5312,8 +5867,6 @@ message UeRequestType {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.76"
     table: "9.11.3.76.1"
-    value_min_octets: 1
-    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.65"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.65; only the NAS framing is modelled here."
@@ -5324,7 +5877,7 @@ message UeRequestType {
     spec_table: "9.11.3.76.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-UE_REQUEST_TYPE"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.65"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -5342,14 +5895,14 @@ message PagingRestriction {
     value_max_octets: 33
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.77 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.77"
     spec_table: "9.11.3.77.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "unmodelled value part carried as raw octets"
   }];
   reserved 2 to 20;
 }
@@ -5363,8 +5916,6 @@ message Nid {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.79"
     table: "9.11.3.79.1"
-    value_min_octets: 6
-    value_max_octets: 6
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.502 clause 9.2.7"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.502 clause 9.2.7; only the NAS framing is modelled here."
@@ -5375,7 +5926,7 @@ message Nid {
     spec_table: "9.11.3.79.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-NID"
-    notes: "delegated to 3GPP TS 24.502 9.2.7"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -5393,14 +5944,14 @@ message PeipsAssistanceInformation {
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.80 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 3 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.80"
     spec_table: "9.11.3.80.1"
     value_source: "wire"
-    notes: "3 figures (alternative structures)"
+    notes: "unmodelled value part carried as raw octets"
   }];
   reserved 2 to 20;
 }
@@ -5425,7 +5976,7 @@ message FiveGsAdditionalRequestResult {
       bit_width: 6
       value: 0
       spec_ref: "TS 24.501 9.11.3.81"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   uint32 prd = 1 [(nascodec.v1.nas) = {
@@ -5455,14 +6006,14 @@ message NssrgInformation {
     value_max_octets: 4096
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.82 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.82"
     spec_table: "9.11.3.82.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "NSSRG values for S-NSSAI 1"
   }];
   reserved 2 to 20;
 }
@@ -5480,14 +6031,14 @@ message ListOfPlmnsToBeUsedInDisasterCondition {
     value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.83 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.83"
     spec_table: "9.11.3.83.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "MCC digit 2"
   }];
   reserved 2 to 20;
 }
@@ -5539,8 +6090,7 @@ message PlmnIdentity {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.85"
     table: "9.11.3.85.1"
-    value_min_octets: 3
-    value_max_octets: 3
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
   uint32 mcc_digit_1 = 1 [(nascodec.v1.nas) = {
@@ -5622,17 +6172,17 @@ message ExtendedCagInformationList {
     clause: "9.11.3.86"
     table: "9.11.3.86.1"
     value_min_octets: 0
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.86 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 5 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.86"
     spec_table: "9.11.3.86.1"
     value_source: "wire"
-    notes: "5 figures (alternative structures)"
+    notes: "Entry 1"
   }];
   reserved 2 to 20;
 }
@@ -5650,14 +6200,14 @@ message NsagInformation {
     value_max_octets: 3140
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.87 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 3 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.87"
     spec_table: "9.11.3.87.1"
     value_source: "wire"
-    notes: "3 figures (alternative structures)"
+    notes: "NSAG 1"
   }];
   reserved 2 to 20;
 }
@@ -5674,16 +6224,19 @@ message ProSeRelayTransactionIdentity {
     value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  uint32 pro_se_relay_transaction_identity_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
     spec_clause: "TS 24.501 9.11.3.88"
     spec_table: "9.11.3.88.1"
     value_source: "wire"
-    notes: "variable-length octet string value part"
+    notes: "ProSe relay transaction identity value"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -5695,18 +6248,17 @@ message RelayKeyRequestParameters {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.89"
     table: "9.11.3.89.1"
-    value_min_octets: 21
-    value_max_octets: 65536
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.89 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.89"
     spec_table: "9.11.3.89.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "UE identity"
   }];
   reserved 2 to 20;
 }
@@ -5720,18 +6272,17 @@ message RelayKeyResponseParameters {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.90"
     table: "9.11.3.90.1"
-    value_min_octets: 49
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.90 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.90"
     spec_table: "9.11.3.90.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "CP-PRUK ID"
   }];
   reserved 2 to 20;
 }
@@ -5745,7 +6296,7 @@ message PriorityIndicator {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.91"
     table: "9.11.3.91.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -5756,7 +6307,7 @@ message PriorityIndicator {
       bit_width: 2
       value: 0
       spec_ref: "TS 24.501 9.11.3.91"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool mpsi = 1 [(nascodec.v1.nas) = {
@@ -5797,14 +6348,14 @@ message SnpnList {
     value_max_octets: 135
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.92 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.92"
     spec_table: "9.11.3.92.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "SNPN identity n"
   }];
   reserved 2 to 20;
 }
@@ -5822,14 +6373,14 @@ message N3iwfIdentifier {
     value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.93 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 3 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.93"
     spec_table: "9.11.3.93.1"
     value_source: "wire"
-    notes: "3 figures (alternative structures)"
+    notes: "N3IWF identifier entry"
   }];
   reserved 2 to 20;
 }
@@ -5847,14 +6398,14 @@ message TnanInformation {
     value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.94 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.94"
     spec_table: "9.11.3.94.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "TNGF ID"
   }];
   reserved 2 to 20;
 }
@@ -5879,7 +6430,7 @@ message RanTimingSynchronization {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.95"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool rec_req = 1 [(nascodec.v1.nas) = {
@@ -5890,7 +6441,7 @@ message RanTimingSynchronization {
     spec_clause: "TS 24.501 9.11.3.95"
     spec_table: "9.11.3.95.1"
     value_source: "wire"
-    notes: "Rec Req"
+    notes: "RecReq"
   }];
 
   reserved 2 to 21;
@@ -5909,14 +6460,14 @@ message ExtendedLadnInformation {
     value_max_octets: 1784
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.96 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.96"
     spec_table: "9.11.3.96.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "LADN 1"
   }];
   reserved 2 to 20;
 }
@@ -5934,14 +6485,14 @@ message AlternativeNssai {
     value_max_octets: 144
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.97 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.97"
     spec_table: "9.11.3.97.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Entry 1"
   }];
   reserved 2 to 20;
 }
@@ -5956,17 +6507,17 @@ message Type6IeContainer {
     clause: "9.11.3.98"
     table: "9.11.3.98.1"
     value_min_octets: 3
-    value_max_octets: 65535
+    value_max_octets: 65532
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.98 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 2 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.98"
     spec_table: "9.11.3.98.1"
     value_source: "wire"
-    notes: "2 figures (alternative structures)"
+    notes: "Type 6 IE container contents"
   }];
   reserved 2 to 20;
 }
@@ -5980,34 +6531,34 @@ message Non3gppAccessPathSwitchingIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.99"
     table: "9.11.3.99.1"
-    value_min_octets: 1
-    value_max_octets: 1
+    value_min_octets: 2
+    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
   option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {
-      bit_octet: 1
+      bit_octet: 2
       bit_msb: 8
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.99"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
-  bool naps = 1 [(nascodec.v1.nas) = {
+  uint32 non_3_gpp_access_path_switching_indication_length = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
-    bit_msb: 1
-    bit_width: 1
+    bit_msb: 8
+    bit_width: 8
     spec_clause: "TS 24.501 9.11.3.99"
     spec_table: "9.11.3.99.1"
     value_source: "wire"
-    notes: "NAPS"
+    notes: "Non-3GPP access path switching indication length"
   }];
 
-  bool naps_2 = 2 [(nascodec.v1.nas) = {
+  bool naps = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
-    bit_octet: 1
+    bit_octet: 2
     bit_msb: 1
     bit_width: 1
     spec_clause: "TS 24.501 9.11.3.99"
@@ -6032,14 +6583,14 @@ message SnssaiLocationValidityInformation {
     value_max_octets: 38608
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.100 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 4 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.100"
     spec_table: "9.11.3.100.1"
     value_source: "wire"
-    notes: "4 figures (alternative structures)"
+    notes: "Per-S-NSSAI location validity information for S-NSSAI 1"
   }];
   reserved 2 to 20;
 }
@@ -6057,14 +6608,14 @@ message SnssaiTimeValidityInformation {
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.101 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 4 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.101"
     spec_table: "9.11.3.101.1"
     value_source: "wire"
-    notes: "4 figures (alternative structures)"
+    notes: "Per-S-NSSAI time validity information for S-NSSAI 1"
   }];
   reserved 2 to 20;
 }
@@ -6089,7 +6640,7 @@ message Non3gppPathSwitchingInformation {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.102"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool nsonr = 1 [(nascodec.v1.nas) = {
@@ -6103,18 +6654,7 @@ message Non3gppPathSwitchingInformation {
     notes: "NSONR"
   }];
 
-  bool nsonr_2 = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 1
-    bit_width: 1
-    spec_clause: "TS 24.501 9.11.3.102"
-    spec_table: "9.11.3.102.1"
-    value_source: "wire"
-    notes: "NSONR"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -6130,14 +6670,14 @@ message PartialNssai {
     value_max_octets: 805
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.103 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.103"
     spec_table: "9.11.3.103.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "S-NSSAI value1"
   }];
   reserved 2 to 20;
 }
@@ -6162,7 +6702,7 @@ message Aun3Indication {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.104"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool aun3_reg = 1 [(nascodec.v1.nas) = {
@@ -6176,18 +6716,7 @@ message Aun3Indication {
     notes: "AUN3REG"
   }];
 
-  bool aun3_reg_2 = 2 [(nascodec.v1.nas) = {
-    encoding_order: 2
-    bit_octet: 1
-    bit_msb: 1
-    bit_width: 1
-    spec_clause: "TS 24.501 9.11.3.104"
-    spec_table: "9.11.3.104.1"
-    value_source: "wire"
-    notes: "AUN3REG"
-  }];
-
-  reserved 3 to 22;
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -6203,14 +6732,14 @@ message FeatureAuthorizationIndication {
     value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.105 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.105"
     spec_table: "9.11.3.105.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "unmodelled value part carried as raw octets"
   }];
   reserved 2 to 20;
 }
@@ -6224,7 +6753,7 @@ message PayloadContainerInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.106"
     table: "9.11.3.106.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -6232,10 +6761,18 @@ message PayloadContainerInformation {
     fixed_bit_regions {
       bit_octet: 1
       bit_msb: 4
-      bit_width: 2
+      bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.106"
-      notes: "spare/fixed bits 0"
+      notes: "spare/fixed bits: 0"
+    }
+    fixed_bit_regions {
+      bit_octet: 1
+      bit_msb: 3
+      bit_width: 1
+      value: 0
+      spec_ref: "TS 24.501 9.11.3.106"
+      notes: "spare/fixed bits: Spare"
     }
     fixed_bit_regions {
       bit_octet: 1
@@ -6243,7 +6780,7 @@ message PayloadContainerInformation {
       bit_width: 1
       value: 0
       spec_ref: "TS 24.501 9.11.3.106"
-      notes: "spare/fixed bits 0 spare"
+      notes: "spare/fixed bits: 0"
     }
   };
   bool pru = 1 [(nascodec.v1.nas) = {
@@ -6270,17 +6807,17 @@ message Aun3DeviceSecurityKey {
     clause: "9.11.3.107"
     table: "9.11.3.107.1"
     value_min_octets: 34
-    value_max_octets: 255
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.107 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.107"
     spec_table: "9.11.3.107.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "Key content"
   }];
   reserved 2 to 20;
 }
@@ -6298,14 +6835,14 @@ message OnDemandNssai {
     value_max_octets: 208
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.108 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: loop/index octet notation); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.108"
     spec_table: "9.11.3.108.1"
     value_source: "wire"
-    notes: "loop/index octet notation"
+    notes: "Information of on-demand S-NSSAI 1"
   }];
   reserved 2 to 20;
 }
@@ -6330,7 +6867,7 @@ message ExtendedFiveGmmCause {
       bit_width: 7
       value: 0
       spec_ref: "TS 24.501 9.11.3.109"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool sat_nr = 1 [(nascodec.v1.nas) = {
@@ -6356,8 +6893,6 @@ message AccessTechnologyUtilizationControl {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.110"
     table: "9.11.3.110.1"
-    value_min_octets: 0
-    value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.3A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.3A; only the NAS framing is modelled here."
@@ -6368,7 +6903,7 @@ message AccessTechnologyUtilizationControl {
     spec_table: "9.11.3.110.1"
     value_source: "delegated"
     delegation_rule_id: "R-DELEGATED-ACCESS_TECHNOLOGY_UTILIZATION_CONTROL"
-    notes: "delegated to 3GPP TS 24.301 9.9.3.3A"
+    notes: "variable-length octet string value part"
   }];
   reserved 2 to 20;
 }
@@ -6383,17 +6918,17 @@ message LpWuspsAssistanceInformation {
     clause: "9.11.3.111"
     table: "9.11.3.111.1"
     value_min_octets: 0
-    value_max_octets: 1
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.111 (internal value-part structure not yet modelled in this round)"
-    notes: "PARTIAL: the value-part internal structure is not yet modelled (reason: 3 figures (alternative structures)); the value is carried as raw octets and the gap is recorded as an INCOMPLETE rule. Not counted as a complete IE definition."
+    notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     spec_clause: "TS 24.501 9.11.3.111"
     spec_table: "9.11.3.111.1"
     value_source: "wire"
-    notes: "3 figures (alternative structures)"
+    notes: "unmodelled value part carried as raw octets"
   }];
   reserved 2 to 20;
 }
@@ -6407,7 +6942,7 @@ message LpWusStatus {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.112"
     table: "9.11.3.112.1"
-    value_min_octets: 0
+    value_min_octets: 1
     value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
@@ -6418,7 +6953,7 @@ message LpWusStatus {
       bit_width: 3
       value: 0
       spec_ref: "TS 24.501 9.11.3.112"
-      notes: "spare/fixed bits 0 Spare"
+      notes: "spare/fixed bits: Spare"
     }
   };
   bool lws = 1 [(nascodec.v1.nas) = {

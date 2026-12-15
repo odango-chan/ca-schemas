@@ -1,0 +1,219 @@
+{
+  "evidence_version": 1,
+  "date": "2026-12-15",
+  "scope": "Independent nas-codec auxiliary verification (section G). The full DescriptorSet cannot be loaded by the pinned nas-codec build; the 0xC9 verification subset is derived deterministically from the same authoritative schema and is NOT a full-descriptor verification.",
+  "engine": {
+    "repository": "odango-chan/nas-codec",
+    "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "module": "github.com/odango-chan/nas-codec",
+    "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
+    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5 (it was already 4 before this round). The caller may pass LoadOptions.SupportedRegistryVersions to accept version 5; the probe does so for the subset runs."
+  },
+  "descriptor": {
+    "file": "evidence/nas_schema.descriptor.pb",
+    "sha256": "640cdbaf29479ef2033b6f50e5eb29384de393ef57cce739233d38a1d1d836a3",
+    "bytes": 677393,
+    "schema_version": "2.2.0",
+    "rules_registry_version": 5,
+    "rule_count": 488
+  },
+  "full_descriptor_load": [
+    {
+      "options": "LoadOptions{} (registry versions unset -> engine default {1})",
+      "loaded": false,
+      "error_code": "UNSUPPORTED_REGISTRY_VERSION",
+      "error_message": "rule registry version 5 is not supported by this engine build (supported [1])"
+    },
+    {
+      "options": "LoadOptions{SupportedRegistryVersions:[5]}",
+      "loaded": false,
+      "error_code": "INVALID_DESCRIPTOR",
+      "error_message": "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6"
+    }
+  ],
+  "full_descriptor_blockers": [
+    {
+      "id": "C-REGISTRY-VERSION",
+      "kind": "engine contract-vocabulary mismatch",
+      "evidence": "UNSUPPORTED_REGISTRY_VERSION: rule registry version 5 is not supported by this engine build (supported [1])",
+      "note": "Registry version mismatch; the caller can override SupportedRegistryVersions, so this is a build-constant/versioning gap rather than a schema defect."
+    },
+    {
+      "id": "C-IMPERATIVE-IE",
+      "kind": "engine capability gap",
+      "evidence": "INVALID_DESCRIPTOR: field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6",
+      "note": "The engine only supports mandatory header fields in V framing and IE occurrences that carry an IEI. TS 24.501 mandatory (imperative) IEs of format V/LV/LV-E without an IEI (e.g. PduSessionEstablishmentAccept.authorized_qos_rules LV-E, AuthenticationRequest.abba LV) are a protocol form the engine does not implement."
+    },
+    {
+      "id": "C-HALF-OCTET-HEADER",
+      "kind": "engine capability gap",
+      "evidence": "engine source message.go headerFieldWidth requires a fixed octet width for mandatory header fields; the 5GMM header has half-octet security_header_type + spare_half_octet fields (value_bits 4)",
+      "note": "Confirmed by code inspection of the pinned engine, not by an executed probe (the full load fails earlier)."
+    },
+    {
+      "id": "C-SECURITY-WRAPPER",
+      "kind": "engine capability gap",
+      "evidence": "message.go requires every (nas_message) to declare a message-type selector whose enum contains message_type_code; the 8.2.28 security-protected wrapper has no message type code and no selector",
+      "note": "Code inspection; the wrapper is not a message-type dispatchable message."
+    },
+    {
+      "id": "C-RULE-KINDS",
+      "kind": "engine capability gap",
+      "evidence": "engine message.go supportedRuleKinds = {CONDITIONAL, ELEMENT_LAYOUT, COUNT, LENGTH_DERIVATION, DELEGATED_STRUCTURE}; ALTERNATE_IEI, LENGTH_WIDTH, PLACEMENT, CONSISTENCY are unsupported and fail closed when executed (decode.go ErrUnsupportedRule). Load tolerates them (probe: 0xC9 subset with all 101 rules loaded).",
+      "note": "The 0xC9 rule family itself contains LENGTH_WIDTH x3, PLACEMENT x1, ALTERNATE_IEI x1, CONSISTENCY x1, so those rule families cannot execute on this engine build."
+    }
+  ],
+  "verification_subset": {
+    "derivation": "Deterministic filter of the same committed DescriptorSet: keep PduSessionModificationRequest + the information-element message closure reachable from it + the 101 rules reachable from 0xC9; drop the 5GMM files and every other (nas_message) message; for the primary probe also drop the 8 rules whose kind/readiness the engine declares unsupported (and the field references to them).",
+    "not_committed": "The subset descriptor is a local probe input derived deterministically; it is never the schema of record and must not be reported as full-descriptor verification.",
+    "messages_retained": 81,
+    "nas_messages_retained": 1,
+    "rules_reachable_from_0xc9": 101,
+    "rules_kept_filtered": 93,
+    "rules_dropped_filtered": [
+      "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT",
+      "R-EPCO-CONTAINER-LENGTH-WIDTH",
+      "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH",
+      "R-MAPPED-EPS-LEGACY-IEI-7F",
+      "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "R-QOSRULE-TRAILER-OCTETS",
+      "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH",
+      "R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING"
+    ],
+    "subset_load": {
+      "loaded": true,
+      "schema_version": "2.2.0",
+      "registry_version": 5,
+      "messages": 1
+    },
+    "subset_results_filtered_rules": [
+      {
+        "wire_hex": "2e0501c9",
+        "decoded": true,
+        "message_type": "PDU SESSION MODIFICATION REQUEST",
+        "populated_fields": 4,
+        "protobuf_bytes": 9,
+        "encoded": true,
+        "round_trip_equal": true
+      },
+      {
+        "wire_hex": "2e0501c9591a",
+        "decoded": true,
+        "message_type": "PDU SESSION MODIFICATION REQUEST",
+        "populated_fields": 5,
+        "protobuf_bytes": 13,
+        "encoded": true,
+        "round_trip_equal": true
+      },
+      {
+        "wire_hex": "2e0501c9280100",
+        "decoded": true,
+        "message_type": "PDU SESSION MODIFICATION REQUEST",
+        "populated_fields": 5,
+        "protobuf_bytes": 11,
+        "encoded": true,
+        "round_trip_equal": true
+      },
+      {
+        "wire_hex": "2e0501c92a0100",
+        "decoded": false,
+        "error_code": "UNKNOWN_IEI",
+        "error_message": "IEI 0x2A is not declared for PDU SESSION MODIFICATION REQUEST"
+      },
+      {
+        "wire_hex": "7e00640f",
+        "decoded": false,
+        "error_code": "UNKNOWN_EPD",
+        "error_message": "extended protocol discriminator 0x7E is not declared by the descriptor set"
+      }
+    ],
+    "subset_results_all_101_rules": {
+      "loaded": true,
+      "vectors": [
+        {
+          "wire_hex": "2e0501c9",
+          "decoded": true,
+          "message_type": "PDU SESSION MODIFICATION REQUEST",
+          "populated_fields": 4,
+          "protobuf_bytes": 9,
+          "encoded": true,
+          "round_trip_equal": true
+        },
+        {
+          "wire_hex": "2e0501c9591a",
+          "decoded": true,
+          "message_type": "PDU SESSION MODIFICATION REQUEST",
+          "populated_fields": 5,
+          "protobuf_bytes": 13,
+          "encoded": true,
+          "round_trip_equal": true
+        },
+        {
+          "wire_hex": "2e0501c9280100",
+          "decoded": true,
+          "message_type": "PDU SESSION MODIFICATION REQUEST",
+          "populated_fields": 5,
+          "protobuf_bytes": 11,
+          "encoded": true,
+          "round_trip_equal": true
+        },
+        {
+          "wire_hex": "2e0501c92a0100",
+          "decoded": false,
+          "error_code": "UNKNOWN_IEI",
+          "error_message": "IEI 0x2A is not declared for PDU SESSION MODIFICATION REQUEST"
+        }
+      ],
+      "note": "Keeping all 101 reachable rules (including the 8 unsupported/incomplete ones) still loads; the unsupported rule kinds fail closed only when executed."
+    },
+    "python_go_exchange": {
+      "python": "constructed PduSessionModificationRequest (EPD 0x2E, PDU session ID 5, PTI 1, message type 0xC9, 5GSM cause 0x1A) with the generated Python types and serialized 13 protobuf bytes",
+      "go": "unmarshalled the Python protobuf bytes into the dynamic message described by the descriptor set and encoded through the engine",
+      "result": {
+        "encoded": true,
+        "encoded_hex": "2e0501c9591a",
+        "message": "ca.protocol.nas.v1.PduSessionModificationRequest",
+        "pb_file": "C:\\Users\\z00587616\\Documents\\ConnectionAgent\\_nas-proto-work\\codec-subset\\py_0xc9_cause.pb",
+        "populated_fields": 5,
+        "proto_bytes_in": 13
+      }
+    },
+    "vectors": {
+      "protocol": "minimal spec-conformant 5GSM vectors derived from table 8.3.7.1.1 (header fields only, plus one optional TV IE, plus one optional TLV IE); no OpenAMSM C-oracle golden vector is present in this repository tree",
+      "list": [
+        "2e0501c9: PDU SESSION MODIFICATION REQUEST header only (EPD 0x2E, PDU session ID 5, PTI 1, message type 0xC9)",
+        "2e0501c9591a: header + 5GSM cause (IEI 0x59, value 0x1A)",
+        "2e0501c9280100: header + 5GSM capability (IEI 0x28, length 1, value 0x00)",
+        "2e0501c92a0100: unknown IEI 0x2A (negative vector)",
+        "7e00640f: 5GMM STATUS (outside the subset; negative scope vector)"
+      ],
+      "derivation_note": "The wire bytes follow TS 24.501 table 8.3.7.1.1 and TS 24.007 framing; they are not an independent oracle."
+    },
+    "semantic_check": "Decoded field values were checked against the input wire by the probe: populated_fields 4/5/5 for the three valid vectors; the Python->Go exchange produced the same wire bytes as the hand-derived vector 2e0501c9591a."
+  },
+  "classification": {
+    "schema_defects_found": [],
+    "contract_gaps": [
+      "NasMessageMetadata has no conditional_ie_count field; the 3 conditional-presence IE rows are counted in optional_ie_count. The contract offers no dedicated counter.",
+      "NasMessageMetadata.message_type_code is a non-optional uint32; the 8.2.28 security-protected wrapper has no message type code (0 is used, indistinguishable from unset).",
+      "The public contract has no structured gap marker for an unmodelled IE internal structure other than an INCOMPLETE rule, and the validator only accepts INCOMPLETE rules paired with a recorded specification conflict; the 44 partial IEs are therefore recorded in metadata notes and evidence/coverage-full.json rather than as rules.",
+      "The public contract has no mandatory-imperative-IE occurrence concept (IE without IEI and format V/LV/LV-E); the schema records it through field metadata (presence MANDATORY, no iei, format LV/LV-E) but the engine's model treats every non-IEI field as a header."
+    ],
+    "codec_gaps": [
+      "C-REGISTRY-VERSION: engine registry vocabulary version 1 vs schema registry version 5",
+      "C-IMPERATIVE-IE: mandatory IEs without IEI (V/LV/LV-E) are not supported",
+      "C-HALF-OCTET-HEADER: half-octet mandatory header fields (5GMM security header type + spare half octet) are not supported",
+      "C-SECURITY-WRAPPER: the 8.2.28 security-protected wrapper has no message-type selector",
+      "C-RULE-KINDS: ALTERNATE_IEI, LENGTH_WIDTH, PLACEMENT, CONSISTENCY are unsupported (fail closed when executed)"
+    ],
+    "external_input_gaps": [
+      "No OpenAMSM C-oracle golden vectors are present in this repository tree; the vectors used are spec-derived minimal vectors.",
+      "The full 24.501 vector corpus is not available; only the 0xC9 family was exercised against the engine."
+    ],
+    "not_run": [
+      "Decode/Encode of any 5GMM message through nas-codec (subset contains only 0xC9)",
+      "Decode/Encode of 5GSM messages with mandatory imperative IEs (LV/LV-E) or TLV-E containers",
+      "Execution of the unsupported rule kinds"
+    ]
+  }
+}

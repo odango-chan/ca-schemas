@@ -489,6 +489,31 @@ class C09MetadataCoverageTests(unittest.TestCase):
             self.assertTrue(rule["readiness_note"])
             self.assertTrue(rule["referenced_by"])
 
+    def test_full_schema_coverage_projection_matches_descriptor(self):
+        coverage_path = PKG / "evidence/coverage-full.json"
+        self.assertTrue(coverage_path.is_file(), "evidence/coverage-full.json is missing")
+        coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+        counts = coverage["counts"]
+        self.assertEqual(counts["messages_total"], 58)
+        self.assertEqual(counts["messages_5gmm"], 37)
+        self.assertEqual(counts["messages_5gsm"], 20)
+        self.assertEqual(counts["security_protected_wrappers"], 1)
+        self.assertEqual(counts["message_field_occurrences"], 669)
+        self.assertEqual(counts["ie_definitions_total"], 177)
+        self.assertEqual(
+            counts["ie_definitions_complete"]
+            + counts["ie_definitions_delegated"]
+            + counts["ie_definitions_partial"],
+            177,
+        )
+        # The projection must be reproducible from the committed descriptor.
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/nas_coverage_report.py"), "--check"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_tmgi_is_no_longer_an_incomplete_rule_family(self):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         self.assertNotIn(

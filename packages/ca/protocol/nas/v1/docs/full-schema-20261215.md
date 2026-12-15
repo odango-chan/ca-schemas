@@ -1,0 +1,135 @@
+# Full 5GS NAS schema round (2026-12-15) — coverage, trust and gaps
+
+Branch `feat/nas-full-schema-20261215`, continuing from PR #39/#40/#41
+(`8972b90`). Authoritative model: the `.proto` sources under
+`packages/ca/protocol/nas/v1/`; the public custom-options contract is vendored
+at repo-root `contracts/nascodec/v1/nas_options.proto` (nas-codec commit
+`1ad5f90`, sha256 `f4a6ba89…79c9`). Schema `2.2.0`, rule registry v5 (488
+rules). `rights_status` remains `review-required`; no spec text is committed.
+
+## 1. Specification denominator (from the spec, not from the schema)
+
+- 3GPP TS 24.501 **V19.6.2**, official archive `24501-j62.zip` sha256
+  `ac94ed96…7d9d`, inner `24501-j62.docx` sha256
+  `b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`
+  (2026-03-23). The OpenAMSM chapters 8–9 snapshot
+  (`c9529ab7…ebcbcc`) is still recorded as a separate, earlier provenance
+  artefact for the 0xC9 comparisons.
+- Inventory built from the complete official docx: **58 message content
+  tables** = 37 5GMM messages (8.2.x, type codes 0x41–0x6D) + the
+  security-protected wrapper (8.2.28, no type code) + 20 5GSM messages (8.3.x,
+  0xC1–0xDB); **669 IE occurrence rows**; **177 non-void IE clauses** (9.11.2
+  common 22, 9.11.3 5GMM 116, 9.11.4 5GSM 39; 18 "Void" clauses excluded).
+- The inventory extraction artefacts are local-only (hash-pinned DOCX); only
+  factual metadata and CA-authored rewrites enter the repository. Specification
+  anomalies are recorded in `message-io-report.md` (local) and summarised in
+  §5; the schema does not silently repair them.
+
+## 2. Coverage achieved (recomputed in `evidence/coverage-full.json`)
+
+| Dimension | Spec total | Done | Coverage |
+|---|---|---|---|
+| 5GMM message definitions | 37 | 37 | 100% |
+| 5GSM message definitions | 20 | 20 | 100% |
+| Security-protected wrapper (8.2.28) | 1 | 1 | 100% |
+| Message IE occurrences | 669 | 669 | 100% metadata (IEI/width, format, category, presence M/O/C, length→value bounds, encoding order, IE clause, inclusion sub-clause) |
+| NAS header / security header | 5GMM 3-octet header, 5GSM 4-octet header, 7-octet security header | modelled | 100% |
+| Independent IE definitions | 177 | 177 present; **101 complete** (typed bit/field structure), **32 delegated**, **44 partial** (raw value) | 177/177 present, 133/177 structurally modelled (75%) |
+| IE fields and substructures | — | 101 complete + 24 pre-existing; 44 partial | not 100% (see §4) |
+| Encoding rules (structured) | — | 488 total: 101 0xC9 family (preserved) + 348 message condition rules + 7 alternate-IEI + 32 delegated-structure | condition rules cover 365 O/C occurrences; many lower-level rules (per-field length derivations, counts, layouts for the 44 partial IEs and most new IEs) are not yet modelled |
+| Enum/codepoint definitions | — | message types (5GMM/5GSM), EPD, security header type, causes used as enums; most bit-field code points are `uint32`/`bool` with the spec table reference | partial |
+| Spec provenance traceability | — | every message/IE carries clause/table; 23 anomalies recorded | 100% of clauses mapped |
+
+Per family: 9.11.2 common 22 (16 complete, 6 delegated); 5GMM 116 (54 complete,
+25 delegated, 37 partial); 5GSM 39 (31 complete, 7 partial, 1 delegated).
+"Complete" = typed fields covering the value part (bit fields or single
+variable octet string); "delegated" = value structure owned by another
+specification (TS 24.008/24.301/24.502) with a registered DELEGATED rule, NAS
+framing modelled; "partial" = value carried as `bytes raw_value` with the gap
+recorded (see §4) and **not** counted as a complete IE definition.
+
+The 44 partial IEs are the list/loop or nested structures that could not be
+modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
+.18A, .18B, .18C, .29, .30, .31B, .37, .38, .39, .46, .49, .51, .53A, .75, .77,
+.80, .82, .83, .86, .87, .89, .90, .92, .93, .94, .96, .97, .98, .100, .101,
+.103, .105, .107, .108, .111 and 9.11.4.10, .29, .31, .34, .36, .39, .40.
+
+## 3. Verification evidence
+
+- `scripts/generate_nas_proto.py --check`: generated Python/.pyi, descriptor
+  set, identity and `conditional-rules.json` match the .proto sources.
+- `scripts/validate_nas_rules.py --check-coverage`: 488 rules internally
+  consistent; 101/101 0xC9 rules reachable; known incomplete rule unchanged.
+- `scripts/nas_coverage_report.py --check`: `evidence/coverage-full.json` is a
+  faithful descriptor projection.
+- `tests/test_nas_proto_schema.py`, `tests/test_nas_rule_readiness.py`,
+  `tests/test_nas_spec_fixture.py`: 174+ tests green (2 external-DOCX skips).
+  The 0xC9 specification-bit expectations, oneof/enum/bit-field/ABI tests and
+  the table-backed 0xC9 comparison are unchanged and still pass.
+- Spec-derived comparison: the existing 0xC9 table comparison (hash-pinned
+  DOCX, local only) still runs; a full-schema spec-derived verifier is
+  delivered as `scripts/verify_nas_full_schema.py` (see §6).
+- Independent nas-codec probe: `evidence/codec-probe.json`,
+  `docs/codec-capability-gaps.md`. The full descriptor does not load on the
+  pinned engine build; a deterministic 0xC9 subset loads, decodes and encodes
+  three spec-derived vectors with byte-identical round trips and exchanges
+  protobuf with Python. The subset is auxiliary and is not full-descriptor
+  verification.
+
+## 4. Gaps and what they are
+
+1. **44 partial IE internal structures** (round gap, not a contract gap). The
+   value part is carried as `bytes raw_value`; `(nas_ie).definition_source`
+   states the gap, `evidence/coverage-full.json` lists them, and no rule
+   pretends they are executable. A strict engine must fail closed for them.
+2. **IE field code points** are mostly `uint32`/`bool` (bit-level) rather than
+   named enums; the spec table of each field is referenced. Message types,
+   EPD, security header type and the 5GSM/5GMM cause enums are enumerated.
+3. **Lower-level encoding rules** for new IEs/messages: condition rules (348)
+   are caller-context rules with paraphrased inclusion conditions; per-field
+   length derivations, count rules and element layouts beyond those inherited
+   from 0xC9 are not yet structured for every new IE (the 44 partial ones in
+   particular). They are recorded as gaps in this document, not as executable
+   metadata.
+4. **Contract gaps** (see `docs/codec-capability-gaps.md` §2 and
+   `evidence/codec-probe.json`): no `conditional_ie_count`; non-optional
+   `message_type_code` (wrapper has none); no mandatory-imperative-IE
+   occurrence concept; no structured marker for "unmodelled IE structure" other
+   than an INCOMPLETE rule that must be paired with a specification conflict.
+5. **Rights**: `review-required`; the full inventory and the table extracts
+   are local-only; only factual metadata/CA-authored structure is committed.
+6. **Not in scope**: NAS procedure state machines, timers, ciphering/integrity
+   algorithms and security-context handling, codec engine extension,
+   `ca-client-tools` integration, NGAP schema.
+
+## 5. Specification anomalies recorded (23 in the local message-io report)
+
+- Caption anomalies normalised but preserved raw: `8.2.2341.1` (belongs to
+  8.2.24), `8.2.15.1.1.1`, `8.2.34.1`–`8.2.38.1`, `8.3.19.1`, `8.3.20.1`.
+- Heading `8.6.27.1 Message definition` under 8.2.27 (direction/significance
+  filled from the body text: UE to network / dual); 5GMM cause row citing
+  "Message type 9.6" normalised to 9.7.
+- Direction vocabulary: `AMF to UE` (8.2.21) → network to UE, `UE to AMF`
+  (8.2.22) → UE to network, `Network to UE` (8.2.37) → network to UE,
+  `both` retained for 8.2.28, 8.2.29, 8.3.16.
+- Mid-message second `Spare half octet` rows (8.2.1, 8.2.3, 8.2.10, 8.2.11,
+  8.2.14, 8.2.21, 8.2.23, 8.2.25) pair the preceding half-octet IE in bits 5..8.
+- Duplicate sub-clause number 8.2.6.35 (Paging restriction and Service-level-AA
+  container); letter-suffixed sub-clauses recovered from the spec text
+  (8.2.6.17A, 8.2.7.26A, 8.2.14.7A, 8.3.3.4A, 8.3.8.2A).
+- 8.2.10.2 closing-quote typo; 8.3.10 NOTE allowing 5GSM cause IEI 59 with no
+  matching table row (not attached to a field).
+- 62 mandatory IE rows have no separate inclusion sub-clause (normal: they are
+  mandatory); 0 optional/conditional rows lack one.
+
+## 6. Independent verification and review status
+
+- Full-schema spec-derived comparison: `scripts/verify_nas_full_schema.py`
+  (local only; requires `CA_NAS_SPEC_SOURCE_DOCX`); see its report.
+- Independent protocol review (`_nas-proto-work/review-protocol.md`) and
+  engineering review (`_nas-proto-work/review-engineering.md`) are recorded in
+  the PR conversation; findings and remediation are tracked there.
+- The 44 partial IE definitions and the remaining rule/codepoint gaps mean
+  **this branch does not yet claim complete coverage of TS 24.501 V19.6.2**.
+  Message coverage and occurrence metadata are complete; 75% of IE definitions
+  are structurally modelled.

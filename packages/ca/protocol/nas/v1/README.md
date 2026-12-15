@@ -1,16 +1,29 @@
-# CA NAS ProtoBuf schema — PDU SESSION MODIFICATION REQUEST (technical validation)
+# CA NAS ProtoBuf schema — full 5GS NAS (TS 24.501 V19.6.2)
 
 > **Status: technical validation branch, not a released or registered package.**
-> This package proves that ProtoBuf can carry the complete structure and the
-> 3GPP encoding metadata of one 5GS NAS message. Phase A additionally makes the
-> 0xC9-reachable rule set machine-interpretable (see
-> [Phase A — executable rule metadata](docs/phase-a-rule-readiness.md)).
-> It does **not** implement a NAS binary codec, does not replace the
-> Free5GC-based Codec, and does not modify any published contract. See
+> The package now carries the full **5GMM and 5GSM** message layer (37 5GMM
+> messages + the security-protected wrapper + 20 5GSM messages, 669 IE
+> occurrences) and 177 information-element definitions on top of the original
+> PDU SESSION MODIFICATION REQUEST validation. Schema version **2.2.0**, rule
+> registry **v5** (488 rules), using the public **`nascodec/v1`** custom-options
+> contract vendored from nas-codec commit `1ad5f90`.
+>
+> Coverage, trust evidence and open gaps are in
+> [Full 5GS NAS schema round](docs/full-schema-20261215.md) and
+> [nas-codec capability gaps](docs/codec-capability-gaps.md). **This branch does
+> not yet claim complete coverage of TS 24.501 V19.6.2**: message coverage and
+> IE occurrence metadata are complete, 101/177 IE definitions are structurally
+> modelled, 32 are delegated to the owning specification and **44 remain
+> partial** (raw value part recorded as a gap).
+>
+> The package still does **not** implement a NAS binary codec, does not replace
+> the Free5GC-based Codec, and does not modify any published contract. See
 > [Boundaries and non-claims](#boundaries-and-non-claims).
 > Rights are **not** approved: `rights_status` remains `review-required` and the
 > owner has selected Rights option B; current-tree implementation and historical
 > exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
+> The 0xC9 validation and its 101-rule family from PR #39/#40/#41 are preserved
+> unchanged.
 
 ## Purpose
 
@@ -80,27 +93,35 @@ and the engine design do not diverge:
 
 ```text
 packages/ca/protocol/nas/v1/
-  nas_options.proto         custom options vocabulary: IE format/category/presence,
-                            IEI, alternate IEI, length width, bit coordinates,
-                            oneof discriminator source, delegation, specification
-                            conflicts; also hosts the embedded rule registry
-  nas_5gsm_common.proto     shared enums (message type, cause, packet filter
-                            component types, operation codes, ...)
-  nas_5gsm_ies.proto        information element value-part structures
-  nas_5gsm.proto            the message: header + 17 IE occurrences + unknown-IE
-                            collection + reserved ABI ranges
-  conditional-rules.json    generated projection of (nas_file).rules: stable rule
-                            registry (id, kind, readiness, normative reference and
-                            typed payloads); byte-checked by the generator
-  ie-inventory.json         machine-checkable complete IE inventory
-  free5gc-mapping.json      Free5GC NAS v1.3.1 implementation mapping
+  nas_5gsm_common.proto     shared 5GSM enums (message type, cause, packet filter
+                            component types, operation codes, extended protocol
+                            discriminator, ...)
+  nas_5gmm_common.proto     5GMM message types and security header type
+  nas_common_ies.proto      common information elements (9.11.2) added this round
+  nas_5gsm_ies.proto        5GSM information element value-part structures
+  nas_5gmm_ies.proto        5GMM information element value-part structures
+  nas_rules.proto           the embedded rule registry in (nascodec.v1.nas_file)
+  nas_5gsm.proto            20 5GSM messages (8.3.x); 0xC9 + 4 header fields +
+                            17 optional IEs + unknown-IE collection preserved
+  nas_5gmm.proto            37 5GMM messages (8.2.x) + security-protected wrapper
+  conditional-rules.json    generated projection of the rule registry; byte-checked
+  ie-inventory.json         0xC9 IE inventory (21 rows; machine-checkable)
+  free5gc-mapping.json      Free5GC NAS v1.3.1 implementation mapping (0xC9)
   pyrightconfig.json        Pyright project for the generated stubs + example
-  examples/                 typed Python example (field completion / oneof access)
-  generated/python/         protoc 37.0 output: *_pb2.py and *_pb2.pyi
-  evidence/                 descriptor set + descriptor identity, rule-coverage
-                            matrix, toolchain pin, conformance, pyright
-  docs/                     IE inventory, design, Free5GC mapping, Phase A readiness
+  examples/                 typed Python example (0xC9)
+  generated/python/         protoc 37.0 output: *_pb2.py and *_pb2.pyi, plus
+                            nascodec/v1/nas_options_pb2.*
+  evidence/                 descriptor set + identity, coverage-full.json,
+                            rule-coverage-0xc9.json, codec-probe.json, toolchain
+  codec-probe/              CA-authored nas-codec probe harness (not CI)
+  docs/                     full-schema round, codec capability gaps, design,
+                            IE inventory, Free5GC mapping, Phase A readiness
 ```
+Custom options vocabulary and the extensions are **not** redefined here: the
+package imports `nascodec/v1/nas_options.proto`, vendored byte-for-byte at
+repo-root `contracts/nascodec/v1/nas_options.proto` from nas-codec commit
+`1ad5f90` (sha256 pinned in `evidence/toolchain.json` and checked by the
+generator). Compilation uses `--proto_path=<repo>/contracts`.
 
 ## Quick start
 
@@ -381,6 +402,23 @@ spans), not only against a plain-text conversion:
   released contract version.
 
 ## Known limitations and open issues
+
+0. **Full-schema round gaps (2026-12-15).** 44 of the 177 information elements
+   are carried as a raw octet value (`raw_value`) because their list/loop or
+   nested value-part structures were not modelled in this round; they are
+   listed in [docs/full-schema-20261215.md](docs/full-schema-20261215.md) §2/§4
+   and in `evidence/coverage-full.json` and are **not** counted as complete.
+   IE field code points are mostly `uint32`/`bool` with a table reference
+   rather than named enums. Lower-level encoding rules (per-field length
+   derivations, counts, element layouts) beyond the 0xC9 family are not yet
+   structured for every new IE. The full descriptor does not load on the pinned
+   nas-codec build (engine capability gaps: registry vocabulary version,
+   mandatory imperative IEs, half-octet header fields, security wrapper, four
+   rule kinds); the 0xC9 verification subset does load and round-trips three
+   spec-derived vectors. See
+   [docs/codec-capability-gaps.md](docs/codec-capability-gaps.md) and
+   `evidence/codec-probe.json`. No OpenAMSM C-oracle golden vectors exist in
+   this tree; the codec vectors are spec-derived.
 
 1. **repeated absent vs present-empty cannot be distinguished by ProtoBuf
    itself.** A bare `repeated` field serializes identically when absent and when

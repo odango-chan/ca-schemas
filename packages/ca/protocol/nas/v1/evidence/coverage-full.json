@@ -1,0 +1,3231 @@
+{
+ "coverage_version": 1,
+ "schema_version": "2.2.0",
+ "specification": "3GPP TS 24.501 V19.6.2",
+ "source": "recomputed from evidence/nas_schema.descriptor.pb",
+ "counts": {
+  "messages_total": 58,
+  "messages_5gmm": 37,
+  "messages_5gsm": 20,
+  "security_protected_wrappers": 1,
+  "message_field_occurrences": 669,
+  "message_occurrences_mandatory": 304,
+  "message_occurrences_optional": 362,
+  "message_occurrences_conditional": 3,
+  "message_occurrences_with_iei": 365,
+  "ie_definitions_total": 177,
+  "ie_definitions_complete": 101,
+  "ie_definitions_delegated": 32,
+  "ie_definitions_partial": 44
+ },
+ "messages": [
+  {
+   "message": "AuthenticationRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.1",
+   "table": "8.2.1.1.1",
+   "message_type_code": 86,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 10,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 3,
+    "conditional": 0,
+    "header": 5,
+    "ie": 3,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_TV": 1,
+    "NAS_IE_FORMAT_TLV": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "UlNasTransport",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.10",
+   "table": "8.2.10.1.1",
+   "message_type_code": 103,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 18,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 10,
+    "conditional": 1,
+    "header": 5,
+    "ie": 11,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TV": 6,
+    "NAS_IE_FORMAT_TLV": 5
+   }
+  },
+  {
+   "message": "DlNasTransport",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.11",
+   "table": "8.2.11.1.1",
+   "message_type_code": 104,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 12,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 4,
+    "conditional": 1,
+    "header": 5,
+    "ie": 5,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TV": 2,
+    "NAS_IE_FORMAT_TLV": 3
+   }
+  },
+  {
+   "message": "DeregistrationRequestUeOriginating",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.12",
+   "table": "8.2.12.1.1",
+   "message_type_code": 69,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 9,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 2,
+    "conditional": 0,
+    "header": 6,
+    "ie": 2,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "DeregistrationAcceptUeOriginating",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.13",
+   "table": "8.2.13.1.1",
+   "message_type_code": 70,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 4,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 0,
+    "conditional": 0,
+    "header": 3,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4
+   }
+  },
+  {
+   "message": "DeregistrationRequestUeTerminated",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.14",
+   "table": "8.2.14.1.1",
+   "message_type_code": 71,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 17,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 11,
+    "conditional": 0,
+    "header": 4,
+    "ie": 11,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_TV": 1,
+    "NAS_IE_FORMAT_TLV": 8,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "DeregistrationAcceptUeTerminated",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.15",
+   "table": "8.2.15.1.1",
+   "message_type_code": 72,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 4,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 0,
+    "conditional": 0,
+    "header": 3,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4
+   }
+  },
+  {
+   "message": "ServiceRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.16",
+   "table": "8.2.16.1.1",
+   "message_type_code": 76,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 13,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 6,
+    "conditional": 0,
+    "header": 6,
+    "ie": 6,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV": 5,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "ServiceAccept",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.17",
+   "table": "8.2.17.1.1",
+   "message_type_code": 78,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 12,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 8,
+    "conditional": 0,
+    "header": 3,
+    "ie": 8,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV": 6,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "ServiceReject",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.18",
+   "table": "8.2.18.1.1",
+   "message_type_code": 77,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 16,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 11,
+    "conditional": 0,
+    "header": 4,
+    "ie": 11,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 8,
+    "NAS_IE_FORMAT_TLV_E": 3
+   }
+  },
+  {
+   "message": "ConfigurationUpdateCommand",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.19",
+   "table": "8.2.19.1.1",
+   "message_type_code": 84,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 51,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 47,
+    "conditional": 0,
+    "header": 3,
+    "ie": 47,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TV": 10,
+    "NAS_IE_FORMAT_TLV_E": 12,
+    "NAS_IE_FORMAT_TLV": 25
+   }
+  },
+  {
+   "message": "AuthenticationResponse",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.2",
+   "table": "8.2.2.1.1",
+   "message_type_code": 87,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 3,
+    "ie": 2,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "ConfigurationUpdateComplete",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.20",
+   "table": "8.2.20.1.1",
+   "message_type_code": 85,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 4,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 0,
+    "conditional": 0,
+    "header": 3,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4
+   }
+  },
+  {
+   "message": "IdentityRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.21",
+   "table": "8.2.21.1.1",
+   "message_type_code": 91,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6
+   }
+  },
+  {
+   "message": "IdentityResponse",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.22",
+   "table": "8.2.22.1.1",
+   "message_type_code": 92,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "Notification",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.23",
+   "table": "8.2.23.1.1",
+   "message_type_code": 101,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6
+   }
+  },
+  {
+   "message": "NotificationResponse",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.24",
+   "table": "8.2.24.1.1",
+   "message_type_code": 102,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 1,
+    "conditional": 0,
+    "header": 3,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV": 1
+   }
+  },
+  {
+   "message": "SecurityModeCommand",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.25",
+   "table": "8.2.25.1.1",
+   "message_type_code": 93,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 15,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 8,
+    "optional": 7,
+    "conditional": 0,
+    "header": 6,
+    "ie": 7,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 7,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_TV": 2,
+    "NAS_IE_FORMAT_TLV": 4,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "SecurityModeComplete",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.26",
+   "table": "8.2.26.1.1",
+   "message_type_code": 94,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 7,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 3,
+    "conditional": 0,
+    "header": 3,
+    "ie": 3,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 3
+   }
+  },
+  {
+   "message": "SecurityModeReject",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.27",
+   "table": "8.2.27.1.1",
+   "message_type_code": 95,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5
+   }
+  },
+  {
+   "message": "SecurityProtected5gsNasMessage",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.28",
+   "table": "8.2.28.1.1",
+   "message_type_code": 0,
+   "direction": "both",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6
+   }
+  },
+  {
+   "message": "FiveGmmStatus",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.29",
+   "table": "8.2.29.1.1",
+   "message_type_code": 100,
+   "direction": "both",
+   "significance": "local",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5
+   }
+  },
+  {
+   "message": "AuthenticationResult",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.3",
+   "table": "8.2.3.1.1",
+   "message_type_code": 90,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 9,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 2,
+    "conditional": 0,
+    "header": 5,
+    "ie": 2,
+    "spare": 2
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV": 2
+   }
+  },
+  {
+   "message": "ControlPlaneServiceRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.30",
+   "table": "8.2.30.1.1",
+   "message_type_code": 79,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 18,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 11,
+    "conditional": 1,
+    "header": 5,
+    "ie": 12,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_TLV": 7,
+    "NAS_IE_FORMAT_TV": 3,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "NetworkSliceSpecificAuthenticationCommand",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.31",
+   "table": "8.2.31.1.1",
+   "message_type_code": 80,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "NetworkSliceSpecificAuthenticationComplete",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.32",
+   "table": "8.2.32.1.1",
+   "message_type_code": 81,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "NetworkSliceSpecificAuthenticationResult",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.33",
+   "table": "8.2.33.1.1",
+   "message_type_code": 82,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "RelayKeyRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.34",
+   "table": "8.2.34.1.1",
+   "message_type_code": 105,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_LV": 1
+   }
+  },
+  {
+   "message": "RelayKeyAccept",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.35",
+   "table": "8.2.35.1.1",
+   "message_type_code": 106,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 7,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 1,
+    "conditional": 0,
+    "header": 5,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "RelayKeyReject",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.36",
+   "table": "8.2.36.1.1",
+   "message_type_code": 107,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 4,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "RelayAuthenticationRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.37",
+   "table": "8.2.37.1.1",
+   "message_type_code": 108,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "RelayAuthenticationResponse",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.38",
+   "table": "8.2.38.1.1",
+   "message_type_code": 109,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 6,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "AuthenticationFailure",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.4",
+   "table": "8.2.4.1.1",
+   "message_type_code": 89,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 4,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 1
+   }
+  },
+  {
+   "message": "AuthenticationReject",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.5",
+   "table": "8.2.5.1.1",
+   "message_type_code": 88,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 1,
+    "conditional": 0,
+    "header": 3,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "RegistrationRequest",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.6",
+   "table": "8.2.6.1.1",
+   "message_type_code": 65,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 50,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 7,
+    "optional": 43,
+    "conditional": 0,
+    "header": 6,
+    "ie": 43,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TV": 6,
+    "NAS_IE_FORMAT_TLV": 31,
+    "NAS_IE_FORMAT_TLV_E": 6
+   }
+  },
+  {
+   "message": "RegistrationAccept",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.7",
+   "table": "8.2.7.1.1",
+   "message_type_code": 66,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 68,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 63,
+    "conditional": 0,
+    "header": 4,
+    "ie": 63,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_TLV_E": 14,
+    "NAS_IE_FORMAT_TLV": 43,
+    "NAS_IE_FORMAT_TV": 6
+   }
+  },
+  {
+   "message": "RegistrationComplete",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.8",
+   "table": "8.2.8.1.1",
+   "message_type_code": 67,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 1,
+    "conditional": 0,
+    "header": 3,
+    "ie": 1,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "RegistrationReject",
+   "file": "nas_5gmm.proto",
+   "clause": "8.2.9",
+   "table": "8.2.9.1.1",
+   "message_type_code": 68,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GMM",
+   "fields": 20,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 15,
+    "conditional": 0,
+    "header": 4,
+    "ie": 15,
+    "spare": 1
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 12,
+    "NAS_IE_FORMAT_TLV_E": 3
+   }
+  },
+  {
+   "message": "PduSessionEstablishmentRequest",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.1",
+   "table": "8.3.1.1.1",
+   "message_type_code": 193,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 23,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 18,
+    "conditional": 0,
+    "header": 5,
+    "ie": 18,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TV": 4,
+    "NAS_IE_FORMAT_TLV": 10,
+    "NAS_IE_FORMAT_TLV_E": 4
+   }
+  },
+  {
+   "message": "PduSessionModificationComplete",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.10",
+   "table": "8.3.10.1.1",
+   "message_type_code": 204,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 4,
+    "ie": 2,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "PduSessionModificationCommandReject",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.11",
+   "table": "8.3.11.1.1",
+   "message_type_code": 205,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 5,
+    "ie": 1,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionReleaseRequest",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.12",
+   "table": "8.3.12.1.1",
+   "message_type_code": 209,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 4,
+    "ie": 2,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TV": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionReleaseReject",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.13",
+   "table": "8.3.13.1.1",
+   "message_type_code": 210,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 5,
+    "ie": 1,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionReleaseCommand",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.14",
+   "table": "8.3.14.1.1",
+   "message_type_code": 211,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 12,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 7,
+    "conditional": 0,
+    "header": 5,
+    "ie": 7,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 3,
+    "NAS_IE_FORMAT_TLV_E": 3,
+    "NAS_IE_FORMAT_TV": 1
+   }
+  },
+  {
+   "message": "PduSessionReleaseComplete",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.15",
+   "table": "8.3.15.1.1",
+   "message_type_code": 212,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 4,
+    "ie": 2,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TV": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "FiveGsmStatus",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.16",
+   "table": "8.3.16.1.1",
+   "message_type_code": 214,
+   "direction": "both",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5
+   }
+  },
+  {
+   "message": "ServiceLevelAuthenticationCommand",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.17",
+   "table": "8.3.17.1.1",
+   "message_type_code": 216,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "ServiceLevelAuthenticationComplete",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.18",
+   "table": "8.3.18.1.1",
+   "message_type_code": 217,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 5,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 0,
+    "conditional": 0,
+    "header": 5,
+    "ie": 0,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV_E": 1
+   }
+  },
+  {
+   "message": "RemoteUeReport",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.19",
+   "table": "8.3.19.1.1",
+   "message_type_code": 218,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 4,
+    "ie": 2,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "PduSessionEstablishmentAccept",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.2",
+   "table": "8.3.2.1.1",
+   "message_type_code": 194,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 29,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 8,
+    "optional": 21,
+    "conditional": 0,
+    "header": 8,
+    "ie": 21,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 6,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_LV": 1,
+    "NAS_IE_FORMAT_TV": 4,
+    "NAS_IE_FORMAT_TLV": 8,
+    "NAS_IE_FORMAT_TLV_E": 9
+   }
+  },
+  {
+   "message": "RemoteUeReportResponse",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.20",
+   "table": "8.3.20.1.1",
+   "message_type_code": 219,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 4,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 0,
+    "conditional": 0,
+    "header": 4,
+    "ie": 0,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4
+   }
+  },
+  {
+   "message": "PduSessionEstablishmentReject",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.3",
+   "table": "8.3.3.1.1",
+   "message_type_code": 195,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 13,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 8,
+    "conditional": 0,
+    "header": 5,
+    "ie": 8,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 3,
+    "NAS_IE_FORMAT_TV": 1,
+    "NAS_IE_FORMAT_TLV_E": 4
+   }
+  },
+  {
+   "message": "PduSessionAuthenticationCommand",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.4",
+   "table": "8.3.4.1.1",
+   "message_type_code": 197,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 5,
+    "ie": 1,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionAuthenticationComplete",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.5",
+   "table": "8.3.5.1.1",
+   "message_type_code": 198,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 1,
+    "conditional": 0,
+    "header": 5,
+    "ie": 1,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_LV_E": 1,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionAuthenticationResult",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.6",
+   "table": "8.3.6.1.1",
+   "message_type_code": 199,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 6,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 2,
+    "conditional": 0,
+    "header": 4,
+    "ie": 2,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV_E": 2
+   }
+  },
+  {
+   "message": "PduSessionModificationRequest",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.7",
+   "table": "8.3.7.1.1",
+   "message_type_code": 201,
+   "direction": "UE to network",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 21,
+   "decoder_only_fields": 1,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 17,
+    "conditional": 0,
+    "header": 4,
+    "ie": 17,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TLV": 4,
+    "NAS_IE_FORMAT_TV": 4,
+    "NAS_IE_FORMAT_TLV_E": 9
+   }
+  },
+  {
+   "message": "PduSessionModificationReject",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.8",
+   "table": "8.3.8.1.1",
+   "message_type_code": 202,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 9,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 5,
+    "optional": 4,
+    "conditional": 0,
+    "header": 5,
+    "ie": 4,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 5,
+    "NAS_IE_FORMAT_TLV": 3,
+    "NAS_IE_FORMAT_TLV_E": 1
+   }
+  },
+  {
+   "message": "PduSessionModificationCommand",
+   "file": "nas_5gsm.proto",
+   "clause": "8.3.9",
+   "table": "8.3.9.1.1",
+   "message_type_code": 203,
+   "direction": "network to UE",
+   "significance": "dual",
+   "family": "5GSM",
+   "fields": 23,
+   "decoder_only_fields": 0,
+   "occurrences": {
+    "mandatory": 4,
+    "optional": 19,
+    "conditional": 0,
+    "header": 4,
+    "ie": 19,
+    "spare": 0
+   },
+   "formats": {
+    "NAS_IE_FORMAT_V": 4,
+    "NAS_IE_FORMAT_TV": 3,
+    "NAS_IE_FORMAT_TLV": 6,
+    "NAS_IE_FORMAT_TLV_E": 10
+   }
+  }
+ ],
+ "information_elements": [
+  {
+   "clause": "9.11.2.1",
+   "name": "Additional information",
+   "message": "AdditionalInformation",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.10",
+   "name": "Service-level-AA container",
+   "message": "ServiceLevelAaContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.11",
+   "name": "Service-level device ID",
+   "message": "ServiceLevelDeviceId",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.12",
+   "name": "Service-level-AA server address",
+   "message": "ServiceLevelAaServerAddress",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 255,
+   "fields": 5
+  },
+  {
+   "clause": "9.11.2.13",
+   "name": "Service-level-AA payload",
+   "message": "ServiceLevelAaPayload",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.14",
+   "name": "Service-level-AA response",
+   "message": "ServiceLevelAaResponse",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.2.15",
+   "name": "Service-level-AA payload type",
+   "message": "ServiceLevelAaPayloadTypeIndicator",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.17",
+   "name": "Service-level-AA pending indication",
+   "message": "ServiceLevelAaPendingIndication",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.18",
+   "name": "Service-level-AA service status indication",
+   "message": "ServiceLevelAaServiceStatusIndication",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.19",
+   "name": "Time duration",
+   "message": "TimeDuration",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": null,
+   "value_max_octets": null,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.1A",
+   "name": "Access type",
+   "message": "AccessType",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.1B",
+   "name": "DNN",
+   "message": "Dnn",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 100,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.2",
+   "name": "EAP message",
+   "message": "EapMessage",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 4,
+   "value_max_octets": 1501,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.20",
+   "name": "Unavailability information",
+   "message": "UnavailabilityInformation",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 7,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.21",
+   "name": "Unavailability configuration",
+   "message": "UnavailabilityConfiguration",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 4,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.3",
+   "name": "GPRS timer",
+   "message": "GprsTimer",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.4",
+   "name": "GPRS timer 2",
+   "message": "GprsTimer2",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.5",
+   "name": "GPRS timer 3",
+   "message": "GprsTimer3",
+   "file": "nas_common_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.6",
+   "name": "Intra N1 mode NAS transparent container",
+   "message": "IntraN1ModeNasTransparentContainer",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 7,
+   "value_max_octets": 7,
+   "fields": 7
+  },
+  {
+   "clause": "9.11.2.7",
+   "name": "N1 mode to S1 mode NAS transparent container",
+   "message": "N1ModeToS1ModeNasTransparentContainer",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.2.8",
+   "name": "S-NSSAI",
+   "message": "Snssai",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 8,
+   "fields": 4
+  },
+  {
+   "clause": "9.11.2.9",
+   "name": "S1 mode to N1 mode NAS transparent container",
+   "message": "S1ModeToN1ModeNasTransparentContainer",
+   "file": "nas_common_ies.proto",
+   "status": "complete",
+   "value_min_octets": 8,
+   "value_max_octets": 8,
+   "fields": 6
+  },
+  {
+   "clause": "9.11.3.1",
+   "name": "5GMM capability",
+   "message": "FiveGmmCapability",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 13,
+   "fields": 80
+  },
+  {
+   "clause": "9.11.3.10",
+   "name": "ABBA",
+   "message": "Abba",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.100",
+   "name": "S-NSSAI location validity information",
+   "message": "SnssaiLocationValidityInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 14,
+   "value_max_octets": 38608,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.101",
+   "name": "S-NSSAI time validity information",
+   "message": "SnssaiTimeValidityInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 21,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.102",
+   "name": "Non-3GPP path switching information",
+   "message": "Non3gppPathSwitchingInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.103",
+   "name": "Partial NSSAI",
+   "message": "PartialNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 805,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.104",
+   "name": "AUN3 indication",
+   "message": "Aun3Indication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.105",
+   "name": "Feature authorization indication",
+   "message": "FeatureAuthorizationIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.106",
+   "name": "Payload container information",
+   "message": "PayloadContainerInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.107",
+   "name": "AUN3 device security key",
+   "message": "Aun3DeviceSecurityKey",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 34,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.108",
+   "name": "On-demand NSSAI",
+   "message": "OnDemandNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 3,
+   "value_max_octets": 208,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.109",
+   "name": "Extended 5GMM cause",
+   "message": "ExtendedFiveGmmCause",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.110",
+   "name": "Access technology utilization control",
+   "message": "AccessTechnologyUtilizationControl",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 0,
+   "value_max_octets": 3,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.111",
+   "name": "LP-WUSPS assistance information",
+   "message": "LpWuspsAssistanceInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.112",
+   "name": "LP-WUS status",
+   "message": "LpWusStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.12",
+   "name": "Additional 5G security information",
+   "message": "Additional5gSecurityInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.12A",
+   "name": "Additional information requested",
+   "message": "AdditionalInformationRequested",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.13",
+   "name": "Allowed PDU session status",
+   "message": "AllowedPduSessionStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 32,
+   "fields": 16
+  },
+  {
+   "clause": "9.11.3.14",
+   "name": "Authentication failure parameter",
+   "message": "AuthenticationFailureParameter",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 14,
+   "value_max_octets": 14,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.15",
+   "name": "Authentication parameter AUTN",
+   "message": "AuthenticationParameterAutn",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 16,
+   "value_max_octets": 16,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.16",
+   "name": "Authentication parameter RAND",
+   "message": "AuthenticationParameterRand",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 16,
+   "value_max_octets": 16,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.17",
+   "name": "Authentication response parameter",
+   "message": "AuthenticationResponseParameter",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 16,
+   "value_max_octets": 16,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.18",
+   "name": "Configuration update indication",
+   "message": "ConfigurationUpdateIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.18A",
+   "name": "CAG information list",
+   "message": "CagInformationList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.18B",
+   "name": "CIoT small data container",
+   "message": "CiotSmallDataContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 2,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.18C",
+   "name": "Ciphering key data",
+   "message": "CipheringKeyData",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 31,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.18D",
+   "name": "Control plane service type",
+   "message": "ControlPlaneServiceType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.19",
+   "name": "Daylight saving time",
+   "message": "DaylightSavingTime",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.2",
+   "name": "5GMM cause",
+   "message": "FiveGmmCause",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.20",
+   "name": "De-registration type",
+   "message": "DeRegistrationType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 3
+  },
+  {
+   "clause": "9.11.3.23",
+   "name": "Emergency number list",
+   "message": "EmergencyNumberList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 3,
+   "value_max_octets": 48,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.23A",
+   "name": "EPS bearer context status",
+   "message": "EpsBearerContextStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 2,
+   "value_max_octets": 2,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.24",
+   "name": "EPS NAS message container",
+   "message": "EpsNasMessageContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.25",
+   "name": "EPS NAS security algorithms",
+   "message": "EpsNasSecurityAlgorithms",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.26",
+   "name": "Extended emergency number list",
+   "message": "ExtendedEmergencyNumberList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 4,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.26A",
+   "name": "Extended DRX parameters",
+   "message": "ExtendedDrxParameters",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 2,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.28",
+   "name": "IMEISV request",
+   "message": "ImeisvRequest",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 0,
+   "value_max_octets": 0,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.29",
+   "name": "LADN indication",
+   "message": "LadnIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 808,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.2A",
+   "name": "5GS DRX parameters",
+   "message": "FiveGsDrxParameters",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.3",
+   "name": "5GS identity type",
+   "message": "FiveGsIdentityType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.30",
+   "name": "LADN information",
+   "message": "LadnInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 1712,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.31",
+   "name": "MICO indication",
+   "message": "MicoIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.31A",
+   "name": "MA PDU session information",
+   "message": "MaPduSessionInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.31B",
+   "name": "Mapped NSSAI",
+   "message": "MappedNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 40,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.31C",
+   "name": "Mobile station classmark 2",
+   "message": "MobileStationClassmark2",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 3,
+   "value_max_octets": 3,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.32",
+   "name": "NAS key set identifier",
+   "message": "NasKeySetIdentifier",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.33",
+   "name": "NAS message container",
+   "message": "NasMessageContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.34",
+   "name": "NAS security algorithms",
+   "message": "NasSecurityAlgorithms",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.35",
+   "name": "Network name",
+   "message": "NetworkName",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.36",
+   "name": "Network slicing indication",
+   "message": "NetworkSlicingIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.36A",
+   "name": "Non-3GPP NW provided policies",
+   "message": "Non3gppNwProvidedPolicies",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 0,
+   "value_max_octets": 0,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.37",
+   "name": "NSSAI",
+   "message": "Nssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 2,
+   "value_max_octets": 144,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.37A",
+   "name": "NSSAI inclusion mode",
+   "message": "NssaiInclusionMode",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.38",
+   "name": "Operator-defined access category definitions",
+   "message": "OperatorDefinedAccessCategoryDefinitions",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 8320,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.39",
+   "name": "Payload container",
+   "message": "PayloadContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.4",
+   "name": "5GS mobile identity",
+   "message": "FiveGsMobileIdentity",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.40",
+   "name": "Payload container type",
+   "message": "PayloadContainerType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.41",
+   "name": "PDU session identity 2",
+   "message": "PduSessionIdentity2",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.42",
+   "name": "PDU session reactivation result",
+   "message": "PduSessionReactivationResult",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 32,
+   "fields": 16
+  },
+  {
+   "clause": "9.11.3.43",
+   "name": "PDU session reactivation result error cause",
+   "message": "PduSessionReactivationResultErrorCause",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 512,
+   "fields": 5
+  },
+  {
+   "clause": "9.11.3.44",
+   "name": "PDU session status",
+   "message": "PduSessionStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 32,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.45",
+   "name": "PLMN list",
+   "message": "PlmnList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 3,
+   "value_max_octets": 45,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.46",
+   "name": "Rejected NSSAI",
+   "message": "RejectedNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 2,
+   "value_max_octets": 40,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.46A",
+   "name": "Release assistance indication",
+   "message": "ReleaseAssistanceIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 0,
+   "value_max_octets": 0,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.47",
+   "name": "Request type",
+   "message": "RequestType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.48",
+   "name": "S1 UE network capability",
+   "message": "S1UeNetworkCapability",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 2,
+   "value_max_octets": 13,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.48A",
+   "name": "S1 UE security capability",
+   "message": "S1UeSecurityCapability",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 2,
+   "value_max_octets": 5,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.49",
+   "name": "Service area list",
+   "message": "ServiceAreaList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 4,
+   "value_max_octets": 112,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.5",
+   "name": "5GS network feature support",
+   "message": "FiveGsNetworkFeatureSupport",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 4,
+   "fields": 27
+  },
+  {
+   "clause": "9.11.3.50",
+   "name": "Service type",
+   "message": "ServiceType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.50A",
+   "name": "SMS indication",
+   "message": "SmsIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.51",
+   "name": "SOR transparent container",
+   "message": "SorTransparentContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 17,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.51A",
+   "name": "Supported codec list",
+   "message": "SupportedCodecList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 3,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.52",
+   "name": "Time zone",
+   "message": "TimeZone",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.53",
+   "name": "Time zone and time",
+   "message": "TimeZoneAndTime",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 7,
+   "value_max_octets": 7,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.53A",
+   "name": "UE parameters update transparent container",
+   "message": "UeParametersUpdateTransparentContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 17,
+   "value_max_octets": null,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.54",
+   "name": "UE security capability",
+   "message": "UeSecurityCapability",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 8,
+   "fields": 32
+  },
+  {
+   "clause": "9.11.3.55",
+   "name": "UE's usage setting",
+   "message": "UeUsageSetting",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.56",
+   "name": "UE status",
+   "message": "UeStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.57",
+   "name": "Uplink data status",
+   "message": "UplinkDataStatus",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 32,
+   "fields": 16
+  },
+  {
+   "clause": "9.11.3.6",
+   "name": "5GS registration result",
+   "message": "FiveGsRegistrationResult",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 5
+  },
+  {
+   "clause": "9.11.3.68",
+   "name": "UE radio capability ID",
+   "message": "UeRadioCapabilityId",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.69",
+   "name": "UE radio capability ID deletion indication",
+   "message": "UeRadioCapabilityIdDeletionIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.7",
+   "name": "5GS registration type",
+   "message": "FiveGsRegistrationType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.70",
+   "name": "Truncated 5G-S-TMSI configuration",
+   "message": "Truncated5gSTmsiConfiguration",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.71",
+   "name": "WUS assistance information",
+   "message": "WusAssistanceInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.72",
+   "name": "N5GC indication",
+   "message": "N5gcIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.73",
+   "name": "NB-N1 mode DRX parameters",
+   "message": "NbN1ModeDrxParameters",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.74",
+   "name": "Additional configuration indication",
+   "message": "AdditionalConfigurationIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.75",
+   "name": "Extended rejected NSSAI",
+   "message": "ExtendedRejectedNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 3,
+   "value_max_octets": 88,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.76",
+   "name": "UE request type",
+   "message": "UeRequestType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.77",
+   "name": "Paging restriction",
+   "message": "PagingRestriction",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 33,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.79",
+   "name": "NID",
+   "message": "Nid",
+   "file": "nas_5gmm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 6,
+   "value_max_octets": 6,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.8",
+   "name": "5GS tracking area identity",
+   "message": "FiveGsTrackingAreaIdentity",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 6,
+   "value_max_octets": 6,
+   "fields": 7
+  },
+  {
+   "clause": "9.11.3.80",
+   "name": "PEIPS assistance information",
+   "message": "PeipsAssistanceInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.81",
+   "name": "5GS additional request result",
+   "message": "FiveGsAdditionalRequestResult",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.82",
+   "name": "NSSRG information",
+   "message": "NssrgInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 4,
+   "value_max_octets": 4096,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.83",
+   "name": "List of PLMNs to be used in disaster condition",
+   "message": "ListOfPlmnsToBeUsedInDisasterCondition",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.84",
+   "name": "Registration wait range",
+   "message": "RegistrationWaitRange",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 2,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.85",
+   "name": "PLMN identity",
+   "message": "PlmnIdentity",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 3,
+   "value_max_octets": 3,
+   "fields": 6
+  },
+  {
+   "clause": "9.11.3.86",
+   "name": "Extended CAG information list",
+   "message": "ExtendedCagInformationList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.87",
+   "name": "NSAG information",
+   "message": "NsagInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 6,
+   "value_max_octets": 3140,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.88",
+   "name": "ProSe relay transaction identity",
+   "message": "ProSeRelayTransactionIdentity",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.89",
+   "name": "Relay key request parameters",
+   "message": "RelayKeyRequestParameters",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 21,
+   "value_max_octets": 65536,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.9",
+   "name": "5GS tracking area identity list",
+   "message": "FiveGsTrackingAreaIdentityList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 7,
+   "value_max_octets": 112,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.90",
+   "name": "Relay key response parameters",
+   "message": "RelayKeyResponseParameters",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 49,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.91",
+   "name": "Priority indicator",
+   "message": "PriorityIndicator",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.92",
+   "name": "SNPN list",
+   "message": "SnpnList",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 9,
+   "value_max_octets": 135,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.93",
+   "name": "N3IWF identifier",
+   "message": "N3iwfIdentifier",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 5,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.94",
+   "name": "TNAN information",
+   "message": "TnanInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 1,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.95",
+   "name": "RAN timing synchronization",
+   "message": "RanTimingSynchronization",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.96",
+   "name": "Extended LADN information",
+   "message": "ExtendedLadnInformation",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 1784,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.97",
+   "name": "Alternative NSSAI",
+   "message": "AlternativeNssai",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 144,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.98",
+   "name": "Type 6 IE container",
+   "message": "Type6IeContainer",
+   "file": "nas_5gmm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 3,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.3.99",
+   "name": "Non-3GPP access path switching indication",
+   "message": "Non3gppAccessPathSwitchingIndication",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.3.9A",
+   "name": "5GS update type",
+   "message": "FiveGsUpdateType",
+   "file": "nas_5gmm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 4
+  },
+  {
+   "clause": "9.11.4.1",
+   "name": "5GSM capability",
+   "message": "FiveGsmCapability",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 13,
+   "fields": 15
+  },
+  {
+   "clause": "9.11.4.10",
+   "name": "PDU address",
+   "message": "PduAddress",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 5,
+   "value_max_octets": 29,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.11",
+   "name": "PDU session type",
+   "message": "PduSessionType",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.12",
+   "name": "Requested QoS flow descriptions",
+   "message": "RequestedQosFlowDescriptions",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 3,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.13",
+   "name": "Requested QoS rules",
+   "message": "RequestedQosRules",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 4,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.14",
+   "name": "Session-AMBR",
+   "message": "SessionAmbr",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 6,
+   "value_max_octets": 6,
+   "fields": 4
+  },
+  {
+   "clause": "9.11.4.15",
+   "name": "SM PDU DN request container",
+   "message": "SmPduDnRequestContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 253,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.16",
+   "name": "SSC mode",
+   "message": "SscMode",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.17",
+   "name": "Re-attempt indicator",
+   "message": "ReattemptIndicator",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.4.18",
+   "name": "5GSM network feature support",
+   "message": "FiveGsmNetworkFeatureSupport",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 13,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.4.2",
+   "name": "5GSM cause",
+   "message": "FiveGsmCause",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.20",
+   "name": "Serving PLMN rate control",
+   "message": "ServingPlmnRateControl",
+   "file": "nas_5gsm_ies.proto",
+   "status": "delegated",
+   "value_min_octets": 2,
+   "value_max_octets": 2,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.21",
+   "name": "5GSM congestion re-attempt indicator",
+   "message": "FiveGsmCongestionReattemptIndicator",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.4.22",
+   "name": "ATSSS container",
+   "message": "AtsssContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.23",
+   "name": "Control plane only indication",
+   "message": "ControlPlaneOnlyIndication",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.24",
+   "name": "IP header compression configuration",
+   "message": "IpHeaderCompressionConfiguration",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 3,
+   "value_max_octets": 255,
+   "fields": 10
+  },
+  {
+   "clause": "9.11.4.25",
+   "name": "DS-TT Ethernet port MAC address",
+   "message": "DsTtEthernetPortMacAddress",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 6,
+   "value_max_octets": 6,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.26",
+   "name": "UE-DS-TT residence time",
+   "message": "UeDsTtResidenceTime",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 8,
+   "value_max_octets": 8,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.27",
+   "name": "Port management information container",
+   "message": "PortManagementInformationContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.28",
+   "name": "Ethernet header compression configuration",
+   "message": "EthernetHeaderCompressionConfiguration",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.29",
+   "name": "Remote UE context list",
+   "message": "RemoteUeContextList",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 13,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.3",
+   "name": "Always-on PDU session indication",
+   "message": "AlwaysOnPduSessionIndication",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.30",
+   "name": "Requested MBS container",
+   "message": "RequestedMbsContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 5,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.31",
+   "name": "Received MBS container",
+   "message": "ReceivedMbsContainer",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 6,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.32",
+   "name": "PDU session pair ID",
+   "message": "PduSessionPairId",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.33",
+   "name": "RSN",
+   "message": "Rsn",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.34",
+   "name": "ECS address",
+   "message": "EcsAddress",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 5,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.36",
+   "name": "N3QAI",
+   "message": "N3qai",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 6,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.37",
+   "name": "Non-3GPP delay budget",
+   "message": "Non3gppDelayBudget",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 3,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.38",
+   "name": "URSP rule enforcement reports",
+   "message": "UrspRuleEnforcementReports",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.39",
+   "name": "Protocol description",
+   "message": "ProtocolDescription",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 3,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.4",
+   "name": "Always-on PDU session requested",
+   "message": "AlwaysOnPduSessionRequested",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.40",
+   "name": "ECN marking for L4S indication",
+   "message": "EcnMarkingForL4sIndication",
+   "file": "nas_5gsm_ies.proto",
+   "status": "partial",
+   "value_min_octets": 0,
+   "value_max_octets": 255,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.41",
+   "name": "Non-3GPP device information",
+   "message": "Non3gppDeviceInformation",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 4,
+   "value_max_octets": 65535,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.4.5",
+   "name": "Allowed SSC mode",
+   "message": "AllowedSscMode",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 0,
+   "value_max_octets": 1,
+   "fields": 3
+  },
+  {
+   "clause": "9.11.4.6",
+   "name": "Extended protocol configuration options",
+   "message": "ExtendedProtocolConfigurationOptions",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 1,
+   "value_max_octets": 65535,
+   "fields": 3
+  },
+  {
+   "clause": "9.11.4.7",
+   "name": "Integrity protection maximum data rate",
+   "message": "IntegrityProtectionMaximumDataRate",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 2,
+   "fields": 2
+  },
+  {
+   "clause": "9.11.4.8",
+   "name": "Mapped EPS bearer contexts",
+   "message": "MappedEpsBearerContexts",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 4,
+   "value_max_octets": 65535,
+   "fields": 1
+  },
+  {
+   "clause": "9.11.4.9",
+   "name": "Maximum number of supported packet filters",
+   "message": "MaxNumberOfSupportedPacketFilters",
+   "file": "nas_5gsm_ies.proto",
+   "status": "complete",
+   "value_min_octets": 2,
+   "value_max_octets": 2,
+   "fields": 1
+  }
+ ]
+}

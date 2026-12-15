@@ -140,8 +140,6 @@ message PduSessionModificationRequest {
     value_max_octets: 1
     spec_clause: "TS 24.501 8.3.7.3"
     spec_table: "8.3.7.1.1"
-    condition_rule_id: "R-MODREQ-5GSM-CAUSE"
-    condition_spec_ref: "TS 24.501 8.3.7.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
@@ -2772,8 +2770,6 @@ message PduSessionReleaseRequest {
     value_max_octets: 1
     spec_clause: "TS 24.501 8.3.12.2"
     spec_table: "8.3.12.1.1"
-    condition_rule_id: "R-PDUSESSRELREQ-FIVE-GSM-CAUSE"
-    condition_spec_ref: "TS 24.501 8.3.12.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 
@@ -2999,8 +2995,6 @@ message PduSessionReleaseCommand {
     value_max_octets: 1
     spec_clause: "TS 24.501 8.3.14.2"
     spec_table: "8.3.14.1.1"
-    condition_rule_id: "R-PDUSESSRELCMD-BACK-OFF-TIMER-VALUE"
-    condition_spec_ref: "TS 24.501 8.3.14.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 

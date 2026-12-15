@@ -14989,6 +14989,3106 @@ option (nascodec.v1.nas_file) = {
   // R2-GROUP-D-RULES-END
 
   // R2-GROUP-E-RULES-START
+  rules {
+    id: "R-PDU-ADDRESS-INFORMATION-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.10, table 9.11.4.10.1"
+    summary: "The PDU address information variant is selected by the PDU session type value: 001 selects the 4-octet IPv4 address, 010 the 8-octet IPv6 interface identifier and 011 the 8-octet interface identifier followed by the 4-octet IPv4 address."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the PDU address information oneof member by the PDU session type value of the same IE."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.PduAddress"
+          field: "pdu_address_ipv4"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "pdu_session_type_value" }
+            enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV4"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.PduAddress"
+          field: "pdu_address_ipv6"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "pdu_session_type_value" }
+            enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV6"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.PduAddress"
+          field: "pdu_address_ipv4v6"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "pdu_session_type_value" }
+            enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV4V6"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PDU-ADDRESS-SMF-LINK-LOCAL-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.10, table 9.11.4.10.1 NOTE"
+    summary: "The 16-octet SMF IPv6 link local address field is present if and only if SI6LLA is set, and the table NOTE forbids setting SI6LLA in the UE to network direction, so the field is absent in mobile-originated messages."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the SMF IPv6 link local address: SI6LLA must be set and the enclosing message direction must not be UE to network."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.PduAddress"
+          field: "smf_ipv6_link_local_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "si6lla" }
+                integer_values: 1
+              }
+            }
+            operands {
+              not {
+                operand {
+                  kind: NAS_CONDITION_OPERAND_KIND_MESSAGE_DIRECTION
+                  operator: NAS_CONDITION_OPERATOR_EQUALS
+                  directions: NAS_MESSAGE_DIRECTION_MS_TO_NETWORK
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PDU-ADDRESS-SMF-LINK-LOCAL-PLACEMENT"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.10, figure 9.11.4.10.1"
+    summary: "The 16-octet SMF IPv6 link local address follows the variable-length PDU address information block, so its absolute octet offset depends on the selected PDU address information variant."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "pdu_address_information"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.PduAddress"
+          field: "smf_ipv6_link_local_address"
+        }
+        notes: "one 16-octet segment after the PDU address information oneof"
+      }
+    }
+  }
+  rules {
+    id: "R-ECN-MARKING-L4S-INDICATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.40, figure 9.11.4.40.1"
+    summary: "The ECN marking for L4S indication value part is a concatenation of one-octet entries that ends with the IE length; the type 4 length indicator equals the number of entries."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcnMarkingForL4sIndication"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-ECN-MARKING-L4S-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECN-MARKING-L4S-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.40, figure 9.11.4.40.1"
+    summary: "Each ECN marking for L4S indication entry is a single octet carrying a QoS rule identifier."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcnMarkingForL4sIndicationEntry"
+      steps {
+        id: "qos-rule-identifier"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "qos_rule_identifier"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-N3QAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, figure 9.11.4.36.1"
+    summary: "The N3QAI value part is a concatenation of N3QAI blocks with no outer count; each block is self-delimiting through its two count octets, so the list ends with the IE length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3qai"
+      steps {
+        id: "n3qai-entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "n3qai_entries"
+        element_layout_rule_id: "R-N3QAI-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-N3QAI-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, figure 9.11.4.36.2"
+    summary: "An N3QAI block is the number of QFIs octet, that many QFI octets, the number of N3QAI parameters octet and that many length-delimited N3QAI parameters. Both list lengths are fixed by their count octets, so the block ends after the last parameter."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3qaiEntry"
+      steps {
+        id: "number-of-qfis"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_qfis"
+      }
+      steps {
+        id: "qfis"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "qfis"
+        element_layout_rule_id: "R-N3QAI-QFI-ELEMENT"
+        count_rule_id: "R-COUNT-N3QAI-QFIS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "number-of-parameters"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_n3qai_parameters"
+      }
+      steps {
+        id: "parameters"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "parameters"
+        element_layout_rule_id: "R-N3QAI-PARAMETER-LAYOUT"
+        count_rule_id: "R-COUNT-N3QAI-PARAMETERS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-N3QAI-QFI-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1"
+    summary: "Each QFI list element is a single octet carrying a QoS flow identifier."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3qaiQosFlowIdentifier"
+      steps {
+        id: "qfi"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "qos_flow_identifier"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-N3QAI-PARAMETER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, figure 9.11.4.36.4"
+    summary: "Each N3QAI parameter is a one-octet parameter identifier, a one-octet length of the parameter contents and the contents; the identifier selects the contents variant."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.N3qaiParameter"
+      steps {
+        id: "identifier"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "identifier"
+      }
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_parameter_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-N3QAI-PARAMETER-CONTENTS"
+      }
+      steps {
+        id: "contents"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "contents"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-N3QAI-PARAMETER-CONTENTS"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, figure 9.11.4.36.4"
+    summary: "The length of the N3QAI parameter contents field counts the contents octets after the length field inside the parameter element."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.N3qaiParameter"
+        field: "length_of_parameter_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-COUNT-N3QAI-QFIS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1"
+    summary: "The number of QFIs octet equals the number of encoded QFI octets that follow it in the same N3QAI block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.N3qaiEntry"
+        field: "number_of_qfis"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.N3qaiEntry"
+        field: "qfis"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 0
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-COUNT-N3QAI-PARAMETERS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1"
+    summary: "The number of N3QAI parameters octet equals the number of encoded N3QAI parameters in the parameter list of the same block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.N3qaiEntry"
+        field: "number_of_n3qai_parameters"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.N3qaiEntry"
+        field: "parameters"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 0
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-N3QAI-PARAMETER-CONTENTS-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1"
+    summary: "The N3QAI parameter identifier selects the parameter contents variant: 5QI, GFBR/MFBR and averaging window reuse the clause 9.11.4.12 formats, 07H..0DH follow TS 24.502 table 9.3.1.1-2, 0EH is the one-octet ARP and 0FH the periodicity; an untyped identifier is preserved as unknown contents and discarded by the receiver."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the N3QAI parameter contents oneof member by the parameter identifier field of the same parameter."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "five_qi"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_5QI"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "gfbr_uplink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_GFBR_UPLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "gfbr_downlink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_GFBR_DOWNLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "mfbr_uplink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_MFBR_UPLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "mfbr_downlink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_MFBR_DOWNLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "averaging_window"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_AVERAGING_WINDOW"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "resource_type"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_RESOURCE_TYPE"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "priority_level"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_PRIORITY_LEVEL"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "packet_delay_budget"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_PACKET_DELAY_BUDGET"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "packet_error_rate"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_PACKET_ERROR_RATE"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "maximum_data_burst_volume"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_DATA_BURST_VOLUME"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "maximum_packet_loss_rate_downlink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_DOWNLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "maximum_packet_loss_rate_uplink"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_UPLINK"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "arp"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_ARP"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.N3qaiParameter"
+          field: "periodicity"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "identifier" }
+            enum_values: "N3QAI_PARAMETER_IDENTIFIER_PERIODICITY"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-N3QAI-TS24502-PARAMETER-CONTENTS"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36, table 9.11.4.36.1; 3GPP TS 24.502 clause 9.3.1.1, table 9.3.1.1-2"
+    summary: "The contents of the N3QAI resource type, priority level, packet delay budget, packet error rate, maximum data burst volume, maximum packet loss rate downlink and maximum packet loss rate uplink parameters follow TS 24.502 table 9.3.1.1-2. The NAS one-octet length of the parameter contents delimits the payload, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 cites TS 24.502 as reference [18] without an edition; the exact TS 24.502 version is not pinned by the pinned TS 24.501 document, so the value-domain version gap is recorded here. The NAS boundary is fully known from the one-octet length of the N3QAI parameter contents."
+    delegated {
+      specification: "3GPP TS 24.502 (edition not pinned in TS 24.501 V19.6.2 reference [18])"
+      clause: "9.3.1.1 table 9.3.1.1-2"
+      table: "9.3.1.1-2"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.36 table 9.11.4.36.1 (one-octet length of N3QAI parameter contents)"
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.1"
+    summary: "The protocol description value part is a concatenation of protocol description entries with no outer count; each entry starts with a 2-octet length that delimits it, so the list ends with the IE length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ProtocolDescription"
+      steps {
+        id: "entries"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "entries"
+        element_layout_rule_id: "R-PROTOCOL-DESCRIPTION-ENTRY-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-ENTRY-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.2"
+    summary: "A protocol description entry is a 2-octet length of the protocol description entry, the QoS rule identifier, the flag octet when the length is greater than 1, the optional RTP header extension information when HEIPI is set and the optional RTP payload information list when PILPI is set."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_protocol_description"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-PROTOCOL-DESCRIPTION"
+      }
+      steps {
+        id: "qos-rule-identifier"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "qos_rule_identifier"
+      }
+      steps {
+        id: "flags"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-PROTOCOL-DESCRIPTION-FLAGS-OCTET"
+        steps {
+          id: "flag-octet"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "flags"
+          element_layout_rule_id: "R-PROTOCOL-DESCRIPTION-FLAGS-LAYOUT"
+        }
+      }
+      steps {
+        id: "header-extension"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-PROTOCOL-DESCRIPTION-HEADER-EXTENSION-PRESENCE"
+        steps {
+          id: "header-extension-information"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "rtp_header_extension_information"
+          element_layout_rule_id: "R-RTP-HEADER-EXTENSION-INFORMATION-LAYOUT"
+        }
+      }
+      steps {
+        id: "payload-information-list"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-PROTOCOL-DESCRIPTION-PAYLOAD-INFORMATION-LIST-PRESENCE"
+        steps {
+          id: "payload-information-list-block"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "rtp_payload_information_list"
+          element_layout_rule_id: "R-RTP-PAYLOAD-INFORMATION-LIST-LAYOUT"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-FLAGS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.2"
+    summary: "The protocol description flag octet carries PILPI in bit 6, HEIPI in bit 5 and the transport protocol in bits 4 to 1; bits 8 and 7 are spare."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ProtocolDescriptionFlags"
+      steps {
+        id: "pilpi"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_payload_information_list_presence_indicator"
+      }
+      steps {
+        id: "heipi"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_header_extension_information_presence_indicator"
+      }
+      steps {
+        id: "transport-protocol"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "transport_protocol"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-RTP-HEADER-EXTENSION-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.2"
+    summary: "The RTP header extension information is a one-octet RTP header extension type followed by a one-octet RTP header extension id."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RtpHeaderExtensionInformation"
+      steps {
+        id: "type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_header_extension_type"
+      }
+      steps {
+        id: "id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_header_extension_id"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-RTP-PAYLOAD-INFORMATION-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.3"
+    summary: "The RTP payload information list is a 2-octet length of the RTP payload information list followed by RTP payload information entries; the declared length bounds the entries, which are self-delimiting through their payload type counts."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RtpPayloadInformationList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_rtp_payload_information_list"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-RTP-PAYLOAD-INFORMATION-LIST"
+      }
+      steps {
+        id: "rtp-payload-information"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "rtp_payload_information"
+        element_layout_rule_id: "R-RTP-PAYLOAD-INFORMATION-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-RTP-PAYLOAD-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.4"
+    summary: "An RTP payload information entry is a one-octet RTP payload format, a one-octet number of RTP payload types and that many one-octet RTP payload types."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RtpPayloadInformation"
+      steps {
+        id: "format"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_payload_format"
+      }
+      steps {
+        id: "number-of-payload-types"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_rtp_payload_types"
+      }
+      steps {
+        id: "payload-types"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "rtp_payload_types"
+        element_layout_rule_id: "R-RTP-PAYLOAD-TYPE-ELEMENT"
+        count_rule_id: "R-COUNT-RTP-PAYLOAD-TYPES"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-RTP-PAYLOAD-TYPE-ELEMENT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.4"
+    summary: "Each RTP payload type list element is a single octet carrying an RTP or SRTP payload type."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RtpPayloadType"
+      steps {
+        id: "payload-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rtp_payload_type"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-PROTOCOL-DESCRIPTION"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, table 9.11.4.39.1 NOTE 1"
+    summary: "The length of the protocol description entry counts the octets after the 2-octet length field: the QRI octet alone for the delete entry (length 1), or the QRI octet, the flag octet and the optional RTP header extension and payload information blocks for an add/replace entry (length greater than 1)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+        field: "length_of_protocol_description"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-RTP-PAYLOAD-INFORMATION-LIST"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.3"
+    summary: "The length of the RTP payload information list counts the RTP payload information octets after the 2-octet length field. Table 9.11.4.39.1 NOTE 2 states that this release carries only one RTP payload information entry."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.RtpPayloadInformationList"
+        field: "length_of_rtp_payload_information_list"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-COUNT-RTP-PAYLOAD-TYPES"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.4"
+    summary: "The number of RTP payload types octet equals the number of one-octet RTP payload type entries that follow it in the same RTP payload information entry."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.RtpPayloadInformation"
+        field: "number_of_rtp_payload_types"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.RtpPayloadInformation"
+        field: "rtp_payload_types"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 0
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-FLAGS-OCTET"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, table 9.11.4.39.1 NOTE 1"
+    summary: "The flag octet is included when the length of the protocol description entry is not 1; a length of 1 is the delete entry and carries the QRI octet only."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the protocol description flag octet: present for every entry length other than the delete entry length of 1."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+          field: "flags"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_NOT_IN
+            field { field: "length_of_protocol_description" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-HEADER-EXTENSION-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, table 9.11.4.39.1"
+    summary: "The RTP header extension type and id are included when the flag octet is present and its HEIPI bit is set."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the RTP header extension information: the flag octet must be present and HEIPI must be 1."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+          field: "rtp_header_extension_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_PRESENCE
+                operator: NAS_CONDITION_OPERATOR_PRESENT
+                field { field: "flags" }
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field {
+                  message: "ca.protocol.nas.v1.ProtocolDescriptionFlags"
+                  field: "rtp_header_extension_information_presence_indicator"
+                }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-PAYLOAD-INFORMATION-LIST-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, table 9.11.4.39.1"
+    summary: "The RTP payload information list is included when the flag octet is present and its PILPI bit is set."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the RTP payload information list: the flag octet must be present and PILPI must be 1."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+          field: "rtp_payload_information_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_PRESENCE
+                operator: NAS_CONDITION_OPERATOR_PRESENT
+                field { field: "flags" }
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field {
+                  message: "ca.protocol.nas.v1.ProtocolDescriptionFlags"
+                  field: "rtp_payload_information_list_presence_indicator"
+                }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-PROTOCOL-DESCRIPTION-PAYLOAD-INFORMATION-LIST-PLACEMENT"
+    kind: NAS_RULE_KIND_PLACEMENT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.2"
+    summary: "The RTP payload information list follows the optional RTP header extension information block and otherwise the flag octet, so its absolute octet offset depends on whether the header extension information is present."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    placement {
+      kind: NAS_PLACEMENT_KIND_TRAILER_AFTER_BLOCK
+      after_block: "rtp_header_extension_information"
+      segments {
+        segment: 1
+        fields {
+          message: "ca.protocol.nas.v1.ProtocolDescriptionEntry"
+          field: "rtp_payload_information_list"
+        }
+        notes: "when the RTP header extension information is absent the list follows the flag octet directly"
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-CONTEXT-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, figure 9.11.4.29.1"
+    summary: "The remote UE context list value part is the number of remote UE contexts octet followed by that many remote UE contexts; each context starts with its own length octet, and the declared count bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RemoteUeContextList"
+      steps {
+        id: "number-of-contexts"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_remote_ue_contexts"
+      }
+      steps {
+        id: "contexts"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "remote_ue_contexts"
+        element_layout_rule_id: "R-REMOTE-UE-CONTEXT-LAYOUT"
+        count_rule_id: "R-COUNT-REMOTE-UE-CONTEXTS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-CONTEXT-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, figure 9.11.4.29.2"
+    summary: "A remote UE context is a one-octet length of the remote UE context, the remote UE ID format and type octet, the length of the remote UE ID octet, the remote UE ID, the protocol and address information block and the optional HPLMN ID. The length octet delimits the context."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RemoteUeContext"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_remote_ue_context"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-REMOTE-UE-CONTEXT"
+      }
+      steps {
+        id: "remote-ue-id-format"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "remote_ue_id_format"
+      }
+      steps {
+        id: "remote-ue-id-type"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "remote_ue_id_type"
+      }
+      steps {
+        id: "length-of-remote-ue-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "length_of_remote_ue_id"
+      }
+      steps {
+        id: "remote-ue-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "remote_ue_id"
+        element_layout_rule_id: "R-REMOTE-UE-ID-LAYOUT"
+      }
+      steps {
+        id: "protocol-and-address-information"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "protocol_and_address_information"
+        element_layout_rule_id: "R-REMOTE-UE-PROTOCOL-AND-ADDRESS-INFORMATION-LAYOUT"
+      }
+      steps {
+        id: "hplmn-id"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-REMOTE-UE-HPLMN-ID-PRESENCE"
+        steps {
+          id: "hplmn-id-octets"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "hplmn_id"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-ID-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, figure 9.11.4.29.2"
+    summary: "The remote UE ID is one octet string on the wire; the typed oneof views it as an NAI string, a 64-bit string or a 5GS mobile identity value part."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RemoteUeId"
+      steps {
+        id: "remote-ue-id"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "remote_ue_id"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-PROTOCOL-AND-ADDRESS-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, figure 9.11.4.29.2"
+    summary: "The protocol and address information block is the protocol octet (UPRI4I, TPRI4I, protocol used by the remote UE) followed by the address information variant selected by those fields; no address octets are encoded for the Unstructured and No IP info protocols."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+      steps {
+        id: "upri4i"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "udp_port_range_for_ipv4_indicator"
+      }
+      steps {
+        id: "tpri4i"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tcp_port_range_for_ipv4_indicator"
+      }
+      steps {
+        id: "protocol"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "protocol_used"
+      }
+      steps {
+        id: "ipv4-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_address_information"
+      }
+      steps {
+        id: "ipv4-address-udp-port-range"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_udp_port_range_information"
+      }
+      steps {
+        id: "ipv4-address-tcp-port-range"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_tcp_port_range_information"
+      }
+      steps {
+        id: "ipv4-address-udp-and-tcp-port-ranges"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv4_udp_tcp_port_range_information"
+      }
+      steps {
+        id: "ipv6-prefix"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ipv6_address_information"
+      }
+      steps {
+        id: "mac-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ethernet_address_information"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-REMOTE-UE-CONTEXT"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, figure 9.11.4.29.2"
+    summary: "The length of the remote UE context octet counts the octets of the remote UE context that follow the length octet. TS 24.501 does not state the inclusion convention explicitly; the schema follows the entry-length convention used for the QoS rule and protocol description entries, where the length counts the following octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.RemoteUeContext"
+        field: "length_of_remote_ue_context"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-REMOTE-UE-ID"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The length of the remote UE ID octet gives the octet count of the remote UE ID field. For IMEI and IMEISV the remote UE ID is the value part of a 5GS mobile identity (8 octets for IMEI, 9 for IMEISV); for the 64-bit string it is 8 octets; for the NAI form it is the UTF-8 string length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.RemoteUeContext"
+        field: "length_of_remote_ue_id"
+      }
+      default_measure: NAS_LENGTH_MEASURE_NAMED_FIELD_OCTETS
+      measured_field {
+        message: "ca.protocol.nas.v1.RemoteUeContext"
+        field: "remote_ue_id"
+      }
+    }
+  }
+  rules {
+    id: "R-COUNT-REMOTE-UE-CONTEXTS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.1"
+    summary: "The number of remote UE contexts octet equals the number of encoded remote UE contexts that follow. The IE minimum length requires at least one minimum-size context."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.RemoteUeContextList"
+        field: "number_of_remote_ue_contexts"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.RemoteUeContextList"
+        field: "remote_ue_contexts"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 1
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-ID-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The remote UE ID view is selected by the remote UE ID type and format of the enclosing context: PRUK ID types with the NAI format carry the UTF-8 NAI string, the UP-PRUK ID with the 64-bit string format carries the 8-octet binary string, and IMEI or IMEISV carry the 5GS mobile identity value part. The combination of CP-PRUK ID with the 64-bit string format is not specified by TS 24.501; the schema leaves it unselected so a strict engine must fail closed."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the remote UE ID oneof member by the remote UE ID type and format fields of the enclosing remote UE context."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeId"
+          field: "nai"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field {
+                  message: "ca.protocol.nas.v1.RemoteUeContext"
+                  field: "remote_ue_id_type"
+                }
+                enum_values: "REMOTE_UE_ID_TYPE_UP_PRUK_ID"
+                enum_values: "REMOTE_UE_ID_TYPE_CP_PRUK_ID"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field {
+                  message: "ca.protocol.nas.v1.RemoteUeContext"
+                  field: "remote_ue_id_format"
+                }
+                enum_values: "REMOTE_UE_ID_FORMAT_NAI"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeId"
+          field: "pruk_id_64bit"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field {
+                  message: "ca.protocol.nas.v1.RemoteUeContext"
+                  field: "remote_ue_id_type"
+                }
+                enum_values: "REMOTE_UE_ID_TYPE_UP_PRUK_ID"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field {
+                  message: "ca.protocol.nas.v1.RemoteUeContext"
+                  field: "remote_ue_id_format"
+                }
+                enum_values: "REMOTE_UE_ID_FORMAT_64_BIT_STRING"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeId"
+          field: "mobile_identity"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field {
+              message: "ca.protocol.nas.v1.RemoteUeContext"
+              field: "remote_ue_id_type"
+            }
+            enum_values: "REMOTE_UE_ID_TYPE_IMEI"
+            enum_values: "REMOTE_UE_ID_TYPE_IMEISV"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-ADDRESS-INFORMATION-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The address information variant is selected by the protocol used by the remote UE and, for IPv4, by the UPRI4I and TPRI4I indicators: none, UDP port range only, TCP port range only, or UDP followed by TCP port range. No address information is encoded for the Unstructured and No IP info protocols."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the remote UE address information oneof member by the protocol and the IPv4 port range indicator bits of the same protocol octet."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ipv4_address_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "protocol_used" }
+                enum_values: "REMOTE_UE_PROTOCOL_IPV4"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "udp_port_range_for_ipv4_indicator" }
+                integer_values: 0
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "tcp_port_range_for_ipv4_indicator" }
+                integer_values: 0
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ipv4_udp_port_range_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "protocol_used" }
+                enum_values: "REMOTE_UE_PROTOCOL_IPV4"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "udp_port_range_for_ipv4_indicator" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "tcp_port_range_for_ipv4_indicator" }
+                integer_values: 0
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ipv4_tcp_port_range_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "protocol_used" }
+                enum_values: "REMOTE_UE_PROTOCOL_IPV4"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "udp_port_range_for_ipv4_indicator" }
+                integer_values: 0
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "tcp_port_range_for_ipv4_indicator" }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ipv4_udp_tcp_port_range_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "protocol_used" }
+                enum_values: "REMOTE_UE_PROTOCOL_IPV4"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "udp_port_range_for_ipv4_indicator" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "tcp_port_range_for_ipv4_indicator" }
+                integer_values: 1
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ipv6_address_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "protocol_used" }
+            enum_values: "REMOTE_UE_PROTOCOL_IPV6"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeProtocolAndAddressInformation"
+          field: "ethernet_address_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "protocol_used" }
+            enum_values: "REMOTE_UE_PROTOCOL_ETHERNET"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-REMOTE-UE-HPLMN-ID-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The HPLMN ID is included when the remote UE ID type is a PRUK ID and the remote UE ID format is the 64-bit string. The table refers to a PRUK ID without distinguishing the UP-PRUK and CP-PRUK types, so both types satisfy the type condition."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the HPLMN ID by the remote UE ID type and format of the enclosing remote UE context."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.RemoteUeContext"
+          field: "hplmn_id"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "remote_ue_id_type" }
+                enum_values: "REMOTE_UE_ID_TYPE_UP_PRUK_ID"
+                enum_values: "REMOTE_UE_ID_TYPE_CP_PRUK_ID"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "remote_ue_id_format" }
+                enum_values: "REMOTE_UE_ID_FORMAT_64_BIT_STRING"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-REMOTE-UE-ID-NAI"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 23.003 NAI format; 3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The NAI form of a PRUK ID is a Network Access Identifier string. TS 23.003 owns the NAI format; the remote UE ID length octet delimits the UTF-8 string, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 23.003 as reference [4] without an edition or clause; the exact TS 23.003 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The NAS boundary is fully known from length_of_remote_ue_id."
+    delegated {
+      specification: "3GPP TS 23.003 (edition not pinned in TS 24.501 V19.6.2 reference [4])"
+      clause: "NAI format (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29 table 9.11.4.29.2 (length of remote UE ID octet)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-REMOTE-UE-ID-MOBILE-IDENTITY"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.3.4 (5GS mobile identity) and clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "For the IMEI and IMEISV types the remote UE ID carries the 5GS mobile identity value part starting with its fourth octet (its identity type, odd/even and first digit octet). The 9.11.3.4 structure owns that payload; the remote UE ID length octet delimits it, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "The value structure is the 5GS mobile identity value part of clause 9.11.3.4, which is modelled separately in the 9.11.3.4 IE workstream; carrying it as typed octets here keeps the 9.11.4.29 boundary explicit without duplicating that IE."
+    delegated {
+      specification: "3GPP TS 24.501 V19.6.2"
+      clause: "9.11.3.4 (5GS mobile identity value part from its fourth octet)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29 table 9.11.4.29.2 (length of remote UE ID octet)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-REMOTE-UE-HPLMN-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.554 clause 11.3.33 (PLMN ID information element); 3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The HPLMN ID indicates the HPLMN of the 5G ProSe remote UE and is coded as the value part of the PLMN ID information element of TS 24.554 starting with its second octet. The figure fixes the field at 3 octets, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 cites TS 24.554 as reference [19E] without an edition; the exact TS 24.554 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The NAS field width of 3 octets is fixed by figure 9.11.4.29.2."
+    delegated {
+      specification: "3GPP TS 24.554 (edition not pinned in TS 24.501 V19.6.2 reference [19E])"
+      clause: "11.3.33 (PLMN ID information element, starting with its second octet)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29 figure 9.11.4.29.2 (HPLMN ID octets j+k+1 to j+k+3)"
+    }
+  }
+  rules {
+    id: "R-RECEIVED-MBS-CONTAINER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.1"
+    summary: "The Received MBS container value part is a concatenation of Received MBS information entries with no outer count; each entry is self-delimiting through its TMGI length octet and its indicated optional blocks, so the list ends with the IE length."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ReceivedMbsContainer"
+      steps {
+        id: "received-mbs-information"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "received_mbs_information"
+        element_layout_rule_id: "R-RECEIVED-MBS-INFORMATION-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-RECEIVED-MBS-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.2"
+    summary: "A Received MBS information entry is the two flag octets, the TMGI, the optional source and destination IP address octets, the optional MBS TAI list and NR CGI list, the optional MBS timers and the optional MBS security container. Each optional block is self-delimiting, so the entry ends after the last included block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+      steps {
+        id: "rejection-cause"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "rejection_cause"
+      }
+      steps {
+        id: "msai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbs_service_area_indication"
+      }
+      steps {
+        id: "md"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbs_decision"
+      }
+      steps {
+        id: "ipat"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ip_address_type"
+      }
+      steps {
+        id: "msci"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbs_security_container_indication"
+      }
+      steps {
+        id: "mti"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mbs_timer_indication"
+      }
+      steps {
+        id: "ipae"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ip_address_existence"
+      }
+      steps {
+        id: "tmgi"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tmgi"
+        element_layout_rule_id: "R-MBS-TMGI-SESSION-ID-LAYOUT"
+      }
+      steps {
+        id: "ip-addresses"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-IP-ADDRESS-PRESENCE"
+        steps {
+          id: "source-ipv4-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "source_ipv4_address"
+        }
+        steps {
+          id: "source-ipv6-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "source_ipv6_address"
+        }
+        steps {
+          id: "destination-ipv4-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "destination_ipv4_address"
+        }
+        steps {
+          id: "destination-ipv6-address"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "destination_ipv6_address"
+        }
+      }
+      steps {
+        id: "mbs-tai-list"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-TAI-LIST-PRESENCE"
+        steps {
+          id: "mbs-tai-list-block"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mbs_tai_list"
+          element_layout_rule_id: "R-MBS-TAI-LIST-LAYOUT"
+        }
+      }
+      steps {
+        id: "nr-cgi-list"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-NR-CGI-LIST-PRESENCE"
+        steps {
+          id: "nr-cgi-list-block"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "nr_cgi_list"
+          element_layout_rule_id: "R-NR-CGI-LIST-LAYOUT"
+        }
+      }
+      steps {
+        id: "mbs-timers"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-TIMERS-PRESENCE"
+        steps {
+          id: "mbs-start-time"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mbs_start_time"
+        }
+        steps {
+          id: "mbs-back-off-timer"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mbs_backoff_timer"
+        }
+      }
+      steps {
+        id: "mbs-security-container"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-SECURITY-CONTAINER-PRESENCE"
+        steps {
+          id: "mbs-security-container-block"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mbs_security_container"
+          element_layout_rule_id: "R-MBS-SECURITY-CONTAINER-LAYOUT"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-IP-ADDRESS-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The source and destination IP address information are included together when IPAE is set. IPAT selects the IPv4 or IPv6 form for both addresses: 4 octets for IPv4 and 16 octets for IPv6."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the source and destination IP address octets by the IPAE and IPAT bits of the same entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "source_ipv4_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "ip_address_existence" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "ip_address_type" }
+                enum_values: "MBS_IP_ADDRESS_TYPE_IPV4"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "source_ipv6_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "ip_address_existence" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "ip_address_type" }
+                enum_values: "MBS_IP_ADDRESS_TYPE_IPV6"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "destination_ipv4_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "ip_address_existence" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "ip_address_type" }
+                enum_values: "MBS_IP_ADDRESS_TYPE_IPV4"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "destination_ipv6_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field { field: "ip_address_existence" }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "ip_address_type" }
+                enum_values: "MBS_IP_ADDRESS_TYPE_IPV6"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-TAI-LIST-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS TAI list is included when the MBS service area indication is 'MBS service area included as MBS TAI list' or 'MBS service area included as MBS TAI list and NR CGI list'."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the MBS TAI list by the MBS service area indication of the same entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "mbs_tai_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "mbs_service_area_indication" }
+            enum_values: "MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST"
+            enum_values: "MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-NR-CGI-LIST-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The NR CGI list is included when the MBS service area indication is 'MBS service area included as NR CGI list' or 'MBS service area included as MBS TAI list and NR CGI list'."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the NR CGI list by the MBS service area indication of the same entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "nr_cgi_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "mbs_service_area_indication" }
+            enum_values: "MBS_SERVICE_AREA_INDICATION_NR_CGI_LIST"
+            enum_values: "MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-TIMERS-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS start time (6 octets) is included when the MBS timer indication is 'MBS start time included'; the MBS back-off timer (1 octet) is included when it is 'MBS back-off timer included'. They are alternative blocks selected by the same indication field."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the MBS start time and the MBS back-off timer by the MBS timer indication of the same entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "mbs_start_time"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "mbs_timer_indication" }
+            enum_values: "MBS_TIMER_INDICATION_MBS_START_TIME"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "mbs_backoff_timer"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_IN
+            field { field: "mbs_timer_indication" }
+            enum_values: "MBS_TIMER_INDICATION_MBS_BACK_OFF_TIMER"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-SECURITY-CONTAINER-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS security container is included when the MBS security container indication bit of the same entry is set."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the MBS security container by the MSCI bit of the same entry."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.ReceivedMbsInformation"
+          field: "mbs_security_container"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "mbs_security_container_indication" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-SECURITY-KEYS-SET-MTK-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MTK ID (2 octets) and the encrypted MTK (16 octets) are included in an MBS security keys set when its MTKI bit is set; the keys set is then 42 octets instead of 24."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the MTK ID and encrypted MTK by the MTKI bit of the same MBS security keys set."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.MbsSecurityKeysSet"
+          field: "mtk_id"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "mtk_indication" }
+            integer_values: 1
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.MbsSecurityKeysSet"
+          field: "encrypted_mtk"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "mtk_indication" }
+            integer_values: 1
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-TAI-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS TAI list is a one-octet length of the 5GS tracking area identity list contents followed by that many content octets; the length octet is the octet 2 length of the 5GS tracking area identity list IE."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.MbsTaiList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_mbs_tai_list_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-MBS-TAI-LIST"
+      }
+      steps {
+        id: "contents"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tai_list_contents"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-MBS-TAI-LIST"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1; clause 9.11.3.9"
+    summary: "The MBS TAI list length octet is the length octet of the 5GS tracking area identity list IE (octet 2 of that type 4 IE) and counts the 5GS tracking area identity list contents that follow."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.MbsTaiList"
+        field: "length_of_mbs_tai_list_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-TAI-LIST"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1; clause 9.11.3.9"
+    summary: "The MBS TAI list contents are the 5GS tracking area identity list contents of clause 9.11.3.9: one or more partial tracking area identity lists. TS 24.501 itself owns that structure and clause 9.11.3.9 owns it; the one-octet length of the MBS TAI list delimits the payload."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "The payload is the value structure of the same-specification 5GS tracking area identity list IE (clause 9.11.3.9), which is modelled by the 9.11.3.9 IE workstream. The NAS boundary is fully known from the MBS TAI list length octet, so the payload is carried as typed octets here without duplicating the 9.11.3.9 structure."
+    delegated {
+      specification: "3GPP TS 24.501 V19.6.2"
+      clause: "9.11.3.9 (5GS tracking area identity list, octet 2 and above)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MBS TAI list coded as octet 2 and above of the 5GS tracking area identity list IE)"
+    }
+  }
+  rules {
+    id: "R-NR-CGI-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.6"
+    summary: "The NR CGI list is a one-octet length of the NR CGI list contents followed by 8-octet NR CGI entries; the declared length bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NrCgiList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_nr_cgi_list_contents"
+        length_width: NAS_LENGTH_INDICATOR_ONE_OCTET
+        length_derivation_rule_id: "R-LENGTH-NR-CGI-LIST-CONTENTS"
+      }
+      steps {
+        id: "nr-cgis"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "nr_cgis"
+        element_layout_rule_id: "R-NR-CGI-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-NR-CGI-LIST-CONTENTS"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.6"
+    summary: "The length of the NR CGI list contents octet counts the NR CGI octets that follow it; each NR CGI is 8 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.NrCgiList"
+        field: "length_of_nr_cgi_list_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-NR-CGI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.7"
+    summary: "Each NR CGI is the 5-octet NR Cell ID (36 bits with the low nibble of the fifth octet spare) followed by the 3-octet MCC/MNC block."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.NrCgi"
+      steps {
+        id: "nr-cell-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "nr_cell_id"
+      }
+      steps {
+        id: "mcc-mnc"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_mnc"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-NR-CGI-MCC-MNC"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.6.13, figure 10.5.154; 3GPP TS 23.003; ITU-T Recommendation E.212 annex A"
+    summary: "The MCC and MNC digits of an NR CGI are coded as octets 6 to 8 of the Temporary mobile group identity IE in figure 10.5.154 of TS 24.008. The 3-octet block width is fixed by table 9.11.4.31.1, so the NAS boundary is known and only the digit coding is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0 / 3GPP TS 23.003"
+      clause: "10.5.6.13 figure 10.5.154 (octets 6 to 8)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MCC and MNC digits coded as octets 6 to 8 of figure 10.5.154)"
+    }
+  }
+  rules {
+    id: "R-MBS-SECURITY-CONTAINER-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.10"
+    summary: "The MBS security container is the number of MBS security keys sets octet followed by that many security keys sets; the count bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.MbsSecurityContainer"
+      steps {
+        id: "number-of-keys-sets"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "number_of_mbs_security_keys_sets"
+      }
+      steps {
+        id: "keys-sets"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "mbs_security_keys_sets"
+        element_layout_rule_id: "R-MBS-SECURITY-KEYS-SET-LAYOUT"
+        count_rule_id: "R-COUNT-MBS-SECURITY-KEYS-SETS"
+        termination: NAS_LAYOUT_TERMINATION_ELEMENT_COUNT
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-MBS-SECURITY-KEYS-SET-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.11"
+    summary: "An MBS security keys set is the MTKI flag octet, the 3-octet key domain ID, the 4-octet MSK ID, the 16-octet MSK and, when MTKI is set, the 2-octet MTK ID and the 16-octet encrypted MTK."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.MbsSecurityKeysSet"
+      steps {
+        id: "mtki"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mtk_indication"
+      }
+      steps {
+        id: "key-domain-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "key_domain_id"
+      }
+      steps {
+        id: "msk-id"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "msk_id"
+      }
+      steps {
+        id: "msk"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "msk"
+      }
+      steps {
+        id: "mtk"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-MBS-SECURITY-KEYS-SET-MTK-PRESENCE"
+        steps {
+          id: "mtk-id"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "mtk_id"
+        }
+        steps {
+          id: "encrypted-mtk"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "encrypted_mtk"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-COUNT-MBS-SECURITY-KEYS-SETS"
+    kind: NAS_RULE_KIND_COUNT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31, figure 9.11.4.31.10"
+    summary: "The number of MBS security keys sets octet equals the number of encoded MBS security keys sets that follow in the MBS security container."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    count {
+      count_field {
+        message: "ca.protocol.nas.v1.MbsSecurityContainer"
+        field: "number_of_mbs_security_keys_sets"
+      }
+      list_field {
+        message: "ca.protocol.nas.v1.MbsSecurityContainer"
+        field: "mbs_security_keys_sets"
+      }
+      default_source: NAS_COUNT_SOURCE_ENCODED_ELEMENT_COUNT
+      min_count: 0
+      max_count: 255
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-START-TIME"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.3.9; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS start time is coded as described in TS 24.008 clause 10.5.3.9 starting from octet 2 until octet 7. The block width of 6 octets is fixed by table 9.11.4.31.1, so the boundary is known and only the value coding is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0"
+      clause: "10.5.3.9 (MBS start time, octets 2 to 7)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 6
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MBS start time octets s+1 to s+6)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-BACK-OFF-TIMER"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.008 V19.5.0 clause 10.5.7.4a; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS back-off timer is one octet coded as octet 3 described in TS 24.008 clause 10.5.7.4a. The block width of 1 octet is fixed by table 9.11.4.31.1, so the boundary is known and only the value coding is delegated."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    delegated {
+      specification: "3GPP TS 24.008 V19.5.0"
+      clause: "10.5.7.4a (octet 3)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 1
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MBS back-off timer octet s+1)"
+    }
+  }
+  rules {
+    id: "R-ECS-ADDRESS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.1"
+    summary: "An ECS address value part is the type octet, the ECS address selected by the type of ECS address, the optional spatial validity condition contents selected by the type of spatial validity condition and the optional information block (EAMI/ESPILI indicator octet, ECS authentication methods and ECS supported PLMNs information list). For the unspecified type the remaining octets are passed to the upper layers."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsAddress"
+      steps {
+        id: "type-of-ecs-address"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "type_of_ecs_address"
+      }
+      steps {
+        id: "type-of-spatial-validity-condition"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "type_of_spatial_validity_condition"
+      }
+      steps {
+        id: "ecs-address"
+        kind: NAS_LAYOUT_STEP_KIND_ONE_OF_VARIANT
+        field: "ecs_address"
+      }
+      steps {
+        id: "spatial-validity-contents"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-ECS-SPATIAL-VALIDITY-CONTENTS-VARIANT"
+        steps {
+          id: "geographical-contents"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "geographical_validity_contents"
+          element_layout_rule_id: "R-ECS-GEOGRAPHICAL-VALIDITY-CONTENTS-LAYOUT"
+        }
+        steps {
+          id: "tracking-area-contents"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "tracking_area_validity_contents"
+          element_layout_rule_id: "R-ECS-TRACKING-AREA-VALIDITY-CONTENTS-LAYOUT"
+        }
+        steps {
+          id: "country-wide-contents"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "country_wide_validity_contents"
+          element_layout_rule_id: "R-ECS-COUNTRY-WIDE-VALIDITY-CONTENTS-LAYOUT"
+        }
+      }
+      steps {
+        id: "optional-information"
+        kind: NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        condition_rule_id: "R-ECS-OPTIONAL-INFORMATION-PRESENCE"
+        steps {
+          id: "indicators"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "information_indicators"
+          element_layout_rule_id: "R-ECS-INFORMATION-INDICATORS-LAYOUT"
+        }
+        steps {
+          id: "authentication-methods"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "ecs_authentication_methods"
+          element_layout_rule_id: "R-ECS-AUTHENTICATION-METHODS-LAYOUT"
+        }
+        steps {
+          id: "supported-plmns-list"
+          kind: NAS_LAYOUT_STEP_KIND_FIELD
+          field: "ecs_supported_plmns_information_list"
+          element_layout_rule_id: "R-ECS-SUPPORTED-PLMNS-LIST-LAYOUT"
+        }
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-ADDRESS-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.1"
+    summary: "The ECS address oneof member is selected by the type of ECS address: IPv4 (4 octets), IPv6 (16 octets), FQDN (length octet plus FQDN value) or unspecified (the remaining octets passed to the upper layers). A spare type leaves no member selected and the receiving entity ignores the IE."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the ECS address oneof member by the type of ECS address of the same IE."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "ipv4_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "type_of_ecs_address" }
+            enum_values: "ECS_ADDRESS_TYPE_IPV4"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "ipv6_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "type_of_ecs_address" }
+            enum_values: "ECS_ADDRESS_TYPE_IPV6"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "fqdn_address"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "type_of_ecs_address" }
+            enum_values: "ECS_ADDRESS_TYPE_FQDN"
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "unspecified_address_information"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          operand {
+            kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+            operator: NAS_CONDITION_OPERATOR_EQUALS
+            field { field: "type_of_ecs_address" }
+            enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-SPATIAL-VALIDITY-CONTENTS-VARIANT"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.2"
+    summary: "The spatial validity condition contents variant is selected by the type of spatial validity condition: geographical service area, tracking area or country-wide. The contents are absent for the no spatial validity condition type and when the type of ECS address is unspecified."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Selection of the spatial validity condition contents variant by the type of spatial validity condition, excluding the unspecified ECS address type."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "geographical_validity_contents"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "type_of_spatial_validity_condition" }
+                enum_values: "ECS_SPATIAL_VALIDITY_CONDITION_TYPE_GEOGRAPHICAL_SERVICE_AREA"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "tracking_area_validity_contents"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "type_of_spatial_validity_condition" }
+                enum_values: "ECS_SPATIAL_VALIDITY_CONDITION_TYPE_TRACKING_AREA"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "country_wide_validity_contents"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "type_of_spatial_validity_condition" }
+                enum_values: "ECS_SPATIAL_VALIDITY_CONDITION_TYPE_COUNTRY_WIDE"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-OPTIONAL-INFORMATION-PRESENCE"
+    kind: NAS_RULE_KIND_CONDITIONAL
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.1"
+    summary: "The EAMI/ESPILI indicator octet is included when at least one of the ECS authentication methods or the ECS supported PLMNs information list is included, and the ECS authentication methods and the ECS supported PLMNs information list are included when EAMI or ESPILI is set; none of them is present for the unspecified ECS address type. This reading of the optional indicator octet follows the type 6 minimum length of 8 octets (value 5) and the optional octet m* in figure 9.11.4.34.1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    condition {
+      context_description: "Presence of the optional information block: the indicator octet is present only when one of the indicated fields follows, and each indicated field is present only when its indicator bit is set, all only outside the unspecified ECS address type."
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "information_indicators"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              any_of {
+                operands {
+                  operand {
+                    kind: NAS_CONDITION_OPERAND_KIND_FIELD_PRESENCE
+                    operator: NAS_CONDITION_OPERATOR_PRESENT
+                    field { field: "ecs_authentication_methods" }
+                  }
+                }
+                operands {
+                  operand {
+                    kind: NAS_CONDITION_OPERAND_KIND_FIELD_PRESENCE
+                    operator: NAS_CONDITION_OPERATOR_PRESENT
+                    field { field: "ecs_supported_plmns_information_list" }
+                  }
+                }
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "ecs_authentication_methods"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field {
+                  message: "ca.protocol.nas.v1.EcsInformationIndicators"
+                  field: "ecs_authentication_methods_indicator"
+                }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.EcsAddress"
+          field: "ecs_supported_plmns_information_list"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_EQUALS
+                field {
+                  message: "ca.protocol.nas.v1.EcsInformationIndicators"
+                  field: "ecs_supported_plmns_information_list_indicator"
+                }
+                integer_values: 1
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_NOT_EQUALS
+                field { field: "type_of_ecs_address" }
+                enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-FQDN"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.1"
+    summary: "The length of FQDN value octet counts the FQDN value octets that follow it in the FQDN ECS address."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsFqdnAddress"
+        field: "length_of_fqdn_value"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-GEOGRAPHICAL-VALIDITY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The 2-octet length of the spatial validity condition contents counts the geographical service area octets that follow it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsGeographicalValidityContents"
+        field: "length_of_spatial_validity_condition_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-TRACKING-AREA-VALIDITY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The 2-octet length of the spatial validity condition contents counts the tracking area identity octets that follow it; each TAI is 6 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsTrackingAreaValidityContents"
+        field: "length_of_spatial_validity_condition_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-COUNTRY-WIDE-VALIDITY"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The 2-octet length of the spatial validity condition contents counts the MCC octets that follow it; each MCC is 2 octets."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsCountryWideValidityContents"
+        field: "length_of_spatial_validity_condition_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-SUPPORTED-PLMNS-LIST"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.4"
+    summary: "The 3-octet length of the ECS supported PLMNs information list contents counts the supported PLMN information octets that follow it. The length width is 3 octets (24 bits) as drawn in figure 9.11.4.34.4; the NasLengthIndicator vocabulary only has 1- and 2-octet widths, so the width is carried by the field bit_width metadata and this derivation rule."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsSupportedPlmnsInformationList"
+        field: "length_of_ecs_supported_plmns_information_list_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-SUPPORTED-PLMN-INFORMATION"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.5"
+    summary: "The 3-octet length of the supported PLMN information contents counts the PLMN identity octets and the ECSP information octets that follow it. The length width is 3 octets (24 bits) as drawn in figure 9.11.4.34.5 and is carried by the field bit_width metadata and this derivation rule."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsSupportedPlmnInformation"
+        field: "length_of_supported_plmn_information_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-LENGTH-ECS-ECSP-IDENTIFIER"
+    kind: NAS_RULE_KIND_LENGTH_DERIVATION
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.6"
+    summary: "The 2-octet length of the ECSP identifier contents counts the ECSP identifier octets that follow it."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    length_derivation {
+      length_field {
+        message: "ca.protocol.nas.v1.EcsEcspInformation"
+        field: "length_of_ecsp_identifier_contents"
+      }
+      default_measure: NAS_LENGTH_MEASURE_FOLLOWING_OCTETS_IN_ELEMENT
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ECS-FQDN"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 23.003 clause 19.4.2; 3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.1"
+    summary: "The FQDN value of an FQDN ECS address is encoded as defined in clause 19.4.2 of TS 23.003. The length of FQDN value octet delimits the payload, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 23.003 as reference [4] without an edition; the exact TS 23.003 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The NAS boundary is fully known from length_of_fqdn_value."
+    delegated {
+      specification: "3GPP TS 23.003 (edition not pinned in TS 24.501 V19.6.2 reference [4])"
+      clause: "19.4.2 (FQDN encoding)"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34 table 9.11.4.34.1 (octet 5 length of FQDN value)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ECS-UPPER-LAYER-INFORMATION"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.1"
+    summary: "For the unspecified type of ECS address the remaining fields of the ECS address information element are passed to the upper layers; TS 24.501 does not define their structure and the type 6 IE length bounds them, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "The payload content is defined by the upper layers, not by TS 24.501; the type 6 IE length gives the exact end of the remaining octets, so a codec can frame and preserve the payload."
+    delegated {
+      specification: "Upper layers (content not defined by 3GPP TS 24.501 V19.6.2)"
+      clause: "table 9.11.4.34.1 (remaining fields passed to the upper layers for type of ECS address unspecified)"
+      boundary: NAS_DELEGATION_BOUNDARY_ENCLOSING_REMAINING
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34 table 9.11.4.34.1 and the type 6 IE length"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-ECS-GEOGRAPHICAL-SERVICE-AREA"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 23.032 geographical descriptions; 3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.2"
+    summary: "For the geographical service area type the spatial validity condition information carries a geographical service area specified by the geographical descriptions of TS 23.032. The 2-octet length of the spatial validity condition contents delimits the payload, so the boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 23.032 as reference [4B] without an edition; the exact TS 23.032 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The NAS boundary is fully known from the 2-octet length of the spatial validity condition contents."
+    delegated {
+      specification: "3GPP TS 23.032 (edition not pinned in TS 24.501 V19.6.2 reference [4B])"
+      clause: "geographical descriptions"
+      boundary: NAS_DELEGATION_BOUNDARY_LENGTH_DELIMITED
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34 figure 9.11.4.34.2 (2-octet length of the spatial validity condition contents)"
+    }
+  }
+  rules {
+    id: "R-ECS-GEOGRAPHICAL-VALIDITY-CONTENTS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The geographical spatial validity condition contents are a 2-octet length of the spatial validity condition contents followed by the geographical service area."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsGeographicalValidityContents"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_spatial_validity_condition_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-ECS-GEOGRAPHICAL-VALIDITY"
+      }
+      steps {
+        id: "geographical-service-area"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "geographical_service_area"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-TRACKING-AREA-VALIDITY-CONTENTS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The tracking area spatial validity condition contents are a 2-octet length of the spatial validity condition contents followed by 6-octet tracking area identities; the length bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsTrackingAreaValidityContents"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_spatial_validity_condition_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-ECS-TRACKING-AREA-VALIDITY"
+      }
+      steps {
+        id: "tracking-areas"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "tracking_areas"
+        element_layout_rule_id: "R-ECS-TAI-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-COUNTRY-WIDE-VALIDITY-CONTENTS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.2"
+    summary: "The country-wide spatial validity condition contents are a 2-octet length of the spatial validity condition contents followed by 2-octet MCC values; the length bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsCountryWideValidityContents"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_spatial_validity_condition_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-ECS-COUNTRY-WIDE-VALIDITY"
+      }
+      steps {
+        id: "mccs"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "mccs"
+        element_layout_rule_id: "R-ECS-MCC-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-TAI-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.2; clause 9.11.3.8"
+    summary: "A tracking area identity in the ECS spatial validity condition is the 5GS tracking area identity value part: the 3-octet MCC/MNC and the 3-octet TAC (octets 2 to 7 of the clause 9.11.3.8 IE)."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsTai"
+      steps {
+        id: "plmn"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "plmn"
+      }
+      steps {
+        id: "tac"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tac"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-MCC-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, table 9.11.4.34.2"
+    summary: "An MCC in the country-wide spatial validity condition is two octets: the first digit in bits 1 to 4 of octet b, the second digit in bits 5 to 8 of octet b and the third digit in bits 1 to 4 of octet b+1, with bits 5 to 8 of octet b+1 padded with 1."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsMcc"
+      steps {
+        id: "digit-1"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_1"
+      }
+      steps {
+        id: "digit-2"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_2"
+      }
+      steps {
+        id: "digit-3"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "mcc_digit_3"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-INFORMATION-INDICATORS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.1"
+    summary: "The EAMI/ESPILI indicator octet carries EAMI in bit 1 and ESPILI in bit 2; bits 8 to 3 are spare."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsInformationIndicators"
+      steps {
+        id: "eami"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ecs_authentication_methods_indicator"
+      }
+      steps {
+        id: "espili"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ecs_supported_plmns_information_list_indicator"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-AUTHENTICATION-METHODS-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.3"
+    summary: "The ECS authentication methods octet carries TLSCSCI in bit 1, TLSAI in bit 2 and TLSGI in bit 3; bits 8 to 4 are spare."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsAuthenticationMethods"
+      steps {
+        id: "tlscsci"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tls_client_server_certificate_indicator"
+      }
+      steps {
+        id: "tlsai"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tls_with_akma_indicator"
+      }
+      steps {
+        id: "tlsgi"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "tls_with_gba_indicator"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-SUPPORTED-PLMNS-LIST-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.4"
+    summary: "The ECS supported PLMNs information list is a 3-octet length of the list contents followed by supported PLMN information entries; the 3-octet length bounds the list."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsSupportedPlmnsInformationList"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_ecs_supported_plmns_information_list_contents"
+        length_derivation_rule_id: "R-LENGTH-ECS-SUPPORTED-PLMNS-LIST"
+      }
+      steps {
+        id: "supported-plmn-information"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "supported_plmn_information"
+        element_layout_rule_id: "R-ECS-SUPPORTED-PLMN-INFORMATION-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-SUPPORTED-PLMN-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.5"
+    summary: "A supported PLMN information entry is a 3-octet length of the supported PLMN information contents, the 3-octet PLMN identity and the ECSP information entries; the 3-octet length bounds the entry."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsSupportedPlmnInformation"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_supported_plmn_information_contents"
+        length_derivation_rule_id: "R-LENGTH-ECS-SUPPORTED-PLMN-INFORMATION"
+      }
+      steps {
+        id: "plmn-identity"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "plmn_identity"
+      }
+      steps {
+        id: "ecsp-information"
+        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
+        field: "ecsp_information"
+        element_layout_rule_id: "R-ECS-ECSP-INFORMATION-LAYOUT"
+        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-ECS-ECSP-INFORMATION-LAYOUT"
+    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
+    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.34, figure 9.11.4.34.6"
+    summary: "An ECSP information entry is a 2-octet length of the ECSP identifier contents followed by the ECSP identifier as a UTF-8 string."
+    readiness: NAS_RULE_READINESS_EXECUTABLE
+    element_layout {
+      element_message: "ca.protocol.nas.v1.EcsEcspInformation"
+      steps {
+        id: "length"
+        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
+        field: "length_of_ecsp_identifier_contents"
+        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
+        length_derivation_rule_id: "R-LENGTH-ECS-ECSP-IDENTIFIER"
+      }
+      steps {
+        id: "ecsp-identifier"
+        kind: NAS_LAYOUT_STEP_KIND_FIELD
+        field: "ecsp_identifier"
+      }
+      steps {
+        id: "end"
+        kind: NAS_LAYOUT_STEP_KIND_END
+      }
+    }
+  }
+  rules {
+    id: "R-DELEGATED-REMOTE-UE-ID-PRUK"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.503 UP-PRUK ID; 3GPP TS 24.501 V19.6.2 clause 9.11.4.29, table 9.11.4.29.2"
+    summary: "The UP-PRUK ID value domain is defined in TS 33.503; TS 24.501 fixes the 64-bit string encoding at 8 octets for the UP-PRUK ID with the 64-bit string format, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.503 as reference [56] without an edition or clause; the exact TS 33.503 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The NAS field width of 8 octets is fixed by table 9.11.4.29.2 and the binary encoding is defined by TS 24.501."
+    delegated {
+      specification: "3GPP TS 33.503 (edition not pinned in TS 24.501 V19.6.2 reference [56])"
+      clause: "UP-PRUK ID (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 8
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.29 table 9.11.4.29.2 (UP-PRUK ID 64-bit string as 8 octets)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-NR-CELL-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 38.413 clause 9.3.1.7; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The NR Cell ID value identifies an NR cell as specified in clause 9.3.1.7 of TS 38.413. TS 24.501 fixes the 36-bit width in 5 octets (the low nibble of the fifth octet is spare), so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 38.413 as reference [31] without an edition; the exact TS 38.413 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 36-bit NAS width and the spare bits are fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 38.413 (edition not pinned in TS 24.501 V19.6.2 reference [31])"
+      clause: "9.3.1.7"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 5
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 figure 9.11.4.31.7 (NR Cell ID 36 bits in octets 1 to 5, bits 1 to 4 of the fifth octet spare)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-KEY-DOMAIN-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.246; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The key domain ID of an MBS security keys set is defined in TS 33.246. TS 24.501 fixes its width at 3 octets, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.246 as reference [57] without an edition; the exact TS 33.246 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 3-octet width is fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 33.246 (edition not pinned in TS 24.501 V19.6.2 reference [57])"
+      clause: "key domain ID (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 3
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (key domain ID is 3 bytes long)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-MSK-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.246; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MSK ID of an MBS security keys set is defined in TS 33.246. TS 24.501 fixes its width at 4 octets, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.246 as reference [57] without an edition; the exact TS 33.246 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 4-octet width is fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 33.246 (edition not pinned in TS 24.501 V19.6.2 reference [57])"
+      clause: "MSK ID (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 4
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MSK ID is 4 bytes long)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-MSK"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.246; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MBS Service Key of an MBS security keys set is defined in TS 33.246. TS 24.501 fixes its width at 16 octets, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.246 as reference [57] without an edition; the exact TS 33.246 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 16-octet width is fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 33.246 (edition not pinned in TS 24.501 V19.6.2 reference [57])"
+      clause: "MBS Service Key (MSK) (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 16
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MSK is 16 bytes long)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-MTK-ID"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.246; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The MTK ID of an MBS security keys set is defined in TS 33.246. TS 24.501 fixes its width at 2 octets, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.246 as reference [57] without an edition; the exact TS 33.246 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 2-octet width is fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 33.246 (edition not pinned in TS 24.501 V19.6.2 reference [57])"
+      clause: "MTK ID (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 2
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (MTK ID is 2 bytes long)"
+    }
+  }
+  rules {
+    id: "R-DELEGATED-MBS-ENCRYPTED-MTK"
+    kind: NAS_RULE_KIND_DELEGATED_STRUCTURE
+    spec_ref: "3GPP TS 33.246; 3GPP TS 24.501 V19.6.2 clause 9.11.4.31, table 9.11.4.31.1"
+    summary: "The encrypted MTK of an MBS security keys set is the encrypted version of the MTK using the MSK as defined in TS 33.246. TS 24.501 fixes its width at 16 octets, so the NAS boundary is known."
+    readiness: NAS_RULE_READINESS_DELEGATED
+    readiness_note: "TS 24.501 V19.6.2 names TS 33.246 as reference [57] without an edition; the exact TS 33.246 version is not pinned by the pinned TS 24.501 document, so the version gap is recorded. The 16-octet width is fixed by table 9.11.4.31.1."
+    delegated {
+      specification: "3GPP TS 33.246 (edition not pinned in TS 24.501 V19.6.2 reference [57])"
+      clause: "encrypted MTK (clause not cited in TS 24.501 V19.6.2)"
+      boundary: NAS_DELEGATION_BOUNDARY_FIXED_OCTETS
+      fixed_octets: 16
+      value_domain_delegated: true
+      boundary_known: true
+      boundary_spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.31 table 9.11.4.31.1 (encrypted MTK is 16 bytes long)"
+    }
+  }
   // R2-GROUP-E-RULES-END
 
   // R2-RULES-CONDITION-START

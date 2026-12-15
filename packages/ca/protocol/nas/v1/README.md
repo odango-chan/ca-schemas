@@ -12,8 +12,8 @@
 > [Full 5GS NAS schema round](docs/full-schema-20261215.md) and
 > [nas-codec capability gaps](docs/codec-capability-gaps.md). **This branch does
 > not yet claim complete coverage of TS 24.501 V19.6.2**: message coverage and
-> IE occurrence metadata are complete, 101/177 IE definitions are structurally
-> modelled, 32 are delegated to the owning specification and **44 remain
+> IE occurrence metadata are complete, 100/177 IE definitions are structurally
+> modelled, 32 are delegated to the owning specification and **45 remain
 > partial** (raw value part recorded as a gap).
 >
 > The package still does **not** implement a NAS binary codec, does not replace
@@ -65,7 +65,7 @@ and the engine design do not diverge:
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256. Local second-round remediation authoring run: 170 NAS tests (skipped=0 with the hash-pinned external DOCX) and full repo suite 269 tests (skipped=6: pre-existing optional external-source gates). Second-round remediation CI run **[49203914047](https://github.com/odango-chan/ca-schemas/actions/runs/49203914047)** (workflow_dispatch, commit `28c05db`): `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator 101/101 + 170 NAS tests, 2 external-DOCX skips) and `registry` job SUCCESS (269 tests, 12 skips). Historical runs **48762852104** (`fb2bafd`) and **48744978916** (`147dbb9`) are kept as history only; details in `evidence/conformance.json` |
+| ProtoBuf schema compiles with official protoc | PASS | 8 schema `.proto` files + the vendored `nascodec/v1/nas_options.proto`, protoc 37.0 pinned with sha256. Local second-round remediation authoring run: 170 NAS tests (skipped=0 with the hash-pinned external DOCX) and full repo suite 269 tests (skipped=6: pre-existing optional external-source gates). Second-round remediation CI run **[49203914047](https://github.com/odango-chan/ca-schemas/actions/runs/49203914047)** (workflow_dispatch, commit `28c05db`): `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator 101/101 + 170 NAS tests, 2 external-DOCX skips) and `registry` job SUCCESS (269 tests, 12 skips). Historical runs **48762852104** (`fb2bafd`) and **48744978916** (`147dbb9`) are kept as history only; details in `evidence/conformance.json` |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
 | Structured encoding metadata (not inferred from notes/names) | PASS, Phase A: every reachable rule is a typed payload and every reference resolves | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, length-width/count/length-derivation/placement/layout/condition rules, `spec_conflicts` records |
@@ -403,7 +403,7 @@ spans), not only against a plain-text conversion:
 
 ## Known limitations and open issues
 
-0. **Full-schema round gaps (2026-12-15).** 44 of the 177 information elements
+0. **Full-schema round gaps (2026-12-15).** 45 of the 177 information elements
    are carried as a raw octet value (`raw_value`) because their list/loop or
    nested value-part structures were not modelled in this round; they are
    listed in [docs/full-schema-20261215.md](docs/full-schema-20261215.md) §2/§4

@@ -3859,7 +3859,8 @@ message SmPduDnRequestContainer {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.15"
     table: "9.11.4.15.1"
-    value_max_octets: 254
+    value_min_octets: 1
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -4247,16 +4248,19 @@ message DsTtEthernetPortMacAddress {
     value_min_octets: 6
     value_max_octets: 6
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  bytes ds_tt_ethernet_port_mac_address_contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 48
     spec_clause: "TS 24.501 9.11.4.25"
     spec_table: "9.11.4.25.1"
     value_source: "wire"
     notes: "DS-TT Ethernet port MAC address contents"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================
@@ -4271,16 +4275,19 @@ message UeDsTtResidenceTime {
     value_min_octets: 8
     value_max_octets: 8
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    notes: "Single variable-length octet string value part; no internal bit structure."
   };
-  bytes value = 1 [(nascodec.v1.nas) = {
+  bytes ue_ds_tt_residence_time_contents = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 64
     spec_clause: "TS 24.501 9.11.4.26"
     spec_table: "9.11.4.26.1"
     value_source: "wire"
     notes: "UE-DS-TT residence time contents"
   }];
-  reserved 2 to 20;
+
+  reserved 2 to 21;
 }
 
 // ==========================================================================

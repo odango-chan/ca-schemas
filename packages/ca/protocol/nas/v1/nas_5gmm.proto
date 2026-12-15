@@ -341,7 +341,7 @@ message AuthenticationResult {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for AMFs compliant with version 18.3.0 or 18.3.1 of this specification to send the AUN3 device security key IE with a fixed length of 66 octets."
+    notes: "Legacy AUN3 variable-length coding: an AMF compliant with version 18.3.0/18.3.1 may send the AUN3 device security key IE with a fixed length of 66 octets (table note, TS 24.501 8.2.3)."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -2857,7 +2857,7 @@ message RegistrationReject {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for AMFs compliant with version 17.7.0 or 17.8.0 of this specification to send the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for roaming\" IE with IEI of value \"3B\" for this message or the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for regional provision of service\" IE with IEI of value \"3C\" for this message."
+    notes: "Legacy alternate codepoints: an AMF compliant with version 17.7.0/17.8.0 may use IEI 3B for the forbidden-TAI roaming list and IEI 3C for the forbidden-TAI regional-provision list; both are structured as alternate_iei on the corresponding fields."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -4001,7 +4001,7 @@ message DeregistrationRequestUeTerminated {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for AMFs compliant with version 17.7.0 or 17.8.0 of this specification to send the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for roaming\" IE with IEI of value \"3B\" for this message or the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for regional provision of service\" IE with IEI of value \"3C\" for this message."
+    notes: "Legacy alternate codepoints: an AMF compliant with version 17.7.0/17.8.0 may use IEI 3B for the forbidden-TAI roaming list and IEI 3C for the forbidden-TAI regional-provision list; both are structured as alternate_iei on the corresponding fields."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -4852,7 +4852,7 @@ message ServiceReject {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for AMFs compliant with version 17.7.0 or 17.8.0 of this specification to send the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for roaming\" IE with IEI of value \"3B\" for this message or the Forbidden TAI(s) for the list of \"5GS forbidden tracking areas for regional provision of service\" IE with IEI of value \"3C\" for this message."
+    notes: "Legacy alternate codepoints: an AMF compliant with version 17.7.0/17.8.0 may use IEI 3B for the forbidden-TAI roaming list and IEI 3C for the forbidden-TAI regional-provision list; both are structured as alternate_iei on the corresponding fields."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -6554,7 +6554,7 @@ message SecurityModeCommand {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for AMFs compliant with version 18.3.0 or 18.3.1 of this specification to send the AUN3 device security key IE with a fixed length of 66 octets."
+    notes: "Legacy AUN3 variable-length coding: an AMF compliant with version 18.3.0/18.3.1 may send the AUN3 device security key IE with a fixed length of 66 octets (table note, TS 24.501 8.2.25)."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -7046,7 +7046,7 @@ message SecurityProtected5gsNasMessage {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: The minimum length of Plain 5GS NAS message IE can be 2 octets if it includes a Test Mode Control message specified in 3GPP TS 38.509 [31AA]."
+    notes: "The plain 5GS NAS message carried by this wrapper may be as short as 2 octets when it carries a TS 38.509 Test Mode Control message; the normal minimum is 3 octets."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -7131,7 +7131,7 @@ message SecurityProtected5gsNasMessage {
     value_max_octets: 65535
     spec_clause: "TS 24.501 9.9"
     value_source: "wire"
-    notes: "octets 8..n; complete plain 5GS NAS message (TS 24.501 9.9); NOTE: The minimum length of Plain 5GS NAS message IE can be 2 octets if it includes a Test Mode Control message specified in 3GPP TS 38.509 [31AA]."
+    notes: "octets 8..n; complete plain 5GS NAS message (TS 24.501 9.9); may be as short as 2 octets when it carries a TS 38.509 Test Mode Control message, otherwise the minimum is 3 octets."
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   }];
 

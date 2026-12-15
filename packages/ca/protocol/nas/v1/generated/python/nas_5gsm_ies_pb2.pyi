@@ -956,16 +956,16 @@ class ControlPlaneOnlyIndication(_message.Message):
     def __init__(self, cpoi_value: _Optional[bool] = ...) -> None: ...
 
 class DsTtEthernetPortMacAddress(_message.Message):
-    __slots__ = ("value",)
-    VALUE_FIELD_NUMBER: _ClassVar[int]
-    value: bytes
-    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("ds_tt_ethernet_port_mac_address_contents",)
+    DS_TT_ETHERNET_PORT_MAC_ADDRESS_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    ds_tt_ethernet_port_mac_address_contents: bytes
+    def __init__(self, ds_tt_ethernet_port_mac_address_contents: _Optional[bytes] = ...) -> None: ...
 
 class UeDsTtResidenceTime(_message.Message):
-    __slots__ = ("value",)
-    VALUE_FIELD_NUMBER: _ClassVar[int]
-    value: bytes
-    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("ue_ds_tt_residence_time_contents",)
+    UE_DS_TT_RESIDENCE_TIME_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    ue_ds_tt_residence_time_contents: bytes
+    def __init__(self, ue_ds_tt_residence_time_contents: _Optional[bytes] = ...) -> None: ...
 
 class RemoteUeContextList(_message.Message):
     __slots__ = ("raw_value",)

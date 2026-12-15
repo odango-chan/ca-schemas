@@ -29,8 +29,8 @@ message AdditionalInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.1"
     table: "9.11.2.1.1"
-    value_min_octets: 2
-    value_max_octets: 254
+    value_min_octets: 1
+    value_max_octets: 253
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -218,26 +218,10 @@ message IntraN1ModeNasTransparentContainer {
     fixed_bit_regions {
       bit_octet: 6
       bit_msb: 8
-      bit_width: 1
-      value: 0
-      spec_ref: "TS 24.501 9.11.2.6"
-      notes: "spare/fixed bits: 0"
-    }
-    fixed_bit_regions {
-      bit_octet: 6
-      bit_msb: 7
-      bit_width: 1
+      bit_width: 3
       value: 0
       spec_ref: "TS 24.501 9.11.2.6"
       notes: "spare/fixed bits: Spare"
-    }
-    fixed_bit_regions {
-      bit_octet: 6
-      bit_msb: 6
-      bit_width: 1
-      value: 0
-      spec_ref: "TS 24.501 9.11.2.6"
-      notes: "spare/fixed bits: 0"
     }
   };
   uint32 message_authentication_code = 1 [(nascodec.v1.nas) = {

@@ -640,6 +640,17 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def sha256_text_file(path: Path) -> str:
+    """Hash a text source with CRLF normalized to LF.
+
+    Git stores these files with LF (`.gitattributes`: `packages/** text eol=lf`)
+    but a Windows working tree can materialise CRLF. Hashing the normalized
+    bytes keeps the recorded schema identity identical on every platform, so the
+    drift gate cannot fail on a line-ending difference alone.
+    """
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def descriptor_identity(
     descriptor_path: Path, generated_dir: Path, protoc: Path
 ) -> dict:
@@ -701,7 +712,7 @@ def descriptor_identity(
             ).stdout.strip(),
         },
         "schema_file_sha256": {
-            proto_name: sha256_file(PACKAGE / proto_name) for proto_name in PROTO_FILES
+            proto_name: sha256_text_file(PACKAGE / proto_name) for proto_name in PROTO_FILES
         },
     }
 

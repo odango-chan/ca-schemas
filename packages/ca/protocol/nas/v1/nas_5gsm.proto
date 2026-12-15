@@ -2083,7 +2083,7 @@ message PduSessionModificationCommand {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for networks compliant with version 15.2.1 or earlier versions of this specification to send the Mapped EPS bearer contexts IE with IEI of value \"7F\" for this message."
+    notes: "Legacy codepoint 7F: a network compliant with version 15.2.1 or earlier may send the Mapped EPS bearer contexts IE with IEI 7F in this message; structured as alternate_iei."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
@@ -2490,7 +2490,7 @@ message PduSessionModificationComplete {
     schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
-    notes: "NOTE: It is possible for UEs compliant with version 15.3.0 of this specification to include the 5GSM cause IE with IEI 59 in the PDU SESSION MODIFICATION COMPLETE message, and therefore the IEI 59 cannot be used for other optional IEs other than the 5GSM cause IE for future extensions of the PDU SESSION MODIFICATION COMPLETE message."
+    notes: "IEI 59 is reserved for the 5GSM cause IE in this message: a UE compliant with version 15.3.0 may include that IE there even though the content table has no 5GSM cause row; the decoder keeps it as an unknown IE (IEI 59 is not attached to any field of this message)."
   };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {

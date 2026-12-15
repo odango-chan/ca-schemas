@@ -151,6 +151,11 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def sha256_text_file(path: Path) -> str:
+    """Hash a text source with CRLF normalized to LF (see generate_nas_proto.py)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def load_descriptor_set() -> descriptor_pb2.FileDescriptorSet:
     descriptor_set = descriptor_pb2.FileDescriptorSet()
     descriptor_set.ParseFromString(DESCRIPTOR.read_bytes())
@@ -2198,7 +2203,7 @@ def check_identity(registry: Registry, errors: Errors) -> None:
     if schema.get("rule_count") != len(registry.rules):
         fail(errors, "descriptor identity rule count disagrees with the registry")
     for proto_name, digest in identity.get("schema_file_sha256", {}).items():
-        if sha256_file(PACKAGE / proto_name) != digest:
+        if sha256_text_file(PACKAGE / proto_name) != digest:
             fail(errors, f"descriptor identity sha256 for {proto_name} is stale")
 
 

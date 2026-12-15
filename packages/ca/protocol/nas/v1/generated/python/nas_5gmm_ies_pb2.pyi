@@ -631,16 +631,10 @@ class PduSessionReactivationResult(_message.Message):
     def __init__(self, psi_0: _Optional[bool] = ..., psi_1: _Optional[bool] = ..., psi_2: _Optional[bool] = ..., psi_3: _Optional[bool] = ..., psi_4: _Optional[bool] = ..., psi_5: _Optional[bool] = ..., psi_6: _Optional[bool] = ..., psi_7: _Optional[bool] = ..., psi_8: _Optional[bool] = ..., psi_9: _Optional[bool] = ..., psi_10: _Optional[bool] = ..., psi_11: _Optional[bool] = ..., psi_12: _Optional[bool] = ..., psi_13: _Optional[bool] = ..., psi_14: _Optional[bool] = ..., psi_15: _Optional[bool] = ...) -> None: ...
 
 class PduSessionReactivationResultErrorCause(_message.Message):
-    __slots__ = ("pdu_session_id", "cause_value", "pdu_session_id_2", "cause_value_2")
-    PDU_SESSION_ID_FIELD_NUMBER: _ClassVar[int]
-    CAUSE_VALUE_FIELD_NUMBER: _ClassVar[int]
-    PDU_SESSION_ID_2_FIELD_NUMBER: _ClassVar[int]
-    CAUSE_VALUE_2_FIELD_NUMBER: _ClassVar[int]
-    pdu_session_id: int
-    cause_value: int
-    pdu_session_id_2: int
-    cause_value_2: int
-    def __init__(self, pdu_session_id: _Optional[int] = ..., cause_value: _Optional[int] = ..., pdu_session_id_2: _Optional[int] = ..., cause_value_2: _Optional[int] = ...) -> None: ...
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
 
 class PduSessionStatus(_message.Message):
     __slots__ = ("psi_0", "psi_1", "psi_2", "psi_3", "psi_4", "psi_5", "psi_6", "psi_7", "psi_8", "psi_9", "psi_10", "psi_11", "psi_12", "psi_13", "psi_14", "psi_15")
@@ -1077,12 +1071,10 @@ class Type6IeContainer(_message.Message):
     def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
 
 class Non3gppAccessPathSwitchingIndication(_message.Message):
-    __slots__ = ("non_3_gpp_access_path_switching_indication_length", "naps")
-    NON_3_GPP_ACCESS_PATH_SWITCHING_INDICATION_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("naps",)
     NAPS_FIELD_NUMBER: _ClassVar[int]
-    non_3_gpp_access_path_switching_indication_length: int
     naps: bool
-    def __init__(self, non_3_gpp_access_path_switching_indication_length: _Optional[int] = ..., naps: _Optional[bool] = ...) -> None: ...
+    def __init__(self, naps: _Optional[bool] = ...) -> None: ...
 
 class SnssaiLocationValidityInformation(_message.Message):
     __slots__ = ("raw_value",)

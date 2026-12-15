@@ -164,7 +164,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
             set(PROTO_FILES),
         )
         for proto_name, digest in identity["schema_file_sha256"].items():
-            self.assertEqual(digest, VALIDATOR.sha256_file(PKG / proto_name))
+            self.assertEqual(digest, VALIDATOR.sha256_text_file(PKG / proto_name))
         self.assertEqual(identity["generator"]["protoc_version_output"], "libprotoc 37.0")
         self.assertEqual(
             identity["generator"]["script_sha256"],

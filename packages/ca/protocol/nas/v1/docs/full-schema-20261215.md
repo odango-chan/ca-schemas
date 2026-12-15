@@ -32,25 +32,25 @@ rules). `rights_status` remains `review-required`; no spec text is committed.
 | 5GMM message definitions | 37 | 37 | 100% |
 | 5GSM message definitions | 20 | 20 | 100% |
 | Security-protected wrapper (8.2.28) | 1 | 1 | 100% |
-| Message IE occurrences | 669 | 669 | 100% metadata (IEI/width, format, category, presence M/O/C, length→value bounds, encoding order, IE clause, inclusion sub-clause) |
+| Message rows (IE occurrences) | 669 | 669: 365 IEI-bearing + 196 header fields + 46 spare half-octet rows + 62 mandatory imperative IEs | 100% metadata (IEI/width, format, category, presence M/O/C, length→value bounds, encoding order, IE clause, inclusion sub-clause) |
 | NAS header / security header | 5GMM 3-octet header, 5GSM 4-octet header, 7-octet security header | modelled | 100% |
-| Independent IE definitions | 177 | 177 present; **101 complete** (typed bit/field structure), **32 delegated**, **44 partial** (raw value) | 177/177 present, 133/177 structurally modelled (75%) |
-| IE fields and substructures | — | 101 complete + 24 pre-existing; 44 partial | not 100% (see §4) |
+| Independent IE definitions | 177 | 177 present; **100 complete** (typed bit/field structure), **32 delegated**, **45 partial** (raw value) | 177/177 present, 132/177 structurally modelled (74.6%) |
+| IE fields and substructures | — | 100 complete (76 new + 24 pre-existing); 45 partial | not 100% (see §4) |
 | Encoding rules (structured) | — | 488 total: 101 0xC9 family (preserved) + 348 message condition rules + 7 alternate-IEI + 32 delegated-structure | condition rules cover 365 O/C occurrences; many lower-level rules (per-field length derivations, counts, layouts for the 44 partial IEs and most new IEs) are not yet modelled |
 | Enum/codepoint definitions | — | message types (5GMM/5GSM), EPD, security header type, causes used as enums; most bit-field code points are `uint32`/`bool` with the spec table reference | partial |
 | Spec provenance traceability | — | every message/IE carries clause/table; 23 anomalies recorded | 100% of clauses mapped |
 
-Per family: 9.11.2 common 22 (16 complete, 6 delegated); 5GMM 116 (54 complete,
-25 delegated, 37 partial); 5GSM 39 (31 complete, 7 partial, 1 delegated).
+Per family: 9.11.2 common 22 (16 complete, 6 delegated); 5GMM 116 (53 complete,
+25 delegated, 38 partial); 5GSM 39 (31 complete, 7 partial, 1 delegated).
 "Complete" = typed fields covering the value part (bit fields or single
 variable octet string); "delegated" = value structure owned by another
 specification (TS 24.008/24.301/24.502) with a registered DELEGATED rule, NAS
 framing modelled; "partial" = value carried as `bytes raw_value` with the gap
 recorded (see §4) and **not** counted as a complete IE definition.
 
-The 44 partial IEs are the list/loop or nested structures that could not be
+The 45 partial IEs are the list/loop or nested structures that could not be
 modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
-.18A, .18B, .18C, .29, .30, .31B, .37, .38, .39, .46, .49, .51, .53A, .75, .77,
+.18A, .18B, .18C, .29, .30, .31B, .37, .38, .39, .43, .46, .49, .51, .53A, .75, .77,
 .80, .82, .83, .86, .87, .89, .90, .92, .93, .94, .96, .97, .98, .100, .101,
 .103, .105, .107, .108, .111 and 9.11.4.10, .29, .31, .34, .36, .39, .40.
 
@@ -66,6 +66,12 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   `tests/test_nas_spec_fixture.py`: 174+ tests green (2 external-DOCX skips).
   The 0xC9 specification-bit expectations, oneof/enum/bit-field/ABI tests and
   the table-backed 0xC9 comparison are unchanged and still pass.
+- Independent IE-layout cross-check: the 67 bit-structured IEs were compared
+  field-by-field and spare-region-by-spare-region against a second, independent
+  extraction of the same DOCX figures (per-cell width snapping); 0 mismatches.
+  This independent extraction fixed merged-cell misreads from the first pass
+  (e.g. 9.11.3.3 identity type 3 bits, 9.11.3.40 payload container type 4 bits,
+  9.11.4.14 session-AMBR 16 bits).
 - Spec-derived comparison: the existing 0xC9 table comparison (hash-pinned
   DOCX, local only) still runs; a full-schema spec-derived verifier is
   delivered as `scripts/verify_nas_full_schema.py` (see §6).
@@ -78,7 +84,7 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 
 ## 4. Gaps and what they are
 
-1. **44 partial IE internal structures** (round gap, not a contract gap). The
+1. **45 partial IE internal structures** (round gap, not a contract gap). The
    value part is carried as `bytes raw_value`; `(nas_ie).definition_source`
    states the gap, `evidence/coverage-full.json` lists them, and no rule
    pretends they are executable. A strict engine must fail closed for them.
@@ -88,7 +94,7 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 3. **Lower-level encoding rules** for new IEs/messages: condition rules (348)
    are caller-context rules with paraphrased inclusion conditions; per-field
    length derivations, count rules and element layouts beyond those inherited
-   from 0xC9 are not yet structured for every new IE (the 44 partial ones in
+   from 0xC9 are not yet structured for every new IE (the 45 partial ones in
    particular). They are recorded as gaps in this document, not as executable
    metadata.
 4. **Contract gaps** (see `docs/codec-capability-gaps.md` §2 and
@@ -129,7 +135,7 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 - Independent protocol review (`_nas-proto-work/review-protocol.md`) and
   engineering review (`_nas-proto-work/review-engineering.md`) are recorded in
   the PR conversation; findings and remediation are tracked there.
-- The 44 partial IE definitions and the remaining rule/codepoint gaps mean
+- The 45 partial IE definitions and the remaining rule/codepoint gaps mean
   **this branch does not yet claim complete coverage of TS 24.501 V19.6.2**.
-  Message coverage and occurrence metadata are complete; 75% of IE definitions
+  Message coverage and occurrence metadata are complete; 74.6% of IE definitions
   are structurally modelled.

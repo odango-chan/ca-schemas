@@ -196,7 +196,7 @@
     "contract_gaps": [
       "NasMessageMetadata has no conditional_ie_count field; the 3 conditional-presence IE rows are counted in optional_ie_count. The contract offers no dedicated counter.",
       "NasMessageMetadata.message_type_code is a non-optional uint32; the 8.2.28 security-protected wrapper has no message type code (0 is used, indistinguishable from unset).",
-      "The public contract has no structured gap marker for an unmodelled IE internal structure other than an INCOMPLETE rule, and the validator only accepts INCOMPLETE rules paired with a recorded specification conflict; the 44 partial IEs are therefore recorded in metadata notes and evidence/coverage-full.json rather than as rules.",
+      "The public contract has no structured gap marker for an unmodelled IE internal structure other than an INCOMPLETE rule, and the validator only accepts INCOMPLETE rules paired with a recorded specification conflict; the 45 partial IEs are therefore recorded in metadata notes and evidence/coverage-full.json rather than as rules.",
       "The public contract has no mandatory-imperative-IE occurrence concept (IE without IEI and format V/LV/LV-E); the schema records it through field metadata (presence MANDATORY, no iei, format LV/LV-E) but the engine's model treats every non-IEI field as a header."
     ],
     "codec_gaps": [

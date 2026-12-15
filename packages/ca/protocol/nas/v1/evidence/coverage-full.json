@@ -14,9 +14,9 @@
   "message_occurrences_conditional": 3,
   "message_occurrences_with_iei": 365,
   "ie_definitions_total": 177,
-  "ie_definitions_complete": 101,
+  "ie_definitions_complete": 100,
   "ie_definitions_delegated": 32,
-  "ie_definitions_partial": 44
+  "ie_definitions_partial": 45
  },
  "messages": [
   {
@@ -1463,8 +1463,8 @@
    "message": "AdditionalInformation",
    "file": "nas_common_ies.proto",
    "status": "complete",
-   "value_min_octets": 2,
-   "value_max_octets": 254,
+   "value_min_octets": 1,
+   "value_max_octets": 253,
    "fields": 1
   },
   {
@@ -1814,7 +1814,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 0,
-   "value_max_octets": 253,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2003,7 +2003,7 @@
    "message": "EpsNasMessageContainer",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
+   "value_min_octets": 1,
    "value_max_octets": 65532,
    "fields": 1
   },
@@ -2143,7 +2143,7 @@
    "message": "NasMessageContainer",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
+   "value_min_octets": 1,
    "value_max_octets": 65532,
    "fields": 1
   },
@@ -2234,7 +2234,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 1,
-   "value_max_octets": 65532,
+   "value_max_octets": 11,
    "fields": 1
   },
   {
@@ -2272,10 +2272,10 @@
    "name": "PDU session reactivation result error cause",
    "message": "PduSessionReactivationResultErrorCause",
    "file": "nas_5gmm_ies.proto",
-   "status": "complete",
+   "status": "partial",
    "value_min_octets": 2,
    "value_max_octets": 512,
-   "fields": 4
+   "fields": 1
   },
   {
    "clause": "9.11.3.44",
@@ -2493,7 +2493,7 @@
    "message": "UeRadioCapabilityId",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
+   "value_min_octets": 1,
    "value_max_octets": 253,
    "fields": 1
   },
@@ -2523,8 +2523,8 @@
    "message": "Truncated5gSTmsiConfiguration",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
-   "value_max_octets": 253,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 2
   },
   {
@@ -2673,8 +2673,8 @@
    "message": "PlmnIdentity",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
-   "value_max_octets": 253,
+   "value_min_octets": 3,
+   "value_max_octets": 3,
    "fields": 6
   },
   {
@@ -2713,7 +2713,7 @@
    "message": "RelayKeyRequestParameters",
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
-   "value_min_octets": null,
+   "value_min_octets": 20,
    "value_max_octets": 65532,
    "fields": 1
   },
@@ -2733,7 +2733,7 @@
    "message": "RelayKeyResponseParameters",
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
-   "value_min_octets": null,
+   "value_min_octets": 49,
    "value_max_octets": 65532,
    "fields": 1
   },
@@ -2823,9 +2823,9 @@
    "message": "Non3gppAccessPathSwitchingIndication",
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
-   "value_min_octets": 2,
-   "value_max_octets": 2,
-   "fields": 2
+   "value_min_octets": 1,
+   "value_max_octets": 1,
+   "fields": 1
   },
   {
    "clause": "9.11.3.9A",
@@ -2903,8 +2903,8 @@
    "message": "SmPduDnRequestContainer",
    "file": "nas_5gsm_ies.proto",
    "status": "complete",
-   "value_min_octets": null,
-   "value_max_octets": 254,
+   "value_min_octets": 1,
+   "value_max_octets": 253,
    "fields": 1
   },
   {

@@ -40,7 +40,7 @@ class NasFullSchemaSpecVerifierTests(unittest.TestCase):
         output = completed.stdout + "\n" + completed.stderr
         self.assertEqual(completed.returncode, 0, output)
         self.assertIn("SUMMARY checks:", output)
-        self.assertIn("SUMMARY checks: PASS=9569 FAIL=0 SKIP=84 PARTIAL=0", output)
+        self.assertIn("SUMMARY checks: PASS=10017 FAIL=0 SKIP=73 PARTIAL=0", output)
         self.assertIn("FAIL=0", output)
         self.assertIn("FAIL (0):", output)
         self.assertIn("IE classification:", output)

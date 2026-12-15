@@ -4182,7 +4182,7 @@
    "message": "UeParametersUpdateTransparentContainer",
    "file": "nas_5gmm_ies.proto",
    "value_min_octets": 17,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "structure_status": "complete",
    "structure_kind": "bit_structured",
    "external_delegation": false,

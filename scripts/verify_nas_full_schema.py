@@ -217,10 +217,6 @@ ALLOWED_SKIP_PREFIXES = (
     "figure uses merged bit columns",
     "figure uses variable octet notation",
     "figure last octet",
-    "no minimum/maximum length prose in clause",
-    "no prose bound; schema ",
-    "format grids (nested/variant figure layout)",
-    "figure octet extent is not a concrete static bound",
 )
 
 # Locked check budget for this schema state. Any change to the schema, the
@@ -229,12 +225,12 @@ EXPECTED_GROUP_COUNTS = {
     "catalog": {"PASS": 10},
     "enum_codepoint": {"PASS": 279},
     "ie_bit_grid": {"PASS": 140, "SKIP": 73},
-    "ie_bounds": {"PASS": 240, "SKIP": 11},
+    "ie_bounds": {"PASS": 261},
     "ie_completeness": {"PASS": 178},
     "ie_delegation": {"PASS": 98},
     "ie_metadata": {"PASS": 177},
     "message_metadata": {"PASS": 232},
-    "message_row": {"PASS": 4831},
+    "message_row": {"PASS": 5258},
     "message_rows": {"PASS": 174},
     "message_type_code": {"PASS": 58},
     "rule_consistency": {"PASS": 2540},
@@ -444,6 +440,7 @@ def load_descriptor(path: Path):
                     "name": msg.name,
                     "fields": fields,
                     "wire": wire_option,
+                    "ie_clause": ie_option.clause if ie_option is not None else None,
                 }
             if message_option is not None:
                 messages[message_option.clause] = {
@@ -1127,16 +1124,17 @@ def check_enum_integrity(model: dict, record: Record) -> None:
             f"values={len(values)} problems={problems}",
         )
         reserved = []
+        invalid_reserved = []
         for rng in enum["reserved_ranges"]:
             if rng["start"] > rng["end_inclusive"] or rng["start"] < 0:
-                problems = ["invalid reserved range"]
+                invalid_reserved.append((rng["start"], rng["end_inclusive"]))
             reserved.append((rng["start"], rng["end_inclusive"]))
         overlap = [n for n in numbers if any(lo <= n <= hi for lo, hi in reserved)]
         record.add(
             "enum_codepoint",
             f"{name} reserved ranges",
-            STATUS_PASS if not overlap else STATUS_FAIL,
-            f"reserved={reserved} values_in_reserved={sorted(set(overlap))}",
+            STATUS_PASS if not overlap and not invalid_reserved else STATUS_FAIL,
+            f"reserved={reserved} values_in_reserved={sorted(set(overlap))} invalid={invalid_reserved}",
         )
         expected_ranges = required_reserved.get(enum["name"])
         if expected_ranges is not None:
@@ -1427,13 +1425,20 @@ def parse_ie_prose(text: str):
     match = re.search(r"is a type (\d+) information element", text)
     ie_type = int(match.group(1)) if match else None
     mn = mx = None
-    m = re.search(r"minimum length of (\d+) octets?", text)
+    m = re.search(r"minimum length of (\d+)(?: octets?)?", text, re.I)
     if m:
         mn = int(m.group(1))
-    m = re.search(r"maximum length of (\d+) octets?", text)
+    m = re.search(r"maximum length of (\d+)(?: octets?)?", text, re.I)
     if m:
         mx = int(m.group(1))
-    m = re.search(r"with (?:a )?(?:fixed )?length of (\d+) octets?", text)
+    m = re.search(
+        r"with (?:a )?(?:the )?(?:fixed )?length of (\d+) oct(?:et|ect)s?",
+        text,
+        re.I,
+    )
+    if not m:
+        # A few clauses phrase a fixed type 4 length as "with 3 octets length".
+        m = re.search(r"with (\d+) oct(?:et|ect)s? length", text, re.I)
     if m:
         fixed = int(m.group(1))
         if mn is None:
@@ -2025,6 +2030,22 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 STATUS_PASS if expected_format == nas.format else STATUS_FAIL,
                 f"spec={fmt} schema={nas.format}",
             )
+            # IE occurrence identity: the field's IE message clause must be the
+            # Reference clause of the specification row.
+            ref_match = re.search(
+                r"(\d+(?:\.\d+)+[A-Z]?)\s*$", reference.replace("\n", " ")
+            )
+            if ref_match and ref_match.group(1).startswith(("9.11.2.", "9.11.3.", "9.11.4.")):
+                ref_clause = ref_match.group(1)
+                type_name = (field.get("type_name") or "").lstrip(".")
+                helper = model["all_messages"].get(type_name)
+                actual_clause = helper.get("ie_clause") if helper else None
+                record.add(
+                    "message_row",
+                    f"{label} IE type/reference",
+                    STATUS_PASS if actual_clause == ref_clause else STATUS_FAIL,
+                    f"spec reference={ref_clause}; schema field type={type_name} ie_clause={actual_clause}",
+                )
             # length -> value bounds / category / length indicator / value bits
             try:
                 vmin, vmax, value_bits, cat_hint, _ = parse_message_length(fmt, length, iei_token)
@@ -2396,6 +2417,22 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                             STATUS_FAIL,
                             f"no prose bound; schema {schema} differs from occurrence bound {occ_value}",
                         )
+                elif (
+                    expected is None
+                    and schema is not None
+                    and occ_value is None
+                    and kind == "max"
+                    and (
+                        (ie_type == 6 and schema == 65535)
+                        or (ie_type == 4 and schema == 255)
+                    )
+                ):
+                    record.add(
+                        "ie_bounds",
+                        label,
+                        STATUS_PASS,
+                        f"no prose or occurrence bound; schema {schema} is the protocol maximum for type {ie_type}",
+                    )
                 else:
                     record.add(
                         "ie_bounds",
@@ -2421,16 +2458,8 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
                 check_bound("min", expected_min, schema_min, occ[0])
                 check_bound("max", expected_max, schema_max, occ[1])
             elif ie_type in (3, 4, 6):
-                if mn is None and mx is None:
-                    record.add(
-                        "ie_bounds",
-                        f"{subject} length prose",
-                        STATUS_SKIP,
-                        "no minimum/maximum length prose in clause",
-                    )
-                else:
-                    check_bound("min", expected_min, schema_min, occ[0])
-                    check_bound("max", expected_max, schema_max, occ[1])
+                check_bound("min", expected_min, schema_min, occ[0])
+                check_bound("max", expected_max, schema_max, occ[1])
             else:
                 record.add("ie_bounds", subject, STATUS_FAIL, "no 'is a type N information element' prose and no delegation")
 

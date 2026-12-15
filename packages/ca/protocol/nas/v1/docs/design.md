@@ -87,8 +87,8 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    `condition_rule_id`/`condition_spec_ref`；是否合法由未来 generator/validator 按
    TS 24.501 Table 9.11.4.13.1 实现。
 8. **规则注册表是 schema 的组成部分。** round-2 全量 833 条规则（schema 2.2.0、
-   registry version 5；Phase A 时为 101 条、schema 2.1.0、registry version 4）定义在 `nas_options.proto` 的
-   `(nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
+   registry version 5；Phase A 时为 101 条、schema 2.1.0、registry version 4）定义在 `nas_rules.proto` 的
+   `(nascodec.v1.nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
    descriptor 一个输入。`conditional-rules.json` 由
    `scripts/generate_nas_proto.py` 从 descriptor 确定性生成并在 `--check` 中逐字节
    校对，是"可审阅投影"而不是独立规则文件或第二套协议模型。规则 registry 有
@@ -322,7 +322,7 @@ generator 不得解析 notes、summary 或字段名。
 ### 13.2 P1-03 规则定义统一
 
 - 规则注册表不再只存在于 `conditional-rules.json`：当时 55 条规则定义在
-  `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`
+  `nas_options.proto` 的 `(nas_file).rules`（round-2 起在 `nas_rules.proto` 的 `(nascodec.v1.nas_file).rules`），进入 `FileDescriptorSet`
   （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0；round-2 全量为 833 条 / registry version 5 / schema 2.2.0，见 §16 与 `full-schema-20261215.md`）；
   `conditional-rules.json` 是生成投影，带 `schema_version`、
   `registry_version`、`authoritative_source` 与 `generation` 信息。

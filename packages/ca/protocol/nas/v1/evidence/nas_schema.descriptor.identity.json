@@ -1,7 +1,7 @@
 {
-  "descriptor_bytes": 1236974,
+  "descriptor_bytes": 1237040,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "1b8e133ea30470de88bbc41acf79a42386d45aa002047971a0e493bcdfd0464e",
+  "descriptor_sha256": "b1eead9bf798c23a62e106494edc80136359272f83834d7fac3c7fb2877e358c",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -27,7 +27,7 @@
   "schema_file_sha256": {
     "nas_5gmm.proto": "23a6b6bde7e42200d1b818fc85d18ac5a483a87c05c2f071376596f876bb819d",
     "nas_5gmm_common.proto": "30defb44eeec5fac334f12a87bfc40333f2604583f15529b8f22ca7285720299",
-    "nas_5gmm_ies.proto": "0372626944731a7bc468e0f15b45bd36f41d3182b982a8cbb4f35e5fd8e15103",
+    "nas_5gmm_ies.proto": "f249a95988240344c0fc674b46d7fe50a006cef6b21a4929079943e7deff7793",
     "nas_5gsm.proto": "7d9c3d198580d2d68889f9b61099f88ff73e85ecce16ed4ff5f702a37829a0e5",
     "nas_5gsm_common.proto": "4e0299947c8e53ade1026c578ba2ed750e5249ebbc2d6532c9c5362644f3353a",
     "nas_5gsm_ies.proto": "61be0407fc94ee68d092a484d4ca025a122ea3aec6b0315eab3db5ad98e11e77",

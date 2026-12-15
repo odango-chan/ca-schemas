@@ -8995,10 +8995,10 @@ message UeParametersUpdateTransparentContainer {
     clause: "9.11.3.53A"
     table: "9.11.3.53A.1"
     value_min_octets: 17
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     value_layout_rule_id: "R-5GMM-UPU-CONTAINER-LAYOUT"
-    notes: "The value part starts with a one-octet UE parameters update header. For UPU data type 0 (octet 4 bit 1 = 0) the header is followed by the 16-octet UPU-MAC-IAUSF, the 2-octet CounterUPU and the optional UE parameters update list; for UPU data type 1 the header is followed by the 16-octet UPU-MAC-IUE (figure 9.11.3.53A.5). The clause minimum of 20 octets corresponds to the 17-octet value part of the data type 1 form."
+    notes: "The value part starts with a one-octet UE parameters update header. For UPU data type 0 (octet 4 bit 1 = 0) the header is followed by the 16-octet UPU-MAC-IAUSF, the 2-octet CounterUPU and the optional UE parameters update list; for UPU data type 1 the header is followed by the 16-octet UPU-MAC-IUE (figure 9.11.3.53A.5). The clause minimum of 20 octets corresponds to the 17-octet value part of the data type 1 form. The clause states no maximum; 65535 is the type 6 value-part cap."
   };
   option (nascodec.v1.nas_wire) = {
     fixed_bit_regions {

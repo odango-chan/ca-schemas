@@ -10,10 +10,12 @@
 >
 > Full-schema spec-derived verification: `scripts/verify_nas_full_schema.py`
 > compares all 58 message tables and 177 IE clauses against the hash-pinned
-> TS 24.501 DOCX: **PASS=9569, FAIL=0, SKIP=84, PARTIAL=0**. All 177 IEs are
+> TS 24.501 DOCX: **PASS=10017, FAIL=0, SKIP=73, PARTIAL=0**. All 177 IEs are
 > structurally complete (0 `raw_value`); 57 carry explicit external delegation.
-> The 84 SKIPs are non-mechanical comparisons with documented reasons (nested/
-> typed bit grids and missing prose bounds); the test needs
+> The 73 SKIPs are all non-mechanical bit-grid comparisons (nested/typed/mixed/
+> delegated layouts) with documented reasons; every bounds comparison is
+> verified against prose, the occurrence union, or the type 6 protocol cap.
+> The test needs
 > `CA_NAS_FULL_SPEC_DOCX` and is skipped in CI when the document is not
 > provisioned.
 >
@@ -75,11 +77,11 @@ and the engine design do not diverge:
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| ProtoBuf schema compiles with official protoc | PASS | 8 schema `.proto` files + the vendored `nascodec/v1/nas_options.proto`, protoc 37.0 pinned with sha256. Round-2 local run: generator and `--check` drift gate OK; 178 NAS tests OK with the hash-pinned external DOCX (4 DOCX-gated tests skipped without it). Historical pre-round-2 CI run **[49203914047](https://github.com/odango-chan/ca-schemas/actions/runs/49203914047)** (commit `28c05db`): `nas-proto-schema` job SUCCESS (generator/identity/registry drift + rule validator + 170 NAS tests) and `registry` job SUCCESS; no CI run exists yet for the round-2 commits. Historical pre-round-2 remediation runs **48762852104** (`fb2bafd`) and **48744978916** (`147dbb9`) are history only; details in `evidence/conformance.json` |
+| ProtoBuf schema compiles with official protoc | PASS | 8 schema `.proto` files + the vendored `nascodec/v1/nas_options.proto`, protoc 37.0 pinned with sha256. Round-2 local run: generator and `--check` drift gate OK; 178 NAS tests OK, 0 skipped, with the external DOCX, the 0xC9 snapshot and pinned protoc provisioned. Round-2 CI run **[49524893462](https://github.com/odango-chan/ca-schemas/actions/runs/49524893462)** (commit `807d3c9`): `nas-proto-schema` job SUCCESS (drift, rule validator, coverage, 178 NAS tests, 3 DOCX-gated skips) and `registry` job SUCCESS (277 tests, 13 skips). Historical pre-round-2 CI run **[49203914047](https://github.com/odango-chan/ca-schemas/actions/runs/49203914047)** (commit `28c05db`) and remediation runs **48762852104** (`fb2bafd`) / **48744978916** (`147dbb9`) are history only; details in `evidence/conformance.json` |
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | All 177 IEs are structurally complete: 95 bit-structured, 41 nested-typed, 41 delegated-payload; 57 carry external delegation (QoS rules, packet filters, ePCO, MBS/SOR/UPU containers, non-3GPP delay budget, URSP reports, device information, identifiers, and the 45 IEs closed this round) |
 | Structured encoding metadata (not inferred from notes/names) | PASS, Phase A: every reachable rule is a typed payload and every reference resolves | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, length-width/count/length-derivation/placement/layout/condition rules, `spec_conflicts` records |
-| Rule registry is part of the schema | PASS: 833 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.2.0, registry v5, 9 rule kinds; 108 rules reachable from 0xC9 |
+| Rule registry is part of the schema | PASS: 833 rules embedded in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.2.0, registry v5, 9 rule kinds; 108 rules reachable from 0xC9 |
 | Executable rule metadata | PASS structurally; 3 `INCOMPLETE` rules across the full registry (non-3GPP delay budget packet-filter list boundary; unknown packet-filter component forward-compatibility boundary; SOR GAD shape-description boundary); the 0xC9 family has 2 of them (74 executable, 16 with-context, 16 delegated) | `evidence/rule-coverage-0xc9.json`, `scripts/validate_nas_rules.py`, `tests/test_nas_rule_readiness.py`, [full-schema doc](docs/full-schema-20261215.md) |
 | Descriptor identity (version/spec/schema/SHA-256) | PASS | `evidence/nas_schema.descriptor.identity.json`; digest is a side-car, never inside the descriptor set |
 | proto3 optional presence | PASS | `OptionalPresenceTests` |
@@ -191,10 +193,13 @@ clauses against the official TS 24.501 V19.6.2 DOCX (sha256
 `b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`, the archive
 is local-only). It reads the DOCX directly with python-docx and writes nothing
 inside the repository. At schema 2.2.0 / rule registry v5 it reports
-**PASS=9569, FAIL=0, SKIP=84, PARTIAL=0**. `PARTIAL` would count `raw_value`
-IEs and is now 0; the 84 `SKIP`s are non-mechanical comparisons (73 nested/
-typed/mixed/delegated bit grids and 11 missing prose bounds) with documented
-reasons. The test uses a separate variable from the 0xC9 snapshot above:
+**PASS=10017, FAIL=0, SKIP=73, PARTIAL=0**. `PARTIAL` would count `raw_value`
+IEs and is now 0; the 73 `SKIP`s are non-mechanical bit-grid comparisons
+(nested/typed/mixed/delegated layouts where the figure is not a flat grid)
+with documented reasons. Every bounds comparison is verified from clause
+prose, the message occurrence union, or the type 6 protocol cap, and per-row
+checks verify the field's IE message clause equals the row Reference clause
+(427/427). The test uses a separate variable from the 0xC9 snapshot above:
 
 ```powershell
 $env:CA_NAS_FULL_SPEC_DOCX = "C:\path\to\24501-j62.docx"
@@ -223,7 +228,7 @@ path inside the repository refused) always run.
   the typed option fields and the structured rule payloads. It must never infer
   a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
 - **The rule registry is part of the schema.** 833 rules (schema 2.2.0,
-  registry v5) are declared in `(nas_file).rules` of `nas_options.proto` and
+  registry v5) are declared in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and
   therefore serialized into `evidence/nas_schema.descriptor.pb`.
   `conditional-rules.json` is a generated, byte-checked projection, not a
   side-car protocol model. Length-width rules and the legacy-IEI rule carry

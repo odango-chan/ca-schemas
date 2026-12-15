@@ -49,7 +49,7 @@ position and the historical exposure remain as recorded in
 | 0xC9-reachable rules | 101 | **108** | 16 of the 17 legacy occurrence rules retained |
 | Enum definitions | codepoint tables mostly numeric / partial | **98 enums**, 50 with explicit reserved ranges | 33 audited field conversions; numeric/bool fields justified |
 | Structured spec conflicts | 4 existing records | **22 records** (the required 11 are present) | §5 |
-| Full-schema verifier | PASS=5876 FAIL=0 SKIP=35 PARTIAL=45 | **PASS=9569 FAIL=0 SKIP=84 PARTIAL=0** | DOCX-backed, local-only (§7) |
+| Full-schema verifier | PASS=5876 FAIL=0 SKIP=35 PARTIAL=45 | **PASS=10017 FAIL=0 SKIP=73 PARTIAL=0** | DOCX-backed, local-only (§7) |
 | Rights verbatim scan | 4 short baseline hits | **0 hits** | not a rights approval |
 
 The 177 IE structure totals are independent axes: a structured IE may still
@@ -243,7 +243,7 @@ No record is silently normalised into an enforced rule.
 | 2 | `C-8.2.37-EAP-MESSAGE-LV-E-ROW` * | EAP message (9.11.2.2) | 8.2.37 marks the mandatory EAP row LV-E rather than TLV-E, implying a 1501-octet value maximum; occurrence retained, not enforced unconditionally | pending review |
 | 3 | `C-9.11.3.18C-CIPHERING-KEY-DATA-MAX-LENGTH` * | Ciphering key data (9.11.3.18C) | clause maximum 2675 vs open TLV-E occurrence; occurrence bounds kept | pending review |
 | 4 | `C-9.11.3.18C-CIPHERING-KEY-DATA-MIN-LENGTH` | Ciphering key data (9.11.3.18C) | minimum 34 from clause/table vs a 33-octet data set allowed by the figure/NOTE | pending review |
-| 5 | `C-9.11.3.31B-MAPPED-NSSAI-MIN-LENGTH` * | Mapped NSSAI (9.11.3.31B) | clause minimum 2/4 vs table TLV minimum 3; occurrence table bounds kept | pending review |
+| 5 | `C-9.11.3.31B-MAPPED-NSSAI-MIN-LENGTH` * | Mapped NSSAI (9.11.3.31B) | clause says total 4..42 octets while the 8.2.6.1.1 occurrence row is TLV 3-42 (minimum total 3); occurrence table bounds 1..40 are kept | pending review |
 | 6 | `C-9.11.3.97-ALTERNATIVE-NSSAI-MIN-LENGTH` | Alternative NSSAI (9.11.3.97) | clause minimum 2 vs a one-or-more-entry list; empty list allowed by the clause minimum and bounded by layout rules | pending review |
 | 7 | `C-9.11.3.101-SNSSAI-OCTET-REFERENCE` | S-NSSAI time validity information (9.11.3.101) | table places S-NSSAI at octets 6..e; figure shows a 1-octet entry length and S-NSSAI at octet 4; schema follows the figure | schema follows figure |
 | 8 | `C-9.11.3.86-TIME-VALIDITY-EXTENT` | Extended CAG information list (9.11.3.86) | one figure draws 16 octets, the other a count plus 16-octet periods (17 octets for one period); schema models count + periods | schema follows count+periods |
@@ -301,25 +301,31 @@ python scripts/generate_nas_proto.py --protoc <protoc-37.0> --check # OK
 python scripts/validate_nas_rules.py --write-coverage               # OK
 python scripts/validate_nas_rules.py --check-coverage               # 108/833 reachable; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT
 python scripts/nas_coverage_report.py --check                       # OK
-python scripts/verify_nas_full_schema.py --docx <24501-j62.docx>    # PASS=9569 FAIL=0 SKIP=84 PARTIAL=0
+python scripts/verify_nas_full_schema.py --docx <24501-j62.docx>    # PASS=10017 FAIL=0 SKIP=73 PARTIAL=0
 python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
-  tests.test_nas_spec_fixture tests.test_nas_full_schema_spec        # 178 tests, OK, 4 skipped
+  tests.test_nas_spec_fixture tests.test_nas_full_schema_spec        # 178 tests, OK, 0 skipped with DOCX+snapshot+NAS_PROTOC
 ```
 
-- **Descriptor**: `evidence/nas_schema.descriptor.pb`, 1,236,974 bytes,
-  sha256 `1b8e133ea30470de88bbc41acf79a42386d45aa002047971a0e493bcdfd0464e`
+- **Descriptor**: `evidence/nas_schema.descriptor.pb`, 1,237,040 bytes,
+  sha256 `b1eead9bf798c23a62e106494edc80136359272f83834d7fac3c7fb2877e358c`
   (after the final text/notes changes; the identity side-car is regenerated
   with it). Schema 2.2.0, registry v5, 833 rules.
-- **Verifier**: 9,569 PASS, 0 FAIL, 84 SKIP, 0 PARTIAL. `PARTIAL` was the
-  round-1 raw-value marker; it is zero. `SKIP` is not a pass: the 84 skipped
-  comparisons are 73 bit-grid comparisons for nested/typed/mixed/delegated
-  layouts and 11 bounds comparisons where the clause has no prose bound (the
-  table/figure/occurrence bound is still checked separately). Every SKIP has a
-  documented reason; the verifier fails if a new unexplained SKIP reason
-  appears.
-- **Tests**: 178 tests pass with the external DOCX provisioned; 4 tests are
-  skipped without it. The DOCX-gated tests are local-only and are **not** a CI
-  result. CI has not been run for these local commits; this PR remains Draft.
+- **Verifier**: 10,017 PASS, 0 FAIL, 73 SKIP, 0 PARTIAL. `PARTIAL` was the
+  round-1 raw-value marker; it is zero. `SKIP` is not a pass: the 73 skipped
+  comparisons are all bit-grid comparisons for nested/typed/mixed/delegated
+  layouts where the figure is not a flat bit grid. The bounds comparisons are
+  now all verified: where the clause has prose the prose bound is compared;
+  where it does not and the IE occurs in a message the occurrence union is
+  compared; for the one type 6 IE with neither a prose maximum nor an
+  occurrence (9.11.3.53A, corrected to the 65535 type 6 cap) the protocol cap
+  is checked. Per-row checks also verify that the field's IE message clause
+  equals the row's Reference clause (427/427). Every SKIP has a documented
+  reason; the verifier fails if a new unexplained SKIP reason appears.
+- **Tests**: 178 tests pass locally with the official DOCX, the 0xC9 snapshot
+  and `NAS_PROTOC` provisioned (0 skipped). CI run **49524893462** on commit
+  `807d3c9` passed both jobs; CI sets `NAS_PROTOC` and runs 178 tests with the
+  3 DOCX-gated tests skipped. The DOCX-gated tests are local-only and are
+  **not** a CI result. The PR remains Draft.
 - **Rights hygiene**: the 18-word verbatim scan reports 0 hits. The
   `rights_status` remains `review-required`; no licence, release or tag is
   implied.
@@ -396,7 +402,7 @@ document, table extract or DOCX is committed.
   re-audited (77 removed as plain optional, 288 retained with field-decidable/
   mixed/external semantics); 3 rules remain intentionally INCOMPLETE.
 - Conflicts: **22 structured records**, including all 11 required IDs.
-- Verifier: **9,569 PASS / 0 FAIL / 84 explained SKIP / 0 PARTIAL**.
+- Verifier: **10,017 PASS / 0 FAIL / 73 explained SKIP / 0 PARTIAL**.
 - Remaining gaps are stated above: external-spec version pinning, contract
   expressiveness limits, three fail-closed rules, the unchanged Codec
   full-descriptor limitation, and the unapproved rights position. Structural

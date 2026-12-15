@@ -57,8 +57,9 @@ PACKAGE = ROOT / "packages/ca/protocol/nas/v1"
 TOOLCHAIN = PACKAGE / "evidence/toolchain.json"
 PROTO_FILES = [
     "nas_5gsm_common.proto",
-    "nas_5gsm_ies.proto",
     "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
+    "nas_5gsm_ies.proto",
     "nas_5gmm_ies.proto",
     "nas_rules.proto",
     "nas_5gsm.proto",

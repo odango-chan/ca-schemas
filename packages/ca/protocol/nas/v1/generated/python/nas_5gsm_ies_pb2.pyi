@@ -860,3 +860,157 @@ class EthernetConnectionInformation(_message.Message):
     mac_address: bytes
     vlan_tag_id: int
     def __init__(self, vlan_tag_id_present: _Optional[bool] = ..., mac_address: _Optional[bytes] = ..., vlan_tag_id: _Optional[int] = ...) -> None: ...
+
+class AlwaysOnPduSessionIndication(_message.Message):
+    __slots__ = ("apsi",)
+    APSI_FIELD_NUMBER: _ClassVar[int]
+    apsi: bool
+    def __init__(self, apsi: _Optional[bool] = ...) -> None: ...
+
+class AllowedSscMode(_message.Message):
+    __slots__ = ("ssc1", "ssc2", "ssc3")
+    SSC1_FIELD_NUMBER: _ClassVar[int]
+    SSC2_FIELD_NUMBER: _ClassVar[int]
+    SSC3_FIELD_NUMBER: _ClassVar[int]
+    ssc1: bool
+    ssc2: bool
+    ssc3: bool
+    def __init__(self, ssc1: _Optional[bool] = ..., ssc2: _Optional[bool] = ..., ssc3: _Optional[bool] = ...) -> None: ...
+
+class PduAddress(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class PduSessionType(_message.Message):
+    __slots__ = ("pdu_session_type_value",)
+    PDU_SESSION_TYPE_VALUE_FIELD_NUMBER: _ClassVar[int]
+    pdu_session_type_value: int
+    def __init__(self, pdu_session_type_value: _Optional[int] = ...) -> None: ...
+
+class SessionAmbr(_message.Message):
+    __slots__ = ("unit_for_session_ambr_for_downlink", "session_ambr_for_downlink", "unit_for_session_ambr_for_uplink", "session_ambr_for_uplink")
+    UNIT_FOR_SESSION_AMBR_FOR_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
+    SESSION_AMBR_FOR_DOWNLINK_FIELD_NUMBER: _ClassVar[int]
+    UNIT_FOR_SESSION_AMBR_FOR_UPLINK_FIELD_NUMBER: _ClassVar[int]
+    SESSION_AMBR_FOR_UPLINK_FIELD_NUMBER: _ClassVar[int]
+    unit_for_session_ambr_for_downlink: int
+    session_ambr_for_downlink: int
+    unit_for_session_ambr_for_uplink: int
+    session_ambr_for_uplink: int
+    def __init__(self, unit_for_session_ambr_for_downlink: _Optional[int] = ..., session_ambr_for_downlink: _Optional[int] = ..., unit_for_session_ambr_for_uplink: _Optional[int] = ..., session_ambr_for_uplink: _Optional[int] = ...) -> None: ...
+
+class SmPduDnRequestContainer(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class SscMode(_message.Message):
+    __slots__ = ("ssc_mode_value",)
+    SSC_MODE_VALUE_FIELD_NUMBER: _ClassVar[int]
+    ssc_mode_value: int
+    def __init__(self, ssc_mode_value: _Optional[int] = ...) -> None: ...
+
+class ReattemptIndicator(_message.Message):
+    __slots__ = ("ratc", "eplmnc")
+    RATC_FIELD_NUMBER: _ClassVar[int]
+    EPLMNC_FIELD_NUMBER: _ClassVar[int]
+    ratc: bool
+    eplmnc: bool
+    def __init__(self, ratc: _Optional[bool] = ..., eplmnc: _Optional[bool] = ...) -> None: ...
+
+class FiveGsmNetworkFeatureSupport(_message.Message):
+    __slots__ = ("ept_s1", "naps")
+    EPT_S1_FIELD_NUMBER: _ClassVar[int]
+    NAPS_FIELD_NUMBER: _ClassVar[int]
+    ept_s1: bool
+    naps: bool
+    def __init__(self, ept_s1: _Optional[bool] = ..., naps: _Optional[bool] = ...) -> None: ...
+
+class ServingPlmnRateControl(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class FiveGsmCongestionReattemptIndicator(_message.Message):
+    __slots__ = ("abo", "catbo")
+    ABO_FIELD_NUMBER: _ClassVar[int]
+    CATBO_FIELD_NUMBER: _ClassVar[int]
+    abo: bool
+    catbo: bool
+    def __init__(self, abo: _Optional[bool] = ..., catbo: _Optional[bool] = ...) -> None: ...
+
+class AtsssContainer(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class ControlPlaneOnlyIndication(_message.Message):
+    __slots__ = ("cpoi_value",)
+    CPOI_VALUE_FIELD_NUMBER: _ClassVar[int]
+    cpoi_value: bool
+    def __init__(self, cpoi_value: _Optional[bool] = ...) -> None: ...
+
+class DsTtEthernetPortMacAddress(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class UeDsTtResidenceTime(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class RemoteUeContextList(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class ReceivedMbsContainer(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class PduSessionPairId(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class Rsn(_message.Message):
+    __slots__ = ("value",)
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    value: bytes
+    def __init__(self, value: _Optional[bytes] = ...) -> None: ...
+
+class EcsAddress(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class N3qai(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class ProtocolDescription(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...
+
+class EcnMarkingForL4sIndication(_message.Message):
+    __slots__ = ("raw_value",)
+    RAW_VALUE_FIELD_NUMBER: _ClassVar[int]
+    raw_value: bytes
+    def __init__(self, raw_value: _Optional[bytes] = ...) -> None: ...

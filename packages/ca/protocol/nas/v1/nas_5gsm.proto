@@ -29,13 +29,14 @@ package ca.protocol.nas.v1;
 
 import "nascodec/v1/nas_options.proto";
 import "nas_5gsm_common.proto";
+import "nas_common_ies.proto";
 import "nas_5gsm_ies.proto";
 
 option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nascodec.v1.nas_file) = {
-  schema_version: "2.1.0"
+  schema_version: "2.2.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -55,7 +56,7 @@ message PduSessionModificationRequest {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 17
-    schema_version: "2.1.0"
+    schema_version: "2.2.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The four mandatory header fields are plain proto3 scalars and have implicit presence (no has_presence). A 5GSM header field is always present on the wire, so no absent-versus-default distinction exists at message level. A codec generator must encode all four from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is structured as (nascodec.v1.nas).alternate_iei on the mapped_eps_bearer_contexts field and explained by rule R-MAPPED-EPS-LEGACY-IEI-7F (kind alternate-iei). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
@@ -471,4 +472,3201 @@ message UnknownInformationElements {
     decoder_only: true
     notes: "decoder-side evidence collection; never emitted on the NAS wire"
   }];
+}
+
+// ==== NEW 5GSM messages (full-schema round) ====
+
+// ==========================================================================
+// PDU SESSION ESTABLISHMENT REQUEST - TS 24.501 clause 8.3.1, table 8.3.1.1.1
+// ==========================================================================
+message PduSessionEstablishmentRequest {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION ESTABLISHMENT REQUEST"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.1"
+    table: "8.3.1.1.1"
+    message_type_code: 193
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 18
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC1 for PDU SESSION ESTABLISHMENT REQUEST"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  IntegrityProtectionMaximumDataRate integrity_protection_maximum_data_rate = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_table: "8.3.1.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PduSessionType pdu_session_type = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 9
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.1.2"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-PDU-SESSION-TYPE"
+    condition_spec_ref: "TS 24.501 8.3.1.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional SscMode ssc_mode = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    iei: 10
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.1.3"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-SSC-MODE"
+    condition_spec_ref: "TS 24.501 8.3.1.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCapability five_gsm_capability = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    iei: 40
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 13
+    spec_clause: "TS 24.501 8.3.1.5"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-FIVE-GSM-CAPABILITY"
+    condition_spec_ref: "TS 24.501 8.3.1.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional MaxNumberOfSupportedPacketFilters maximum_number_of_supported_packet_filters = 12 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 85
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_clause: "TS 24.501 8.3.1.4"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-MAXIMUM-NUMBER-OF-SUPPORTED-PACKET-FILTERS"
+    condition_spec_ref: "TS 24.501 8.3.1.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AlwaysOnPduSessionRequested always_on_pdu_session_requested = 13 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    iei: 11
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.1.7"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-ALWAYS-ON-PDU-SESSION-REQUESTED"
+    condition_spec_ref: "TS 24.501 8.3.1.7"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional SmPduDnRequestContainer sm_pdu_dn_request_container = 14 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    iei: 57
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 253
+    spec_clause: "TS 24.501 8.3.1.8"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-SM-PDU-DN-REQUEST-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.1.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 15 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.1.9"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.1.9"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 16 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    iei: 102
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 3
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.1.10"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-IP-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.1.10"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional DsTtEthernetPortMacAddress ds_tt_ethernet_port_mac_address = 17 [(nascodec.v1.nas) = {
+    encoding_order: 14
+    iei: 110
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 6
+    value_max_octets: 6
+    spec_clause: "TS 24.501 8.3.1.11"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-DS-TT-ETHERNET-PORT-MAC-ADDRESS"
+    condition_spec_ref: "TS 24.501 8.3.1.11"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional UeDsTtResidenceTime ue_ds_tt_residence_time = 18 [(nascodec.v1.nas) = {
+    encoding_order: 15
+    iei: 111
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 8
+    value_max_octets: 8
+    spec_clause: "TS 24.501 8.3.1.12"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-UE-DS-TT-RESIDENCE-TIME"
+    condition_spec_ref: "TS 24.501 8.3.1.12"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PortManagementInformationContainer port_management_information_container = 19 [(nascodec.v1.nas) = {
+    encoding_order: 16
+    iei: 116
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 5
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.1.13"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-PORT-MANAGEMENT-INFORMATION-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.1.13"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 20 [(nascodec.v1.nas) = {
+    encoding_order: 17
+    iei: 31
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.1.14"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-ETHERNET-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.1.14"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PduAddress suggested_interface_identifier = 21 [(nascodec.v1.nas) = {
+    encoding_order: 18
+    iei: 41
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 9
+    value_max_octets: 9
+    spec_clause: "TS 24.501 8.3.1.15"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-SUGGESTED-INTERFACE-IDENTIFIER"
+    condition_spec_ref: "TS 24.501 8.3.1.15"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 22 [(nascodec.v1.nas) = {
+    encoding_order: 19
+    iei: 114
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.1.16"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-SERVICE-LEVEL-AA-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.1.16"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedMbsContainer requested_mbs_container = 23 [(nascodec.v1.nas) = {
+    encoding_order: 20
+    iei: 112
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 5
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.1.17"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-REQUESTED-MBS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.1.17"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PduSessionPairId pdu_session_pair_id = 24 [(nascodec.v1.nas) = {
+    encoding_order: 21
+    iei: 52
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.1.18"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-PDU-SESSION-PAIR-ID"
+    condition_spec_ref: "TS 24.501 8.3.1.18"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Rsn rsn = 25 [(nascodec.v1.nas) = {
+    encoding_order: 22
+    iei: 53
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.1.19"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-RSN"
+    condition_spec_ref: "TS 24.501 8.3.1.19"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional UrspRuleEnforcementReports ursp_rule_enforcement_reports = 26 [(nascodec.v1.nas) = {
+    encoding_order: 23
+    iei: 54
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 2
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.1.20"
+    spec_table: "8.3.1.1.1"
+    condition_rule_id: "R-PDUSESSESTREQ-URSP-RULE-ENFORCEMENT-REPORTS"
+    condition_spec_ref: "TS 24.501 8.3.1.20"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION ESTABLISHMENT ACCEPT - TS 24.501 clause 8.3.2, table 8.3.2.1.1
+// ==========================================================================
+message PduSessionEstablishmentAccept {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION ESTABLISHMENT ACCEPT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.2"
+    table: "8.3.2.1.1"
+    message_type_code: 194
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 8
+    optional_ie_count: 21
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC2 for PDU SESSION ESTABLISHMENT ACCEPT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  PduSessionType selected_pdu_session_type = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    bit_octet: 5
+    bit_msb: 4
+    bit_width: 4
+    spec_table: "8.3.2.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  SscMode selected_ssc_mode = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    bit_octet: 5
+    bit_msb: 8
+    bit_width: 4
+    spec_table: "8.3.2.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  RequestedQosRules authorized_qos_rules = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    format: NAS_IE_FORMAT_LV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65536
+    spec_table: "8.3.2.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  SessionAmbr session_ambr = 9 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    format: NAS_IE_FORMAT_LV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 6
+    value_max_octets: 6
+    spec_table: "8.3.2.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCause five_gsm_cause = 10 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 89
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.2.2"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-FIVE-GSM-CAUSE"
+    condition_spec_ref: "TS 24.501 8.3.2.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PduAddress pdu_address = 11 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    iei: 41
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 5
+    value_max_octets: 29
+    spec_clause: "TS 24.501 8.3.2.3"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-PDU-ADDRESS"
+    condition_spec_ref: "TS 24.501 8.3.2.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional GprsTimer rq_timer_value = 13 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    iei: 86
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.2.4"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-RQ-TIMER-VALUE"
+    condition_spec_ref: "TS 24.501 8.3.2.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Snssai s_nssai = 14 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    iei: 34
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 8
+    spec_clause: "TS 24.501 8.3.2.5"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-S-NSSAI"
+    condition_spec_ref: "TS 24.501 8.3.2.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AlwaysOnPduSessionIndication always_on_pdu_session_indication = 15 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    iei: 8
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.2.6"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-ALWAYS-ON-PDU-SESSION-INDICATION"
+    condition_spec_ref: "TS 24.501 8.3.2.6"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional MappedEpsBearerContexts mapped_eps_bearer_contexts = 16 [(nascodec.v1.nas) = {
+    encoding_order: 14
+    iei: 117
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.7"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-MAPPED-EPS-BEARER-CONTEXTS"
+    condition_spec_ref: "TS 24.501 8.3.2.7"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EapMessage eap_message = 17 [(nascodec.v1.nas) = {
+    encoding_order: 15
+    iei: 120
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_clause: "TS 24.501 8.3.2.8"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-EAP-MESSAGE"
+    condition_spec_ref: "TS 24.501 8.3.2.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedQosFlowDescriptions authorized_qos_flow_descriptions = 18 [(nascodec.v1.nas) = {
+    encoding_order: 16
+    iei: 121
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.9"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-AUTHORIZED-QOS-FLOW-DESCRIPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.2.9"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 19 [(nascodec.v1.nas) = {
+    encoding_order: 17
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.10"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.2.10"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Dnn dnn = 20 [(nascodec.v1.nas) = {
+    encoding_order: 18
+    iei: 37
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 100
+    spec_clause: "TS 24.501 8.3.2.11"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-DNN"
+    condition_spec_ref: "TS 24.501 8.3.2.11"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmNetworkFeatureSupport five_gsm_network_feature_support = 21 [(nascodec.v1.nas) = {
+    encoding_order: 19
+    iei: 23
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 13
+    spec_clause: "TS 24.501 8.3.2.12"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-FIVE-GSM-NETWORK-FEATURE-SUPPORT"
+    condition_spec_ref: "TS 24.501 8.3.2.12"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServingPlmnRateControl serving_plmn_rate_control = 22 [(nascodec.v1.nas) = {
+    encoding_order: 20
+    iei: 24
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_clause: "TS 24.501 8.3.2.14"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-SERVING-PLMN-RATE-CONTROL"
+    condition_spec_ref: "TS 24.501 8.3.2.14"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AtsssContainer atsss_container = 25 [(nascodec.v1.nas) = {
+    encoding_order: 21
+    iei: 119
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 0
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.15"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-ATSSS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.2.15"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ControlPlaneOnlyIndication control_plane_only_indication = 26 [(nascodec.v1.nas) = {
+    encoding_order: 22
+    iei: 12
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.2.16"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-CONTROL-PLANE-ONLY-INDICATION"
+    condition_spec_ref: "TS 24.501 8.3.2.16"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 27 [(nascodec.v1.nas) = {
+    encoding_order: 23
+    iei: 102
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 3
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.2.17"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-IP-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.2.17"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 28 [(nascodec.v1.nas) = {
+    encoding_order: 24
+    iei: 31
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.2.18"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-ETHERNET-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.2.18"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 29 [(nascodec.v1.nas) = {
+    encoding_order: 25
+    iei: 114
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.19"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-SERVICE-LEVEL-AA-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.2.19"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ReceivedMbsContainer received_mbs_container = 30 [(nascodec.v1.nas) = {
+    encoding_order: 26
+    iei: 113
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 6
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.20"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-RECEIVED-MBS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.2.20"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional N3qai n3qai = 32 [(nascodec.v1.nas) = {
+    encoding_order: 27
+    iei: 112
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 6
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.21"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-N3QAI"
+    condition_spec_ref: "TS 24.501 8.3.2.21"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ProtocolDescription protocol_description = 33 [(nascodec.v1.nas) = {
+    encoding_order: 28
+    iei: 115
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.2.22"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-PROTOCOL-DESCRIPTION"
+    condition_spec_ref: "TS 24.501 8.3.2.22"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EcnMarkingForL4sIndication ecn_marking_for_l4s_indication = 35 [(nascodec.v1.nas) = {
+    encoding_order: 29
+    iei: 56
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 0
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.2.23"
+    spec_table: "8.3.2.1.1"
+    condition_rule_id: "R-PDUSESSESTACC-ECN-MARKING-FOR-L4S-INDICATION"
+    condition_spec_ref: "TS 24.501 8.3.2.23"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION ESTABLISHMENT REJECT - TS 24.501 clause 8.3.3, table 8.3.3.1.1
+// ==========================================================================
+message PduSessionEstablishmentReject {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION ESTABLISHMENT REJECT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.3"
+    table: "8.3.3.1.1"
+    message_type_code: 195
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 8
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC3 for PDU SESSION ESTABLISHMENT REJECT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.3.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional GprsTimer3 back_off_timer_value = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 55
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.3.2"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-BACK-OFF-TIMER-VALUE"
+    condition_spec_ref: "TS 24.501 8.3.3.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AllowedSscMode allowed_ssc_mode = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    iei: 15
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.3.3"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-ALLOWED-SSC-MODE"
+    condition_spec_ref: "TS 24.501 8.3.3.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EapMessage eap_message = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    iei: 120
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_clause: "TS 24.501 8.3.3.4"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-EAP-MESSAGE"
+    condition_spec_ref: "TS 24.501 8.3.3.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCongestionReattemptIndicator five_gsm_congestion_re_attempt_indicator = 9 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 97
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.3.4A"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-FIVE-GSM-CONGESTION-RE-ATTEMPT-INDICATOR"
+    condition_spec_ref: "TS 24.501 8.3.3.4A"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 10 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.3.5"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.3.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ReattemptIndicator re_attempt_indicator = 11 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    iei: 29
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.3.6"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-RE-ATTEMPT-INDICATOR"
+    condition_spec_ref: "TS 24.501 8.3.3.6"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 12 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    iei: 114
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.3.7"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-SERVICE-LEVEL-AA-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.3.7"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AtsssContainer atsss_container = 13 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    iei: 119
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 0
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.3.8"
+    spec_table: "8.3.3.1.1"
+    condition_rule_id: "R-PDUSESSESTREJ-ATSSS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.3.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION AUTHENTICATION COMMAND - TS 24.501 clause 8.3.4, table 8.3.4.1.1
+// ==========================================================================
+message PduSessionAuthenticationCommand {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION AUTHENTICATION COMMAND"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.4"
+    table: "8.3.4.1.1"
+    message_type_code: 197
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 1
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC5 for PDU SESSION AUTHENTICATION COMMAND"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  EapMessage eap_message = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_LV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_table: "8.3.4.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.4.2"
+    spec_table: "8.3.4.1.1"
+    condition_rule_id: "R-PDUSESSAUTHCMD-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.4.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION AUTHENTICATION COMPLETE - TS 24.501 clause 8.3.5, table 8.3.5.1.1
+// ==========================================================================
+message PduSessionAuthenticationComplete {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION AUTHENTICATION COMPLETE"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.5"
+    table: "8.3.5.1.1"
+    message_type_code: 198
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 1
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC6 for PDU SESSION AUTHENTICATION COMPLETE"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  EapMessage eap_message = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_LV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_table: "8.3.5.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.5.2"
+    spec_table: "8.3.5.1.1"
+    condition_rule_id: "R-PDUSESSAUTHCOMP-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.5.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION AUTHENTICATION RESULT - TS 24.501 clause 8.3.6, table 8.3.6.1.1
+// ==========================================================================
+message PduSessionAuthenticationResult {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION AUTHENTICATION RESULT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.6"
+    table: "8.3.6.1.1"
+    message_type_code: 199
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 2
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xC7 for PDU SESSION AUTHENTICATION RESULT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EapMessage eap_message = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 120
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_clause: "TS 24.501 8.3.6.2"
+    spec_table: "8.3.6.1.1"
+    condition_rule_id: "R-PDUSESSAUTHRES-EAP-MESSAGE"
+    condition_spec_ref: "TS 24.501 8.3.6.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.6.3"
+    spec_table: "8.3.6.1.1"
+    condition_rule_id: "R-PDUSESSAUTHRES-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.6.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION MODIFICATION REJECT - TS 24.501 clause 8.3.8, table 8.3.8.1.1
+// ==========================================================================
+message PduSessionModificationReject {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION MODIFICATION REJECT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.8"
+    table: "8.3.8.1.1"
+    message_type_code: 202
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 4
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xCA for PDU SESSION MODIFICATION REJECT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.8.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional GprsTimer3 back_off_timer_value = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 55
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.8.2"
+    spec_table: "8.3.8.1.1"
+    condition_rule_id: "R-PDUSESSMODREJ-BACK-OFF-TIMER-VALUE"
+    condition_spec_ref: "TS 24.501 8.3.8.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCongestionReattemptIndicator five_gsm_congestion_re_attempt_indicator = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    iei: 97
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.8.2A"
+    spec_table: "8.3.8.1.1"
+    condition_rule_id: "R-PDUSESSMODREJ-FIVE-GSM-CONGESTION-RE-ATTEMPT-INDICATOR"
+    condition_spec_ref: "TS 24.501 8.3.8.2A"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.8.3"
+    spec_table: "8.3.8.1.1"
+    condition_rule_id: "R-PDUSESSMODREJ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.8.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ReattemptIndicator re_attempt_indicator = 9 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 29
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.8.4"
+    spec_table: "8.3.8.1.1"
+    condition_rule_id: "R-PDUSESSMODREJ-RE-ATTEMPT-INDICATOR"
+    condition_spec_ref: "TS 24.501 8.3.8.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION MODIFICATION COMMAND - TS 24.501 clause 8.3.9, table 8.3.9.1.1
+// ==========================================================================
+message PduSessionModificationCommand {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION MODIFICATION COMMAND"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.9"
+    table: "8.3.9.1.1"
+    message_type_code: 203
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 19
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+    notes: "NOTE: It is possible for networks compliant with version 15.2.1 or earlier versions of this specification to send the Mapped EPS bearer contexts IE with IEI of value \"7F\" for this message."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xCB for PDU SESSION MODIFICATION COMMAND"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 89
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.9.2"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-FIVE-GSM-CAUSE"
+    condition_spec_ref: "TS 24.501 8.3.9.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional SessionAmbr session_ambr = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 42
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 6
+    value_max_octets: 6
+    spec_clause: "TS 24.501 8.3.9.3"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-SESSION-AMBR"
+    condition_spec_ref: "TS 24.501 8.3.9.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional GprsTimer rq_timer_value = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    iei: 86
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.9.4"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-RQ-TIMER-VALUE"
+    condition_spec_ref: "TS 24.501 8.3.9.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AlwaysOnPduSessionIndication always_on_pdu_session_indication = 9 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    iei: 8
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.9.5"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-ALWAYS-ON-PDU-SESSION-INDICATION"
+    condition_spec_ref: "TS 24.501 8.3.9.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedQosRules authorized_qos_rules = 10 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 122
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.6"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-AUTHORIZED-QOS-RULES"
+    condition_spec_ref: "TS 24.501 8.3.9.6"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional MappedEpsBearerContexts mapped_eps_bearer_contexts = 11 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    iei: 117
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.7"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-MAPPED-EPS-BEARER-CONTEXTS"
+    condition_spec_ref: "TS 24.501 8.3.9.7"
+    alternate_iei {
+      iei: 127
+      iei_width_bits: 8
+      condition_rule_id: "R-MODCMD-MAPPED-EPS-LEGACY-IEI-7F"
+      spec_ref: "3GPP TS 24.501 V19.6.2 table 8.3.9.1.1 NOTE"
+    }
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RequestedQosFlowDescriptions authorized_qos_flow_descriptions = 12 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    iei: 121
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.8"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-AUTHORIZED-QOS-FLOW-DESCRIPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.9.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 13 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.9"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.9.9"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AtsssContainer atsss_container = 14 [(nascodec.v1.nas) = {
+    encoding_order: 13
+    iei: 119
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 0
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.11"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-ATSSS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.9.11"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional IpHeaderCompressionConfiguration ip_header_compression_configuration = 15 [(nascodec.v1.nas) = {
+    encoding_order: 14
+    iei: 102
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 3
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.9.12"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-IP-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.9.12"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PortManagementInformationContainer port_management_information_container = 16 [(nascodec.v1.nas) = {
+    encoding_order: 15
+    iei: 116
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.13"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-PORT-MANAGEMENT-INFORMATION-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.9.13"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServingPlmnRateControl serving_plmn_rate_control = 17 [(nascodec.v1.nas) = {
+    encoding_order: 16
+    iei: 30
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 2
+    value_max_octets: 2
+    spec_clause: "TS 24.501 8.3.9.14"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-SERVING-PLMN-RATE-CONTROL"
+    condition_spec_ref: "TS 24.501 8.3.9.14"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EthernetHeaderCompressionConfiguration ethernet_header_compression_configuration = 18 [(nascodec.v1.nas) = {
+    encoding_order: 17
+    iei: 31
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.9.15"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-ETHERNET-HEADER-COMPRESSION-CONFIGURATION"
+    condition_spec_ref: "TS 24.501 8.3.9.15"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ReceivedMbsContainer received_mbs_container = 19 [(nascodec.v1.nas) = {
+    encoding_order: 18
+    iei: 113
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 6
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.16"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-RECEIVED-MBS-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.9.16"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 20 [(nascodec.v1.nas) = {
+    encoding_order: 19
+    iei: 114
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.17"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-SERVICE-LEVEL-AA-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.9.17"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Snssai alternative_s_nssai = 21 [(nascodec.v1.nas) = {
+    encoding_order: 20
+    iei: 90
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 8
+    spec_clause: "TS 24.501 8.3.9.18"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-ALTERNATIVE-S-NSSAI"
+    condition_spec_ref: "TS 24.501 8.3.9.18"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional N3qai n3qai = 22 [(nascodec.v1.nas) = {
+    encoding_order: 21
+    iei: 112
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 6
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.19"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-N3QAI"
+    condition_spec_ref: "TS 24.501 8.3.9.19"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ProtocolDescription protocol_description = 23 [(nascodec.v1.nas) = {
+    encoding_order: 22
+    iei: 115
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.9.20"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-PROTOCOL-DESCRIPTION"
+    condition_spec_ref: "TS 24.501 8.3.9.20"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EcnMarkingForL4sIndication ecn_marking_for_l4s_indication = 24 [(nascodec.v1.nas) = {
+    encoding_order: 23
+    iei: 56
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 0
+    value_max_octets: 255
+    spec_clause: "TS 24.501 8.3.9.21"
+    spec_table: "8.3.9.1.1"
+    condition_rule_id: "R-PDUSESSMODCMD-ECN-MARKING-FOR-L4S-INDICATION"
+    condition_spec_ref: "TS 24.501 8.3.9.21"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION MODIFICATION COMPLETE - TS 24.501 clause 8.3.10, table 8.3.10.1.1
+// ==========================================================================
+message PduSessionModificationComplete {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION MODIFICATION COMPLETE"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.10"
+    table: "8.3.10.1.1"
+    message_type_code: 204
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 2
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+    notes: "NOTE: It is possible for UEs compliant with version 15.3.0 of this specification to include the 5GSM cause IE with IEI 59 in the PDU SESSION MODIFICATION COMPLETE message, and therefore the IEI 59 cannot be used for other optional IEs other than the 5GSM cause IE for future extensions of the PDU SESSION MODIFICATION COMPLETE message."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xCC for PDU SESSION MODIFICATION COMPLETE"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.10.2"
+    spec_table: "8.3.10.1.1"
+    condition_rule_id: "R-PDUSESSMODCOMP-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.10.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional PortManagementInformationContainer port_management_information_container = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 116
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.10.3"
+    spec_table: "8.3.10.1.1"
+    condition_rule_id: "R-PDUSESSMODCOMP-PORT-MANAGEMENT-INFORMATION-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.10.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION MODIFICATION COMMAND REJECT - TS 24.501 clause 8.3.11, table 8.3.11.1.1
+// ==========================================================================
+message PduSessionModificationCommandReject {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION MODIFICATION COMMAND REJECT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.11"
+    table: "8.3.11.1.1"
+    message_type_code: 205
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 1
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xCD for PDU SESSION MODIFICATION COMMAND REJECT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.11.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.11.2"
+    spec_table: "8.3.11.1.1"
+    condition_rule_id: "R-PDUSESSMODCMDREJ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.11.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION RELEASE REQUEST - TS 24.501 clause 8.3.12, table 8.3.12.1.1
+// ==========================================================================
+message PduSessionReleaseRequest {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION RELEASE REQUEST"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.12"
+    table: "8.3.12.1.1"
+    message_type_code: 209
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 2
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD1 for PDU SESSION RELEASE REQUEST"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 89
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.12.2"
+    spec_table: "8.3.12.1.1"
+    condition_rule_id: "R-PDUSESSRELREQ-FIVE-GSM-CAUSE"
+    condition_spec_ref: "TS 24.501 8.3.12.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.12.3"
+    spec_table: "8.3.12.1.1"
+    condition_rule_id: "R-PDUSESSRELREQ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.12.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION RELEASE REJECT - TS 24.501 clause 8.3.13, table 8.3.13.1.1
+// ==========================================================================
+message PduSessionReleaseReject {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION RELEASE REJECT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.13"
+    table: "8.3.13.1.1"
+    message_type_code: 210
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 1
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD2 for PDU SESSION RELEASE REJECT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.13.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.13.2"
+    spec_table: "8.3.13.1.1"
+    condition_rule_id: "R-PDUSESSRELREJ-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.13.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION RELEASE COMMAND - TS 24.501 clause 8.3.14, table 8.3.14.1.1
+// ==========================================================================
+message PduSessionReleaseCommand {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION RELEASE COMMAND"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.14"
+    table: "8.3.14.1.1"
+    message_type_code: 211
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 7
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD3 for PDU SESSION RELEASE COMMAND"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.14.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional GprsTimer3 back_off_timer_value = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 55
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.14.2"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-BACK-OFF-TIMER-VALUE"
+    condition_spec_ref: "TS 24.501 8.3.14.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional EapMessage eap_message = 7 [(nascodec.v1.nas) = {
+    encoding_order: 7
+    iei: 120
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 4
+    value_max_octets: 1500
+    spec_clause: "TS 24.501 8.3.14.3"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-EAP-MESSAGE"
+    condition_spec_ref: "TS 24.501 8.3.14.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCongestionReattemptIndicator five_gsm_congestion_re_attempt_indicator = 8 [(nascodec.v1.nas) = {
+    encoding_order: 8
+    iei: 97
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.14.5"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-FIVE-GSM-CONGESTION-RE-ATTEMPT-INDICATOR"
+    condition_spec_ref: "TS 24.501 8.3.14.5"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 9 [(nascodec.v1.nas) = {
+    encoding_order: 9
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.14.4"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.14.4"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional AccessType access_type = 10 [(nascodec.v1.nas) = {
+    encoding_order: 10
+    iei: 13
+    iei_width_bits: 4
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_1
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    value_bits: 4
+    spec_clause: "TS 24.501 8.3.14.6"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-ACCESS-TYPE"
+    condition_spec_ref: "TS 24.501 8.3.14.6"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ServiceLevelAaContainer service_level_aa_container = 11 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    iei: 114
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.14.7"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-SERVICE-LEVEL-AA-CONTAINER"
+    condition_spec_ref: "TS 24.501 8.3.14.7"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional Snssai alternative_s_nssai = 12 [(nascodec.v1.nas) = {
+    encoding_order: 12
+    iei: 90
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV
+    category: NAS_IE_CATEGORY_TYPE_4
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_ONE_OCTET
+    value_min_octets: 1
+    value_max_octets: 8
+    spec_clause: "TS 24.501 8.3.14.8"
+    spec_table: "8.3.14.1.1"
+    condition_rule_id: "R-PDUSESSRELCMD-ALTERNATIVE-S-NSSAI"
+    condition_spec_ref: "TS 24.501 8.3.14.8"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// PDU SESSION RELEASE COMPLETE - TS 24.501 clause 8.3.15, table 8.3.15.1.1
+// ==========================================================================
+message PduSessionReleaseComplete {
+  option (nascodec.v1.nas_message) = {
+    name: "PDU SESSION RELEASE COMPLETE"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.15"
+    table: "8.3.15.1.1"
+    message_type_code: 212
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 2
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD4 for PDU SESSION RELEASE COMPLETE"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 89
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TV
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 8.3.15.2"
+    spec_table: "8.3.15.1.1"
+    condition_rule_id: "R-PDUSESSRELCOMP-FIVE-GSM-CAUSE"
+    condition_spec_ref: "TS 24.501 8.3.15.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional ExtendedProtocolConfigurationOptions extended_protocol_configuration_options = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 123
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 1
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.15.3"
+    spec_table: "8.3.15.1.1"
+    condition_rule_id: "R-PDUSESSRELCOMP-EXTENDED-PROTOCOL-CONFIGURATION-OPTIONS"
+    condition_spec_ref: "TS 24.501 8.3.15.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// 5GSM STATUS - TS 24.501 clause 8.3.16, table 8.3.16.1.1
+// ==========================================================================
+message FiveGsmStatus {
+  option (nascodec.v1.nas_message) = {
+    name: "5GSM STATUS"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.16"
+    table: "8.3.16.1.1"
+    message_type_code: 214
+    extended_protocol_discriminator: 46
+    direction: "both"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 0
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD6 for 5GSM STATUS"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  FiveGsmCause five_gsm_cause = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_NONE
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_table: "8.3.16.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// SERVICE-LEVEL AUTHENTICATION COMMAND - TS 24.501 clause 8.3.17, table 8.3.17.1.1
+// ==========================================================================
+message ServiceLevelAuthenticationCommand {
+  option (nascodec.v1.nas_message) = {
+    name: "SERVICE-LEVEL AUTHENTICATION COMMAND"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.17"
+    table: "8.3.17.1.1"
+    message_type_code: 216
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 0
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD8 for SERVICE-LEVEL AUTHENTICATION COMMAND"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  ServiceLevelAaContainer service_level_aa_container = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_LV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65536
+    spec_table: "8.3.17.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// SERVICE-LEVEL AUTHENTICATION COMPLETE - TS 24.501 clause 8.3.18, table 8.3.18.1.1
+// ==========================================================================
+message ServiceLevelAuthenticationComplete {
+  option (nascodec.v1.nas_message) = {
+    name: "SERVICE-LEVEL AUTHENTICATION COMPLETE"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.18"
+    table: "8.3.18.1.1"
+    message_type_code: 217
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 5
+    optional_ie_count: 0
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xD9 for SERVICE-LEVEL AUTHENTICATION COMPLETE"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  ServiceLevelAaContainer service_level_aa_container = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    format: NAS_IE_FORMAT_LV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_MANDATORY
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 3
+    value_max_octets: 65536
+    spec_table: "8.3.18.1.1"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// REMOTE UE REPORT - TS 24.501 clause 8.3.19, table 8.3.19.1.1
+// ==========================================================================
+message RemoteUeReport {
+  option (nascodec.v1.nas_message) = {
+    name: "REMOTE UE REPORT"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.19"
+    table: "8.3.19.1.1"
+    message_type_code: 218
+    extended_protocol_discriminator: 46
+    direction: "UE to network"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 2
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xDA for REMOTE UE REPORT"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RemoteUeContextList remote_ue_context_connected = 5 [(nascodec.v1.nas) = {
+    encoding_order: 5
+    iei: 118
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 13
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.19.2"
+    spec_table: "8.3.19.1.1"
+    condition_rule_id: "R-REMOTEUEREPORT-REMOTE-UE-CONTEXT-CONNECTED"
+    condition_spec_ref: "TS 24.501 8.3.19.2"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  optional RemoteUeContextList remote_ue_context_disconnected = 6 [(nascodec.v1.nas) = {
+    encoding_order: 6
+    iei: 112
+    iei_width_bits: 8
+    format: NAS_IE_FORMAT_TLV_E
+    category: NAS_IE_CATEGORY_TYPE_6
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    length_indicator: NAS_LENGTH_INDICATOR_TWO_OCTETS
+    value_min_octets: 13
+    value_max_octets: 65535
+    spec_clause: "TS 24.501 8.3.19.3"
+    spec_table: "8.3.19.1.1"
+    condition_rule_id: "R-REMOTEUEREPORT-REMOTE-UE-CONTEXT-DISCONNECTED"
+    condition_spec_ref: "TS 24.501 8.3.19.3"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
+}
+
+// ==========================================================================
+// REMOTE UE REPORT RESPONSE - TS 24.501 clause 8.3.20, table 8.3.20.1.1
+// ==========================================================================
+message RemoteUeReportResponse {
+  option (nascodec.v1.nas_message) = {
+    name: "REMOTE UE REPORT RESPONSE"
+    specification: "3GPP TS 24.501 V19.6.2"
+    clause: "8.3.20"
+    table: "8.3.20.1.1"
+    message_type_code: 219
+    extended_protocol_discriminator: 46
+    direction: "network to UE"
+    significance: "dual"
+    mandatory_ie_count: 4
+    optional_ie_count: 0
+    schema_version: "2.2.0"
+    field_number_policy: "stable ABI namespace; field numbers are not IEIs"
+    mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
+  };
+
+  ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
+    encoding_order: 1
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.2"
+    value_source: "wire"
+    notes: "octet 1 of the message; 0x2E for 5GS session management"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 pdu_session_identity = 2 [(nascodec.v1.nas) = {
+    encoding_order: 2
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.4"
+    value_source: "wire"
+    notes: "octet 2 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  uint32 procedure_transaction_identity = 3 [(nascodec.v1.nas) = {
+    encoding_order: 3
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.6"
+    value_source: "wire"
+    notes: "octet 3 of a 5GSM message"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  NasMessageType message_type = 4 [(nascodec.v1.nas) = {
+    encoding_order: 4
+    format: NAS_IE_FORMAT_V
+    category: NAS_IE_CATEGORY_TYPE_3
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
+    spec_clause: "TS 24.501 9.7"
+    value_source: "wire"
+    notes: "octet 4 of a 5GSM message; 0xDB for REMOTE UE REPORT RESPONSE"
+    repetition: NAS_IE_REPETITION_NOT_REPEATED
+  }];
+
+  // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
+  reserved 900 to 999;
 }

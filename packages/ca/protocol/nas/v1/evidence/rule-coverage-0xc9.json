@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "62f0c9e910a5e4f8479502ce252cd20db8df010d071acd7b7b2d228e781998f4",
+  "descriptor_sha256": "640cdbaf29479ef2033b6f50e5eb29384de393ef57cce739233d38a1d1d836a3",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -1601,8 +1601,8 @@
       ]
     }
   ],
-  "rules_registry_version": 4,
-  "schema_version": "2.1.0",
+  "rules_registry_version": 5,
+  "schema_version": "2.2.0",
   "summary": {
     "forward_compatibility_rules": [
       "R-DELEGATED-UNKNOWN-EPCO-CONTAINER",
@@ -1622,6 +1622,6 @@
       "NAS_RULE_READINESS_INCOMPLETE": 2
     },
     "rules_referenced_by_0xc9": 101,
-    "rules_total": 101
+    "rules_total": 488
   }
 }

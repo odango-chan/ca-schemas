@@ -48,8 +48,9 @@ IDENTITY = PACKAGE / "evidence/nas_schema.descriptor.identity.json"
 COVERAGE = PACKAGE / "evidence/rule-coverage-0xc9.json"
 PROTO_FILES = [
     "nas_5gsm_common.proto",
-    "nas_5gsm_ies.proto",
     "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
+    "nas_5gsm_ies.proto",
     "nas_5gmm_ies.proto",
     "nas_rules.proto",
     "nas_5gsm.proto",
@@ -59,8 +60,8 @@ CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
 RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
-SUPPORTED_SCHEMA_VERSIONS = {"2.1.0"}
-SUPPORTED_REGISTRY_VERSIONS = {4}
+SUPPORTED_SCHEMA_VERSIONS = {"2.2.0"}
+SUPPORTED_REGISTRY_VERSIONS = {5}
 SUPPORTED_RULE_KINDS = {
     "NAS_RULE_KIND_CONDITIONAL": "condition",
     "NAS_RULE_KIND_ELEMENT_LAYOUT": "element_layout",

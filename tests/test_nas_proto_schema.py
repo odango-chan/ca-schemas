@@ -37,8 +37,9 @@ PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
 PROTO_FILES = [
     "nas_5gsm_common.proto",
-    "nas_5gsm_ies.proto",
     "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
+    "nas_5gsm_ies.proto",
     "nas_5gmm_ies.proto",
     "nas_rules.proto",
     "nas_5gsm.proto",
@@ -495,7 +496,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "2.1.0")
+        self.assertEqual(file_meta.schema_version, "2.2.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -958,8 +959,8 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "2.1.0")
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.schema_version, "2.2.0")
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1467,7 +1468,7 @@ class RightsProvenanceTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in PKG.glob("nas_*.proto")),
                          sorted(["nas_5gsm.proto", "nas_5gsm_common.proto", "nas_5gsm_ies.proto",
                                  "nas_5gmm.proto", "nas_5gmm_common.proto", "nas_5gmm_ies.proto",
-                                 "nas_rules.proto"]))
+                                 "nas_common_ies.proto", "nas_rules.proto"]))
 
     def test_official_version_date_and_internal_snapshot_are_recorded_separately(self):
         toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
@@ -1512,15 +1513,15 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "2.1.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
+            self.assertEqual(meta.schema_version, "2.2.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "2.1.0")
-        self.assertEqual(RULES["schema_version"], "2.1.0")
+        self.assertEqual(conformance["schema_version"], "2.2.0")
+        self.assertEqual(RULES["schema_version"], "2.2.0")
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

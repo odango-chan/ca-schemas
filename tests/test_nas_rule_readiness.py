@@ -39,8 +39,9 @@ PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
 PROTO_FILES = [
     "nas_5gsm_common.proto",
-    "nas_5gsm_ies.proto",
     "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
+    "nas_5gsm_ies.proto",
     "nas_5gmm_ies.proto",
     "nas_rules.proto",
     "nas_5gsm.proto",
@@ -155,9 +156,9 @@ class DescriptorDeterminismTests(unittest.TestCase):
     def test_identity_records_schema_identity_and_generator(self):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
-        self.assertEqual(schema["schema_version"], "2.1.0")
+        self.assertEqual(schema["schema_version"], "2.2.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 4)
+        self.assertEqual(schema["rules_registry_version"], 5)
         self.assertEqual(
             set(schema["schema_identities"]),
             set(PROTO_FILES),
@@ -199,7 +200,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -214,7 +215,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 4)
+        self.assertEqual(registry.meta.rules_registry_version, 5)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)
@@ -302,14 +303,14 @@ class ProjectionConsistencyTests(unittest.TestCase):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         self.assertEqual(coverage["descriptor_sha256"], identity["descriptor_sha256"])
-        self.assertEqual(coverage["schema_version"], "2.1.0")
+        self.assertEqual(coverage["schema_version"], "2.2.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
-        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"],
-                         coverage["summary"]["rules_total"])
+        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 101)
+        self.assertGreater(coverage["summary"]["rules_total"], 101)
 
     def test_inventory_projection_still_matches_descriptor(self):
-        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
+        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
         self.assertEqual(len(INVENTORY["entries"]), 21)
 
 
@@ -452,10 +453,15 @@ class C09MetadataCoverageTests(unittest.TestCase):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
         self.assertEqual(summary["rules_total"], len(meta.rules))
-        self.assertEqual(summary["rules_referenced_by_0xc9"], summary["rules_total"])
-        # Final Phase A counts after the independent-review remediation. They are
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 101)
+        self.assertGreater(summary["rules_total"], summary["rules_referenced_by_0xc9"])
+        # The readiness histogram is the 0xC9-reachable subset (the Phase A rule
+        # family); rules_total covers the whole schema rule registry. Both are
         # recomputed from the descriptor on every run, never copied from a report.
-        self.assertEqual(summary["rules_total"], 101)
+        self.assertEqual(
+            sum(summary["readiness"].values()), summary["rules_referenced_by_0xc9"]
+        )
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 101)
         self.assertEqual(
             summary["readiness"],
             {

@@ -1,7 +1,7 @@
 {
-  "descriptor_bytes": 739008,
+  "descriptor_bytes": 740466,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "8bcacb72d42573b7f805f092e8c1ef00628407084ee37060971da5cbc93a3cff",
+  "descriptor_sha256": "515748790ad7fc9deb7ae1e91920bb471483e1d17f9ccd3edb13d324a2904088",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -27,11 +27,11 @@
   "schema_file_sha256": {
     "nas_5gmm.proto": "94cbcabab6f68712872a44a9b803149e6f9011d561dad6acbff9821f361589f8",
     "nas_5gmm_common.proto": "e5e54390b015d9ed47e1fb8f6e3efb39de90e7f5936772c84372c8564fbfa3e2",
-    "nas_5gmm_ies.proto": "aecc60e55c9e6cbae17ae5ec21e3ca482be474cc0e3ed284327d170deb4a2c6a",
+    "nas_5gmm_ies.proto": "72239146fb0bcbd2c79e0d22bcaee8556a598a12372c1e61c068b3ccb330cf89",
     "nas_5gsm.proto": "4f2b06d1709289eabb9ec60db897f5f21ac0986e2a31c37f3f84e11c893a3ebf",
     "nas_5gsm_common.proto": "387e069b77358619c90a01c1e947802f6c0f8bb79548715754eba05fc899af98",
-    "nas_5gsm_ies.proto": "64bdb5837f1dc7cb3c86c36fdfc297219f8179277aace85a2baf1b71ad64c71d",
-    "nas_common_ies.proto": "60a1860db569861f4a85999f13ce91b220df989097a903966acf19b2da91a9b0",
+    "nas_5gsm_ies.proto": "13f2be7d7075f42aa58e296177a55083ab7231afbc93919cf0a85cbe2c2db2ff",
+    "nas_common_ies.proto": "e0bc3bc269d9525db62e460e1a80a0e4b5ed2d34d61efa34db314c51929dec09",
     "nas_rules.proto": "866228f2f462a038ce4577f9b2e0e2ae05cace0f6906655572956827fada2c68"
   },
   "sha256_policy": "SHA-256 over the exact bytes of the FileDescriptorSet produced by the pinned protoc with --include_imports. The digest is stored in this side-car file and never inside the descriptor set, so there is no self-referential digest."

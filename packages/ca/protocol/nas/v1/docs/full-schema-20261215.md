@@ -145,6 +145,21 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   matching table row (not attached to a field).
 - 62 mandatory IE rows have no separate inclusion sub-clause (normal: they are
   mandatory); 0 optional/conditional rows lack one.
+- **Clause-vs-table length contradictions** (recorded structurally as
+  `NasSpecConflict`, `validator_treatment: DO_NOT_ENFORCE_PENDING_REVIEW`; the
+  schema encodes the occurrence table bounds and does not enforce the disputed
+  clause bound): 9.11.3.18C Ciphering key data (clause max 2675 octets vs table
+  8.2.7.1.1 row IEI 74 `TLV-E 34-n`) and 9.11.3.31B Mapped NSSAI (clause min 4
+  octets vs table 8.2.6.1.1 row IEI 35 `TLV 3-42`). The IE metadata value
+  bounds are aligned with the occurrence table bounds (so the IE and its
+  occurrences never disagree); with 9.11.4.37 these are the only recorded
+  conflicts.
+- **Table length anomalies** (schema follows the table faithfully; no
+  retrospective correction): 8.2.34.1 Relay key request parameters `LV 22-65537`
+  (the derived value max exceeds the LV carrier), 8.3.2/8.3.17/8.3.18 `LV-E
+  *-65538` (value max exceeds the LV-E carrier), 8.2.37 EAP message `LV-E
+  7-1503` (other EAP rows say `LV-E 6-1502`); the clause 9.11.3.18C maximum and
+  9.11.3.31B minimum also differ from their message table rows (see above).
 
 ## 6. Independent verification and review status
 
@@ -161,8 +176,25 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   verbatim-run scan reports only 4 pre-existing baseline hits). P3 wording
   findings (669-row breakdown, double-count) were corrected. The P2
   verifier/evidence gap remains open and is stated here.
-- Independent protocol review (`_nas-proto-work/review-protocol.md`) is
-  recorded in the PR conversation; findings are tracked there.
+- Independent protocol review (`_nas-proto-work/review-protocol.md`, local,
+  reviewed at this head): coverage **PASS** (58/58 message tables, 57/57 typed
+  message types, 177/177 IEs, 18 Void absent), occurrence metadata **PASS**
+  (669/669 rows, 0 mismatches on IEI/width, format, category, presence, value
+  bounds, order and half-octet pairing), rules **PASS** (488 rules; every O/C
+  occurrence covered exactly once; no mandatory row carries a rule), errata
+  **PASS** (all 23 verified against the spec), 0xC9 **PASS** (21 IEs, 101 rules
+  set-equal to the baseline, 7F alternate and unknown-IE collection intact).
+  Findings: **0 P1, 2 P2, 7 P3**. The two P2 clause-vs-table length
+  contradictions (9.11.3.18C, 9.11.3.31B) were remediated: `NasSpecConflict`
+  records added and the IE metadata value bounds aligned with the occurrence
+  bounds (see §5). The P3 items are metadata/traceability and are recorded
+  here rather than silently fixed: 9.11.2.17/9.11.2.18 (pre-existing baseline
+  type-1 IEs, unchanged) do not declare their spare bits as
+  `fixed_bit_regions`; the three conditional rows are not counted in
+  `mandatory_ie_count`/`optional_ie_count` (no `conditional_ie_count` in the
+  contract); table clause canonicalisation is not visible in the descriptor
+  (raw captions are local-only); low-level layout rules are not present for the
+  new IEs beyond what §4 lists.
 - The 45 partial IE definitions and the remaining rule/codepoint gaps mean
   **this branch does not yet claim complete coverage of TS 24.501 V19.6.2**.
   Message coverage and occurrence metadata are complete; 74.6% of IE definitions

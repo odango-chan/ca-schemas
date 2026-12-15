@@ -1464,7 +1464,7 @@
    "file": "nas_common_ies.proto",
    "status": "complete",
    "value_min_octets": 1,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -1584,7 +1584,7 @@
    "file": "nas_common_ies.proto",
    "status": "complete",
    "value_min_octets": 4,
-   "value_max_octets": 1500,
+   "value_max_octets": 1501,
    "fields": 1
   },
   {
@@ -1593,8 +1593,8 @@
    "message": "UnavailabilityInformation",
    "file": "nas_common_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 7,
    "fields": 1
   },
   {
@@ -1603,8 +1603,8 @@
    "message": "UnavailabilityConfiguration",
    "file": "nas_common_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 4,
    "fields": 1
   },
   {
@@ -1613,8 +1613,8 @@
    "message": "GprsTimer",
    "file": "nas_common_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -1623,8 +1623,8 @@
    "message": "GprsTimer2",
    "file": "nas_common_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -1633,8 +1633,8 @@
    "message": "GprsTimer3",
    "file": "nas_common_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -1774,7 +1774,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 34,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -1803,8 +1803,8 @@
    "message": "AccessTechnologyUtilizationControl",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 0,
+   "value_max_octets": 3,
    "fields": 1
   },
   {
@@ -1863,8 +1863,8 @@
    "message": "AuthenticationFailureParameter",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 14,
+   "value_max_octets": 14,
    "fields": 1
   },
   {
@@ -1873,8 +1873,8 @@
    "message": "AuthenticationParameterAutn",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 16,
+   "value_max_octets": 16,
    "fields": 1
   },
   {
@@ -1883,8 +1883,8 @@
    "message": "AuthenticationParameterRand",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 16,
+   "value_max_octets": 16,
    "fields": 1
   },
   {
@@ -1893,8 +1893,8 @@
    "message": "AuthenticationResponseParameter",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 16,
+   "value_max_octets": 16,
    "fields": 1
   },
   {
@@ -1914,7 +1914,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 0,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -1934,7 +1934,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 31,
-   "value_max_octets": 2672,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -1953,8 +1953,8 @@
    "message": "DaylightSavingTime",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -1983,8 +1983,8 @@
    "message": "EmergencyNumberList",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 3,
+   "value_max_octets": 48,
    "fields": 1
   },
   {
@@ -1993,8 +1993,8 @@
    "message": "EpsBearerContextStatus",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 2,
+   "value_max_octets": 2,
    "fields": 1
   },
   {
@@ -2004,7 +2004,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
    "value_min_octets": 1,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2013,8 +2013,8 @@
    "message": "EpsNasSecurityAlgorithms",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2023,8 +2023,8 @@
    "message": "ExtendedEmergencyNumberList",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 4,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2033,8 +2033,8 @@
    "message": "ExtendedDrxParameters",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 2,
    "fields": 1
   },
   {
@@ -2043,8 +2043,8 @@
    "message": "ImeisvRequest",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2113,7 +2113,7 @@
    "message": "MappedNssai",
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
-   "value_min_octets": 2,
+   "value_min_octets": 1,
    "value_max_octets": 40,
    "fields": 1
   },
@@ -2123,8 +2123,8 @@
    "message": "MobileStationClassmark2",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 3,
+   "value_max_octets": 3,
    "fields": 1
   },
   {
@@ -2144,7 +2144,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
    "value_min_octets": 1,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2163,8 +2163,8 @@
    "message": "NetworkName",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2183,8 +2183,8 @@
    "message": "Non3gppNwProvidedPolicies",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2234,7 +2234,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 1,
-   "value_max_octets": 11,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2293,8 +2293,8 @@
    "message": "PlmnList",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 3,
+   "value_max_octets": 45,
    "fields": 1
   },
   {
@@ -2313,8 +2313,8 @@
    "message": "ReleaseAssistanceIndication",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2333,8 +2333,8 @@
    "message": "S1UeNetworkCapability",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 2,
+   "value_max_octets": 13,
    "fields": 1
   },
   {
@@ -2343,8 +2343,8 @@
    "message": "S1UeSecurityCapability",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 2,
+   "value_max_octets": 5,
    "fields": 1
   },
   {
@@ -2394,7 +2394,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 17,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2403,8 +2403,8 @@
    "message": "SupportedCodecList",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 3,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2413,8 +2413,8 @@
    "message": "TimeZone",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2423,8 +2423,8 @@
    "message": "TimeZoneAndTime",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 7,
+   "value_max_octets": 7,
    "fields": 1
   },
   {
@@ -2494,7 +2494,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "complete",
    "value_min_octets": 1,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2533,8 +2533,8 @@
    "message": "WusAssistanceInformation",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2583,8 +2583,8 @@
    "message": "UeRequestType",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 1,
+   "value_max_octets": 1,
    "fields": 1
   },
   {
@@ -2603,8 +2603,8 @@
    "message": "Nid",
    "file": "nas_5gmm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 6,
+   "value_max_octets": 6,
    "fields": 1
   },
   {
@@ -2654,7 +2654,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 0,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2684,7 +2684,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 0,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2713,8 +2713,8 @@
    "message": "RelayKeyRequestParameters",
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
-   "value_min_octets": 20,
-   "value_max_octets": 65532,
+   "value_min_octets": 21,
+   "value_max_octets": 65536,
    "fields": 1
   },
   {
@@ -2734,7 +2734,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 49,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2764,7 +2764,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 5,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2774,7 +2774,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 1,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {
@@ -2814,7 +2814,7 @@
    "file": "nas_5gmm_ies.proto",
    "status": "partial",
    "value_min_octets": 3,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -2953,8 +2953,8 @@
    "message": "ServingPlmnRateControl",
    "file": "nas_5gsm_ies.proto",
    "status": "delegated",
-   "value_min_octets": null,
-   "value_max_octets": null,
+   "value_min_octets": 2,
+   "value_max_octets": 2,
    "fields": 1
   },
   {
@@ -3114,7 +3114,7 @@
    "file": "nas_5gsm_ies.proto",
    "status": "partial",
    "value_min_octets": 6,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -3144,7 +3144,7 @@
    "file": "nas_5gsm_ies.proto",
    "status": "partial",
    "value_min_octets": 3,
-   "value_max_octets": 65532,
+   "value_max_octets": 65535,
    "fields": 1
   },
   {
@@ -3164,7 +3164,7 @@
    "file": "nas_5gsm_ies.proto",
    "status": "partial",
    "value_min_octets": 0,
-   "value_max_octets": 253,
+   "value_max_octets": 255,
    "fields": 1
   },
   {

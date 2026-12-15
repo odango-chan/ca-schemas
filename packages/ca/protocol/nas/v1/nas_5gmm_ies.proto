@@ -1125,7 +1125,7 @@ message FiveGsMobileIdentity {
     clause: "9.11.3.4"
     table: "9.11.3.4.1"
     value_min_octets: 1
-    value_max_octets: 11
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.4 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -2343,6 +2343,8 @@ message AuthenticationFailureParameter {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.14"
     table: "9.11.3.14.1"
+    value_min_octets: 14
+    value_max_octets: 14
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.2.2"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.2.2; only the NAS framing is modelled here."
@@ -2367,6 +2369,8 @@ message AuthenticationParameterAutn {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.15"
     table: "9.11.3.15.1"
+    value_min_octets: 16
+    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.1.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1.1; only the NAS framing is modelled here."
@@ -2391,6 +2395,8 @@ message AuthenticationParameterRand {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.16"
     table: "9.11.3.16.1"
+    value_min_octets: 16
+    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.1; only the NAS framing is modelled here."
@@ -2415,6 +2421,8 @@ message AuthenticationResponseParameter {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.17"
     table: "9.11.3.17.1"
+    value_min_octets: 16
+    value_max_octets: 16
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.4"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.4; only the NAS framing is modelled here."
@@ -2488,7 +2496,7 @@ message CagInformationList {
     clause: "9.11.3.18A"
     table: "9.11.3.18A.1"
     value_min_octets: 0
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.18A (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -2538,10 +2546,19 @@ message CipheringKeyData {
     clause: "9.11.3.18C"
     table: "9.11.3.18C.1"
     value_min_octets: 31
-    value_max_octets: 2672
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.18C (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    spec_conflicts {
+      id: "C-9.11.3.18C-CIPHERING-KEY-DATA-MAX-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.3.18C"
+      clause_assertion: "The clause states a type 6 information element with a total length of 34 to 2675 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.2.7.1.1 (row IEI 74)"
+      table_assertion: "Table 8.2.7.1.1 gives the message occurrence length as TLV-E 34-n, i.e. a minimum total length of 34 octets with an open upper bound (value 31..65535 under the schema framing convention)."
+      schema_resolution: "The schema records the occurrence table bounds for the IE and its message occurrence (value 31..65535); the clause maximum of 2675 octets is recorded here and a strict validator must not treat it as an unconditional rejection bound pending review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -2599,6 +2616,8 @@ message DaylightSavingTime {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.19"
     table: "9.11.3.19.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.12"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.12; only the NAS framing is modelled here."
@@ -2672,6 +2691,8 @@ message EmergencyNumberList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.23"
     table: "9.11.3.23.1"
+    value_min_octets: 3
+    value_max_octets: 48
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.13; only the NAS framing is modelled here."
@@ -2696,6 +2717,8 @@ message EpsBearerContextStatus {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.23A"
     table: "9.11.3.23A.1"
+    value_min_octets: 2
+    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.2.1"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.2.1; only the NAS framing is modelled here."
@@ -2721,7 +2744,7 @@ message EpsNasMessageContainer {
     clause: "9.11.3.24"
     table: "9.11.3.24.1"
     value_min_octets: 1
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -2744,6 +2767,8 @@ message EpsNasSecurityAlgorithms {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.25"
     table: "9.11.3.25.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.23"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.23; only the NAS framing is modelled here."
@@ -2768,6 +2793,8 @@ message ExtendedEmergencyNumberList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.26"
     table: "9.11.3.26.1"
+    value_min_octets: 4
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.37A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.37A; only the NAS framing is modelled here."
@@ -2792,6 +2819,8 @@ message ExtendedDrxParameters {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.26A"
     table: "9.11.3.26A.1"
+    value_min_octets: 1
+    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.32; only the NAS framing is modelled here."
@@ -2816,6 +2845,8 @@ message ImeisvRequest {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.28"
     table: "9.11.3.28.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.10"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.10; only the NAS framing is modelled here."
@@ -2965,11 +2996,20 @@ message MappedNssai {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31B"
     table: "9.11.3.31B.1"
-    value_min_octets: 2
+    value_min_octets: 1
     value_max_octets: 40
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.31B (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
+    spec_conflicts {
+      id: "C-9.11.3.31B-MAPPED-NSSAI-MIN-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.3.31B"
+      clause_assertion: "The clause states a type 4 information element with a total length of 4 to 42 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.2.6.1.1 (row IEI 35)"
+      table_assertion: "Table 8.2.6.1.1 gives the message occurrence length as TLV 3-42, i.e. a minimum total length of 3 octets and a maximum of 42 octets (value 1..40 under the schema framing convention)."
+      schema_resolution: "The schema records the occurrence table bounds for the IE and its message occurrence (value 1..40); the clause minimum of 4 octets is recorded here and a strict validator must not treat it as an unconditional rejection bound pending review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
   bytes raw_value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -2990,6 +3030,8 @@ message MobileStationClassmark2 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.31C"
     table: "9.11.3.31C.1"
+    value_min_octets: 3
+    value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.1.6"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.6; only the NAS framing is modelled here."
@@ -3053,7 +3095,7 @@ message NasMessageContainer {
     clause: "9.11.3.33"
     table: "9.11.3.33.1"
     value_min_octets: 1
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -3114,6 +3156,8 @@ message NetworkName {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.35"
     table: "9.11.3.35.1"
+    value_min_octets: 1
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.5a"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.5a; only the NAS framing is modelled here."
@@ -3186,6 +3230,8 @@ message Non3gppNwProvidedPolicies {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.36A"
     table: "9.11.3.36A.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.5.37"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.5.37; only the NAS framing is modelled here."
@@ -4269,6 +4315,8 @@ message PlmnList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.45"
     table: "9.11.3.45.1"
+    value_min_octets: 3
+    value_max_octets: 45
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.1.13"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.1.13; only the NAS framing is modelled here."
@@ -4318,6 +4366,8 @@ message ReleaseAssistanceIndication {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.46A"
     table: "9.11.3.46A.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.4.25"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.4.25; only the NAS framing is modelled here."
@@ -4379,6 +4429,8 @@ message S1UeNetworkCapability {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.48"
     table: "9.11.3.48.1"
+    value_min_octets: 2
+    value_max_octets: 13
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.34"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.34; only the NAS framing is modelled here."
@@ -4403,6 +4455,8 @@ message S1UeSecurityCapability {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.48A"
     table: "9.11.3.48A.1"
+    value_min_octets: 2
+    value_max_octets: 5
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.36"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.36; only the NAS framing is modelled here."
@@ -4517,7 +4571,7 @@ message SorTransparentContainer {
     clause: "9.11.3.51"
     table: "9.11.3.51.1"
     value_min_octets: 17
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.51 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -4541,6 +4595,8 @@ message SupportedCodecList {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.51A"
     table: "9.11.3.51A.1"
+    value_min_octets: 3
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.4.32"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.4.32; only the NAS framing is modelled here."
@@ -4565,6 +4621,8 @@ message TimeZone {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.52"
     table: "9.11.3.52.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.8"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.8; only the NAS framing is modelled here."
@@ -4589,6 +4647,8 @@ message TimeZoneAndTime {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.53"
     table: "9.11.3.53.1"
+    value_min_octets: 7
+    value_max_octets: 7
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.3.9"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.3.9; only the NAS framing is modelled here."
@@ -5576,7 +5636,7 @@ message UeRadioCapabilityId {
     clause: "9.11.3.68"
     table: "9.11.3.68.1"
     value_min_octets: 1
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -5674,6 +5734,8 @@ message WusAssistanceInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.71"
     table: "9.11.3.71.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.62"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.62; only the NAS framing is modelled here."
@@ -5834,6 +5896,8 @@ message UeRequestType {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.76"
     table: "9.11.3.76.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.65"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.65; only the NAS framing is modelled here."
@@ -5883,6 +5947,8 @@ message Nid {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.79"
     table: "9.11.3.79.1"
+    value_min_octets: 6
+    value_max_octets: 6
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.502 clause 9.2.7"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.502 clause 9.2.7; only the NAS framing is modelled here."
@@ -5995,7 +6061,7 @@ message ListOfPlmnsToBeUsedInDisasterCondition {
     clause: "9.11.3.83"
     table: "9.11.3.83.1"
     value_min_octets: 0
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.83 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6140,7 +6206,7 @@ message ExtendedCagInformationList {
     clause: "9.11.3.86"
     table: "9.11.3.86.1"
     value_min_octets: 0
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.86 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6216,8 +6282,8 @@ message RelayKeyRequestParameters {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.89"
     table: "9.11.3.89.1"
-    value_min_octets: 20
-    value_max_octets: 65532
+    value_min_octets: 21
+    value_max_octets: 65536
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.89 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6242,7 +6308,7 @@ message RelayKeyResponseParameters {
     clause: "9.11.3.90"
     table: "9.11.3.90.1"
     value_min_octets: 49
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.90 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6340,7 +6406,7 @@ message N3iwfIdentifier {
     clause: "9.11.3.93"
     table: "9.11.3.93.1"
     value_min_octets: 5
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.93 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6365,7 +6431,7 @@ message TnanInformation {
     clause: "9.11.3.94"
     table: "9.11.3.94.1"
     value_min_octets: 1
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.94 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6477,7 +6543,7 @@ message Type6IeContainer {
     clause: "9.11.3.98"
     table: "9.11.3.98.1"
     value_min_octets: 3
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.98 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6750,7 +6816,7 @@ message Aun3DeviceSecurityKey {
     clause: "9.11.3.107"
     table: "9.11.3.107.1"
     value_min_octets: 34
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.3.107 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -6836,6 +6902,8 @@ message AccessTechnologyUtilizationControl {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.3.110"
     table: "9.11.3.110.1"
+    value_min_octets: 0
+    value_max_octets: 3
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.3A"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.3A; only the NAS framing is modelled here."

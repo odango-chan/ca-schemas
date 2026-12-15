@@ -30,7 +30,7 @@ message AdditionalInformation {
     clause: "9.11.2.1"
     table: "9.11.2.1.1"
     value_min_octets: 1
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -115,7 +115,7 @@ message EapMessage {
     clause: "9.11.2.2"
     table: "9.11.2.2.1"
     value_min_octets: 4
-    value_max_octets: 1500
+    value_max_octets: 1501
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
   };
@@ -138,6 +138,8 @@ message GprsTimer {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.3"
     table: "9.11.2.3.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.3"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.3; only the NAS framing is modelled here."
@@ -162,6 +164,8 @@ message GprsTimer2 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.4"
     table: "9.11.2.4.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.4"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.4; only the NAS framing is modelled here."
@@ -186,6 +190,8 @@ message GprsTimer3 {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.5"
     table: "9.11.2.5.1"
+    value_min_octets: 1
+    value_max_octets: 1
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.008 clause 10.5.7.4a"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.008 clause 10.5.7.4a; only the NAS framing is modelled here."
@@ -535,6 +541,8 @@ message UnavailabilityInformation {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.20"
     table: "9.11.2.20.1"
+    value_min_octets: 1
+    value_max_octets: 7
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.69"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.69; only the NAS framing is modelled here."
@@ -559,6 +567,8 @@ message UnavailabilityConfiguration {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.2.21"
     table: "9.11.2.21.1"
+    value_min_octets: 1
+    value_max_octets: 4
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.3.70"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.3.70; only the NAS framing is modelled here."

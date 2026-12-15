@@ -4112,6 +4112,8 @@ message ServingPlmnRateControl {
     specification: "3GPP TS 24.501 V19.6.2"
     clause: "9.11.4.20"
     table: "9.11.4.20.1"
+    value_min_octets: 2
+    value_max_octets: 2
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.301 clause 9.9.4.28"
     notes: "Delegated value structure: the TS 24.501 clause cites 3GPP TS 24.301 clause 9.9.4.28; only the NAS framing is modelled here."
@@ -4429,7 +4431,7 @@ message N3qai {
     clause: "9.11.4.36"
     table: "9.11.4.36.1"
     value_min_octets: 6
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.4.36 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -4454,7 +4456,7 @@ message ProtocolDescription {
     clause: "9.11.4.39"
     table: "9.11.4.39.1"
     value_min_octets: 3
-    value_max_octets: 65532
+    value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.4.39 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."
@@ -4479,7 +4481,7 @@ message EcnMarkingForL4sIndication {
     clause: "9.11.4.40"
     table: "9.11.4.40.1"
     value_min_octets: 0
-    value_max_octets: 253
+    value_max_octets: 255
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     definition_source: "3GPP TS 24.501 9.11.4.40 (internal value-part structure not yet modelled in this round)"
     notes: "PARTIAL: the value-part internal structure is not yet modelled (nested/looped structure); the value is carried as raw octets and the gap is recorded in evidence/coverage-full.json. Not counted as a complete IE definition."

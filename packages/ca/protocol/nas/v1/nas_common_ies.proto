@@ -119,6 +119,24 @@ message EapMessage {
     value_max_octets: 1501
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "Single variable-length octet string value part; no internal bit structure."
+    spec_conflicts {
+      id: "C-9.11.2.2-EAP-MESSAGE-MAX-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.2.2"
+      clause_assertion: "Clause 9.11.2.2 defines the EAP message as a type 6 IE with total length 7 to 1503 octets; the TLV-E framing (IEI plus two-octet length) gives a value-part range of 4 to 1500 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.2.37.1.1 (mandatory EAP message row)"
+      table_assertion: "Table 8.2.37.1.1 declares the EAP message as LV-E 7-1503; the LV-E framing (two-octet length, no IEI in the row) gives a value-part range of 5 to 1501 octets."
+      schema_resolution: "EapMessage metadata records the occurrence union 4..1501; the TLV-E occurrences (e.g. 8.3.2, 8.2.1) use 4..1500 and the 8.2.37 LV-E occurrence uses 5..1501. The 1501 maximum is retained for traceability and is not an unconditional rejection bound; status is recorded and open for owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
+    spec_conflicts {
+      id: "C-8.2.37-EAP-MESSAGE-LV-E-ROW"
+      clause: "3GPP TS 24.501 V19.6.2 clause 8.2.37.1 and clause 9.11.2.2"
+      clause_assertion: "Clause 9.11.2.2 defines a type 6 TLV-E EAP message with a maximum total length of 1503 octets (value max 1500); other EAP occurrence rows such as 8.3.2 and 8.2.1 also use TLV-E 7-1503."
+      table: "3GPP TS 24.501 V19.6.2 table 8.2.37.1.1 (Relay authentication request, mandatory EAP message row)"
+      table_assertion: "The 8.2.37.1.1 row uses LV-E 7-1503 rather than TLV-E 7-1503; because LV-E omits the IEI octet from the row's total, the implied value maximum is 1501 instead of 1500."
+      schema_resolution: "RelayAuthenticationRequest.eap_message retains the row's LV-E 5..1501 bounds while the EAP IE and the TLV-E occurrences retain 4..1500. The table value is preserved byte-for-value; 1501 is not treated as an unconditional normative conclusion pending owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
   bytes value = 1 [(nascodec.v1.nas) = {
     encoding_order: 1

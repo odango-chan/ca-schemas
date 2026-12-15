@@ -80,7 +80,9 @@ REQUIRED_CONFLICTS = {
     "C-9.11.3.31B-MAPPED-NSSAI-MIN-LENGTH": "9.11.3.31B",
     "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH": "9.11.4.37",
     "C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY": "9.11.4.37",
-    "C-8.2.34.1-RELAY-KEY-REQUEST-LV-MAX": "9.11.3.89",
+    # Group C's record for the 8.2.34.1 LV 22-65537 anomaly (same conflict,
+    # recorded on the Relay key request parameters IE).
+    "C-9.11.3.89-RELAY-KEY-REQUEST-FORMAT": "9.11.3.89",
     "C-8.3.2-AUTHORIZED-QOS-RULES-LV-E-MAX": "9.11.4.13",
     "C-9.11.4.13-QOS-RULES-MAX-LENGTH": "9.11.4.13",
     "C-8.3.17-SERVICE-LEVEL-AA-CONTAINER-LV-E-MAX": "9.11.2.10",
@@ -111,6 +113,104 @@ HEADER_FIELD_NAMES = {
     "sequence_number",
     "plain_5gs_nas_message",
 }
+
+# Round-2 enum audit: every field that has a discrete code-point domain in the
+# audited message/common IE set must be typed as the named ProtoBuf enum.
+EXPECTED_ENUM_FIELDS = {
+    "AccessType.access_type": "AccessTypeValue",
+    "IntraN1ModeNasTransparentContainer.type_of_integrity_protection_algorithm": "FiveGIntegrityProtectionAlgorithm",
+    "IntraN1ModeNasTransparentContainer.type_of_ciphering_algorithm": "FiveGCipheringAlgorithm",
+    "S1ModeToN1ModeNasTransparentContainer.type_of_integrity_protection_algorithm": "FiveGIntegrityProtectionAlgorithm",
+    "S1ModeToN1ModeNasTransparentContainer.type_of_ciphering_algorithm": "FiveGCipheringAlgorithm",
+    "FiveGmmCause.cause_value": "FiveGmmCauseValue",
+    "FiveGsDrxParameters.drx_value": "FiveGsDrxValue",
+    "FiveGsIdentityType.type_ofidentity": "FiveGsIdentityTypeValue",
+    "FiveGsNetworkFeatureSupport.emc": "FiveGsEmcValue",
+    "FiveGsNetworkFeatureSupport.emf": "FiveGsEmfValue",
+    "FiveGsNetworkFeatureSupport.restrict_ec": "RestrictEcValue",
+    "FiveGsRegistrationResult.five_gs_registration_result_value": "FiveGsRegistrationResultValue",
+    "FiveGsRegistrationType.five_gs_registration_type_value": "FiveGsRegistrationTypeValue",
+    "FiveGsUpdateType.five_gs_pnb_cio_t": "FiveGsPnbCiotValue",
+    "ControlPlaneServiceType.control_plane_service_typevalue": "ControlPlaneServiceTypeValue",
+    "DeRegistrationType.access_type": "DeregistrationAccessTypeValue",
+    "MaPduSessionInformation.ma_pdu_session_information_value": "MaPduSessionInformationValue",
+    "NasSecurityAlgorithms.type_of_integrity_protection_algorithm": "FiveGIntegrityProtectionAlgorithm",
+    "NasSecurityAlgorithms.type_of_ciphering_algorithm": "FiveGCipheringAlgorithm",
+    "NssaiInclusionMode.nssai_inclusion_mode": "NssaiInclusionModeValue",
+    "PayloadContainerType.payload_container_type_value": "PayloadContainerTypeValue",
+    "RequestType.request_type_value": "RequestTypeValue",
+    "ServiceType.service_type_value": "ServiceTypeValue",
+    "UeRadioCapabilityIdDeletionIndication.deletion_request": "UeRadioCapabilityIdDeletionRequestValue",
+    "NbN1ModeDrxParameters.nb_n1_mode_drx_value": "NbN1ModeDrxValue",
+    "FiveGsAdditionalRequestResult.prd": "PagingRestrictionDecisionValue",
+    "IpHeaderCompressionConfiguration.additional_context_parameters_type": "IphcAdditionalContextParametersType",
+    "QosFlowBitRate.unit": "BitRateUnitValue",
+    "PduSessionType.pdu_session_type_value": "PduSessionTypeValue",
+    "SessionAmbr.unit_for_session_ambr_for_downlink": "BitRateUnitValue",
+    "SessionAmbr.unit_for_session_ambr_for_uplink": "BitRateUnitValue",
+    "SscMode.ssc_mode_value": "SscModeValue",
+    "Rsn.rsn": "RsnValue",
+}
+
+# Reserved ranges that must be explicitly declared for enums whose specification
+# tables reserve numeric values (or extension space). Values are inclusive on
+# both ends, matching EnumDescriptorProto.EnumReservedRange.
+EXPECTED_ENUM_RESERVED = {
+    "AccessTypeValue": [(3, 3)],
+    "FiveGCipheringAlgorithm": [(8, 15)],
+    "FiveGIntegrityProtectionAlgorithm": [(8, 15)],
+    "FiveGsPnbCiotValue": [(3, 3)],
+    "FiveGsRegistrationResultValue": [(7, 7)],
+    "Nas5gmmMessageType": [(1, 64), (73, 75), (83, 83), (96, 99), (110, 255)],
+    "PagingRestrictionDecisionValue": [(3, 3)],
+    "PayloadContainerTypeValue": [(13, 14)],
+    "RequestTypeValue": [(7, 7)],
+    "RestrictEcValue": [(3, 3)],
+    "SecurityHeaderType": [(5, 15)],
+    "ServiceTypeValue": [(12, 15)],
+    "CiotDownlinkDataExpected": [(3, 3)],
+    "ExtendedCagValidityInformationIndicator": [(2, 63)],
+    "MbsrAuthorizationIndication": [(3, 3)],
+    "TypeOfInformation": [(2, 7)],
+    "N3iwfIdentifierType": [(5, 255)],
+    "ProtectionSchemeId": [(3, 11)],
+    "RecurrencePattern": [(10, 15)],
+    "TrackingAreaListType": [(3, 3)],
+    "AtsssSteering": [(4, 15)],
+    "MbsOperation": [(3, 3)],
+    "NasMessageType": [(1, 192), (196, 196), (200, 200), (206, 208), (213, 213), (215, 215), (220, 255)],
+    "Non3gppPduSessionType": [(4, 4), (6, 7)],
+    "PacketFilterComponentType": [(2, 15), (18, 32), (34, 34), (36, 47), (49, 63), (66, 79), (82, 95), (97, 111), (113, 127), (140, 144), (146, 255)],
+    "PduSessionTypeValue": [(7, 7)],
+    "QosFlowOperationCode": [(4, 7)],
+    "QosRuleOperationCode": [(7, 7)],
+    "SscModeValue": [(7, 7)],
+    "EcsAddressType": [(3, 14)],
+    "EcsSpatialValidityConditionType": [(4, 15)],
+    "MbsDecision": [(6, 7)],
+    "MbsRejectionCause": [(7, 7)],
+    "MbsTimerIndication": [(3, 3)],
+    "PduAddressSessionType": [(4, 7)],
+    "ProtocolDescriptionTransportProtocol": [(3, 15)],
+    "RemoteUeIdType": [(5, 7)],
+    "RemoteUeProtocol": [(3, 3), (6, 7)],
+    "RtpHeaderExtensionType": [(2, 255)],
+    "RtpPayloadFormat": [(3, 255)],
+}
+
+# Every SKIP must match one of these documented reasons. A new skip category
+# makes the verifier fail until it is reviewed and added here.
+ALLOWED_SKIP_PREFIXES = (
+    "schema models nested/typed fields without top-level bit coordinates",
+    "schema carries a single value field",
+    "schema mixes bit-coordinate fields with typed choice/variant/delegated fields",
+    "figure uses merged bit columns",
+    "figure uses variable octet notation",
+    "figure last octet",
+    "no minimum/maximum length prose in clause",
+    "format grids (nested/variant figure layout)",
+    "figure octet extent is not a concrete static bound",
+)
 
 STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
@@ -253,7 +353,8 @@ def load_descriptor(path: Path):
             for value in enum_proto.value
         ]
         reserved = [
-            {"start": rng.start, "end_inclusive": rng.end - 1}
+            # EnumReservedRange is inclusive at both ends.
+            {"start": rng.start, "end_inclusive": rng.end}
             for rng in enum_proto.reserved_range
         ]
         enums.append(
@@ -908,10 +1009,25 @@ def check_conflicts(model: dict, record: Record) -> None:
 
 def check_enum_integrity(model: dict, record: Record) -> None:
     """Enum code points are exact, unique, and reserved ranges are explicit."""
-    required_reserved = {
-        # Enums whose specification tables contain reserved or extension code
-        # points. Values and ranges are checked below from the schema itself.
-    }
+    from google.protobuf import descriptor_pb2
+
+    required_reserved = EXPECTED_ENUM_RESERVED
+    pool = model["pool"]
+    for path, expected_enum in sorted(EXPECTED_ENUM_FIELDS.items()):
+        message_name, field_name = path.split(".", 1)
+        message = pool.FindMessageTypeByName(f"ca.protocol.nas.v1.{message_name}")
+        field = message.fields_by_name.get(field_name) if message is not None else None
+        actual = field.enum_type.name if field is not None and field.enum_type else None
+        record.add(
+            "enum_codepoint",
+            f"{path} is enum {expected_enum}",
+            STATUS_PASS
+            if field is not None
+            and field.type == descriptor_pb2.FieldDescriptorProto.TYPE_ENUM
+            and actual == expected_enum
+            else STATUS_FAIL,
+            f"type={field.type if field is not None else None} enum={actual} expected={expected_enum}",
+        )
     for enum in model["enums"]:
         name = enum["full_name"]
         values = enum["values"]
@@ -2431,6 +2547,23 @@ def verify(docx_path: Path, descriptor_path: Path, record: Record) -> dict:
         "all 177 IEs structurally complete (no raw_value placeholder)",
         STATUS_PASS if ie_total == 177 and partial_count == 0 else STATUS_FAIL,
         f"total={ie_total} complete={ie_structure.get('complete', 0)} partial={partial_count}",
+    )
+    skips = [item for item in record.checks if item["status"] == STATUS_SKIP]
+    unexplained = [
+        item
+        for item in skips
+        if not any(item["detail"].startswith(prefix) for prefix in ALLOWED_SKIP_PREFIXES)
+    ]
+    record.add(
+        "skip_review",
+        "every SKIP has an explained reason",
+        STATUS_PASS if not unexplained else STATUS_FAIL,
+        f"skips={len(skips)} unexplained={len(unexplained)}"
+        + (
+            f" first={unexplained[0]['group']}::{unexplained[0]['detail'][:160]}"
+            if unexplained
+            else ""
+        ),
     )
     counts = record.counts()
     return {

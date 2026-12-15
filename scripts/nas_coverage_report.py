@@ -99,8 +99,13 @@ def classify_ie(meta, fields: list[tuple[str, object]]) -> dict:
         }
     )
     definition_source = meta.definition_source if meta.HasField("definition_source") else ""
+    # "not yet modelled" is the round-1 partial-IE placeholder, not an external
+    # specification owner; completeness is tracked separately.
+    external_definition = bool(definition_source) and (
+        "not yet modelled" not in definition_source.casefold()
+    )
     external_delegation = bool(
-        delegated_payload_fields or delegation_rule_ids or definition_source
+        delegated_payload_fields or delegation_rule_ids or external_definition
     )
     if external_delegation and not delegated_payload_fields:
         delegation_mode = "local_structure_with_external_subfields"
@@ -166,7 +171,9 @@ def collect_enums(ds: descriptor_pb2.FileDescriptorSet) -> list[dict]:
             reserved.append(
                 {
                     "start": rng.start,
-                    "end_inclusive": rng.end - 1,
+                    # EnumReservedRange is inclusive at both ends in the
+                    # protobuf descriptor schema.
+                    "end_inclusive": rng.end,
                 }
             )
         result.append(

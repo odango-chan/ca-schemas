@@ -994,6 +994,24 @@ message RequestedQosRules {
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     notes: "the IEI is defined through the QoS rules IE (table 8.3.7.1.1 maps the Requested QoS rules IEI 7A to this structure)"
+    spec_conflicts {
+      id: "C-8.3.2-AUTHORIZED-QOS-RULES-LV-E-MAX"
+      clause: "3GPP TS 24.501 V19.6.2 clause 8.3.2.1 and table 8.3.2.1.1"
+      clause_assertion: "Table 8.3.2.1.1 declares Authorized QoS rules as mandatory LV-E 6-65538; an LV-E carrier has a two-octet length field and can encode at most 65535 value octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.3.2.1.1 (PDU session establishment accept, Authorized QoS rules row)"
+      table_assertion: "The table's total length 6..65538 implies a value range of 4..65536 octets, one octet above the two-octet LV-E length limit."
+      schema_resolution: "PduSessionEstablishmentAccept.authorized_qos_rules retains the table's 4..65536 value bounds while the QoS rules IE metadata is 4..65535; the LV-E format and two-octet length_indicator express the 65535-octet physical cap. 65536 is not encodable and is not usable as an enforced bound pending owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
+    spec_conflicts {
+      id: "C-9.11.4.13-QOS-RULES-MAX-LENGTH"
+      clause: "3GPP TS 24.501 V19.6.2 clause 9.11.4.13"
+      clause_assertion: "Clause 9.11.4.13 defines QoS rules as a type 6 IE with minimum total length 7 and maximum total length 65538 octets; TLV-E framing gives a value range of 4..65535 octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.3.2.1.1 (Authorized QoS rules row, LV-E 6-65538)"
+      table_assertion: "The 8.3.2.1.1 occurrence row uses LV-E (two-octet length, no IEI) and its 6..65538 total implies a value maximum of 65536, one octet above the clause value maximum 65535 and above the two-octet length limit."
+      schema_resolution: "RequestedQosRules metadata records 4..65535 (the clause and encodable value maximum); the 8.3.2 occurrence retains the table's 4..65536. The 65536 upper bound is recorded for traceability and is not an enforceable value pending owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
 
   repeated QosRule qos_rules = 1 [(nascodec.v1.nas) = {
@@ -2524,6 +2542,24 @@ message ServiceLevelAaContainer {
     value_max_octets: 65535
     repetition: NAS_IE_REPETITION_NOT_REPEATED
     value_layout_rule_id: "R-SERVICE-LEVEL-AA-CONTAINER-LAYOUT"
+    spec_conflicts {
+      id: "C-8.3.17-SERVICE-LEVEL-AA-CONTAINER-LV-E-MAX"
+      clause: "3GPP TS 24.501 V19.6.2 clause 8.3.17.1 and table 8.3.17.1.1"
+      clause_assertion: "Table 8.3.17.1.1 declares the mandatory Service-level-AA container as LV-E 5-65538; an LV-E carrier can encode at most 65535 value octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.3.17.1.1 (Service-level authentication command, Service-level-AA container row)"
+      table_assertion: "The table's total length 5..65538 implies a value range of 3..65536 octets, one octet above the two-octet LV-E length limit."
+      schema_resolution: "Service-level-AA container IE metadata is 1..65535; ServiceLevelAuthenticationCommand.service_level_aa_container retains the table's 3..65536 bounds. The LV-E format and two-octet length_indicator express the 65535-octet physical cap; 65536 is not encodable and is not usable as an enforced bound pending owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
+    spec_conflicts {
+      id: "C-8.3.18-SERVICE-LEVEL-AA-CONTAINER-LV-E-MAX"
+      clause: "3GPP TS 24.501 V19.6.2 clause 8.3.18.1 and table 8.3.18.1.1"
+      clause_assertion: "Table 8.3.18.1.1 declares the mandatory Service-level-AA container as LV-E 5-65538; an LV-E carrier can encode at most 65535 value octets."
+      table: "3GPP TS 24.501 V19.6.2 table 8.3.18.1.1 (Service-level authentication complete, Service-level-AA container row)"
+      table_assertion: "The table's total length 5..65538 implies a value range of 3..65536 octets, one octet above the two-octet LV-E length limit."
+      schema_resolution: "Service-level-AA container IE metadata is 1..65535; ServiceLevelAuthenticationComplete.service_level_aa_container retains the table's 3..65536 bounds. The LV-E format and two-octet length_indicator express the 65535-octet physical cap; 65536 is not encodable and is not usable as an enforced bound pending owner review."
+      validator_treatment: NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW
+    }
   };
 
   repeated ServiceLevelAaParameter parameters = 1 [(nascodec.v1.nas) = {

@@ -1274,6 +1274,10 @@ class SpecConflictTests(unittest.TestCase):
     def test_conflicts_are_recorded_only_where_they_are_modelled(self):
         expected = {
             "Non3gppDelayBudget": 2,
+            "RequestedQosRules": 2,
+            "ServiceLevelAaContainer": 2,
+            "RemoteUeContextList": 1,
+            "EcsAddress": 1,
         }
         for message in ies.DESCRIPTOR.message_types_by_name.values():
             options_value = message.GetOptions()
@@ -1384,9 +1388,10 @@ class QosFlowBitRateMandatoryTests(unittest.TestCase):
         # parameter that NOTE 2 requires the receiver to interpret as 1 Kbps.
         self.assertFalse(meta.HasField("value_min"))
         self.assertFalse(meta.HasField("value_max"))
-        # Metadata-only change: no field number/type/cardinality change.
+        # Round 2: the unit is a discrete code-point domain and is now a
+        # ProtoBuf enum; field number and cardinality are unchanged.
         self.assertEqual(field.number, 1)
-        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_UINT32)
+        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_ENUM)
         self.assertFalse(field.has_presence, "unit must stay a plain proto3 scalar")
         self.assertIn("NOTE 2", meta.notes)
         self.assertIn("1 Kbps", meta.notes)

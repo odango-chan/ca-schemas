@@ -49,7 +49,7 @@ jobs:
       - name: Run the ProtoBuf NAS schema gates
         run: python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness tests.test_nas_full_schema_spec -v
       - name: Report local-only specification comparison scope
-        run: echo '::notice::The two table-backed NAS specification comparisons require the external hash-pinned DOCX via CA_NAS_SPEC_SOURCE_DOCX and are intentionally skipped in CI; no 3GPP source document or generated table fixture is downloaded or retained.'
+        run: echo '::notice::Three DOCX-gated NAS tests are intentionally skipped in CI because the external hash-pinned DOCX sources are not provisioned: the two CA_NAS_SPEC_SOURCE_DOCX table-backed comparisons and the CA_NAS_FULL_SPEC_DOCX full-schema verifier. No 3GPP source document or generated table fixture is downloaded or retained.'
       - name: Report Pyright scope honestly
         run: |
           echo '::notice::Pyright is not part of repository CI in this round. evidence/pyright-report.json is a local authoring result and is not a CI result; adding Pyright to CI is a separate explicit decision.'

@@ -1,5 +1,12 @@
 # Validation evidence: commands and results
 
+> **Historical command log.** Sections 1–7 record pre-round-2 validation runs
+> (55–101 rules, earlier descriptor sizes, and generated paths before the
+> contract move); sections 8–12 are earlier round records. Round-2 commands and
+> results at the current head are in
+> [../docs/full-schema-20261215.md](../docs/full-schema-20261215.md) §7 and
+> `evidence/conformance.json`.
+
 Environment notes:
 
 - Authoring environment: Windows, CPython 3.14.6, protobuf runtime 7.37.0,

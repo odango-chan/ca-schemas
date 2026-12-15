@@ -13,7 +13,7 @@ At this head a word-n-gram scan for 18+ word runs against the TS 24.501 V19.6.2
 text reports **0 hits** (the previous baseline hits were reworded in this
 round). That scan is a hygiene check, not a rights approval; the rights
 position and the historical exposure remain as recorded in
-[docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
+[docs/nas-rights-risk.md](../../../../../../docs/nas-rights-risk.md).
 
 ## 1. Specification denominator (from the spec, not from the schema)
 
@@ -312,8 +312,9 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
   with it). Schema 2.2.0, registry v5, 833 rules.
 - **Verifier**: 10,017 PASS, 0 FAIL, 73 SKIP, 0 PARTIAL. `PARTIAL` was the
   round-1 raw-value marker; it is zero. `SKIP` is not a pass: the 73 skipped
-  comparisons are all bit-grid comparisons for nested/typed/mixed/delegated
-  layouts where the figure is not a flat bit grid. The bounds comparisons are
+  comparisons are all bit-grid comparisons where the figure is not a flat
+  mechanically comparable grid (41 nested/typed, 16 mixed/delegated, 8 merged
+  bit-column, 6 single-value, 1 variable-octet, 1 last-octet bound). The bounds comparisons are
   now all verified: where the clause has prose the prose bound is compared;
   where it does not and the IE occurs in a message the occurrence union is
   compared; for the one type 6 IE with neither a prose maximum nor an
@@ -402,7 +403,7 @@ The 0xC9 verification subset is explicitly not a full-descriptor verification.
 
 `rights_status` remains `review-required`. Zero verbatim hits does not approve
 rights; the owner decision and historical exposure remain in
-[docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md). No spec
+[docs/nas-rights-risk.md](../../../../../../docs/nas-rights-risk.md). No spec
 document, table extract or DOCX is committed.
 
 ## 9. Bottom line

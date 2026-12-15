@@ -467,8 +467,9 @@ NAS Codec 的条件。本轮改造与验证结果见
 5. `evidence/nas_schema.descriptor.identity.json` 记录 descriptor 的规范化 SHA-256、
    schema/registry 版本、schema 身份、每个 `.proto` 的 SHA-256 与生成器身份；摘要
    存放在 side-car 中，避免自引用。
-6. 0xC9 结论：101/101 规则均有结构化元数据并可从 0xC9 到达；其中 68 executable、
+6. **Phase A 历史结论**：0xC9 结论：101/101 规则均有结构化元数据并可从 0xC9 到达；其中 68 executable、
    17 executable-with-context、14 delegated-with-known-boundary、2 incomplete。
+   round-2 全量为 833 条规则，0xC9 可达 108 条（74/16/16/2，见 `full-schema-20261215.md` §4）。
    2 条 incomplete 中只有 1 条是 known wire gap（non-3GPP delay budget packet
    filter list 边界，`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`），
    `known_wire_metadata_complete = false` 仅由它决定；另 1 条为

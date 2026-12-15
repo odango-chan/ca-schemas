@@ -12,8 +12,9 @@
 > compares all 58 message tables and 177 IE clauses against the hash-pinned
 > TS 24.501 DOCX: **PASS=10017, FAIL=0, SKIP=73, PARTIAL=0**. All 177 IEs are
 > structurally complete (0 `raw_value`); 57 carry explicit external delegation.
-> The 73 SKIPs are all non-mechanical bit-grid comparisons (nested/typed/mixed/
-> delegated layouts) with documented reasons; every bounds comparison is
+> The 73 SKIPs are non-mechanical bit-grid comparisons with documented reasons
+> (41 nested/typed, 16 mixed/delegated, 8 merged columns, 6 single-value, 1
+> variable-octet, 1 last-octet); every bounds comparison is
 > verified against prose, the occurrence union, or the type 6 protocol cap.
 > The test needs
 > `CA_NAS_FULL_SPEC_DOCX` and is skipped in CI when the document is not
@@ -89,7 +90,7 @@ and the engine design do not diverge:
 | oneof mutual exclusion | PASS | `OneofTests` (packet filter components, QoS rule filter list, ePCO containers, Service-level-AA parameters, MBS session IDs, device connection information); the validator also requires every non-synthetic oneof to occupy one shared `encoding_order` slot |
 | Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
 | Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests`; the validator maps multi-octet fields over every occupied octet (TS 24.007 field order, `bit_msb` default 8) and rejects fixed/spare regions that overlap any of those bits |
-| Conditional appearance rules (message level and nested) | PASS structurally: every conditional rule is a typed expression tree per target field; after the 365-occurrence audit 288 occurrence rules are retained (77 plain-optional removed), with 30 field-decidable, 24 mixed and 234 external-context rules; the 0xC9 message family has 16 conditions | `R-MODREQ-*`, `R-5GMM-*`, `R-5GSM-*` etc. in the embedded registry; `validate_nas_rules.py`; [full-schema doc](docs/full-schema-20261215.md) §4 |
+| Conditional appearance rules (message level and nested) | PASS structurally: every conditional rule is a typed expression tree per target field; after the 365-occurrence audit 288 occurrence rules are retained (77 plain-optional removed), with 30 field-decidable, 24 mixed and 234 external-context rules; the 0xC9 family has 16 occurrence conditions (31 conditional rules in total) | `R-MODREQ-*`, `R-5GMM-*`, `R-5GSM-*` etc. in the embedded registry; `validate_nas_rules.py`; [full-schema doc](docs/full-schema-20261215.md) §4 |
 | Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at the Phase A remediation head (all 21 rows; 8 comparison tests OK); skipped in CI by design | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/conformance.json` (`local_spec_comparison_execution`) |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
@@ -195,8 +196,8 @@ is local-only). It reads the DOCX directly with python-docx and writes nothing
 inside the repository. At schema 2.2.0 / rule registry v5 it reports
 **PASS=10017, FAIL=0, SKIP=73, PARTIAL=0**. `PARTIAL` would count `raw_value`
 IEs and is now 0; the 73 `SKIP`s are non-mechanical bit-grid comparisons
-(nested/typed/mixed/delegated layouts where the figure is not a flat grid)
-with documented reasons. Every bounds comparison is verified from clause
+(41 nested/typed, 16 mixed/delegated, 8 merged columns, 6 single-value, 1
+variable-octet, 1 last-octet) with documented reasons. Every bounds comparison is verified from clause
 prose, the message occurrence union, or the type 6 protocol cap, and per-row
 checks verify the field's IE message clause equals the row Reference clause
 (427/427). The test uses a separate variable from the 0xC9 snapshot above:

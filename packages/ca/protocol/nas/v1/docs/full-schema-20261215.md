@@ -5,7 +5,14 @@ Branch `feat/nas-full-schema-20261215`, continuing from PR #39/#40/#41
 `packages/ca/protocol/nas/v1/`; the public custom-options contract is vendored
 at repo-root `contracts/nascodec/v1/nas_options.proto` (nas-codec commit
 `1ad5f90`, sha256 `f4a6ba89…79c9`). Schema `2.2.0`, rule registry v5 (488
-rules). `rights_status` remains `review-required`; no spec text is committed.
+rules). `rights_status` remains `review-required`; the specification document,
+its tables and extracts are not committed — only factual metadata and
+CA-authored structure. A verbatim-run scan against the specification text finds
+4 short pre-existing hits in earlier-round content (2 baseline 0xC9 rule
+summaries, 1 baseline IE note, 1 baseline commands note); the 348 new condition
+rules, the NOTEs and the new IE text are CA-authored and cite clauses instead
+of quoting them. Those 4 baseline items are tracked as a rights follow-up, not
+as a closed issue.
 
 ## 1. Specification denominator (from the spec, not from the schema)
 
@@ -73,8 +80,11 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
   (e.g. 9.11.3.3 identity type 3 bits, 9.11.3.40 payload container type 4 bits,
   9.11.4.14 session-AMBR 16 bits).
 - Spec-derived comparison: the existing 0xC9 table comparison (hash-pinned
-  DOCX, local only) still runs; a full-schema spec-derived verifier is
-  delivered as `scripts/verify_nas_full_schema.py` (see §6).
+  DOCX, local only) still runs. A full-schema spec-derived verifier is **not**
+  committed in this round; the full-schema numbers rest on the local-only
+  inventory plus the independent figure-layout cross-check above, and the
+  committed evidence is the descriptor projection (`coverage-full.json`).
+  This is an evidence gap, recorded in §4/§6, not claimed as closed.
 - Independent nas-codec probe: `evidence/codec-probe.json`,
   `docs/codec-capability-gaps.md`. The full descriptor does not load on the
   pinned engine build; a deterministic 0xC9 subset loads, decodes and encodes
@@ -92,7 +102,9 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
    named enums; the spec table of each field is referenced. Message types,
    EPD, security header type and the 5GSM/5GMM cause enums are enumerated.
 3. **Lower-level encoding rules** for new IEs/messages: condition rules (348)
-   are caller-context rules with paraphrased inclusion conditions; per-field
+   are caller-context rules; their summaries and context descriptions are
+   CA-authored statements that cite the normative clause without restating its
+   text, and the structured context key is the executable form. Per-field
    length derivations, count rules and element layouts beyond those inherited
    from 0xC9 are not yet structured for every new IE (the 45 partial ones in
    particular). They are recorded as gaps in this document, not as executable
@@ -107,6 +119,12 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 6. **Not in scope**: NAS procedure state machines, timers, ciphering/integrity
    algorithms and security-context handling, codec engine extension,
    `ca-client-tools` integration, NGAP schema.
+7. **Evidence gap**: full-schema coverage is not independently re-verified from
+   the specification by a committed script; only the 0xC9 family has a
+   committed, hash-pinned spec-derived comparison. The full-schema numbers rest
+   on the local-only inventory, the independent figure-layout cross-check
+   (0 mismatches over 67 bit-structured IEs) and the committed descriptor
+   projection. Recorded here so the coverage claim is not overstated.
 
 ## 5. Specification anomalies recorded (23 in the local message-io report)
 
@@ -130,11 +148,21 @@ modelled bit-accurately from the figure tables in this round: 9.11.3.4, .9,
 
 ## 6. Independent verification and review status
 
-- Full-schema spec-derived comparison: `scripts/verify_nas_full_schema.py`
-  (local only; requires `CA_NAS_SPEC_SOURCE_DOCX`); see its report.
-- Independent protocol review (`_nas-proto-work/review-protocol.md`) and
-  engineering review (`_nas-proto-work/review-engineering.md`) are recorded in
-  the PR conversation; findings and remediation are tracked there.
+- Full-schema spec-derived comparison: **not delivered and not claimed**.
+  There is no committed `scripts/verify_nas_full_schema.py` at this head; the
+  full-schema coverage denominator comes from the local-only inventory and the
+  independent figure-layout cross-check. The committed spec-derived
+  comparison remains the 0xC9 table comparison (hash-pinned DOCX, local only).
+- Independent engineering review (`_nas-proto-work/review-engineering.md`,
+  local): its two P1 findings were remediated before the PR — F1 CRLF-safe
+  identity hashing (`sha256_text_file` in generator/validator/tests; drift gate
+  green on an LF worktree) and F2 verbatim spec inclusion text (348 condition
+  summaries and the copied NOTEs replaced by CA-authored statements; the
+  verbatim-run scan reports only 4 pre-existing baseline hits). P3 wording
+  findings (669-row breakdown, double-count) were corrected. The P2
+  verifier/evidence gap remains open and is stated here.
+- Independent protocol review (`_nas-proto-work/review-protocol.md`) is
+  recorded in the PR conversation; findings are tracked there.
 - The 45 partial IE definitions and the remaining rule/codepoint gaps mean
   **this branch does not yet claim complete coverage of TS 24.501 V19.6.2**.
   Message coverage and occurrence metadata are complete; 74.6% of IE definitions

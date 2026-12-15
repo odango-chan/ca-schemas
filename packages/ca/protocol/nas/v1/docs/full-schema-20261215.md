@@ -322,8 +322,8 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
   equals the row's Reference clause (427/427). Every SKIP has a documented
   reason; the verifier fails if a new unexplained SKIP reason appears.
 - **Tests**: 178 tests pass locally with the official DOCX, the 0xC9 snapshot
-  and `NAS_PROTOC` provisioned (0 skipped). CI run **49537773133** on commit
-  `462ea74` passed both jobs; CI sets `NAS_PROTOC` and runs 178 tests with the
+  and `NAS_PROTOC` provisioned (0 skipped). CI run **49541099510** on commit
+  `07bb4b5` passed both jobs; CI sets `NAS_PROTOC` and runs 178 tests with the
   3 DOCX-gated tests skipped (`registry` job: 277 tests, 13 skips). The DOCX-gated tests are local-only and are
   **not** a CI result. The PR remains Draft.
 - **Rights hygiene**: the 18-word verbatim scan reports 0 hits. The

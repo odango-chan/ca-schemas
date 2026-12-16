@@ -180,12 +180,12 @@
       "nascodec/v1/nas_options.proto": {
         "repository": "odango-chan/nas-codec",
         "path": "contracts/nascodec/v1/nas_options.proto",
-        "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_date": "2026-12-14T18:04:48+08:00",
-        "commit_subject": "feat: introduce descriptor-driven 5GS NAS codec library",
-        "branch": "main (origin/main at the pin)",
-        "sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
-        "bytes": 46256,
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "commit_date": "2026-12-16T17:09:31+08:00",
+        "commit_subject": "feat(contract): add wire role and security envelope metadata",
+        "branch": "feat/phase2b-loader-registry-20261216",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
         "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
         "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
         "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"

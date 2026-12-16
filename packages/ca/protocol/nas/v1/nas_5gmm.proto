@@ -56,6 +56,7 @@ message AuthenticationRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -73,6 +74,7 @@ message AuthenticationRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -90,6 +92,7 @@ message AuthenticationRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -103,6 +106,7 @@ message AuthenticationRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x56 for AUTHENTICATION REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   NasKeySetIdentifier ng_ksi = 5 [(nascodec.v1.nas) = {
@@ -119,6 +123,7 @@ message AuthenticationRequest {
     bit_width: 4
     spec_table: "8.2.1.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -136,6 +141,7 @@ message AuthenticationRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Abba abba = 7 [(nascodec.v1.nas) = {
@@ -148,6 +154,7 @@ message AuthenticationRequest {
     value_max_octets: 255
     spec_table: "8.2.1.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional AuthenticationParameterRand authentication_parameter_rand = 8 [(nascodec.v1.nas) = {
@@ -165,6 +172,7 @@ message AuthenticationRequest {
     condition_rule_id: "R-AUTHREQ-AUTHENTICATION-PARAMETER-RAND"
     condition_spec_ref: "TS 24.501 8.2.1.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AuthenticationParameterAutn authentication_parameter_autn = 9 [(nascodec.v1.nas) = {
@@ -182,6 +190,7 @@ message AuthenticationRequest {
     condition_rule_id: "R-AUTHREQ-AUTHENTICATION-PARAMETER-AUTN"
     condition_spec_ref: "TS 24.501 8.2.1.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 10 [(nascodec.v1.nas) = {
@@ -199,6 +208,7 @@ message AuthenticationRequest {
     condition_rule_id: "R-AUTHREQ-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.1.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -236,6 +246,7 @@ message AuthenticationResponse {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -253,6 +264,7 @@ message AuthenticationResponse {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -270,6 +282,7 @@ message AuthenticationResponse {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -283,6 +296,7 @@ message AuthenticationResponse {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x57 for AUTHENTICATION RESPONSE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional AuthenticationResponseParameter authentication_response_parameter = 5 [(nascodec.v1.nas) = {
@@ -300,6 +314,7 @@ message AuthenticationResponse {
     condition_rule_id: "R-AUTHRESP-AUTHENTICATION-RESPONSE-PARAMETER"
     condition_spec_ref: "TS 24.501 8.2.2.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -317,6 +332,7 @@ message AuthenticationResponse {
     condition_rule_id: "R-AUTHRESP-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.2.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -355,6 +371,7 @@ message AuthenticationResult {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -372,6 +389,7 @@ message AuthenticationResult {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -389,6 +407,7 @@ message AuthenticationResult {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -402,6 +421,7 @@ message AuthenticationResult {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x5A for AUTHENTICATION RESULT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   NasKeySetIdentifier ng_ksi = 5 [(nascodec.v1.nas) = {
@@ -418,6 +438,7 @@ message AuthenticationResult {
     bit_width: 4
     spec_table: "8.2.3.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -435,6 +456,7 @@ message AuthenticationResult {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   EapMessage eap_message = 7 [(nascodec.v1.nas) = {
@@ -447,6 +469,7 @@ message AuthenticationResult {
     value_max_octets: 1500
     spec_table: "8.2.3.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional Abba abba = 8 [(nascodec.v1.nas) = {
@@ -464,6 +487,7 @@ message AuthenticationResult {
     condition_rule_id: "R-AUTHRES-ABBA"
     condition_spec_ref: "TS 24.501 8.2.3.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Aun3DeviceSecurityKey aun3_device_security_key = 9 [(nascodec.v1.nas) = {
@@ -481,6 +505,7 @@ message AuthenticationResult {
     condition_rule_id: "R-AUTHRES-AUN3-DEVICE-SECURITY-KEY"
     condition_spec_ref: "TS 24.501 8.2.3.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -518,6 +543,7 @@ message AuthenticationFailure {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -535,6 +561,7 @@ message AuthenticationFailure {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -552,6 +579,7 @@ message AuthenticationFailure {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -565,6 +593,7 @@ message AuthenticationFailure {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x59 for AUTHENTICATION FAILURE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGmmCause five_gmm_cause = 5 [(nascodec.v1.nas) = {
@@ -577,6 +606,7 @@ message AuthenticationFailure {
     value_max_octets: 1
     spec_table: "8.2.4.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional AuthenticationFailureParameter authentication_failure_parameter = 6 [(nascodec.v1.nas) = {
@@ -594,6 +624,7 @@ message AuthenticationFailure {
     condition_rule_id: "R-AUTHFAIL-AUTHENTICATION-FAILURE-PARAMETER"
     condition_spec_ref: "TS 24.501 8.2.4.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -631,6 +662,7 @@ message AuthenticationReject {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -648,6 +680,7 @@ message AuthenticationReject {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -665,6 +698,7 @@ message AuthenticationReject {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -678,6 +712,7 @@ message AuthenticationReject {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x58 for AUTHENTICATION REJECT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional EapMessage eap_message = 5 [(nascodec.v1.nas) = {
@@ -695,6 +730,7 @@ message AuthenticationReject {
     condition_rule_id: "R-AUTHREJ-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.5.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -732,6 +768,7 @@ message RegistrationRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -749,6 +786,7 @@ message RegistrationRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -766,6 +804,7 @@ message RegistrationRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -779,6 +818,7 @@ message RegistrationRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x41 for REGISTRATION REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGsRegistrationType five_gs_registration_type = 5 [(nascodec.v1.nas) = {
@@ -795,6 +835,7 @@ message RegistrationRequest {
     bit_width: 4
     spec_table: "8.2.6.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   NasKeySetIdentifier ng_ksi = 6 [(nascodec.v1.nas) = {
@@ -811,6 +852,7 @@ message RegistrationRequest {
     bit_width: 4
     spec_table: "8.2.6.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   FiveGsMobileIdentity five_gs_mobile_identity = 7 [(nascodec.v1.nas) = {
@@ -823,6 +865,7 @@ message RegistrationRequest {
     value_max_octets: 65535
     spec_table: "8.2.6.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional NasKeySetIdentifier non_current_native_nas_key_set_identifier = 13 [(nascodec.v1.nas) = {
@@ -841,6 +884,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-NON-CURRENT-NATIVE-NAS-KEY-SET-IDENTIFIER"
     condition_spec_ref: "TS 24.501 8.2.6.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGmmCapability five_gmm_capability = 14 [(nascodec.v1.nas) = {
@@ -858,6 +902,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-FIVE-GMM-CAPABILITY"
     condition_spec_ref: "TS 24.501 8.2.6.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeSecurityCapability ue_security_capability = 15 [(nascodec.v1.nas) = {
@@ -875,6 +920,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-SECURITY-CAPABILITY"
     condition_spec_ref: "TS 24.501 8.2.6.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai requested_nssai = 17 [(nascodec.v1.nas) = {
@@ -892,6 +938,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.6.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentity last_visited_registered_tai = 18 [(nascodec.v1.nas) = {
@@ -909,6 +956,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-LAST-VISITED-REGISTERED-TAI"
     condition_spec_ref: "TS 24.501 8.2.6.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional S1UeNetworkCapability s1_ue_network_capability = 19 [(nascodec.v1.nas) = {
@@ -926,6 +974,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-S1-UE-NETWORK-CAPABILITY"
     condition_spec_ref: "TS 24.501 8.2.6.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UplinkDataStatus uplink_data_status = 20 [(nascodec.v1.nas) = {
@@ -943,6 +992,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UPLINK-DATA-STATUS"
     condition_spec_ref: "TS 24.501 8.2.6.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionStatus pdu_session_status = 21 [(nascodec.v1.nas) = {
@@ -960,6 +1010,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.6.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MicoIndication mico_indication = 25 [(nascodec.v1.nas) = {
@@ -976,6 +1027,7 @@ message RegistrationRequest {
     spec_clause: "TS 24.501 8.2.6.10"
     spec_table: "8.2.6.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeStatus ue_status = 27 [(nascodec.v1.nas) = {
@@ -993,6 +1045,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-STATUS"
     condition_spec_ref: "TS 24.501 8.2.6.11"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsMobileIdentity additional_guti = 28 [(nascodec.v1.nas) = {
@@ -1010,6 +1063,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-ADDITIONAL-GUTI"
     condition_spec_ref: "TS 24.501 8.2.6.12"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AllowedPduSessionStatus allowed_pdu_session_status = 29 [(nascodec.v1.nas) = {
@@ -1027,6 +1081,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-ALLOWED-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.6.13"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeUsageSetting ue_usage_setting = 30 [(nascodec.v1.nas) = {
@@ -1044,6 +1099,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-USAGE-SETTING"
     condition_spec_ref: "TS 24.501 8.2.6.14"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsDrxParameters requested_drx_parameters = 31 [(nascodec.v1.nas) = {
@@ -1061,6 +1117,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.6.15"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EpsNasMessageContainer eps_nas_message_container = 32 [(nascodec.v1.nas) = {
@@ -1078,6 +1135,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-EPS-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.6.16"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LadnIndication ladn_indication = 33 [(nascodec.v1.nas) = {
@@ -1095,6 +1153,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-LADN-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.6.17"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PayloadContainerType payload_container_type = 34 [(nascodec.v1.nas) = {
@@ -1113,6 +1172,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-PAYLOAD-CONTAINER-TYPE"
     condition_spec_ref: "TS 24.501 8.2.6.17A"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PayloadContainer payload_container = 35 [(nascodec.v1.nas) = {
@@ -1130,6 +1190,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-PAYLOAD-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.6.18"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NetworkSlicingIndication network_slicing_indication = 36 [(nascodec.v1.nas) = {
@@ -1148,6 +1209,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-NETWORK-SLICING-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.6.19"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsUpdateType five_gs_update_type = 38 [(nascodec.v1.nas) = {
@@ -1165,6 +1227,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-FIVE-GS-UPDATE-TYPE"
     condition_spec_ref: "TS 24.501 8.2.6.20"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MobileStationClassmark2 mobile_station_classmark_2 = 39 [(nascodec.v1.nas) = {
@@ -1182,6 +1245,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-MOBILE-STATION-CLASSMARK-2"
     condition_spec_ref: "TS 24.501 8.2.6.25"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SupportedCodecList supported_codecs = 44 [(nascodec.v1.nas) = {
@@ -1199,6 +1263,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-SUPPORTED-CODECS"
     condition_spec_ref: "TS 24.501 8.2.6.26"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NasMessageContainer nas_message_container = 45 [(nascodec.v1.nas) = {
@@ -1216,6 +1281,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.6.21"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EpsBearerContextStatus eps_bearer_context_status = 49 [(nascodec.v1.nas) = {
@@ -1233,6 +1299,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-EPS-BEARER-CONTEXT-STATUS"
     condition_spec_ref: "TS 24.501 8.2.6.23"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedDrxParameters requested_extended_drx_parameters = 51 [(nascodec.v1.nas) = {
@@ -1250,6 +1317,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-EXTENDED-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.6.22"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 t3324_value = 52 [(nascodec.v1.nas) = {
@@ -1267,6 +1335,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-T3324-VALUE"
     condition_spec_ref: "TS 24.501 8.2.6.24"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRadioCapabilityId ue_radio_capability_id = 54 [(nascodec.v1.nas) = {
@@ -1284,6 +1353,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-RADIO-CAPABILITY-ID"
     condition_spec_ref: "TS 24.501 8.2.6.27"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MappedNssai requested_mapped_nssai = 55 [(nascodec.v1.nas) = {
@@ -1301,6 +1371,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-MAPPED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.6.28"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AdditionalInformationRequested additional_information_requested = 56 [(nascodec.v1.nas) = {
@@ -1318,6 +1389,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-ADDITIONAL-INFORMATION-REQUESTED"
     condition_spec_ref: "TS 24.501 8.2.6.29"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional WusAssistanceInformation requested_wus_assistance_information = 57 [(nascodec.v1.nas) = {
@@ -1335,6 +1407,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-WUS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.6.30"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional N5gcIndication n5gc_indication = 58 [(nascodec.v1.nas) = {
@@ -1353,6 +1426,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-N5GC-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.6.32"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NbN1ModeDrxParameters requested_nb_n1_mode_drx_parameters = 61 [(nascodec.v1.nas) = {
@@ -1370,6 +1444,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-NB-N1-MODE-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.6.33"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRequestType ue_request_type = 62 [(nascodec.v1.nas) = {
@@ -1387,6 +1462,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-REQUEST-TYPE"
     condition_spec_ref: "TS 24.501 8.2.6.34"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PagingRestriction paging_restriction = 67 [(nascodec.v1.nas) = {
@@ -1404,6 +1480,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-PAGING-RESTRICTION"
     condition_spec_ref: "TS 24.501 8.2.6.35"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ServiceLevelAaContainer service_level_aa_container = 68 [(nascodec.v1.nas) = {
@@ -1421,6 +1498,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-SERVICE-LEVEL-AA-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.6.35"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nid nid = 69 [(nascodec.v1.nas) = {
@@ -1438,6 +1516,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-NID"
     condition_spec_ref: "TS 24.501 8.2.6.36"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PlmnIdentity ue_determined_plmn_with_disaster_condition = 70 [(nascodec.v1.nas) = {
@@ -1455,6 +1534,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UE-DETERMINED-PLMN-WITH-DISASTER-CONDITION"
     condition_spec_ref: "TS 24.501 8.2.6.37"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PeipsAssistanceInformation requested_peips_assistance_information = 71 [(nascodec.v1.nas) = {
@@ -1472,6 +1552,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-PEIPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.6.38"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 requested_t3512_value = 73 [(nascodec.v1.nas) = {
@@ -1489,6 +1570,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-T3512-VALUE"
     condition_spec_ref: "TS 24.501 8.2.6.39"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UnavailabilityInformation unavailability_information = 74 [(nascodec.v1.nas) = {
@@ -1506,6 +1588,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-UNAVAILABILITY-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.6.40"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Non3gppPathSwitchingInformation non_3gpp_path_switching_information = 75 [(nascodec.v1.nas) = {
@@ -1523,6 +1606,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-NON-3GPP-PATH-SWITCHING-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.6.41"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Aun3Indication aun3_indication = 76 [(nascodec.v1.nas) = {
@@ -1540,6 +1624,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-AUN3-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.6.42"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LpWuspsAssistanceInformation requested_lp_wusps_assistance_information = 77 [(nascodec.v1.nas) = {
@@ -1557,6 +1642,7 @@ message RegistrationRequest {
     condition_rule_id: "R-REGREQ-REQUESTED-LP-WUSPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.6.43"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -1594,6 +1680,7 @@ message RegistrationAccept {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -1611,6 +1698,7 @@ message RegistrationAccept {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -1628,6 +1716,7 @@ message RegistrationAccept {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -1641,6 +1730,7 @@ message RegistrationAccept {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x42 for REGISTRATION ACCEPT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGsRegistrationResult five_gs_registration_result = 5 [(nascodec.v1.nas) = {
@@ -1653,6 +1743,7 @@ message RegistrationAccept {
     value_max_octets: 1
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional FiveGsMobileIdentity five_g_guti = 6 [(nascodec.v1.nas) = {
@@ -1668,6 +1759,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.2"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PlmnList equivalent_plmns = 7 [(nascodec.v1.nas) = {
@@ -1683,6 +1775,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.3"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList tai_list = 12 [(nascodec.v1.nas) = {
@@ -1698,6 +1791,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.4"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai allowed_nssai = 15 [(nascodec.v1.nas) = {
@@ -1715,6 +1809,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-ALLOWED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.7.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RejectedNssai rejected_nssai = 16 [(nascodec.v1.nas) = {
@@ -1730,6 +1825,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.6"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai configured_nssai = 18 [(nascodec.v1.nas) = {
@@ -1747,6 +1843,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-CONFIGURED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.7.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsNetworkFeatureSupport five_gs_network_feature_support = 23 [(nascodec.v1.nas) = {
@@ -1762,6 +1859,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.8"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionStatus pdu_session_status = 24 [(nascodec.v1.nas) = {
@@ -1779,6 +1877,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.7.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionReactivationResult pdu_session_reactivation_result = 25 [(nascodec.v1.nas) = {
@@ -1796,6 +1895,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-PDU-SESSION-REACTIVATION-RESULT"
     condition_spec_ref: "TS 24.501 8.2.7.10"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionReactivationResultErrorCause pdu_session_reactivation_result_error_cause = 26 [(nascodec.v1.nas) = {
@@ -1813,6 +1913,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-PDU-SESSION-REACTIVATION-RESULT-ERROR-CAUSE"
     condition_spec_ref: "TS 24.501 8.2.7.11"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LadnInformation ladn_information = 31 [(nascodec.v1.nas) = {
@@ -1830,6 +1931,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-LADN-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.12"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MicoIndication mico_indication = 32 [(nascodec.v1.nas) = {
@@ -1848,6 +1950,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-MICO-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.7.13"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NetworkSlicingIndication network_slicing_indication = 34 [(nascodec.v1.nas) = {
@@ -1866,6 +1969,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NETWORK-SLICING-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.7.14"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ServiceAreaList service_area_list = 35 [(nascodec.v1.nas) = {
@@ -1881,6 +1985,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.15"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 t3512_value = 36 [(nascodec.v1.nas) = {
@@ -1898,6 +2003,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-T3512-VALUE"
     condition_spec_ref: "TS 24.501 8.2.7.16"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 non_3gpp_de_registration_timer_value = 37 [(nascodec.v1.nas) = {
@@ -1915,6 +2021,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NON-3GPP-DE-REGISTRATION-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.7.17"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3502_value = 40 [(nascodec.v1.nas) = {
@@ -1930,6 +2037,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.18"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EmergencyNumberList emergency_number_list = 42 [(nascodec.v1.nas) = {
@@ -1945,6 +2053,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.19"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedEmergencyNumberList extended_emergency_number_list = 43 [(nascodec.v1.nas) = {
@@ -1960,6 +2069,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.20"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SorTransparentContainer sor_transparent_container = 45 [(nascodec.v1.nas) = {
@@ -1975,6 +2085,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.21"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 46 [(nascodec.v1.nas) = {
@@ -1992,6 +2103,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.7.22"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NssaiInclusionMode nssai_inclusion_mode = 47 [(nascodec.v1.nas) = {
@@ -2010,6 +2122,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NSSAI-INCLUSION-MODE"
     condition_spec_ref: "TS 24.501 8.2.7.23"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional OperatorDefinedAccessCategoryDefinitions operator_defined_access_category_definitions = 48 [(nascodec.v1.nas) = {
@@ -2025,6 +2138,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.24"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsDrxParameters negotiated_drx_parameters = 54 [(nascodec.v1.nas) = {
@@ -2042,6 +2156,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.7.25"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Non3gppNwProvidedPolicies non_3gpp_nw_policies = 55 [(nascodec.v1.nas) = {
@@ -2060,6 +2175,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NON-3GPP-NW-POLICIES"
     condition_spec_ref: "TS 24.501 8.2.7.26"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EpsBearerContextStatus eps_bearer_context_status = 56 [(nascodec.v1.nas) = {
@@ -2077,6 +2193,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-EPS-BEARER-CONTEXT-STATUS"
     condition_spec_ref: "TS 24.501 8.2.7.26A"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedDrxParameters negotiated_extended_drx_parameters = 58 [(nascodec.v1.nas) = {
@@ -2094,6 +2211,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-EXTENDED-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.7.27"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 t3447_value = 59 [(nascodec.v1.nas) = {
@@ -2111,6 +2229,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-T3447-VALUE"
     condition_spec_ref: "TS 24.501 8.2.7.28"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3448_value = 62 [(nascodec.v1.nas) = {
@@ -2128,6 +2247,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-T3448-VALUE"
     condition_spec_ref: "TS 24.501 8.2.7.29"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 t3324_value = 63 [(nascodec.v1.nas) = {
@@ -2145,6 +2265,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-T3324-VALUE"
     condition_spec_ref: "TS 24.501 8.2.7.30"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRadioCapabilityId ue_radio_capability_id = 64 [(nascodec.v1.nas) = {
@@ -2162,6 +2283,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-UE-RADIO-CAPABILITY-ID"
     condition_spec_ref: "TS 24.501 8.2.7.32"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRadioCapabilityIdDeletionIndication ue_radio_capability_id_deletion_indication = 65 [(nascodec.v1.nas) = {
@@ -2180,6 +2302,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-UE-RADIO-CAPABILITY-ID-DELETION-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.7.33"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai pending_nssai = 66 [(nascodec.v1.nas) = {
@@ -2195,6 +2318,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.34"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CipheringKeyData ciphering_key_data = 67 [(nascodec.v1.nas) = {
@@ -2212,6 +2336,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-CIPHERING-KEY-DATA"
     condition_spec_ref: "TS 24.501 8.2.7.35"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CagInformationList cag_information_list = 68 [(nascodec.v1.nas) = {
@@ -2227,6 +2352,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.36"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Truncated5gSTmsiConfiguration truncated_five_g_s_tmsi_configuration = 69 [(nascodec.v1.nas) = {
@@ -2244,6 +2370,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-TRUNCATED-FIVE-G-S-TMSI-CONFIGURATION"
     condition_spec_ref: "TS 24.501 8.2.7.37"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional WusAssistanceInformation negotiated_wus_assistance_information = 70 [(nascodec.v1.nas) = {
@@ -2261,6 +2388,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-WUS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.39"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NbN1ModeDrxParameters negotiated_nb_n1_mode_drx_parameters = 71 [(nascodec.v1.nas) = {
@@ -2278,6 +2406,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-NB-N1-MODE-DRX-PARAMETERS"
     condition_spec_ref: "TS 24.501 8.2.7.38"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedRejectedNssai extended_rejected_nssai = 72 [(nascodec.v1.nas) = {
@@ -2295,6 +2424,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-EXTENDED-REJECTED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.7.40"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ServiceLevelAaContainer service_level_aa_container = 73 [(nascodec.v1.nas) = {
@@ -2312,6 +2442,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-SERVICE-LEVEL-AA-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.7.41"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PeipsAssistanceInformation negotiated_peips_assistance_information = 77 [(nascodec.v1.nas) = {
@@ -2329,6 +2460,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-PEIPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.42"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsAdditionalRequestResult five_gs_additional_request_result = 78 [(nascodec.v1.nas) = {
@@ -2344,6 +2476,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.43"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NssrgInformation nssrg_information = 82 [(nascodec.v1.nas) = {
@@ -2359,6 +2492,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.44"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_roaming_wait_range = 83 [(nascodec.v1.nas) = {
@@ -2374,6 +2508,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.45"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_return_wait_range = 85 [(nascodec.v1.nas) = {
@@ -2389,6 +2524,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.46"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ListOfPlmnsToBeUsedInDisasterCondition list_of_plmns_to_be_used_in_disaster_condition = 86 [(nascodec.v1.nas) = {
@@ -2404,6 +2540,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.47"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_roaming = 87 [(nascodec.v1.nas) = {
@@ -2421,6 +2558,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-FORBIDDEN-TAIS-FOR-THE-LIST-OF-FIVE-GS-FORBIDDEN-TRACKING-AREAS-FOR-ROAMING"
     condition_spec_ref: "TS 24.501 8.2.7.48"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_regional_provision_of_service = 88 [(nascodec.v1.nas) = {
@@ -2438,6 +2576,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-FORBIDDEN-TAIS-FOR-THE-LIST-OF-FIVE-GS-FORBIDDEN-TRACKING-AREAS-FOR-REGIONAL-PROVISION-OF-SERVICE"
     condition_spec_ref: "TS 24.501 8.2.7.49"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedCagInformationList extended_cag_information_list = 89 [(nascodec.v1.nas) = {
@@ -2455,6 +2594,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-EXTENDED-CAG-INFORMATION-LIST"
     condition_spec_ref: "TS 24.501 8.2.7.50"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NsagInformation nsag_information = 90 [(nascodec.v1.nas) = {
@@ -2472,6 +2612,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NSAG-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.51"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SnpnList equivalent_snpns = 95 [(nascodec.v1.nas) = {
@@ -2487,6 +2628,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.52"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nid nid = 98 [(nascodec.v1.nas) = {
@@ -2504,6 +2646,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NID"
     condition_spec_ref: "TS 24.501 8.2.7.53"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Type6IeContainer registration_accept_type_6_ie_container = 101 [(nascodec.v1.nas) = {
@@ -2521,6 +2664,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-REGISTRATION-ACCEPT-TYPE-6-IE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.7.54"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RanTimingSynchronization ran_timing_synchronization = 102 [(nascodec.v1.nas) = {
@@ -2538,6 +2682,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-RAN-TIMING-SYNCHRONIZATION"
     condition_spec_ref: "TS 24.501 8.2.7.55"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AlternativeNssai alternative_nssai = 105 [(nascodec.v1.nas) = {
@@ -2553,6 +2698,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.56"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 discontinuous_coverage_maximum_time_offset = 109 [(nascodec.v1.nas) = {
@@ -2568,6 +2714,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.57"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SnssaiTimeValidityInformation s_nssai_time_validity_information = 111 [(nascodec.v1.nas) = {
@@ -2585,6 +2732,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-S-NSSAI-TIME-VALIDITY-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.58"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UnavailabilityConfiguration unavailability_configuration = 126 [(nascodec.v1.nas) = {
@@ -2602,6 +2750,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-UNAVAILABILITY-CONFIGURATION"
     condition_spec_ref: "TS 24.501 8.2.7.59"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FeatureAuthorizationIndication feature_authorization_indication = 127 [(nascodec.v1.nas) = {
@@ -2617,6 +2766,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.60"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional OnDemandNssai on_demand_nssai = 128 [(nascodec.v1.nas) = {
@@ -2632,6 +2782,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.61"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AccessTechnologyUtilizationControl access_technology_utilization_control = 129 [(nascodec.v1.nas) = {
@@ -2647,6 +2798,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.62"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LpWuspsAssistanceInformation negotiated_lp_wusps_assistance_information = 130 [(nascodec.v1.nas) = {
@@ -2664,6 +2816,7 @@ message RegistrationAccept {
     condition_rule_id: "R-REGACC-NEGOTIATED-LP-WUSPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.7.63"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LpWusStatus lp_wus_status = 131 [(nascodec.v1.nas) = {
@@ -2680,6 +2833,7 @@ message RegistrationAccept {
     spec_clause: "TS 24.501 8.2.7.64"
     spec_table: "8.2.7.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -2717,6 +2871,7 @@ message RegistrationComplete {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -2734,6 +2889,7 @@ message RegistrationComplete {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -2751,6 +2907,7 @@ message RegistrationComplete {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -2764,6 +2921,7 @@ message RegistrationComplete {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x43 for REGISTRATION COMPLETE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional SorTransparentContainer sor_transparent_container = 5 [(nascodec.v1.nas) = {
@@ -2779,6 +2937,7 @@ message RegistrationComplete {
     spec_clause: "TS 24.501 8.2.8.2"
     spec_table: "8.2.8.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -2817,6 +2976,7 @@ message RegistrationReject {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -2834,6 +2994,7 @@ message RegistrationReject {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -2851,6 +3012,7 @@ message RegistrationReject {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -2864,6 +3026,7 @@ message RegistrationReject {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x44 for REGISTRATION REJECT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGmmCause five_gmm_cause = 5 [(nascodec.v1.nas) = {
@@ -2876,6 +3039,7 @@ message RegistrationReject {
     value_max_octets: 1
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional GprsTimer2 t3346_value = 6 [(nascodec.v1.nas) = {
@@ -2893,6 +3057,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-T3346-VALUE"
     condition_spec_ref: "TS 24.501 8.2.9.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3502_value = 7 [(nascodec.v1.nas) = {
@@ -2908,6 +3073,7 @@ message RegistrationReject {
     spec_clause: "TS 24.501 8.2.9.3"
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 8 [(nascodec.v1.nas) = {
@@ -2925,6 +3091,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.9.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RejectedNssai rejected_nssai = 9 [(nascodec.v1.nas) = {
@@ -2940,6 +3107,7 @@ message RegistrationReject {
     spec_clause: "TS 24.501 8.2.9.5"
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CagInformationList cag_information_list = 10 [(nascodec.v1.nas) = {
@@ -2955,6 +3123,7 @@ message RegistrationReject {
     spec_clause: "TS 24.501 8.2.9.6"
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedRejectedNssai extended_rejected_nssai = 11 [(nascodec.v1.nas) = {
@@ -2972,6 +3141,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-EXTENDED-REJECTED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.9.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_return_wait_range = 12 [(nascodec.v1.nas) = {
@@ -2987,6 +3157,7 @@ message RegistrationReject {
     spec_clause: "TS 24.501 8.2.9.8"
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedCagInformationList extended_cag_information_list = 13 [(nascodec.v1.nas) = {
@@ -3004,6 +3175,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-EXTENDED-CAG-INFORMATION-LIST"
     condition_spec_ref: "TS 24.501 8.2.9.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 lower_bound_timer_value = 14 [(nascodec.v1.nas) = {
@@ -3021,6 +3193,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-LOWER-BOUND-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.9.10"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_roaming = 15 [(nascodec.v1.nas) = {
@@ -3044,6 +3217,7 @@ message RegistrationReject {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.9.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_regional_provision_of_service = 16 [(nascodec.v1.nas) = {
@@ -3067,6 +3241,7 @@ message RegistrationReject {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.9.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional N3iwfIdentifier n3iwf_identifier = 17 [(nascodec.v1.nas) = {
@@ -3084,6 +3259,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-N3IWF-IDENTIFIER"
     condition_spec_ref: "TS 24.501 8.2.9.13"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional TnanInformation tnan_information = 18 [(nascodec.v1.nas) = {
@@ -3101,6 +3277,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-TNAN-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.9.14"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedFiveGmmCause extended_five_gmm_cause = 19 [(nascodec.v1.nas) = {
@@ -3118,6 +3295,7 @@ message RegistrationReject {
     condition_rule_id: "R-REGREJ-EXTENDED-FIVE-GMM-CAUSE"
     condition_spec_ref: "TS 24.501 8.2.9.15"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AccessTechnologyUtilizationControl access_technology_utilization_control = 20 [(nascodec.v1.nas) = {
@@ -3133,6 +3311,7 @@ message RegistrationReject {
     spec_clause: "TS 24.501 8.2.9.16"
     spec_table: "8.2.9.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -3170,6 +3349,7 @@ message UlNasTransport {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -3187,6 +3367,7 @@ message UlNasTransport {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -3204,6 +3385,7 @@ message UlNasTransport {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -3217,6 +3399,7 @@ message UlNasTransport {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x67 for UL NAS TRANSPORT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   PayloadContainerType payload_container_type = 5 [(nascodec.v1.nas) = {
@@ -3233,6 +3416,7 @@ message UlNasTransport {
     bit_width: 4
     spec_table: "8.2.10.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -3250,6 +3434,7 @@ message UlNasTransport {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   PayloadContainer payload_container = 7 [(nascodec.v1.nas) = {
@@ -3262,6 +3447,7 @@ message UlNasTransport {
     value_max_octets: 65535
     spec_table: "8.2.10.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional PduSessionIdentity2 pdu_session_id = 11 [(nascodec.v1.nas) = {
@@ -3279,6 +3465,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-PDU-SESSION-ID"
     condition_spec_ref: "TS 24.501 8.2.10.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionIdentity2 old_pdu_session_id = 12 [(nascodec.v1.nas) = {
@@ -3296,6 +3483,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-OLD-PDU-SESSION-ID"
     condition_spec_ref: "TS 24.501 8.2.10.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RequestType request_type = 13 [(nascodec.v1.nas) = {
@@ -3314,6 +3502,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-REQUEST-TYPE"
     condition_spec_ref: "TS 24.501 8.2.10.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Snssai s_nssai = 14 [(nascodec.v1.nas) = {
@@ -3331,6 +3520,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-S-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.10.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Dnn dnn = 16 [(nascodec.v1.nas) = {
@@ -3348,6 +3538,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-DNN"
     condition_spec_ref: "TS 24.501 8.2.10.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AdditionalInformation additional_information = 17 [(nascodec.v1.nas) = {
@@ -3365,6 +3556,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-ADDITIONAL-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.10.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MaPduSessionInformation ma_pdu_session_information = 19 [(nascodec.v1.nas) = {
@@ -3383,6 +3575,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-MA-PDU-SESSION-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.10.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ReleaseAssistanceIndication release_assistance_indication = 20 [(nascodec.v1.nas) = {
@@ -3399,6 +3592,7 @@ message UlNasTransport {
     spec_clause: "TS 24.501 8.2.10.9"
     spec_table: "8.2.10.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Non3gppAccessPathSwitchingIndication non_3gpp_access_path_switching_indication = 21 [(nascodec.v1.nas) = {
@@ -3416,6 +3610,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-NON-3GPP-ACCESS-PATH-SWITCHING-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.10.10"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Snssai alternative_s_nssai = 22 [(nascodec.v1.nas) = {
@@ -3433,6 +3628,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-ALTERNATIVE-S-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.10.11"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PayloadContainerInformation payload_container_information = 23 [(nascodec.v1.nas) = {
@@ -3451,6 +3647,7 @@ message UlNasTransport {
     condition_rule_id: "R-ULNASTRANSPORT-PAYLOAD-CONTAINER-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.10.12"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -3488,6 +3685,7 @@ message DlNasTransport {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -3505,6 +3703,7 @@ message DlNasTransport {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -3522,6 +3721,7 @@ message DlNasTransport {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -3535,6 +3735,7 @@ message DlNasTransport {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x68 for DL NAS TRANSPORT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   PayloadContainerType payload_container_type = 5 [(nascodec.v1.nas) = {
@@ -3551,6 +3752,7 @@ message DlNasTransport {
     bit_width: 4
     spec_table: "8.2.11.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -3568,6 +3770,7 @@ message DlNasTransport {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   PayloadContainer payload_container = 7 [(nascodec.v1.nas) = {
@@ -3580,6 +3783,7 @@ message DlNasTransport {
     value_max_octets: 65535
     spec_table: "8.2.11.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional PduSessionIdentity2 pdu_session_id = 8 [(nascodec.v1.nas) = {
@@ -3597,6 +3801,7 @@ message DlNasTransport {
     condition_rule_id: "R-DLNASTRANSPORT-PDU-SESSION-ID"
     condition_spec_ref: "TS 24.501 8.2.11.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AdditionalInformation additional_information = 9 [(nascodec.v1.nas) = {
@@ -3614,6 +3819,7 @@ message DlNasTransport {
     condition_rule_id: "R-DLNASTRANSPORT-ADDITIONAL-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.11.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGmmCause five_gmm_cause = 10 [(nascodec.v1.nas) = {
@@ -3631,6 +3837,7 @@ message DlNasTransport {
     condition_rule_id: "R-DLNASTRANSPORT-FIVE-GMM-CAUSE"
     condition_spec_ref: "TS 24.501 8.2.11.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 back_off_timer_value = 11 [(nascodec.v1.nas) = {
@@ -3648,6 +3855,7 @@ message DlNasTransport {
     condition_rule_id: "R-DLNASTRANSPORT-BACK-OFF-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.11.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 lower_bound_timer_value = 12 [(nascodec.v1.nas) = {
@@ -3665,6 +3873,7 @@ message DlNasTransport {
     condition_rule_id: "R-DLNASTRANSPORT-LOWER-BOUND-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.11.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -3702,6 +3911,7 @@ message DeregistrationRequestUeOriginating {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -3719,6 +3929,7 @@ message DeregistrationRequestUeOriginating {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -3736,6 +3947,7 @@ message DeregistrationRequestUeOriginating {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -3749,6 +3961,7 @@ message DeregistrationRequestUeOriginating {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x45 for DEREGISTRATION REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   DeRegistrationType de_registration_type = 5 [(nascodec.v1.nas) = {
@@ -3765,6 +3978,7 @@ message DeregistrationRequestUeOriginating {
     bit_width: 4
     spec_table: "8.2.12.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   NasKeySetIdentifier ng_ksi = 6 [(nascodec.v1.nas) = {
@@ -3781,6 +3995,7 @@ message DeregistrationRequestUeOriginating {
     bit_width: 4
     spec_table: "8.2.12.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   FiveGsMobileIdentity five_gs_mobile_identity = 7 [(nascodec.v1.nas) = {
@@ -3793,6 +4008,7 @@ message DeregistrationRequestUeOriginating {
     value_max_octets: 65535
     spec_table: "8.2.12.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional UnavailabilityInformation unavailability_information = 8 [(nascodec.v1.nas) = {
@@ -3810,6 +4026,7 @@ message DeregistrationRequestUeOriginating {
     condition_rule_id: "R-DEREGREQUEORIG-UNAVAILABILITY-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.12.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NasMessageContainer nas_message_container = 9 [(nascodec.v1.nas) = {
@@ -3827,6 +4044,7 @@ message DeregistrationRequestUeOriginating {
     condition_rule_id: "R-DEREGREQUEORIG-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.12.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -3864,6 +4082,7 @@ message DeregistrationAcceptUeOriginating {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -3881,6 +4100,7 @@ message DeregistrationAcceptUeOriginating {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -3898,6 +4118,7 @@ message DeregistrationAcceptUeOriginating {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -3911,6 +4132,7 @@ message DeregistrationAcceptUeOriginating {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x46 for DEREGISTRATION ACCEPT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -3949,6 +4171,7 @@ message DeregistrationRequestUeTerminated {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -3966,6 +4189,7 @@ message DeregistrationRequestUeTerminated {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -3983,6 +4207,7 @@ message DeregistrationRequestUeTerminated {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -3996,6 +4221,7 @@ message DeregistrationRequestUeTerminated {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x47 for DEREGISTRATION REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   DeRegistrationType de_registration_type = 5 [(nascodec.v1.nas) = {
@@ -4012,6 +4238,7 @@ message DeregistrationRequestUeTerminated {
     bit_width: 4
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -4029,6 +4256,7 @@ message DeregistrationRequestUeTerminated {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   optional FiveGmmCause five_gmm_cause = 7 [(nascodec.v1.nas) = {
@@ -4044,6 +4272,7 @@ message DeregistrationRequestUeTerminated {
     spec_clause: "TS 24.501 8.2.14.2"
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3346_value = 8 [(nascodec.v1.nas) = {
@@ -4061,6 +4290,7 @@ message DeregistrationRequestUeTerminated {
     condition_rule_id: "R-DEREGREQUETERM-T3346-VALUE"
     condition_spec_ref: "TS 24.501 8.2.14.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RejectedNssai rejected_nssai = 9 [(nascodec.v1.nas) = {
@@ -4076,6 +4306,7 @@ message DeregistrationRequestUeTerminated {
     spec_clause: "TS 24.501 8.2.14.4"
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CagInformationList cag_information_list = 10 [(nascodec.v1.nas) = {
@@ -4091,6 +4322,7 @@ message DeregistrationRequestUeTerminated {
     spec_clause: "TS 24.501 8.2.14.5"
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedRejectedNssai extended_rejected_nssai = 11 [(nascodec.v1.nas) = {
@@ -4108,6 +4340,7 @@ message DeregistrationRequestUeTerminated {
     condition_rule_id: "R-DEREGREQUETERM-EXTENDED-REJECTED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.14.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_return_wait_range = 12 [(nascodec.v1.nas) = {
@@ -4123,6 +4356,7 @@ message DeregistrationRequestUeTerminated {
     spec_clause: "TS 24.501 8.2.14.7"
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedCagInformationList extended_cag_information_list = 13 [(nascodec.v1.nas) = {
@@ -4140,6 +4374,7 @@ message DeregistrationRequestUeTerminated {
     condition_rule_id: "R-DEREGREQUETERM-EXTENDED-CAG-INFORMATION-LIST"
     condition_spec_ref: "TS 24.501 8.2.14.7A"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 lower_bound_timer_value = 14 [(nascodec.v1.nas) = {
@@ -4157,6 +4392,7 @@ message DeregistrationRequestUeTerminated {
     condition_rule_id: "R-DEREGREQUETERM-LOWER-BOUND-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.14.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_roaming = 15 [(nascodec.v1.nas) = {
@@ -4180,6 +4416,7 @@ message DeregistrationRequestUeTerminated {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.14.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_regional_provision_of_service = 16 [(nascodec.v1.nas) = {
@@ -4203,6 +4440,7 @@ message DeregistrationRequestUeTerminated {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.14.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AccessTechnologyUtilizationControl access_technology_utilization_control = 17 [(nascodec.v1.nas) = {
@@ -4218,6 +4456,7 @@ message DeregistrationRequestUeTerminated {
     spec_clause: "TS 24.501 8.2.14.11"
     spec_table: "8.2.14.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -4255,6 +4494,7 @@ message DeregistrationAcceptUeTerminated {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -4272,6 +4512,7 @@ message DeregistrationAcceptUeTerminated {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -4289,6 +4530,7 @@ message DeregistrationAcceptUeTerminated {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -4302,6 +4544,7 @@ message DeregistrationAcceptUeTerminated {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x48 for DEREGISTRATION ACCEPT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -4339,6 +4582,7 @@ message ServiceRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -4356,6 +4600,7 @@ message ServiceRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -4373,6 +4618,7 @@ message ServiceRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -4386,6 +4632,7 @@ message ServiceRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x4C for SERVICE REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   NasKeySetIdentifier ng_ksi = 5 [(nascodec.v1.nas) = {
@@ -4402,6 +4649,7 @@ message ServiceRequest {
     bit_width: 4
     spec_table: "8.2.16.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   ServiceType service_type = 6 [(nascodec.v1.nas) = {
@@ -4418,6 +4666,7 @@ message ServiceRequest {
     bit_width: 4
     spec_table: "8.2.16.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   FiveGsMobileIdentity five_g_s_tmsi = 7 [(nascodec.v1.nas) = {
@@ -4430,6 +4679,7 @@ message ServiceRequest {
     value_max_octets: 7
     spec_table: "8.2.16.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional UplinkDataStatus uplink_data_status = 8 [(nascodec.v1.nas) = {
@@ -4447,6 +4697,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-UPLINK-DATA-STATUS"
     condition_spec_ref: "TS 24.501 8.2.16.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionStatus pdu_session_status = 9 [(nascodec.v1.nas) = {
@@ -4464,6 +4715,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.16.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AllowedPduSessionStatus allowed_pdu_session_status = 10 [(nascodec.v1.nas) = {
@@ -4481,6 +4733,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-ALLOWED-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.16.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NasMessageContainer nas_message_container = 11 [(nascodec.v1.nas) = {
@@ -4498,6 +4751,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.16.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRequestType ue_request_type = 12 [(nascodec.v1.nas) = {
@@ -4515,6 +4769,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-UE-REQUEST-TYPE"
     condition_spec_ref: "TS 24.501 8.2.16.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PagingRestriction paging_restriction = 13 [(nascodec.v1.nas) = {
@@ -4532,6 +4787,7 @@ message ServiceRequest {
     condition_rule_id: "R-SERVICEREQ-PAGING-RESTRICTION"
     condition_spec_ref: "TS 24.501 8.2.16.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -4569,6 +4825,7 @@ message ServiceAccept {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -4586,6 +4843,7 @@ message ServiceAccept {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -4603,6 +4861,7 @@ message ServiceAccept {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -4616,6 +4875,7 @@ message ServiceAccept {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x4E for SERVICE ACCEPT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional PduSessionStatus pdu_session_status = 5 [(nascodec.v1.nas) = {
@@ -4633,6 +4893,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.17.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionReactivationResult pdu_session_reactivation_result = 6 [(nascodec.v1.nas) = {
@@ -4650,6 +4911,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-PDU-SESSION-REACTIVATION-RESULT"
     condition_spec_ref: "TS 24.501 8.2.17.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionReactivationResultErrorCause pdu_session_reactivation_result_error_cause = 7 [(nascodec.v1.nas) = {
@@ -4667,6 +4929,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-PDU-SESSION-REACTIVATION-RESULT-ERROR-CAUSE"
     condition_spec_ref: "TS 24.501 8.2.17.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 8 [(nascodec.v1.nas) = {
@@ -4684,6 +4947,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.17.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3448_value = 9 [(nascodec.v1.nas) = {
@@ -4701,6 +4965,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-T3448-VALUE"
     condition_spec_ref: "TS 24.501 8.2.17.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsAdditionalRequestResult five_gs_additional_request_result = 10 [(nascodec.v1.nas) = {
@@ -4716,6 +4981,7 @@ message ServiceAccept {
     spec_clause: "TS 24.501 8.2.17.7"
     spec_table: "8.2.17.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_roaming = 11 [(nascodec.v1.nas) = {
@@ -4733,6 +4999,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-FORBIDDEN-TAIS-FOR-THE-LIST-OF-FIVE-GS-FORBIDDEN-TRACKING-AREAS-FOR-ROAMING"
     condition_spec_ref: "TS 24.501 8.2.17.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_regional_provision_of_service = 12 [(nascodec.v1.nas) = {
@@ -4750,6 +5017,7 @@ message ServiceAccept {
     condition_rule_id: "R-SERVICEACC-FORBIDDEN-TAIS-FOR-THE-LIST-OF-FIVE-GS-FORBIDDEN-TRACKING-AREAS-FOR-REGIONAL-PROVISION-OF-SERVICE"
     condition_spec_ref: "TS 24.501 8.2.17.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -4788,6 +5056,7 @@ message ServiceReject {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -4805,6 +5074,7 @@ message ServiceReject {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -4822,6 +5092,7 @@ message ServiceReject {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -4835,6 +5106,7 @@ message ServiceReject {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x4D for SERVICE REJECT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGmmCause five_gmm_cause = 5 [(nascodec.v1.nas) = {
@@ -4847,6 +5119,7 @@ message ServiceReject {
     value_max_octets: 1
     spec_table: "8.2.18.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional PduSessionStatus pdu_session_status = 6 [(nascodec.v1.nas) = {
@@ -4864,6 +5137,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.18.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3346_value = 7 [(nascodec.v1.nas) = {
@@ -4881,6 +5155,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-T3346-VALUE"
     condition_spec_ref: "TS 24.501 8.2.18.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 8 [(nascodec.v1.nas) = {
@@ -4898,6 +5173,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.18.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer2 t3448_value = 9 [(nascodec.v1.nas) = {
@@ -4915,6 +5191,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-T3448-VALUE"
     condition_spec_ref: "TS 24.501 8.2.18.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CagInformationList cag_information_list = 10 [(nascodec.v1.nas) = {
@@ -4930,6 +5207,7 @@ message ServiceReject {
     spec_clause: "TS 24.501 8.2.18.6"
     spec_table: "8.2.18.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_return_wait_range = 11 [(nascodec.v1.nas) = {
@@ -4945,6 +5223,7 @@ message ServiceReject {
     spec_clause: "TS 24.501 8.2.18.7"
     spec_table: "8.2.18.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedCagInformationList extended_cag_information_list = 12 [(nascodec.v1.nas) = {
@@ -4962,6 +5241,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-EXTENDED-CAG-INFORMATION-LIST"
     condition_spec_ref: "TS 24.501 8.2.18.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 lower_bound_timer_value = 13 [(nascodec.v1.nas) = {
@@ -4979,6 +5259,7 @@ message ServiceReject {
     condition_rule_id: "R-SERVICEREJ-LOWER-BOUND-TIMER-VALUE"
     condition_spec_ref: "TS 24.501 8.2.18.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_roaming = 14 [(nascodec.v1.nas) = {
@@ -5002,6 +5283,7 @@ message ServiceReject {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.18.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList forbidden_tais_for_the_list_of_five_gs_forbidden_tracking_areas_for_regional_provision_of_service = 15 [(nascodec.v1.nas) = {
@@ -5025,6 +5307,7 @@ message ServiceReject {
       spec_ref: "3GPP TS 24.501 V19.6.2 table 8.2.18.1.1 NOTE"
     }
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AccessTechnologyUtilizationControl access_technology_utilization_control = 16 [(nascodec.v1.nas) = {
@@ -5040,6 +5323,7 @@ message ServiceReject {
     spec_clause: "TS 24.501 8.2.18.12"
     spec_table: "8.2.18.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -5077,6 +5361,7 @@ message ConfigurationUpdateCommand {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -5094,6 +5379,7 @@ message ConfigurationUpdateCommand {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -5111,6 +5397,7 @@ message ConfigurationUpdateCommand {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -5124,6 +5411,7 @@ message ConfigurationUpdateCommand {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x54 for CONFIGURATION UPDATE COMMAND"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional ConfigurationUpdateIndication configuration_update_indication = 5 [(nascodec.v1.nas) = {
@@ -5142,6 +5430,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-CONFIGURATION-UPDATE-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.19.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsMobileIdentity five_g_guti = 6 [(nascodec.v1.nas) = {
@@ -5157,6 +5446,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.3"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsTrackingAreaIdentityList tai_list = 7 [(nascodec.v1.nas) = {
@@ -5172,6 +5462,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.4"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai allowed_nssai = 16 [(nascodec.v1.nas) = {
@@ -5189,6 +5480,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-ALLOWED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.19.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ServiceAreaList service_area_list = 18 [(nascodec.v1.nas) = {
@@ -5204,6 +5496,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.6"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NetworkName full_name_for_network = 22 [(nascodec.v1.nas) = {
@@ -5219,6 +5512,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.7"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NetworkName short_name_for_network = 23 [(nascodec.v1.nas) = {
@@ -5234,6 +5528,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.8"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional TimeZone local_time_zone = 24 [(nascodec.v1.nas) = {
@@ -5249,6 +5544,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.9"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional TimeZoneAndTime universal_time_and_local_time_zone = 25 [(nascodec.v1.nas) = {
@@ -5264,6 +5560,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.10"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional DaylightSavingTime network_daylight_saving_time = 26 [(nascodec.v1.nas) = {
@@ -5279,6 +5576,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.11"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LadnInformation ladn_information = 28 [(nascodec.v1.nas) = {
@@ -5294,6 +5592,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.12"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional MicoIndication mico_indication = 29 [(nascodec.v1.nas) = {
@@ -5310,6 +5609,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.13"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NetworkSlicingIndication network_slicing_indication = 30 [(nascodec.v1.nas) = {
@@ -5328,6 +5628,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-NETWORK-SLICING-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.19.14"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Nssai configured_nssai = 32 [(nascodec.v1.nas) = {
@@ -5345,6 +5646,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-CONFIGURED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.19.15"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RejectedNssai rejected_nssai = 33 [(nascodec.v1.nas) = {
@@ -5360,6 +5662,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.16"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional OperatorDefinedAccessCategoryDefinitions operator_defined_access_category_definitions = 34 [(nascodec.v1.nas) = {
@@ -5375,6 +5678,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.17"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SmsIndication sms_indication = 35 [(nascodec.v1.nas) = {
@@ -5391,6 +5695,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.18"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 t3447_value = 36 [(nascodec.v1.nas) = {
@@ -5406,6 +5711,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.19"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional CagInformationList cag_information_list = 37 [(nascodec.v1.nas) = {
@@ -5421,6 +5727,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.20"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRadioCapabilityId ue_radio_capability_id = 38 [(nascodec.v1.nas) = {
@@ -5438,6 +5745,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-UE-RADIO-CAPABILITY-ID"
     condition_spec_ref: "TS 24.501 8.2.19.21"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRadioCapabilityIdDeletionIndication ue_radio_capability_id_deletion_indication = 40 [(nascodec.v1.nas) = {
@@ -5456,6 +5764,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-UE-RADIO-CAPABILITY-ID-DELETION-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.19.22"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsRegistrationResult five_gs_registration_result = 41 [(nascodec.v1.nas) = {
@@ -5473,6 +5782,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-FIVE-GS-REGISTRATION-RESULT"
     condition_spec_ref: "TS 24.501 8.2.19.23"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Truncated5gSTmsiConfiguration truncated_five_g_s_tmsi_configuration = 42 [(nascodec.v1.nas) = {
@@ -5490,6 +5800,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-TRUNCATED-FIVE-G-S-TMSI-CONFIGURATION"
     condition_spec_ref: "TS 24.501 8.2.19.24"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AdditionalConfigurationIndication additional_configuration_indication = 43 [(nascodec.v1.nas) = {
@@ -5508,6 +5819,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-ADDITIONAL-CONFIGURATION-INDICATION"
     condition_spec_ref: "TS 24.501 8.2.19.25"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedRejectedNssai extended_rejected_nssai = 45 [(nascodec.v1.nas) = {
@@ -5525,6 +5837,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-EXTENDED-REJECTED-NSSAI"
     condition_spec_ref: "TS 24.501 8.2.19.26"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ServiceLevelAaContainer service_level_aa_container = 46 [(nascodec.v1.nas) = {
@@ -5542,6 +5855,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-SERVICE-LEVEL-AA-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.19.27"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NssrgInformation nssrg_information = 47 [(nascodec.v1.nas) = {
@@ -5557,6 +5871,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.28"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_roaming_wait_range = 48 [(nascodec.v1.nas) = {
@@ -5572,6 +5887,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.29"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RegistrationWaitRange disaster_return_wait_range = 50 [(nascodec.v1.nas) = {
@@ -5587,6 +5903,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.30"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ListOfPlmnsToBeUsedInDisasterCondition list_of_plmns_to_be_used_in_disaster_condition = 51 [(nascodec.v1.nas) = {
@@ -5602,6 +5919,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.31"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedCagInformationList extended_cag_information_list = 52 [(nascodec.v1.nas) = {
@@ -5619,6 +5937,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-EXTENDED-CAG-INFORMATION-LIST"
     condition_spec_ref: "TS 24.501 8.2.19.32"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PeipsAssistanceInformation updated_peips_assistance_information = 53 [(nascodec.v1.nas) = {
@@ -5636,6 +5955,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-UPDATED-PEIPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.19.33"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NsagInformation nsag_information = 54 [(nascodec.v1.nas) = {
@@ -5653,6 +5973,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-NSAG-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.19.34"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PriorityIndicator priority_indicator = 55 [(nascodec.v1.nas) = {
@@ -5671,6 +5992,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-PRIORITY-INDICATOR"
     condition_spec_ref: "TS 24.501 8.2.19.35"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional RanTimingSynchronization ran_timing_synchronization = 56 [(nascodec.v1.nas) = {
@@ -5688,6 +6010,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-RAN-TIMING-SYNCHRONIZATION"
     condition_spec_ref: "TS 24.501 8.2.19.36"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ExtendedLadnInformation extended_ladn_information = 57 [(nascodec.v1.nas) = {
@@ -5703,6 +6026,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.37"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AlternativeNssai alternative_nssai = 58 [(nascodec.v1.nas) = {
@@ -5718,6 +6042,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.38"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SnssaiLocationValidityInformation s_nssai_location_validity_information = 59 [(nascodec.v1.nas) = {
@@ -5733,6 +6058,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.39"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional SnssaiTimeValidityInformation s_nssai_time_validity_information = 60 [(nascodec.v1.nas) = {
@@ -5748,6 +6074,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.40"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional GprsTimer3 discontinuous_coverage_maximum_time_offset = 61 [(nascodec.v1.nas) = {
@@ -5763,6 +6090,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.41"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PartialNssai partially_allowed_nssai = 62 [(nascodec.v1.nas) = {
@@ -5778,6 +6106,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.42"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PartialNssai partially_rejected_nssai = 63 [(nascodec.v1.nas) = {
@@ -5793,6 +6122,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.43"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FeatureAuthorizationIndication feature_authorization_indication = 64 [(nascodec.v1.nas) = {
@@ -5808,6 +6138,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.44"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional OnDemandNssai on_demand_nssai = 65 [(nascodec.v1.nas) = {
@@ -5823,6 +6154,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.45"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AccessTechnologyUtilizationControl access_technology_utilization_control = 66 [(nascodec.v1.nas) = {
@@ -5838,6 +6170,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.46"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LpWuspsAssistanceInformation updated_lp_wusps_assistance_information = 72 [(nascodec.v1.nas) = {
@@ -5855,6 +6188,7 @@ message ConfigurationUpdateCommand {
     condition_rule_id: "R-CFGUPDCMD-UPDATED-LP-WUSPS-ASSISTANCE-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.19.47"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional LpWusStatus lp_wus_status = 74 [(nascodec.v1.nas) = {
@@ -5871,6 +6205,7 @@ message ConfigurationUpdateCommand {
     spec_clause: "TS 24.501 8.2.19.48"
     spec_table: "8.2.19.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -5908,6 +6243,7 @@ message ConfigurationUpdateComplete {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -5925,6 +6261,7 @@ message ConfigurationUpdateComplete {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -5942,6 +6279,7 @@ message ConfigurationUpdateComplete {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -5955,6 +6293,7 @@ message ConfigurationUpdateComplete {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x55 for CONFIGURATION UPDATE COMPLETE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -5992,6 +6331,7 @@ message IdentityRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6009,6 +6349,7 @@ message IdentityRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6026,6 +6367,7 @@ message IdentityRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6039,6 +6381,7 @@ message IdentityRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x5B for IDENTITY REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGsIdentityType identity_type = 5 [(nascodec.v1.nas) = {
@@ -6055,6 +6398,7 @@ message IdentityRequest {
     bit_width: 4
     spec_table: "8.2.21.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -6072,6 +6416,7 @@ message IdentityRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6109,6 +6454,7 @@ message IdentityResponse {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6126,6 +6472,7 @@ message IdentityResponse {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6143,6 +6490,7 @@ message IdentityResponse {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6156,6 +6504,7 @@ message IdentityResponse {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x5C for IDENTITY RESPONSE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGsMobileIdentity mobile_identity = 5 [(nascodec.v1.nas) = {
@@ -6168,6 +6517,7 @@ message IdentityResponse {
     value_max_octets: 65535
     spec_table: "8.2.22.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6205,6 +6555,7 @@ message Notification {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6222,6 +6573,7 @@ message Notification {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6239,6 +6591,7 @@ message Notification {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6252,6 +6605,7 @@ message Notification {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x65 for NOTIFICATION"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   AccessType access_type = 5 [(nascodec.v1.nas) = {
@@ -6268,6 +6622,7 @@ message Notification {
     bit_width: 4
     spec_table: "8.2.23.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 6 [(nascodec.v1.nas) = {
@@ -6285,6 +6640,7 @@ message Notification {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 4; pairs with the half-octet field at order 5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6322,6 +6678,7 @@ message NotificationResponse {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6339,6 +6696,7 @@ message NotificationResponse {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6356,6 +6714,7 @@ message NotificationResponse {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6369,6 +6728,7 @@ message NotificationResponse {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x66 for NOTIFICATION RESPONSE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional PduSessionStatus pdu_session_status = 5 [(nascodec.v1.nas) = {
@@ -6386,6 +6746,7 @@ message NotificationResponse {
     condition_rule_id: "R-NOTIFICATIONRESP-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.24.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6424,6 +6785,7 @@ message SecurityModeCommand {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6441,6 +6803,7 @@ message SecurityModeCommand {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6458,6 +6821,7 @@ message SecurityModeCommand {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6471,6 +6835,7 @@ message SecurityModeCommand {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x5D for SECURITY MODE COMMAND"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   NasSecurityAlgorithms selected_nas_security_algorithms = 5 [(nascodec.v1.nas) = {
@@ -6483,6 +6848,7 @@ message SecurityModeCommand {
     value_max_octets: 1
     spec_table: "8.2.25.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   NasKeySetIdentifier ng_ksi = 6 [(nascodec.v1.nas) = {
@@ -6499,6 +6865,7 @@ message SecurityModeCommand {
     bit_width: 4
     spec_table: "8.2.25.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   uint32 spare_half_octet_2 = 7 [(nascodec.v1.nas) = {
@@ -6516,6 +6883,7 @@ message SecurityModeCommand {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 5; pairs with the half-octet field at order 6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   UeSecurityCapability replayed_ue_security_capabilities = 8 [(nascodec.v1.nas) = {
@@ -6528,6 +6896,7 @@ message SecurityModeCommand {
     value_max_octets: 8
     spec_table: "8.2.25.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional ImeisvRequest imeisv_request = 9 [(nascodec.v1.nas) = {
@@ -6544,6 +6913,7 @@ message SecurityModeCommand {
     spec_clause: "TS 24.501 8.2.25.2"
     spec_table: "8.2.25.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EpsNasSecurityAlgorithms selected_eps_nas_security_algorithms = 10 [(nascodec.v1.nas) = {
@@ -6561,6 +6931,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-SELECTED-EPS-NAS-SECURITY-ALGORITHMS"
     condition_spec_ref: "TS 24.501 8.2.25.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Additional5gSecurityInformation additional_five_g_security_information = 11 [(nascodec.v1.nas) = {
@@ -6578,6 +6949,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-ADDITIONAL-FIVE-G-SECURITY-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.25.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional EapMessage eap_message = 12 [(nascodec.v1.nas) = {
@@ -6595,6 +6967,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.25.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Abba abba = 13 [(nascodec.v1.nas) = {
@@ -6612,6 +6985,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-ABBA"
     condition_spec_ref: "TS 24.501 8.2.25.7"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional S1UeSecurityCapability replayed_s1_ue_security_capabilities = 15 [(nascodec.v1.nas) = {
@@ -6629,6 +7003,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-REPLAYED-S1-UE-SECURITY-CAPABILITIES"
     condition_spec_ref: "TS 24.501 8.2.25.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional Aun3DeviceSecurityKey aun3_device_security_key = 16 [(nascodec.v1.nas) = {
@@ -6646,6 +7021,7 @@ message SecurityModeCommand {
     condition_rule_id: "R-SECMODECMD-AUN3-DEVICE-SECURITY-KEY"
     condition_spec_ref: "TS 24.501 8.2.25.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6683,6 +7059,7 @@ message SecurityModeComplete {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6700,6 +7077,7 @@ message SecurityModeComplete {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6717,6 +7095,7 @@ message SecurityModeComplete {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6730,6 +7109,7 @@ message SecurityModeComplete {
     value_source: "wire"
     notes: "table Type/Reference prints Message type 9.6; normalised to 9.7 (the message identity clause); see errata; octet 3 of a 5GMM message; 0x5E for SECURITY MODE COMPLETE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   optional FiveGsMobileIdentity imeisv = 5 [(nascodec.v1.nas) = {
@@ -6747,6 +7127,7 @@ message SecurityModeComplete {
     condition_rule_id: "R-SECMODECOMP-IMEISV"
     condition_spec_ref: "TS 24.501 8.2.26.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NasMessageContainer nas_message_container = 6 [(nascodec.v1.nas) = {
@@ -6764,6 +7145,7 @@ message SecurityModeComplete {
     condition_rule_id: "R-SECMODECOMP-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.26.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional FiveGsMobileIdentity non_imeisv_pei = 7 [(nascodec.v1.nas) = {
@@ -6781,6 +7163,7 @@ message SecurityModeComplete {
     condition_rule_id: "R-SECMODECOMP-NON-IMEISV-PEI"
     condition_spec_ref: "TS 24.501 8.2.26.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6818,6 +7201,7 @@ message SecurityModeReject {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6835,6 +7219,7 @@ message SecurityModeReject {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6852,6 +7237,7 @@ message SecurityModeReject {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -6865,6 +7251,7 @@ message SecurityModeReject {
     value_source: "wire"
     notes: "table Type/Reference prints Message type 9.6; normalised to 9.7 (the message identity clause); see errata; octet 3 of a 5GMM message; 0x5F for SECURITY MODE REJECT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGmmCause five_gmm_cause = 5 [(nascodec.v1.nas) = {
@@ -6877,6 +7264,7 @@ message SecurityModeReject {
     value_max_octets: 1
     spec_table: "8.2.27.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -6902,6 +7290,25 @@ message SecurityProtected5gsNasMessage {
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "The plain 5GS NAS message carried by this wrapper may be as short as 2 octets when it carries a TS 38.509 Test Mode Control message; the normal minimum is 3 octets."
   };
+  option (nascodec.v1.nas_envelope) = {
+    role: NAS_ENVELOPE_ROLE_SECURITY_PROTECTED
+    selector {
+      field { field: "extended_protocol_discriminator" }
+      enum_values: "EXTENDED_PROTOCOL_DISCRIMINATOR_5GMM"
+    }
+    selector {
+      field { field: "security_header_type" }
+      enum_values: "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED"
+      enum_values: "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED"
+      enum_values: "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_WITH_NEW_5G_NAS_SECURITY_CONTEXT"
+      enum_values: "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_5G_NAS_SECURITY_CONTEXT"
+    }
+    opaque_payload { field: "plain_5gs_nas_message" }
+    opaque_payload_boundary: NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END
+    opaque_payload_min_octets: 3
+    opaque_payload_max_octets: 65535
+    notes: "Security-protected envelope: EPD 0x7E and security header type 1..4 locate the wrapper; the plain NAS payload is opaque and extends to the envelope end. No MAC validation, decryption or inner-message dispatch is implied."
+  };
 
   ExtendedProtocolDiscriminator extended_protocol_discriminator = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
@@ -6914,6 +7321,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "octet 1 of the security-protected 5GS NAS message; value 0x7E"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -6931,6 +7339,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "octet 2 bits 1..4 (security header type of the security-protected message); half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -6948,6 +7357,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   bytes message_authentication_code = 4 [(nascodec.v1.nas) = {
@@ -6961,6 +7371,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "octets 3..6; 4-octet message authentication code (TS 24.501 9.8)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 sequence_number = 5 [(nascodec.v1.nas) = {
@@ -6974,6 +7385,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "octet 7; 1-octet NAS sequence number (TS 24.501 9.10)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   bytes plain_5gs_nas_message = 6 [(nascodec.v1.nas) = {
@@ -6987,6 +7399,7 @@ message SecurityProtected5gsNasMessage {
     value_source: "wire"
     notes: "octets 8..n; complete plain 5GS NAS message (TS 24.501 9.9); may be as short as 2 octets when it carries a TS 38.509 Test Mode Control message, otherwise the minimum is 3 octets."
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7024,6 +7437,7 @@ message FiveGmmStatus {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7041,6 +7455,7 @@ message FiveGmmStatus {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7058,6 +7473,7 @@ message FiveGmmStatus {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7071,6 +7487,7 @@ message FiveGmmStatus {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x64 for 5GMM STATUS"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   FiveGmmCause five_gmm_cause = 5 [(nascodec.v1.nas) = {
@@ -7083,6 +7500,7 @@ message FiveGmmStatus {
     value_max_octets: 1
     spec_table: "8.2.29.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7120,6 +7538,7 @@ message ControlPlaneServiceRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7137,6 +7556,7 @@ message ControlPlaneServiceRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7154,6 +7574,7 @@ message ControlPlaneServiceRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7167,6 +7588,7 @@ message ControlPlaneServiceRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x4F for CONTROL PLANE SERVICE REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ControlPlaneServiceType control_plane_service_type = 5 [(nascodec.v1.nas) = {
@@ -7183,6 +7605,7 @@ message ControlPlaneServiceRequest {
     bit_width: 4
     spec_table: "8.2.30.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   NasKeySetIdentifier ng_ksi = 6 [(nascodec.v1.nas) = {
@@ -7199,6 +7622,7 @@ message ControlPlaneServiceRequest {
     bit_width: 4
     spec_table: "8.2.30.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional CiotSmallDataContainer ciot_small_data_container = 7 [(nascodec.v1.nas) = {
@@ -7216,6 +7640,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-CIOT-SMALL-DATA-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.30.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PayloadContainerType payload_container_type = 9 [(nascodec.v1.nas) = {
@@ -7234,6 +7659,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-PAYLOAD-CONTAINER-TYPE"
     condition_spec_ref: "TS 24.501 8.2.30.3"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PayloadContainer payload_container = 10 [(nascodec.v1.nas) = {
@@ -7251,6 +7677,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-PAYLOAD-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.30.4"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionIdentity2 pdu_session_id = 11 [(nascodec.v1.nas) = {
@@ -7268,6 +7695,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-PDU-SESSION-ID"
     condition_spec_ref: "TS 24.501 8.2.30.5"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PduSessionStatus pdu_session_status = 12 [(nascodec.v1.nas) = {
@@ -7285,6 +7713,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.30.6"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional ReleaseAssistanceIndication release_assistance_indication = 13 [(nascodec.v1.nas) = {
@@ -7301,6 +7730,7 @@ message ControlPlaneServiceRequest {
     spec_clause: "TS 24.501 8.2.30.7"
     spec_table: "8.2.30.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UplinkDataStatus uplink_data_status = 14 [(nascodec.v1.nas) = {
@@ -7318,6 +7748,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-UPLINK-DATA-STATUS"
     condition_spec_ref: "TS 24.501 8.2.30.8"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional NasMessageContainer nas_message_container = 16 [(nascodec.v1.nas) = {
@@ -7335,6 +7766,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-NAS-MESSAGE-CONTAINER"
     condition_spec_ref: "TS 24.501 8.2.30.9"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AdditionalInformation additional_information = 17 [(nascodec.v1.nas) = {
@@ -7352,6 +7784,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-ADDITIONAL-INFORMATION"
     condition_spec_ref: "TS 24.501 8.2.30.10"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional AllowedPduSessionStatus allowed_pdu_session_status = 19 [(nascodec.v1.nas) = {
@@ -7369,6 +7802,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-ALLOWED-PDU-SESSION-STATUS"
     condition_spec_ref: "TS 24.501 8.2.30.11"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional UeRequestType ue_request_type = 20 [(nascodec.v1.nas) = {
@@ -7386,6 +7820,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-UE-REQUEST-TYPE"
     condition_spec_ref: "TS 24.501 8.2.30.12"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   optional PagingRestriction paging_restriction = 21 [(nascodec.v1.nas) = {
@@ -7403,6 +7838,7 @@ message ControlPlaneServiceRequest {
     condition_rule_id: "R-CPSERVICEREQ-PAGING-RESTRICTION"
     condition_spec_ref: "TS 24.501 8.2.30.13"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7440,6 +7876,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7457,6 +7894,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7474,6 +7912,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7487,6 +7926,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x50 for NETWORK SLICE-SPECIFIC AUTHENTICATION COMMAND"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   Snssai s_nssai = 5 [(nascodec.v1.nas) = {
@@ -7499,6 +7939,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_max_octets: 4
     spec_table: "8.2.31.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -7511,6 +7952,7 @@ message NetworkSliceSpecificAuthenticationCommand {
     value_max_octets: 1500
     spec_table: "8.2.31.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7548,6 +7990,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7565,6 +8008,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7582,6 +8026,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7595,6 +8040,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x51 for NETWORK SLICE-SPECIFIC AUTHENTICATION COMPLETE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   Snssai s_nssai = 5 [(nascodec.v1.nas) = {
@@ -7607,6 +8053,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_max_octets: 4
     spec_table: "8.2.32.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -7619,6 +8066,7 @@ message NetworkSliceSpecificAuthenticationComplete {
     value_max_octets: 1500
     spec_table: "8.2.32.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7656,6 +8104,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7673,6 +8122,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7690,6 +8140,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7703,6 +8154,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x52 for NETWORK SLICE-SPECIFIC AUTHENTICATION RESULT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   Snssai s_nssai = 5 [(nascodec.v1.nas) = {
@@ -7715,6 +8167,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_max_octets: 4
     spec_table: "8.2.33.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -7727,6 +8180,7 @@ message NetworkSliceSpecificAuthenticationResult {
     value_max_octets: 1500
     spec_table: "8.2.33.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7764,6 +8218,7 @@ message RelayKeyRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7781,6 +8236,7 @@ message RelayKeyRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7798,6 +8254,7 @@ message RelayKeyRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7811,6 +8268,7 @@ message RelayKeyRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x69 for RELAY KEY REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ProSeRelayTransactionIdentity prti = 5 [(nascodec.v1.nas) = {
@@ -7823,6 +8281,7 @@ message RelayKeyRequest {
     value_max_octets: 1
     spec_table: "8.2.34.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   RelayKeyRequestParameters relay_key_request_parameters = 6 [(nascodec.v1.nas) = {
@@ -7835,6 +8294,7 @@ message RelayKeyRequest {
     value_max_octets: 65536
     spec_table: "8.2.34.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7872,6 +8332,7 @@ message RelayKeyAccept {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -7889,6 +8350,7 @@ message RelayKeyAccept {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -7906,6 +8368,7 @@ message RelayKeyAccept {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -7919,6 +8382,7 @@ message RelayKeyAccept {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x6A for RELAY KEY ACCEPT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ProSeRelayTransactionIdentity prti = 5 [(nascodec.v1.nas) = {
@@ -7931,6 +8395,7 @@ message RelayKeyAccept {
     value_max_octets: 1
     spec_table: "8.2.35.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   RelayKeyResponseParameters relay_key_response_parameters = 6 [(nascodec.v1.nas) = {
@@ -7943,6 +8408,7 @@ message RelayKeyAccept {
     value_max_octets: 65535
     spec_table: "8.2.35.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional EapMessage eap_message = 7 [(nascodec.v1.nas) = {
@@ -7960,6 +8426,7 @@ message RelayKeyAccept {
     condition_rule_id: "R-RELAYKEYACC-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.35.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -7997,6 +8464,7 @@ message RelayKeyReject {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -8014,6 +8482,7 @@ message RelayKeyReject {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -8031,6 +8500,7 @@ message RelayKeyReject {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -8044,6 +8514,7 @@ message RelayKeyReject {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x6B for RELAY KEY REJECT"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ProSeRelayTransactionIdentity prti = 5 [(nascodec.v1.nas) = {
@@ -8056,6 +8527,7 @@ message RelayKeyReject {
     value_max_octets: 1
     spec_table: "8.2.36.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   optional EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -8073,6 +8545,7 @@ message RelayKeyReject {
     condition_rule_id: "R-RELAYKEYREJ-EAP-MESSAGE"
     condition_spec_ref: "TS 24.501 8.2.36.2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_OPTIONAL_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -8110,6 +8583,7 @@ message RelayAuthenticationRequest {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -8127,6 +8601,7 @@ message RelayAuthenticationRequest {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -8144,6 +8619,7 @@ message RelayAuthenticationRequest {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -8157,6 +8633,7 @@ message RelayAuthenticationRequest {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x6C for RELAY AUTHENTICATION REQUEST"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ProSeRelayTransactionIdentity prti = 5 [(nascodec.v1.nas) = {
@@ -8169,6 +8646,7 @@ message RelayAuthenticationRequest {
     value_max_octets: 1
     spec_table: "8.2.37.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -8181,6 +8659,7 @@ message RelayAuthenticationRequest {
     value_max_octets: 1501
     spec_table: "8.2.37.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.
@@ -8218,6 +8697,7 @@ message RelayAuthenticationResponse {
     value_source: "wire"
     notes: "octet 1 of the message; 0x7E for 5GS mobility management"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   SecurityHeaderType security_header_type = 2 [(nascodec.v1.nas) = {
@@ -8235,6 +8715,7 @@ message RelayAuthenticationResponse {
     value_source: "wire"
     notes: "octet 2 bits 1..4 of a 5GMM message; value 0 for a plain 5GS NAS message; half-octet value (bits 1..4 of octet 2)"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   uint32 spare_half_octet = 3 [(nascodec.v1.nas) = {
@@ -8252,6 +8733,7 @@ message RelayAuthenticationResponse {
     value_source: "wire"
     notes: "spare half octet; TS 24.501 9.5 codes the spare half octet as zero in bits 5..8; bits 5..8 of octet 2; pairs with the half-octet field at order 2"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_SPARE_HALF_OCTET
   }];
 
   Nas5gmmMessageType message_type = 4 [(nascodec.v1.nas) = {
@@ -8265,6 +8747,7 @@ message RelayAuthenticationResponse {
     value_source: "wire"
     notes: "octet 3 of a 5GMM message; 0x6D for RELAY AUTHENTICATION RESPONSE"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_HEADER
   }];
 
   ProSeRelayTransactionIdentity prti = 5 [(nascodec.v1.nas) = {
@@ -8277,6 +8760,7 @@ message RelayAuthenticationResponse {
     value_max_octets: 1
     spec_table: "8.2.38.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   EapMessage eap_message = 6 [(nascodec.v1.nas) = {
@@ -8289,6 +8773,7 @@ message RelayAuthenticationResponse {
     value_max_octets: 1500
     spec_table: "8.2.38.1.1"
     repetition: NAS_IE_REPETITION_NOT_REPEATED
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.

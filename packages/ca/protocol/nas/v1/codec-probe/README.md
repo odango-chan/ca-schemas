@@ -35,7 +35,7 @@ tested cases (recorded in `source_integrity` in the evidence JSON).
 | 108-rule subset filtered rules | 0 |
 | 100-rule subset filtered rules | 8 |
 | Build environment isolation (EP-09) | **PASS** |
-| PowerShell/Go remote normalization parity | **PASS** (11 cases) |
+| PowerShell/Go remote normalization parity | **PASS** (11 recorded cases; 3 follow-up cases added, not yet executed) |
 | Full DescriptorSet load | **FAIL** (default and registry-5 override) |
 | OpenAMSM C-oracle | **NOT_RUN** |
 
@@ -273,7 +273,11 @@ worktree or older Go version.
    controlled-build EP-07 check, the EP-09 build-environment isolation checks,
    the PowerShell remote-identity parity check and the failed-rebuild
    preservation check. The integration checks are Windows-PowerShell-specific
-   and are skipped on other hosts.
+   and are skipped on other hosts. The original 11 parity cases are the cases
+   recorded as executed in evidence version 5. Three follow-up cases now cover
+   the allowed HTTP form, mixed-case HTTPS and whitespace-wrapped HTTPS; they
+   are added to the test matrix but are not counted as executed evidence until
+   the Windows-PowerShell test is rerun.
 
 ## Vectors
 

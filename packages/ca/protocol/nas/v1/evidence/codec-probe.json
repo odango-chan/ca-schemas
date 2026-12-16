@@ -1,12 +1,14 @@
 {
-  "evidence_version": 2,
+  "evidence_version": 3,
   "date": "2026-12-16",
-  "scope": "Round 2 nas-codec auxiliary verification for the current committed descriptor set. The full DescriptorSet still cannot be loaded by the pinned nas-codec build. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This refresh also fixes the probe subset dependency-closure defect that made both standard subsets unloadable in the previous round.",
+  "scope": "Codec-probe remediation for PR #42 from reviewed head 786136eed5cfa3f25285c8b1bae5e416c7144560. The full DescriptorSet still cannot be loaded by the pinned nas-codec build. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records engine provenance from a preflight that checked the actual replaced module path, repository, commit, clean worktree and Go version; structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location); and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
   "baseline": {
     "repository": "odango-chan/ca-schemas",
     "pr": 42,
     "branch": "feat/nas-full-schema-20261215",
-    "head": "8e7943c78135570be9991984c53e5c5c8e9413a5",
+    "head": "9b2b055e83cf8ab8d68e8de6ae3bfd5c9388aa6d",
+    "review_base_head": "786136eed5cfa3f25285c8b1bae5e416c7144560",
+    "harness_commit": "d594c28238041f3985e967c6f3c80d171cbc47d1",
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "descriptor_file": "evidence/nas_schema.descriptor.pb",
@@ -20,7 +22,8 @@
     "go_version": "go1.26.2",
     "protobuf_version": "v1.36.12",
     "probe_date": "2026-12-16",
-    "probe_timezone": "Asia/Shanghai"
+    "probe_timezone": "Asia/Shanghai",
+    "probe_time": "2026-12-16T10:40:03+08:00"
   },
   "engine": {
     "repository": "odango-chan/nas-codec",
@@ -28,8 +31,63 @@
     "module": "github.com/odango-chan/nas-codec",
     "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
     "harness_source": "packages/ca/protocol/nas/v1/codec-probe/main.go",
-    "harness_source_sha256": "64371247fb9d4b10b83b4c27c9b1c3abd5293aacb93e8ede5340de71a576ce78",
-    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the descriptor load checks and subset runs. The subset pass is therefore an override pass, not native registry-version-5 support."
+    "harness_source_sha256": "ef34be28926788c685f5116bde4de0150df3d264c49af8bff43930ae0a487c7d",
+    "harness_test_source": "packages/ca/protocol/nas/v1/codec-probe/main_test.go",
+    "harness_test_source_sha256": "ead0d2bb1722477f651dd7da9edaff248d8f0272240ab3a4af23e89261a6b0be",
+    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the subset load checks; the subset pass is an override pass, not native registry-version-5 support. Engine provenance (worktree, replace path, Go version and probe time) is recorded in engine_provenance."
+  },
+  "engine_provenance": {
+    "repository": "odango-chan/nas-codec",
+    "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "worktree_clean": true,
+    "module_replace_path": "../nas-codec-pinned",
+    "go_version": "go1.26.2",
+    "go_required_version": "1.26.2",
+    "preflight_status": "PASS",
+    "probe_time": "2026-12-16T10:40:03+08:00",
+    "probe_time_latest": "2026-12-16T10:40:05+08:00",
+    "probe_runs": [
+      {
+        "target": "full_descriptor_default",
+        "probe_time": "2026-12-16T10:40:03+08:00",
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1"
+      },
+      {
+        "target": "full_descriptor_registry5_override",
+        "probe_time": "2026-12-16T10:40:04+08:00",
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1"
+      },
+      {
+        "target": "subset_108_rule_load",
+        "probe_time": "2026-12-16T10:40:04+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+      },
+      {
+        "target": "subset_100_rule_load",
+        "probe_time": "2026-12-16T10:40:04+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+      },
+      {
+        "target": "subset_108_rule_vectors",
+        "probe_time": "2026-12-16T10:40:04+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+      },
+      {
+        "target": "subset_100_rule_vectors",
+        "probe_time": "2026-12-16T10:40:05+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+      },
+      {
+        "target": "subset_108_rule_new_incomplete_vector",
+        "probe_time": "2026-12-16T10:40:05+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+      },
+      {
+        "target": "subset_100_rule_new_incomplete_vector",
+        "probe_time": "2026-12-16T10:40:05+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+      }
+    ]
   },
   "descriptor": {
     "file": "evidence/nas_schema.descriptor.pb",
@@ -48,6 +106,7 @@
       "loaded": false,
       "error_code": "UNSUPPORTED_REGISTRY_VERSION",
       "error_message": "rule registry version 5 is not supported by this engine build (supported [1])",
+      "error_offset": null,
       "error_field": null,
       "error_rule_id": null,
       "first_blocking_position": {
@@ -59,15 +118,24 @@
       "options": "LoadOptions{SupportedRegistryVersions:[5]}",
       "loaded": false,
       "error_code": "INVALID_DESCRIPTOR",
-      "error_message": "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4",
+      "error_message": "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6",
+      "error_offset": null,
       "error_field": null,
       "error_rule_id": null,
       "first_blocking_position": {
         "kind": "field",
-        "message": "ca.protocol.nas.v1.AuthenticationRequest",
-        "field": "abba",
-        "format": "NAS_IE_FORMAT_LV",
-        "detail": "Mandatory information element without an IEI, carried in format LV (format enum value 4); the engine only accepts non-IEI mandatory fields in fixed-octet format V."
+        "message": "ca.protocol.nas.v1.PduSessionEstablishmentAccept",
+        "field": "authorized_qos_rules",
+        "format": "NAS_IE_FORMAT_LV_E",
+        "detail": "Mandatory information element without an IEI, carried in format LV-E (format enum value 6); the engine only accepts non-IEI mandatory fields in fixed-octet format V."
+      },
+      "first_blocker_variation": {
+        "deterministic": false,
+        "observed_in_12_runs": {
+          "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6": 8,
+          "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4": 4
+        },
+        "reason": "First-blocker selection varies because the pinned engine iterates files through protoregistry.Files.RangeFiles. The capability class (mandatory non-IEI LV/LV-E field) is unchanged."
       }
     }
   },
@@ -83,8 +151,8 @@
       "id": "C-IMPERATIVE-IE",
       "kind": "engine capability gap",
       "status": "OPEN",
-      "evidence": "INVALID_DESCRIPTOR: field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4",
-      "note": "Mandatory information elements of format LV/LV-E without an IEI are a protocol form the pinned engine does not implement. The same capability class was previously observed at PduSessionEstablishmentAccept.authorized_qos_rules (format LV-E); AuthenticationRequest.abba is the first reported field in the current descriptor."
+      "evidence": "INVALID_DESCRIPTOR: field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6 (observed first blocker). Repeat observation: 4 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6.",
+      "note": "Mandatory information elements of format LV/LV-E without an IEI are a protocol form the pinned engine does not implement. The first reported field varies because the engine iterates files through protoregistry.Files.RangeFiles; the error code and capability class are stable."
     },
     {
       "id": "C-HALF-OCTET-HEADER",
@@ -175,11 +243,11 @@
           "id": "R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT",
           "kind": "NAS_RULE_KIND_DELEGATED_STRUCTURE",
           "readiness": "NAS_RULE_READINESS_INCOMPLETE",
-          "delegated_boundary_known": false,
           "reasons": [
             "rule readiness is NAS_RULE_READINESS_INCOMPLETE",
             "delegated rule boundary is not known"
-          ]
+          ],
+          "delegated_boundary_known": false
         },
         {
           "id": "R-EPCO-CONTAINER-LENGTH-WIDTH",
@@ -283,7 +351,9 @@
       "original_108_rules_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
       "filtered_100_rules_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
       "note": "Both fixed standard subset outputs are byte-identical to the round-2 diagnostic subsets that manually restored nas_5gmm_common.proto. The dependency closure now produces that repair generically."
-    }
+    },
+    "repeated_generation_byte_identical": true,
+    "generation_observation": "Both standard subset outputs were generated twice in this run and compared byte-for-byte; the repeated outputs were identical."
   },
   "runtime": {
     "harness_options": {
@@ -325,8 +395,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         },
@@ -343,8 +415,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         }
@@ -366,8 +440,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         },
@@ -384,8 +460,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         }
@@ -409,8 +487,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         },
@@ -427,8 +507,10 @@
           "round_trip_equal": true,
           "error_stage": null,
           "error_location": null,
+          "error_location_source": null,
           "error_code": null,
           "error_message": null,
+          "error_offset": null,
           "error_field": null,
           "error_rule_id": null
         }
@@ -450,8 +532,10 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: IEI 0x2A at the information-element identity position of PDU SESSION MODIFICATION REQUEST",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "UNKNOWN_IEI",
           "error_message": "IEI 0x2A is not declared for PDU SESSION MODIFICATION REQUEST",
+          "error_offset": 4,
           "error_field": null,
           "error_rule_id": null
         },
@@ -468,8 +552,10 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: IEI 0x2A at the information-element identity position of PDU SESSION MODIFICATION REQUEST",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "UNKNOWN_IEI",
           "error_message": "IEI 0x2A is not declared for PDU SESSION MODIFICATION REQUEST",
+          "error_offset": 4,
           "error_field": null,
           "error_rule_id": null
         }
@@ -491,8 +577,10 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: extended protocol discriminator octet 0x7E",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "UNKNOWN_EPD",
           "error_message": "extended protocol discriminator 0x7E is not declared by the descriptor set",
+          "error_offset": 0,
           "error_field": null,
           "error_rule_id": null
         },
@@ -509,15 +597,17 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: extended protocol discriminator octet 0x7E",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "UNKNOWN_EPD",
           "error_message": "extended protocol discriminator 0x7E is not declared by the descriptor set",
+          "error_offset": 0,
           "error_field": null,
           "error_rule_id": null
         }
       },
       {
         "wire_hex": "2e0501c9730000",
-        "expectation": "Rejected with INCOMPLETE_RULE and the correct rule id on the 108-rule subset; on the filtered 100-rule subset the incomplete rule is absent, so rejection must still occur and must not accept or silently swallow the malformed structure.",
+        "expectation": "108-rule subset: rejected with INCOMPLETE_RULE and rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT. 100-rule filtered subset: the incomplete rule is absent, so rejection must still occur and must not accept or silently swallow the malformed structure.",
         "associated_rules": [
           "R-MODREQ-NON-3GPP-DELAY-BUDGET",
           "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
@@ -535,8 +625,10 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); nested rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "INCOMPLETE_RULE",
           "error_message": "schema records this rule as INCOMPLETE; the engine must not guess the wire boundary",
+          "error_offset": null,
           "error_field": "non_3gpp_delay_budget",
           "error_rule_id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
         },
@@ -553,8 +645,60 @@
           "round_trip_equal": false,
           "error_stage": "decode",
           "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); value part length",
+          "error_location_source": "human-authored description, not engine output",
           "error_code": "INVALID_LENGTH",
           "error_message": "value part is 0 octets, minimum is 3",
+          "error_offset": null,
+          "error_field": "non_3gpp_delay_budget",
+          "error_rule_id": null
+        }
+      },
+      {
+        "wire_hex": "2e0501c9730003000001",
+        "expectation": "Valid outer NAS header, IEI 0x73 and TLV-E length 3 with a 3-octet value satisfying value_min_octets, PFPI=1, and no derivable packet-filter-list boundary. 108-rule subset: rejected with INCOMPLETE_RULE for R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT. 100-rule filtered subset: the filtered rule must not be treated as executable; rejection must still occur and must not silently decode.",
+        "associated_rules": [
+          "R-MODREQ-NON-3GPP-DELAY-BUDGET",
+          "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS",
+          "R-PACKET-FILTER-LIST-LAYOUT"
+        ],
+        "original_108_rules": {
+          "decode_status": "FAIL",
+          "decoded": false,
+          "message_type": null,
+          "populated_fields": null,
+          "protobuf_bytes": null,
+          "encode_status": "NOT_RUN",
+          "encoded": false,
+          "encoded_hex": null,
+          "round_trip_status": "NOT_RUN",
+          "round_trip_equal": false,
+          "error_stage": "decode",
+          "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); nested rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "error_location_source": "human-authored description, not engine output",
+          "error_code": "INCOMPLETE_RULE",
+          "error_message": "schema records this rule as INCOMPLETE; the engine must not guess the wire boundary",
+          "error_offset": null,
+          "error_field": "non_3gpp_delay_budget",
+          "error_rule_id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+        },
+        "filtered_100_rules": {
+          "decode_status": "FAIL",
+          "decoded": false,
+          "message_type": null,
+          "populated_fields": null,
+          "protobuf_bytes": null,
+          "encode_status": "NOT_RUN",
+          "encoded": false,
+          "encoded_hex": null,
+          "round_trip_status": "NOT_RUN",
+          "round_trip_equal": false,
+          "error_stage": "decode",
+          "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); missing element-layout rule for the repeated delay_budgets list after the rule filter",
+          "error_location_source": "human-authored description, not engine output",
+          "error_code": "UNSUPPORTED_RULE",
+          "error_message": "repeated field without a declared element-layout rule is not supported",
+          "error_offset": 0,
           "error_field": "non_3gpp_delay_budget",
           "error_rule_id": null
         }
@@ -564,6 +708,144 @@
       "status": "NOT_RUN",
       "reason": "No OpenAMSM C-oracle golden vector is present in this repository tree.",
       "note": "The vectors are specification-derived minimal vectors. Passing results are engine-behaviour and internal round-trip results; they are not independent cross-validation."
+    },
+    "error_field_semantics": {
+      "error_offset": "Engine structured error: copied verbatim from nascodec.Error.Offset. It is the engine's 0-based octet-offset field, or null when the engine reports -1 or the error is not an engine error. The probe does not parse error strings to derive it. For errors raised inside a nested IE value decoder the pinned engine may report an offset relative to the IE value buffer rather than the full NAS input.",
+      "error_location": "Human-authored readable location description added by the CA evidence author. It is not emitted by nas-codec and is not engine output; error_location_source repeats that distinction per vector.",
+      "error_code": "Engine structured error code (nascodec.Error.Code), when available.",
+      "error_rule_id": "Engine structured rule id (nascodec.Error.RuleID), when available.",
+      "error_field": "Engine structured field name (nascodec.Error.Field), when available."
+    },
+    "incomplete_rule_vector": {
+      "wire_hex": "2e0501c9730003000001",
+      "rule_id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+      "derivation": {
+        "candidate_hex": "2e0501c9730003000001",
+        "header_bytes": {
+          "extended_protocol_discriminator": "0x2e (5GSM)",
+          "pdu_session_id": "0x05 (one valid value)",
+          "pti": "0x01 (one valid value)",
+          "message_type": "0xc9 (PDU SESSION MODIFICATION REQUEST)"
+        },
+        "header_metadata": {
+          "extended_protocol_discriminator": {
+            "format": "NAS_IE_FORMAT_V",
+            "presence": "NAS_IE_PRESENCE_MANDATORY",
+            "value_min_octets": 1
+          },
+          "pdu_session_identity": {
+            "format": "NAS_IE_FORMAT_V",
+            "presence": "NAS_IE_PRESENCE_MANDATORY",
+            "value_min_octets": 1
+          },
+          "procedure_transaction_identity": {
+            "format": "NAS_IE_FORMAT_V",
+            "presence": "NAS_IE_PRESENCE_MANDATORY",
+            "value_min_octets": 1
+          },
+          "message_type": {
+            "format": "NAS_IE_FORMAT_V",
+            "presence": "NAS_IE_PRESENCE_MANDATORY",
+            "value_min_octets": 1
+          }
+        },
+        "tlv_e": {
+          "field": "non_3gpp_delay_budget",
+          "iei": "0x73",
+          "format": "NAS_IE_FORMAT_TLV_E",
+          "length_octets": 2,
+          "length_value": 3,
+          "value_hex": "000001",
+          "value_min_octets": 3,
+          "value_max_octets": 65535,
+          "value_min_satisfied": true
+        },
+        "entry_fields": {
+          "non_3gpp_delay_budget_value": {
+            "format": "NAS_IE_FORMAT_UNSPECIFIED",
+            "bit_octet": 1,
+            "bit_msb": 8,
+            "bit_width": 16
+          },
+          "packet_filter_present": {
+            "format": "NAS_IE_FORMAT_UNSPECIFIED",
+            "bit_octet": 3,
+            "bit_msb": 1,
+            "bit_width": 1
+          },
+          "qfi_present": {
+            "format": "NAS_IE_FORMAT_UNSPECIFIED",
+            "bit_octet": 3,
+            "bit_msb": 2,
+            "bit_width": 1
+          },
+          "packet_filters": {
+            "format": "NAS_IE_FORMAT_UNSPECIFIED",
+            "condition_rule_id": "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
+          }
+        },
+        "value_walk": [
+          "octets 1-2 = 0x0000 non-3GPP delay budget value",
+          "octet 3 = 0x01: PFPI bit 1 = 1, QFIPI bit 2 = 0, bits 8..3 spare = 0",
+          "PFPI=1 requires the optional packet filter list, but the type-6 value has no octets left after the three minimum octets"
+        ],
+        "rule": {
+          "id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "kind": "NAS_RULE_KIND_ELEMENT_LAYOUT",
+          "readiness": "NAS_RULE_READINESS_INCOMPLETE",
+          "readiness_note": "Recorded specification gap C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY: the referenced QoS rule packet filter list format takes its element count from the QoS rule operation octet, which this IE does not carry, and the delay budget entry has no length. With more than one entry the boundary is not derivable. A strict engine must fail closed when a delay budget entry carries a packet filter list."
+        },
+        "conclusion": "Outer NAS header, IEI 0x73 and TLV-E length 3 are valid and the 3-octet value satisfies value_min_octets. The PFPI=1 entry has no derivable packet-filter-list boundary, so the internal structure is incomplete; the 108-rule subset must fail closed through this INCOMPLETE rule and the 100-rule subset must not execute the filtered rule."
+      },
+      "original_108_rules": {
+        "expected": "Reject with INCOMPLETE_RULE and name R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; fail closed.",
+        "actual": {
+          "decode_status": "FAIL",
+          "decoded": false,
+          "message_type": null,
+          "populated_fields": null,
+          "protobuf_bytes": null,
+          "encode_status": "NOT_RUN",
+          "encoded": false,
+          "encoded_hex": null,
+          "round_trip_status": "NOT_RUN",
+          "round_trip_equal": false,
+          "error_stage": "decode",
+          "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); nested rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+          "error_location_source": "human-authored description, not engine output",
+          "error_code": "INCOMPLETE_RULE",
+          "error_message": "schema records this rule as INCOMPLETE; the engine must not guess the wire boundary",
+          "error_offset": null,
+          "error_field": "non_3gpp_delay_budget",
+          "error_rule_id": "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT"
+        },
+        "status": "PASS"
+      },
+      "filtered_100_rules": {
+        "expected": "The filtered rule must not be treated as executable; the decode must fail closed and must not silently succeed.",
+        "actual": {
+          "decode_status": "FAIL",
+          "decoded": false,
+          "message_type": null,
+          "populated_fields": null,
+          "protobuf_bytes": null,
+          "encode_status": "NOT_RUN",
+          "encoded": false,
+          "encoded_hex": null,
+          "round_trip_status": "NOT_RUN",
+          "round_trip_equal": false,
+          "error_stage": "decode",
+          "error_location": "decode: field non_3gpp_delay_budget (IEI 0x73); missing element-layout rule for the repeated delay_budgets list after the rule filter",
+          "error_location_source": "human-authored description, not engine output",
+          "error_code": "UNSUPPORTED_RULE",
+          "error_message": "repeated field without a declared element-layout rule is not supported",
+          "error_offset": 0,
+          "error_field": "non_3gpp_delay_budget",
+          "error_rule_id": null
+        },
+        "status": "PASS"
+      },
+      "note": "The vector has a valid 4-octet NAS header, IEI 0x73 and TLV-E length 3; the 3-octet value satisfies value_min_octets. PFPI=1 indicates a packet-filter list with no derivable boundary. The filtered 100-rule subset fails through the remaining missing element-layout reference, not by executing the filtered INCOMPLETE rule."
     }
   },
   "engine_gaps": [
@@ -577,7 +859,7 @@
       "id": "C-MANDATORY-LV-LVE",
       "status": "OPEN",
       "summary": "Mandatory LV/LV-E information elements without an IEI are not supported.",
-      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR at ca.protocol.nas.v1.AuthenticationRequest.abba (mandatory, no IEI, format LV)."
+      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR at field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. Repeat observation: 4 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6."
     },
     {
       "id": "C-HALF-OCTET-MANDATORY-V",
@@ -600,8 +882,8 @@
     {
       "id": "C-NESTED-INCOMPLETE",
       "status": "OPEN",
-      "summary": "A nested INCOMPLETE rule may reject the entire parent IE.",
-      "evidence": "Executed vector 2e0501c9730000 on the 108-rule subset fails INCOMPLETE_RULE with rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT at field non_3gpp_delay_budget. The engine fails closed and reports the rule id; it does not accept or silently swallow the incomplete structure. On the filtered subset the incomplete rule is absent and the same vector still fails INVALID_LENGTH."
+      "summary": "A nested INCOMPLETE rule rejects the parent IE on the 108-rule subset; when the rule is filtered out, the same structure still fails closed because the repeated field has no element-layout rule.",
+      "evidence": "New valid-outer-length vector 2e0501c9730003000001: 108-rule subset -> INCOMPLETE_RULE for R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT, field non_3gpp_delay_budget, error_offset null; 100-rule filtered subset -> UNSUPPORTED_RULE, field non_3gpp_delay_budget, error_offset 0 (engine-reported, relative to the IE value buffer). The older vector 2e0501c9730000 remains INCOMPLETE_RULE on 108 and INVALID_LENGTH on 100."
     },
     {
       "id": "C-RULE-KINDS",
@@ -638,6 +920,18 @@
       "status": "OPEN",
       "summary": "A Count rule whose list field lives in another message is not resolved.",
       "evidence": "The pinned engine resolves list fields in the same message only; R-COUNT-QOSRULE-PACKET-FILTERS is an example."
+    },
+    {
+      "id": "C-NESTED-ERROR-OFFSET-BASE",
+      "status": "OPEN",
+      "summary": "For errors inside a nested IE value decoder, nascodec.Error.Offset is relative to the IE value buffer rather than the full NAS input, despite the documented NAS-input offset contract.",
+      "evidence": "The 100-rule new vector 2e0501c9730003000001 fails with UNSUPPORTED_RULE at field non_3gpp_delay_budget and engine Offset 0; the IE value begins at NAS octet 7 (4 header octets + 1 IEI + 2 length octets). The probe records the engine value verbatim; this is an engine follow-up, not changed here."
+    },
+    {
+      "id": "C-FULL-LOAD-FIRST-BLOCKER-ORDER",
+      "status": "OPEN",
+      "summary": "The pinned engine's first full-descriptor Load blocker varies between runs because it iterates files through protoregistry.Files.RangeFiles.",
+      "evidence": "12 registry-5 override runs: 4 run(s) reported field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s) reported field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. The error code INVALID_DESCRIPTOR and the capability class are stable; the reported field is not."
     }
   ],
   "classification": {
@@ -656,7 +950,24 @@
       "previous_descriptor_bytes": 677393,
       "previous_rule_count": 488,
       "previous_reachable_rules_from_0xc9": 101,
-      "note": "Those historical descriptor identities and counts are superseded by the current descriptor identity in this file and must not be reported as current results."
-    }
+      "note": "Those historical descriptor identities and counts are superseded by the current descriptor identity in this file and must not be reported as current results.",
+      "previous_head": "c55e0f5c335b1f8626fa1f0b95e89879e1f77536",
+      "previous_round2_evidence": {
+        "date": "2026-12-16",
+        "baseline_head": "8e7943c78135570be9991984c53e5c5c8e9413a5",
+        "evidence_version": 2,
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
+        "rule_count": 833,
+        "reachable_rules_from_0xc9": 108,
+        "note": "Interim round-2 subset evidence before this remediation; it lacked engine preflight, structured error_offset and the valid-outer-length INCOMPLETE vector. Superseded by this evidence and must not be reported as current."
+      }
+    },
+    "probe_harness_remediation": "The harness now runs an engine preflight before probing (actual module replace path, repository remote, pinned commit, clean engine worktree and Go version), records engine provenance in every report, and emits structured error_offset from nascodec.Error.Offset while keeping error_location as a human-authored description.",
+    "follow_ups": [
+      "Engine: nested IE value decoder error offsets are relative to the IE value buffer, not the full NAS input.",
+      "Engine: the full descriptor Load first reported blocker varies between runs because of protoregistry.Files.RangeFiles iteration order.",
+      "OpenAMSM C-oracle comparison: NOT_RUN; no independent golden vector is present in this repository tree.",
+      "Full-descriptor Decode/Encode is BLOCKED; no 5GMM or non-0xC9 5GSM message was executed; not all rules were executed at runtime."
+    ]
   }
 }

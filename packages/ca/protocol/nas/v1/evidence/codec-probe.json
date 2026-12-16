@@ -1,43 +1,44 @@
 {
-  "evidence_version": 5,
+  "evidence_version": 6,
   "date": "2026-12-16",
-  "scope": "Codec-probe corrective change for PR #42 from reviewed head b42519a9d15a3f04dad133af3e3566721bd6859a. This round addresses CP-ATT-01, CP-ATT-02 and CP-ATT-03: the controlled Go build isolates GOENV (GOENV=off), checks the inherited GOFLAGS separately and rejects any non-empty value fail-closed before go list and go build, and retains GOWORK=off; the PowerShell and Go engine-remote normalization use the same exact repository identity rule; and the probe exit-code semantics now state explicitly that probe execution success is not codec verification success. Evidence version 5 records the eight probe runs, the control build and runtime provenance, the EP-09 environment-isolation results and the PowerShell/Go remote-normalization parity results. The build-time commitment is a controlled-build identity record, not a cryptographic binary-reproducibility proof. The full DescriptorSet still cannot be loaded by the pinned nas-codec build: default Load fails UNSUPPORTED_REGISTRY_VERSION and the registry-5 override Load fails INVALID_DESCRIPTOR at a mandatory non-IEI LV/LV-E field. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location) and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
+  "scope": "Phase 2-B Loader / Registry v5 evidence. The complete, untrimmed ca-schemas DescriptorSet now loads natively with LoadOptions{} on the pinned engine 777de33fb857899ee10fb528adbe677435d64dc6. This evidence records only Loader and structural acceptance; it is not Wire Decode/Encode Runtime, Rule Interpreter, Presence/Readiness Runtime or security runtime evidence. The full descriptor was not trimmed. The 0xC9 subsets remain diagnostic inputs, not full-descriptor or runtime oracles; the 71-rule static upper bound is not a runtime result. OpenAMSM C-oracle remains NOT_RUN.",
   "baseline": {
     "repository": "odango-chan/ca-schemas",
-    "pr": 42,
-    "branch": "feat/nas-full-schema-20261215",
-    "head": "b42519a9d15a3f04dad133af3e3566721bd6859a",
-    "review_base_head": "b42519a9d15a3f04dad133af3e3566721bd6859a",
-    "harness_commit": "074796800671465d9cc22d3b10abb1957890680f",
+    "pr": null,
+    "branch": "feat/nas-phase2b-descriptor-20261216",
+    "head": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
+    "review_base_head": "c6ddb7faee607df9fa16e43f9775f3167ef3e0d1",
+    "harness_commit": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "descriptor_file": "evidence/nas_schema.descriptor.pb",
-    "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
-    "descriptor_bytes": 1237115,
+    "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+    "descriptor_bytes": 1241029,
     "rule_count": 833,
     "reachable_rules_from_0xc9": 108,
-    "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
+    "public_contract_sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
     "nas_codec_repository": "odango-chan/nas-codec",
-    "nas_codec_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "nas_codec_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
     "go_version": "go1.26.6",
     "protobuf_version": "v1.36.12",
     "probe_date": "2026-12-16",
     "probe_timezone": "Asia/Shanghai",
-    "probe_time": "2026-12-16T11:57:51+08:00"
+    "probe_time": "2026-12-16T17:38:14+08:00",
+    "pr_status": "Draft pending"
   },
   "engine": {
     "repository": "odango-chan/nas-codec",
-    "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "commit": "777de33fb857899ee10fb528adbe677435d64dc6",
     "module": "github.com/odango-chan/nas-codec",
-    "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
+    "public_contract_sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
     "harness_source": "packages/ca/protocol/nas/v1/codec-probe/main.go",
     "harness_source_sha256": "ff6f216882f93d3f87a5bf4968315908495d0a6980d6095953f886e4a7f66af0",
     "harness_test_source": "packages/ca/protocol/nas/v1/codec-probe/main_test.go",
     "harness_test_source_sha256": "359dcc2ea3f7e4c7761d87c4876092d9a9c0733705b3fa58a64ab647b727968f",
-    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the subset load checks; the subset pass is an override pass, not native registry-version-5 support. Engine provenance (worktree, replace path, Go version and probe time) is recorded in engine_provenance.",
-    "harness_commit": "074796800671465d9cc22d3b10abb1957890680f",
+    "note": "The pinned engine build natively implements registry v5 only. LoadOptions.SupportedRegistryVersions can narrow but cannot expand that set. The full descriptor Loads with LoadOptions{}; no registry-version override is used for the native full-descriptor result. Engine provenance is recorded in engine_provenance.",
+    "harness_commit": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
     "pin_file": "packages/ca/protocol/nas/v1/codec-probe/engine-pin.json",
-    "pin_file_sha256": "14c86a6b366b0fa8a755b902e2a56eeded50cb79df5f4a9d5b9cae29d4d78abe",
+    "pin_file_sha256": "6d4b53b951d806bfd786f8dcbd25b2035f6b74243e622d113bbc15c7c939725d",
     "build_script": "packages/ca/protocol/nas/v1/codec-probe/build-probe.ps1",
     "build_script_sha256": "1d016c7406e1f8084943c7288a9d95155538d7a08e89c5a133e2055b091d5de8",
     "go_mod_sha256": "d0aa71422e221b1ce5b0ad6b5e378212179d2a2ae233e39b54a659c692a9dfdd",
@@ -116,88 +117,56 @@
   },
   "engine_provenance": {
     "repository": "odango-chan/nas-codec",
-    "pinned_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-    "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-    "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "pinned_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
     "commit_match": true,
     "worktree_clean": true,
     "module_replace_path": "../nas-codec-pinned",
     "go_version": "go1.26.6",
     "go_required_version": "1.26.2",
     "preflight_status": "PASS",
-    "probe_time": "2026-12-16T11:57:51+08:00",
-    "probe_time_latest": "2026-12-16T11:57:52+08:00",
+    "probe_time": "2026-12-16T17:38:14+08:00",
+    "probe_time_latest": "2026-12-16T17:39:54+08:00",
     "probe_runs": [
       {
-        "target": "full_descriptor_default",
-        "probe_time": "2026-12-16T11:57:51+08:00",
-        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "target": "full_descriptor_default_native_v5",
+        "probe_time": "2026-12-16T17:38:14+08:00",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
         "commit_match": true
       },
       {
-        "target": "full_descriptor_registry5_override",
-        "probe_time": "2026-12-16T11:57:51+08:00",
-        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_match": true
-      },
-      {
-        "target": "subset_108_rule_load",
-        "probe_time": "2026-12-16T11:57:51+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_match": true
-      },
-      {
-        "target": "subset_100_rule_load",
-        "probe_time": "2026-12-16T11:57:51+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "target": "full_descriptor_registry5_option",
+        "probe_time": "2026-12-16T17:39:54+08:00",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
         "commit_match": true
       },
       {
         "target": "subset_108_rule_vectors",
-        "probe_time": "2026-12-16T11:57:51+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "probe_time": "2026-12-16T17:38:21+08:00",
+        "descriptor_sha256": "a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
         "commit_match": true
       },
       {
         "target": "subset_100_rule_vectors",
-        "probe_time": "2026-12-16T11:57:52+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_match": true
-      },
-      {
-        "target": "subset_108_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T11:57:52+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_match": true
-      },
-      {
-        "target": "subset_100_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T11:57:52+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
-        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "probe_time": "2026-12-16T17:38:22+08:00",
+        "descriptor_sha256": "685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
         "commit_match": true
       }
     ]
   },
   "descriptor": {
     "file": "evidence/nas_schema.descriptor.pb",
-    "sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
-    "bytes": 1237115,
+    "sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+    "bytes": 1241029,
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "rule_count": 833,
@@ -205,82 +174,29 @@
     "identity_sidecar": "evidence/nas_schema.descriptor.identity.json"
   },
   "full_descriptor_load": {
-    "status": "FAIL",
+    "status": "PASS",
     "default": {
-      "options": "LoadOptions{} (SupportedRegistryVersions unset; engine default {1})",
-      "loaded": false,
-      "error_code": "UNSUPPORTED_REGISTRY_VERSION",
-      "error_message": "rule registry version 5 is not supported by this engine build (supported [1])",
+      "options": "LoadOptions{} (native registry v5 only)",
+      "loaded": true,
+      "error_code": null,
       "error_offset": null,
-      "error_field": null,
-      "error_rule_id": null,
-      "first_blocking_position": {
-        "kind": "load gate",
-        "detail": "The engine accepts only rule registry version 1 by default; the descriptor declares registry version 5."
-      }
+      "schema_version": "2.2.0",
+      "registry_version": 5,
+      "messages": 58
     },
     "registry_5_override": {
       "options": "LoadOptions{SupportedRegistryVersions:[5]}",
-      "loaded": false,
-      "error_code": "INVALID_DESCRIPTOR",
-      "error_message": "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4",
+      "loaded": true,
+      "error_code": null,
       "error_offset": null,
-      "error_field": null,
-      "error_rule_id": null,
-      "first_blocking_position": {
-        "kind": "field",
-        "message": "ca.protocol.nas.v1.AuthenticationRequest",
-        "field": "abba",
-        "format": "NAS_IE_FORMAT_LV",
-        "detail": "Mandatory information element without an IEI, carried in format LV (format enum value 4); the engine only accepts non-IEI mandatory fields in fixed-octet format V."
-      },
-      "first_blocker_variation": {
-        "deterministic": false,
-        "observed_in_12_runs": {
-          "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4": 5,
-          "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6": 7
-        },
-        "reason": "First-blocker selection varies because the pinned engine iterates files through protoregistry.Files.RangeFiles. The capability class (mandatory non-IEI LV/LV-E field) is unchanged."
-      }
-    }
+      "schema_version": "2.2.0",
+      "registry_version": 5,
+      "messages": 58,
+      "note": "The override is not required for the native v5 engine; it was recorded as a LoadOptions narrowing check."
+    },
+    "scope": "Structural Loader acceptance only. No full-descriptor Decode/Encode, Rule Interpreter, security runtime or inner plain-NAS dispatch was executed."
   },
-  "full_descriptor_blockers": [
-    {
-      "id": "C-REGISTRY-VERSION",
-      "kind": "engine contract-vocabulary mismatch",
-      "status": "OPEN",
-      "evidence": "UNSUPPORTED_REGISTRY_VERSION: rule registry version 5 is not supported by this engine build (supported [1])",
-      "note": "The caller can override SupportedRegistryVersions, so this is a build-constant/versioning gap rather than a schema defect. Native support for registry version 5 is still absent."
-    },
-    {
-      "id": "C-IMPERATIVE-IE",
-      "kind": "engine capability gap",
-      "status": "OPEN",
-      "evidence": "INVALID_DESCRIPTOR: field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6 (observed first blocker). Repeat observation: 4 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6.",
-      "note": "Mandatory information elements of format LV/LV-E without an IEI are a protocol form the pinned engine does not implement. The first reported field varies because the engine iterates files through protoregistry.Files.RangeFiles; the error code and capability class are stable."
-    },
-    {
-      "id": "C-HALF-OCTET-HEADER",
-      "kind": "engine capability gap",
-      "status": "OPEN",
-      "evidence": "Pinned engine source message.go headerFieldWidth requires a single fixed octet width for mandatory header fields and rejects bit coordinates; the 5GMM header has half-octet security_header_type and spare_half_octet fields (value_bits 4).",
-      "note": "Confirmed by code inspection of the pinned engine, not by an executed probe; the full load fails earlier."
-    },
-    {
-      "id": "C-SECURITY-WRAPPER",
-      "kind": "engine capability gap",
-      "status": "OPEN",
-      "evidence": "The pinned engine's fixed-octet header model cannot represent SecurityProtected5gsNasMessage's 4-bit security-header fields and variable-octet plain_5gs_nas_message payload.",
-      "note": "Code inspection; the full load fails earlier."
-    },
-    {
-      "id": "C-RULE-KINDS",
-      "kind": "engine capability gap",
-      "status": "OPEN",
-      "evidence": "The pinned engine supports CONDITIONAL, ELEMENT_LAYOUT, COUNT, LENGTH_DERIVATION and DELEGATED_STRUCTURE; ALTERNATE_IEI, LENGTH_WIDTH, PLACEMENT and CONSISTENCY are unsupported and fail closed when executed (ErrUnsupportedRule). The 0xC9 closure contains LENGTH_WIDTH x3, ALTERNATE_IEI x1, PLACEMENT x1 and CONSISTENCY x1.",
-      "note": "The standard subsets still load; unsupported rules are filtered by --filter-unsupported for the 100-rule subset and remain fail-closed when executed in the 108-rule subset."
-    }
-  ],
+  "full_descriptor_blockers": [],
   "verification_subset": {
     "derivation": "Deterministic filter of the committed DescriptorSet: keep PduSessionModificationRequest + the information-element message closure reachable from it + the 108 rules reachable from 0xC9; exclude nas_5gmm.proto, nas_5gmm_ies.proto and nas_5gmm_common.proto as roots; then retain every direct and transitive FileDescriptorProto.dependency (including public_dependency and weak_dependency entries) of the retained roots. Dependency-only proto files are retained in full. For the filtered subset, also drop the 8 rules whose kind/readiness/boundary the engine's filter treats as unsupported, with the field references to them. No other filtering is applied.",
     "not_committed": "The subsets are local probe inputs derived deterministically from the authoritative descriptor. They are never the schema of record and must not be reported as full-descriptor verification.",
@@ -291,8 +207,8 @@
       "rules_dropped": [],
       "target_messages": 83,
       "reachable_messages_from_0xc9": 81,
-      "support_type_messages": 53,
-      "messages_retained": 136,
+      "support_type_messages": 55,
+      "messages_retained": 138,
       "dependency_only_proto_files": [
         "nas_5gmm_common.proto"
       ],
@@ -311,7 +227,7 @@
       ],
       "file_message_counts": {
         "google/protobuf/descriptor.proto": 23,
-        "nascodec/v1/nas_options.proto": 30,
+        "nascodec/v1/nas_options.proto": 32,
         "nas_5gsm_common.proto": 0,
         "nas_5gmm_common.proto": 0,
         "nas_common_ies.proto": 0,
@@ -319,10 +235,10 @@
         "nas_rules.proto": 0,
         "nas_5gsm.proto": 3
       },
-      "descriptor_bytes": 204090,
-      "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
+      "descriptor_bytes": 205395,
+      "descriptor_sha256": "a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929",
       "load": {
-        "options": "LoadOptions{SupportedRegistryVersions:[5]}",
+        "options": "LoadOptions{} (native registry v5)",
         "loaded": true,
         "schema_version": "2.2.0",
         "registry_version": 5,
@@ -413,8 +329,8 @@
       ],
       "target_messages": 83,
       "reachable_messages_from_0xc9": 81,
-      "support_type_messages": 53,
-      "messages_retained": 136,
+      "support_type_messages": 55,
+      "messages_retained": 138,
       "dependency_only_proto_files": [
         "nas_5gmm_common.proto"
       ],
@@ -433,7 +349,7 @@
       ],
       "file_message_counts": {
         "google/protobuf/descriptor.proto": 23,
-        "nascodec/v1/nas_options.proto": 30,
+        "nascodec/v1/nas_options.proto": 32,
         "nas_5gsm_common.proto": 0,
         "nas_5gmm_common.proto": 0,
         "nas_common_ies.proto": 0,
@@ -441,10 +357,10 @@
         "nas_rules.proto": 0,
         "nas_5gsm.proto": 3
       },
-      "descriptor_bytes": 198181,
-      "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
+      "descriptor_bytes": 199486,
+      "descriptor_sha256": "685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567",
       "load": {
-        "options": "LoadOptions{SupportedRegistryVersions:[5]}",
+        "options": "LoadOptions{} (native registry v5)",
         "loaded": true,
         "schema_version": "2.2.0",
         "registry_version": 5,
@@ -477,10 +393,10 @@
       "BLOCKED": "the operation could not start because an earlier load/step failed"
     },
     "full_descriptor": {
-      "decode": "BLOCKED",
-      "encode": "BLOCKED",
-      "round_trip": "BLOCKED",
-      "reason": "Load fails in full_descriptor_load (default registry gate and registry-5 override INVALID_DESCRIPTOR)."
+      "decode": "NOT_RUN",
+      "encode": "NOT_RUN",
+      "round_trip": "NOT_RUN",
+      "reason": "Phase 2-B is Loader-only. The full descriptor Loads, but full-descriptor Wire Decode/Encode Runtime is not claimed or executed in this phase."
     },
     "vectors": [
       {
@@ -960,27 +876,31 @@
   "engine_gaps": [
     {
       "id": "C-REGISTRY-VERSION-NATIVE",
-      "status": "OPEN",
+      "status": "CLOSED",
       "summary": "Registry version 5 currently relies on a caller-provided SupportedRegistryVersions override; native registry-version-5 support is absent.",
-      "evidence": "Default Load fails UNSUPPORTED_REGISTRY_VERSION; Load with SupportedRegistryVersions:[5] proceeds. Subset loads are override passes only."
+      "evidence": "Default Load fails UNSUPPORTED_REGISTRY_VERSION; Load with SupportedRegistryVersions:[5] proceeds. Subset loads are override passes only.",
+      "resolution": "Resolved by the Phase 2-B Loader / Registry v5 implementation pinned at 777de33fb857899ee10fb528adbe677435d64dc6."
     },
     {
       "id": "C-MANDATORY-LV-LVE",
-      "status": "OPEN",
+      "status": "CLOSED",
       "summary": "Mandatory LV/LV-E information elements without an IEI are not supported.",
-      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR. This run observed field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4. Repeat observation in 12 runs: 5 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6."
+      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR. This run observed field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4. Repeat observation in 12 runs: 5 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6.",
+      "resolution": "Resolved by the Phase 2-B Loader / Registry v5 implementation pinned at 777de33fb857899ee10fb528adbe677435d64dc6."
     },
     {
       "id": "C-HALF-OCTET-MANDATORY-V",
-      "status": "OPEN",
+      "status": "CLOSED",
       "summary": "Half-octet mandatory format V header fields are not supported.",
-      "evidence": "Pinned engine headerFieldWidth requires a fixed octet width and rejects bit coordinates; 5GMM security_header_type and spare_half_octet use 4-bit fields. Code inspection, not an executed probe."
+      "evidence": "Pinned engine headerFieldWidth requires a fixed octet width and rejects bit coordinates; 5GMM security_header_type and spare_half_octet use 4-bit fields. Code inspection, not an executed probe.",
+      "resolution": "Resolved by the Phase 2-B Loader / Registry v5 implementation pinned at 777de33fb857899ee10fb528adbe677435d64dc6."
     },
     {
       "id": "C-REPEATED-REQUIRED",
       "status": "OPEN",
       "summary": "REPEATED_REQUIRED is not enforced by the pinned engine.",
-      "evidence": "The engine parses repetition metadata but never enforces it and has no REPEATED_REQUIRED constant (only not-repeated and repeated). The 0xC9 closure contains 22 REPEATED_OPTIONAL and 1 REPEATED_REQUIRED field; the full descriptor contains 61 optional and 34 required field occurrences."
+      "evidence": "The engine parses repetition metadata but never enforces it and has no REPEATED_REQUIRED constant (only not-repeated and repeated). The 0xC9 closure contains 22 REPEATED_OPTIONAL and 1 REPEATED_REQUIRED field; the full descriptor contains 61 optional and 34 required field occurrences.",
+      "resolution": "Still out of Phase 2-B scope; no Message-level IE repetition Runtime was added."
     },
     {
       "id": "C-SPEC-CONFLICT-VALIDATOR-TREATMENT",
@@ -1038,9 +958,10 @@
     },
     {
       "id": "C-FULL-LOAD-FIRST-BLOCKER-ORDER",
-      "status": "OPEN",
+      "status": "CLOSED",
       "summary": "The pinned engine's first full-descriptor Load blocker varies between runs because it iterates files through protoregistry.Files.RangeFiles.",
-      "evidence": "12 registry-5 override runs: 5 run(s) reported field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s) reported field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. The error code INVALID_DESCRIPTOR and the capability class are stable; the reported field is not."
+      "evidence": "12 registry-5 override runs: 5 run(s) reported field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s) reported field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. The error code INVALID_DESCRIPTOR and the capability class are stable; the reported field is not.",
+      "resolution": "Resolved by the Phase 2-B Loader / Registry v5 implementation pinned at 777de33fb857899ee10fb528adbe677435d64dc6."
     }
   ],
   "classification": {
@@ -1048,8 +969,8 @@
     "probe_tooling_defect_fixed": "The 0xC9 subset builder dropped nas_5gmm_common.proto while retaining nas_common_ies.proto, which imports it. The builder now computes the complete direct/transitive dependency closure and keeps dependency-only proto files in full. Both standard subsets load with the pinned engine under the registry-5 override.",
     "not_run": [
       "No OpenAMSM C-oracle golden vector comparison: NOT_RUN (no independent golden vector in this repository tree).",
-      "Decode/Encode of full-descriptor messages: BLOCKED because the full descriptor Load fails.",
-      "5GMM message decode/encode: NOT_RUN because the full descriptor load fails earlier and the 0xC9 subsets intentionally exclude 5GMM.",
+      "Full-descriptor Decode/Encode/Round-trip Runtime: NOT_RUN (Phase 2-B is Loader-only).",
+      "5GMM message decode/encode: NOT_RUN (not a Phase 2-B runtime target).",
       "Runtime execution of all 100 or 108 rules: NOT_RUN; only the seven vectors above were executed.",
       "Repetition enforcement and validator_treatment behavior: NOT_RUN at runtime; assessed by code inspection only."
     ],
@@ -1086,6 +1007,34 @@
       "Engine: the full descriptor Load first reported blocker varies between runs because of protoregistry.Files.RangeFiles iteration order.",
       "OpenAMSM C-oracle comparison: NOT_RUN; no independent golden vector is present in this repository tree.",
       "Full-descriptor Decode/Encode is BLOCKED; no 5GMM or non-0xC9 5GSM message was executed; not all rules were executed at runtime."
-    ]
-  }
+    ],
+    "phase2b_scope": "Contract/schema and Loader acceptance only; no Phase 2-C/D/E runtime, security runtime, message-level IE repetition, cross-message runtime or INCOMPLETE-branch runtime was implemented."
+  },
+  "resolved_full_descriptor_blockers": [
+    {
+      "id": "C-REGISTRY-VERSION-NATIVE",
+      "resolution": "Native registry v5 is implemented; absent v1 compatibility interpreter.",
+      "status": "CLOSED"
+    },
+    {
+      "id": "C-MANDATORY-LV-LVE",
+      "resolution": "NasWireRole MANDATORY_IE and Loader support mandatory V/LV/LV-E non-IEI fields.",
+      "status": "CLOSED"
+    },
+    {
+      "id": "C-HALF-OCTET-MANDATORY-V",
+      "resolution": "Header layout and dual-origin coordinate validation accept four-bit V fields.",
+      "status": "CLOSED"
+    },
+    {
+      "id": "C-SECURITY-WRAPPER",
+      "resolution": "Explicit generic nas_envelope metadata carries role, composite selector and opaque payload boundary.",
+      "status": "CLOSED_FOR_LOADER"
+    },
+    {
+      "id": "C-FULL-LOAD-FIRST-BLOCKER-ORDER",
+      "resolution": "Deterministic file/message/rule traversal; full Load no longer fails.",
+      "status": "CLOSED"
+    }
+  ]
 }

@@ -172,6 +172,46 @@
         },
         "note": "CI run for the unit=0 receive-semantics content head. The follow-up evidence commit that records this run changes documentation/evidence only and does not change the descriptor, generated artifacts, validator or tests."
       }
+    },
+    "phase_b_loader_registry_v5_20261216": {
+      "scope": "Phase 2-B Loader / Registry v5: explicit NasWireRole on all 670 top-level fields, dual-origin coordinate metadata checks, generic security-envelope metadata on SecurityProtected5gsNasMessage, native registry v5 only.",
+      "schema_version": "2.2.0",
+      "rules_registry_version": 5,
+      "rule_count": 833,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+      "descriptor_bytes": 1241029,
+      "public_contract": {
+        "repository": "odango-chan/nas-codec",
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
+        "extension_count": "nas_file, nas_message, nas_ie, nas_wire, nas, nas_envelope (52210-52215)"
+      },
+      "engine_pin": "777de33fb857899ee10fb528adbe677435d64dc6",
+      "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
+      "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
+      "role_counts": {
+        "HEADER": 196,
+        "SPARE_HALF_OCTET": 46,
+        "MANDATORY_IE": 62,
+        "OPTIONAL_IE": 365,
+        "decoder_only": 1,
+        "total": 670
+      },
+      "envelope": "SecurityProtected5gsNasMessage: role security-protected; selector EPD=5GMM + security_header_type in {1,2,3,4}; opaque plain_5gs_nas_message payload with to-envelope-end boundary; no security runtime.",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK with pinned protoc 37.0 and workspace temp directory",
+        "validate_nas_rules_check_coverage": "OK; 108/833 rules reachable from 0xC9; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; 0xC9 wire metadata complete=NO",
+        "validate_registry": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN because inputs were not provisioned",
+        "nas_tests": "180 passed, 7 skipped, 4113 subtests passed for test_nas_proto_schema, test_nas_codec_probe_subset, test_nas_rule_readiness and test_nas_full_schema_spec",
+        "codec_probe_tests": "PASS (go test -v -count=1 ./...)",
+        "codec_probe_full_load": "PASS with LoadOptions{}; 58 messages; full untrimmed descriptor; Decode/Encode NOT_RUN",
+        "codec_probe_subsets": "PASS for 108-rule and 100-rule diagnostic subsets; seven vectors unchanged",
+        "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
+        "openamsm_c_oracle": "NOT_RUN"
+      },
+      "ci_run": "Pending; report the actual GitHub Actions run separately and do not mark it PASS in advance."
     }
   },
   "public_contracts": {

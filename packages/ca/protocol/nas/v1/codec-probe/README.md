@@ -7,15 +7,15 @@ not a protocol model, and it is **not** part of CI.
 
 Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-## Current result (2026-12-16, evidence version 5)
+## Current result (2026-12-16, evidence version 6)
 
-The current probe ran against descriptor `evidence/nas_schema.descriptor.pb`
-(sha256 `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`,
-1,237,115 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
-commit `074796800671465d9cc22d3b10abb1957890680f`. The controlled build verified
+The current Phase 2-B probe ran against descriptor `evidence/nas_schema.descriptor.pb`
+(sha256 `33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc`,
+1,241,029 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
+commit `95e3a46f769897e544c20886cfeedb1ca34d4a35`. The controlled build verified
 the pinned checkout and injected its Git HEAD; preflight passed with the
 embedded pin, build-time commit and runtime HEAD all equal to
-`1ad5f90dc810967974d31d6bc311c827703bc6be`, `commit_match: true` and a clean
+`777de33fb857899ee10fb528adbe677435d64dc6`, `commit_match: true` and a clean
 worktree. The module replace path was `../nas-codec-pinned`, and Go
 `go1.26.6` satisfied the `go.mod` requirement `1.26.2`. The complete provenance
 is recorded in `engine_provenance` in the evidence JSON. The controlled build
@@ -36,38 +36,29 @@ tested cases (recorded in `source_integrity` in the evidence JSON).
 | 100-rule subset filtered rules | 8 |
 | Build environment isolation (EP-09) | **PASS** |
 | PowerShell/Go remote normalization parity | **PASS** (11 recorded cases; 3 follow-up cases added, not yet executed) |
-| Full DescriptorSet load | **FAIL** (default and registry-5 override) |
+| Full DescriptorSet load | **PASS** (native registry v5; default `LoadOptions{}`) |
 | OpenAMSM C-oracle | **NOT_RUN** |
 
-The full descriptor is **not** loaded by this engine build today. The subsets
-are derived deterministically from the same authoritative schema and are only
-auxiliary probe inputs; they must never be reported as full-descriptor
-verification or as a replacement for the schema of record. The blockers are
-classified in the evidence as engine capability gaps / vocabulary mismatches,
-not schema defects (see also [`../docs/codec-capability-gaps.md`](../docs/codec-capability-gaps.md)).
+The full descriptor **Loads** with the native v5 engine. This is Loader
+acceptance only: full-descriptor Decode/Encode Runtime, the Rule Interpreter,
+Presence/Readiness Runtime and security runtime were not executed by this
+phase. The subsets are derived deterministically from the same authoritative
+schema and are only auxiliary probe inputs; they must never be reported as
+full-descriptor verification or as a replacement for the schema of record.
 
 ### Full DescriptorSet
 
 | Attempt | Result |
 |---|---|
-| `Load(descriptor, LoadOptions{})` | **FAIL** `UNSUPPORTED_REGISTRY_VERSION`: the engine accepts registry version 1, the descriptor declares version 5; `error_offset` is null |
-| `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **FAIL** `INVALID_DESCRIPTOR` at a mandatory non-IEI LV/LV-E field; `error_offset` is null |
-| Decode / Encode / Round-trip | **BLOCKED** by the Load failures |
+| `Load(descriptor, LoadOptions{})` | **PASS**; native registry v5; 58 NAS messages; `error_offset` is null |
+| `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **PASS**; recorded as a narrowing check, not required by the native v5 engine |
+| Decode / Encode / Round-trip | **NOT_RUN** for the full descriptor; Phase 2-B is Loader-only |
 
-The registry-5 override fails `INVALID_DESCRIPTOR` at a mandatory non-IEI
-LV/LV-E field. The pinned engine iterates files through
-`protoregistry.Files.RangeFiles`, so the first reported field varies between
-runs; observed messages include
-`field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`
-and
-`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
-The error code and the capability class are stable; the specific first field is
-not, and the evidence records the particular observed message and a repeat-run
-observation. This run observed
-`field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`;
-the 12-run repeat observation reported that message 5 times and the
-`PduSessionEstablishmentAccept.authorized_qos_rules` message 7 times. The full
-descriptor was preserved, not trimmed.
+The full descriptor was preserved, not trimmed. The Loader validates the
+explicit `NasWireRole` fields, dual-origin coordinates, the generic security
+envelope metadata on `SecurityProtected5gsNasMessage`, rule payloads, field
+references and nested layout references. Decode/Encode of the full descriptor
+is explicitly outside this phase and is not reported as PASS.
 
 ### 0xC9 verification subsets
 
@@ -78,8 +69,8 @@ outside the repository. The retained files are closed over the complete
 
 | Subset | Rules reachable | Rules kept | Rules filtered | Descriptor bytes | Descriptor sha256 | Load |
 |---|---:|---:|---:|---:|---|---|
-| 108-rule subset | 108 | 108 | 0 | 204,090 | `9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861` | **PASS** (1 `nas_message`) |
-| 100-rule subset (`--filter-unsupported`) | 108 | 100 | 8 | 198,181 | `c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524` | **PASS** (1 `nas_message`) |
+| 108-rule subset | 108 | 108 | 0 | 205,395 | `a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929` | **PASS** (1 `nas_message`) |
+| 100-rule subset (`--filter-unsupported`) | 108 | 100 | 8 | 199,486 | `685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567` | **PASS** (1 `nas_message`) |
 
 The eight filtered rules are:
 `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`,
@@ -234,10 +225,10 @@ worktree or older Go version.
 3. Run the full-descriptor checks and the two subset vector runs:
 
    ```powershell
-   # full descriptor, default options -> UNSUPPORTED_REGISTRY_VERSION
+   # full descriptor, default options -> native registry v5 Load PASS
    .\codecprobe.exe packages\ca\protocol\nas\v1\evidence\nas_schema.descriptor.pb
 
-   # full descriptor, registry-5 override -> INVALID_DESCRIPTOR
+   # full descriptor, registry-5 narrowing option -> Load PASS (not required)
    $env:PROBE_ACCEPT_REGISTRY = '5'
    .\codecprobe.exe packages\ca\protocol\nas\v1\evidence\nas_schema.descriptor.pb
 

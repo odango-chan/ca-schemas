@@ -1,15 +1,16 @@
 # nas-codec capability gaps (section G classification)
 
-Pinned engine: `odango-chan/nas-codec` commit `1ad5f90dc810967974d31d6bc311c827703bc6be`
-(`origin/main`), module `github.com/odango-chan/nas-codec`, public contract
+Pinned engine for Phase 2-B: `odango-chan/nas-codec` commit
+`777de33fb857899ee10fb528adbe677435d64dc6`, module
+`github.com/odango-chan/nas-codec`, public contract
 `contracts/nascodec/v1/nas_options.proto` (sha256
-`f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9`).
+`73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8`).
 
 Recorded current probe output: [`../evidence/codec-probe.json`](../evidence/codec-probe.json)
-(evidence version 5, 2026-12-16). Harness: [`../codec-probe/`](../codec-probe/README.md).
+(evidence version 6, 2026-12-16). Harness: [`../codec-probe/`](../codec-probe/README.md).
 
-The engine was **not** modified in this round, and the formal schema was not
-changed. The gaps below are recorded, not implemented. The probe preflight
+This Phase 2-B round modified the Loader and the descriptor metadata; the
+remaining runtime gaps below are recorded, not implemented. The probe preflight
 verified the embedded pin, the engine commit injected at build time and the
 runtime HEAD as the same pinned commit, a clean worktree, module replace path
 `../nas-codec-pinned`, and Go `go1.26.6`; the evidence records that provenance.
@@ -24,35 +25,31 @@ not that the codec verification passed; automation must inspect the JSON
 
 | Level | Current result | Scope / limit |
 |---|---|---|
-| Full DescriptorSet `Load` | **FAIL** | default options fail the registry gate; the registry-5 override fails the first mandatory non-IEI LV/LV-E field |
-| 0xC9 108-rule subset `Load` | **PASS** | verification-only subset, registry-5 override; 108/108 rules retained |
+| Full DescriptorSet `Load` | **PASS** | complete 1,241,029-byte descriptor, native registry v5, default `LoadOptions{}`; Loader acceptance only, no full runtime |
+| 0xC9 108-rule subset `Load` | **PASS** | verification-only subset, native registry v5; 108/108 rules retained |
 | 0xC9 100-rule filtered subset `Load` | **PASS** | verification-only subset; 8 unsupported/incomplete rules filtered out |
 | Rule execution | **PARTIAL, fail-closed** | only the seven recorded vectors were executed; unsupported/incomplete rules reject rather than guess |
 | NAS decode correctness | **PARTIAL, 0xC9 only** | three valid 0xC9 vectors decode; no 5GMM/non-0xC9 message and no full-descriptor decode; no independent oracle |
-| Encode / round-trip | **PARTIAL, 0xC9 only** | the three valid 0xC9 vectors re-encode byte-identically; full-descriptor Encode is BLOCKED |
+| Encode / round-trip | **PARTIAL, 0xC9 only** | the three valid 0xC9 vectors re-encode byte-identically; full-descriptor Encode was NOT_RUN |
 
-These are separate claims. A subset `Load` PASS is not a full-descriptor Load
-PASS, not a rule-execution PASS, not a NAS decode-correctness claim, and not a
-general Encode/Round-trip claim.
+These are separate claims. The full-descriptor `Load` PASS is not a
+rule-execution PASS, not a NAS decode-correctness claim, not a general
+Encode/Round-trip claim, and not security runtime evidence.
 
-## 2. Full DescriptorSet cannot be loaded
+## 2. Full DescriptorSet now loads natively
 
-| Order | Attempt | Current result |
-|---|---|---|
-| 1 | `Load(descriptor, LoadOptions{})` | `UNSUPPORTED_REGISTRY_VERSION`: rule registry version 5 is not supported by this engine build (supported `[1]`); `error_offset` is null |
-| 2 | `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | `INVALID_DESCRIPTOR`: the first reported mandatory non-IEI LV/LV-E field is rejected; `error_offset` is null |
+| Attempt | Current result |
+|---|---|
+| `Load(descriptor, LoadOptions{})` | **PASS** with native registry v5; 58 NAS messages; schema 2.2.0 |
+| `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **PASS** (narrowing check, not required) |
+| Full-descriptor Decode / Encode / round-trip | **NOT_RUN**; Phase 2-B implements the Loader only |
 
-The pinned engine iterates files through `protoregistry.Files.RangeFiles`, so
-the first reported field varies between runs. Observed messages include
-`field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`
-and
-`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
-The error code and capability class are stable; the particular first reported
-field is not. The evidence records the observed message for its run and a
-repeat-run observation. The full schema keeps the TS 24.501 imperative-part
-model (mandatory IEs with format V/LV/LV-E and no IEI); the engine only accepts
-non-IEI fields as fixed-octet `V` header fields. The full descriptor is
-preserved, not trimmed.
+The Loader now validates explicit `NasWireRole` values, dual-origin
+coordinates, selector alignment, mandatory V/LV/LV-E occurrences, the generic
+security-envelope metadata and rule/reference/layout structure. The full
+descriptor is preserved, not trimmed. Remaining runtime gaps (rule execution,
+full Decode/Encode, repetition, unknown-IE preservation, security runtime) are
+separate and are not implied by this Load PASS.
 
 ## 3. Current 0xC9 subset verification
 
@@ -62,10 +59,10 @@ The retained descriptor files are closed over the complete
 `FileDescriptorProto.dependency` graph, including the dependency-only
 `nas_5gmm_common.proto` (zero messages). Repeated generation is byte-identical.
 
-| Subset | Rules reachable | Rules kept | Rules filtered | Descriptor bytes | Descriptor sha256 | Load (registry-5 override) |
+| Subset | Rules reachable | Rules kept | Rules filtered | Descriptor bytes | Descriptor sha256 | Load (native v5) |
 |---|---:|---:|---:|---:|---|---|
-| 108-rule subset | 108 | 108 | 0 | 204,090 | `9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861` | **PASS**; schema 2.2.0, registry 5, 1 `(nas_message)` |
-| 100-rule subset | 108 | 100 | 8 | 198,181 | `c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524` | **PASS**; schema 2.2.0, registry 5, 1 `(nas_message)` |
+| 108-rule subset | 108 | 108 | 0 | 205,395 | `a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929` | **PASS**; schema 2.2.0, registry 5, 1 `(nas_message)` |
+| 100-rule subset | 108 | 100 | 8 | 199,486 | `685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567` | **PASS**; schema 2.2.0, registry 5, 1 `(nas_message)` |
 
 The eight filtered rules are: `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`
 (INCOMPLETE and unknown delegated boundary), `R-EPCO-CONTAINER-LENGTH-WIDTH`
@@ -78,8 +75,7 @@ The eight filtered rules are: `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`
 
 The 100-rule subset is a verification input only. It is **not** a replacement
 for the formal 833-rule schema and does not change registry v5. Both subsets
-load under the caller-provided `SupportedRegistryVersions:[5]` override; the
-engine still has no native registry-version-5 support.
+load with the native registry-v5 engine and default `LoadOptions{}`.
 
 ## 4. Current Runtime Probe coverage
 
@@ -163,8 +159,8 @@ an independent oracle.
   in this repository tree. The vectors are minimal specification-derived
   vectors from table 8.3.7.1.1 and TS 24.007 framing; they are not an
   independent oracle.
-- Full-descriptor Decode, Encode and Round-trip are **BLOCKED** because the
-  full descriptor does not load.
+- Full-descriptor Decode, Encode and Round-trip are **NOT_RUN**; Phase 2-B
+  implements Loader acceptance only, although the full descriptor now Loads.
 - No 5GMM message and no non-0xC9 5GSM message was decoded or encoded through
   the engine. The subsets intentionally contain only the 0xC9 family.
 - Not all 108 or 100 rules were executed at runtime; only the seven vectors

@@ -330,11 +330,11 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
 - **Rights hygiene**: the 18-word verbatim scan reports 0 hits. The
   `rights_status` remains `review-required`; no licence, release or tag is
   implied.
-- **Codec**: see §8.4. The full DescriptorSet still does not load in the pinned
-  nas-codec build; the current probe records 108-rule and 100-rule 0xC9 subset
-  Load PASS results and the recorded vectors. This round did not change
-  nas-codec, did not trim the schema for codec success, and did not verify any
-  message family other than 0xC9.
+- **Codec**: see §8.4. The Phase 2-B Loader accepts the full untrimmed
+  DescriptorSet natively on registry v5, and the current probe records 108-rule
+  and 100-rule 0xC9 subset Load PASS results plus the recorded vectors. This is
+  Loader acceptance; no full-descriptor Decode/Encode or security runtime is
+  claimed, and no message family other than 0xC9 was runtime-verified.
 
 ## 8. Remaining gaps and non-claims
 
@@ -388,22 +388,19 @@ See §6. The structural boundary is complete; pinning every external
 specification version (or invariant source ID) is not. This is a Schema/Contract
 gap, not a reason to weaken the structure.
 
-### 8.4 Codec gap (unchanged engine, current probe results)
+### 8.4 Codec Loader result (Phase 2-B)
 
-The pinned nas-codec build (`1ad5f90`) still cannot load the full DescriptorSet.
-`Load` with default options fails `UNSUPPORTED_REGISTRY_VERSION` (the engine
-accepts registry version 1 while this schema uses 5). With
-`SupportedRegistryVersions:[5]` it fails `INVALID_DESCRIPTOR` at the first
-mandatory non-IEI LV/LV-E field. The engine iterates files through
-`protoregistry.Files.RangeFiles`, so the first reported field varies between
-runs; observed messages include `AuthenticationRequest.abba` (format LV) and
-`PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E). The error
-code and capability class are stable; the particular first field is not. The
-evidence records the observed message for its run and a repeat-run observation.
-These are Engine/Contract capability gaps, not schema defects; the full
-descriptor is preserved rather than trimmed.
+The pinned nas-codec build (`777de33`) natively supports registry v5 and Loads
+the complete, untrimmed DescriptorSet with default `LoadOptions{}`. The Loader
+validates explicit `NasWireRole` metadata, dual-origin coordinates, selector
+alignment, mandatory V/LV/LV-E occurrences, generic security-envelope metadata
+and rule/reference/layout structure. This resolves the previous registry-version
+and mandatory non-IEI Loader blockers without trimming the schema. The result
+is Loader acceptance only: full-descriptor Decode/Encode, Rule Interpreter,
+Presence/Readiness Runtime and security runtime are NOT_RUN and are not
+implemented by this phase.
 
-The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 5)
+The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 6)
 ran after the controlled build and engine preflight verified the embedded pin,
 the build-time commit and the runtime HEAD as the same pinned commit, a clean
 engine worktree, module replace path `../nas-codec-pinned` and Go 1.26.6. The
@@ -412,7 +409,7 @@ fail-closed and retains `GOWORK=off`; EP-09 records the overlay-rejection and
 persisted-`GOENV` isolation checks, and the PowerShell/Go remote-normalization
 parity check passes. The 0xC9 108-rule subset (all 108 reachable rules
 retained) and the filtered 100-rule subset (8 unsupported/incomplete rules
-removed) both load PASS under the registry-5 override. The seven recorded
+removed) both load PASS natively on registry v5. The seven recorded
 vectors cover three positive 0xC9
 decode/encode/round-trip cases, two negative cases (`UNKNOWN_IEI`,
 `UNKNOWN_EPD`), and two INCOMPLETE-rule cases. The new vector
@@ -454,8 +451,8 @@ document, table extract or DOCX is committed.
 - Conflicts: **22 structured records**, including all 11 required IDs.
 - Verifier: **10,017 PASS / 0 FAIL / 73 explained SKIP / 0 PARTIAL**.
 - Remaining gaps are stated above: external-spec version pinning, contract
-  expressiveness limits, three fail-closed rules, the Codec full-descriptor Load
-  limitation (the 0xC9 108/100-rule subsets currently Load PASS, but only that
-  message family was probed), and the unapproved rights position. Structural
+  expressiveness limits, three fail-closed rules, the not-yet-implemented full
+  runtime (the 0xC9 108/100-rule subsets currently Load PASS, but only that
+  message family was runtime-probed), and the unapproved rights position. Structural
   schema coverage is complete for TS 24.501 V19.6.2; this is **not** a claim of
   a working NAS binary codec or of rights approval.

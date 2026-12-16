@@ -1,73 +1,182 @@
 # nas-codec auxiliary probe (section G)
 
-This directory holds the CA-authored harness that exercised the committed
+This directory holds the CA-authored harness that exercises the committed
 `FileDescriptorSet` with the independent **nas-codec** engine at the pinned
 commit `1ad5f90dc810967974d31d6bc311c827703bc6be`. It is a verification harness,
 not a protocol model, and it is **not** part of CI.
 
-Recorded results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
+Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-> **Historical evidence.** The recorded probe ran against the pre-round-2
-> schema (488 rules, 101-rule 0xC9 family). Round 2 did not change nas-codec
-> and did not re-run the probe; the current schema has 833 rules and a
-> 108-rule 0xC9 family. See
-> [`../docs/codec-capability-gaps.md`](../docs/codec-capability-gaps.md) and
-> [`../docs/full-schema-20261215.md`](../docs/full-schema-20261215.md) §8.4.
+## Current result (2026-12-16)
 
-## What was measured
+The current probe ran against descriptor `evidence/nas_schema.descriptor.pb`
+(sha256 `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`,
+1,237,115 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
+commit `d594c28238041f3985e967c6f3c80d171cbc47d1`. The engine preflight passed
+for the pinned repository and commit, with a clean worktree, module replace path
+`../nas-codec-pinned` and Go `go1.26.2`; the complete provenance is recorded in
+`engine_provenance` in the evidence JSON.
 
-| Step | Result |
+| Metric | Current result |
 |---|---|
-| Full descriptor `Load` with default options | **FAIL** `UNSUPPORTED_REGISTRY_VERSION`: engine build accepts registry version 1, schema registry is version 5 |
-| Full descriptor `Load` with `SupportedRegistryVersions:[5]` | **FAIL** `INVALID_DESCRIPTOR`: `PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6` (mandatory imperative IE) |
-| 0xC9 verification subset `Load` | **PASS** (93 filtered rules / 101 full 0xC9 rule family; 81 messages retained, 1 `(nas_message)`) |
-| `2e0501c9` decode → encode | **PASS**, round-trip equal |
-| `2e0501c9591a` (5GSM cause) decode → encode with caller context | **PASS**, round-trip equal |
-| `2e0501c9280100` (5GSM capability) decode → encode with caller context | **PASS**, round-trip equal |
-| `2e0501c92a0100` (unknown IEI 0x2A) | **FAIL** `UNKNOWN_IEI` (fail closed) |
-| `7e00640f` (5GMM STATUS, outside the subset) | **FAIL** `UNKNOWN_EPD` (subset scope, not a schema claim) |
-| Python → Go protobuf exchange (13 bytes, 5 populated fields) | **PASS**, engine encoded `2e0501c9591a` |
+| Schema | 2.2.0 |
+| Registry | v5 |
+| Full rules | 833 |
+| 0xC9 reachable rules | 108 |
+| 108-rule subset load | **PASS** |
+| 100-rule subset load | **PASS** |
+| 108-rule subset filtered rules | 0 |
+| 100-rule subset filtered rules | 8 |
+| Full DescriptorSet load | **FAIL** (default and registry-5 override) |
+| OpenAMSM C-oracle | **NOT_RUN** |
 
-The full descriptor is **not** loaded by this engine build today. The subset is
-derived deterministically from the same authoritative schema and is only an
-auxiliary probe; it must never be reported as full-descriptor verification.
-The blockers are classified in `evidence/codec-probe.json` as engine capability
-gaps / vocabulary mismatches, not schema defects (see also
-`docs/codec-capability-gaps.md`).
+The full descriptor is **not** loaded by this engine build today. The subsets
+are derived deterministically from the same authoritative schema and are only
+auxiliary probe inputs; they must never be reported as full-descriptor
+verification or as a replacement for the schema of record. The blockers are
+classified in the evidence as engine capability gaps / vocabulary mismatches,
+not schema defects (see also [`../docs/codec-capability-gaps.md`](../docs/codec-capability-gaps.md)).
+
+### Full DescriptorSet
+
+| Attempt | Result |
+|---|---|
+| `Load(descriptor, LoadOptions{})` | **FAIL** `UNSUPPORTED_REGISTRY_VERSION`: the engine accepts registry version 1, the descriptor declares version 5; `error_offset` is null |
+| `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **FAIL** `INVALID_DESCRIPTOR` at a mandatory non-IEI LV/LV-E field; `error_offset` is null |
+| Decode / Encode / Round-trip | **BLOCKED** by the Load failures |
+
+The final recorded registry-5-override run reported
+`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
+The pinned engine iterates files through `protoregistry.Files.RangeFiles`, so
+the first reported field can vary between runs; repeated runs also reported
+`field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`
+first. The error code and the capability class are stable; the specific first
+field is not. The full descriptor was preserved, not trimmed.
+
+### 0xC9 verification subsets
+
+Both subsets come from `scripts/build_nas_codec_probe_subset.py` and are written
+outside the repository. The retained files are closed over the complete
+`FileDescriptorProto.dependency` graph, including the dependency-only
+`nas_5gmm_common.proto` (zero messages). Repeated generation is byte-identical.
+
+| Subset | Rules reachable | Rules kept | Rules filtered | Descriptor bytes | Descriptor sha256 | Load |
+|---|---:|---:|---:|---:|---|---|
+| 108-rule subset | 108 | 108 | 0 | 204,090 | `9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861` | **PASS** (1 `nas_message`) |
+| 100-rule subset (`--filter-unsupported`) | 108 | 100 | 8 | 198,181 | `c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524` | **PASS** (1 `nas_message`) |
+
+The eight filtered rules are:
+`R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`,
+`R-EPCO-CONTAINER-LENGTH-WIDTH`,
+`R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH`,
+`R-MAPPED-EPS-LEGACY-IEI-7F`,
+`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`,
+`R-QOSRULE-TRAILER-OCTETS`,
+`R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` and
+`R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING`.
+
+### Vectors and runtime results
+
+| Vector | 108-rule subset | 100-rule filtered subset |
+|---|---|---|
+| `2e0501c9` | decode 4 fields → encode → round-trip equal **PASS** | **PASS**, same |
+| `2e0501c9591a` (5GSM cause) | decode 5 fields → encode → round-trip equal **PASS** | **PASS**, same |
+| `2e0501c9280100` (5GSM capability) | decode 5 fields → encode → round-trip equal **PASS** | **PASS**, same |
+| `2e0501c92a0100` (unknown IEI 0x2A) | **FAIL** `UNKNOWN_IEI`, `error_offset=4` | **FAIL** `UNKNOWN_IEI`, `error_offset=4` |
+| `7e00640f` (5GMM STATUS, outside the subset) | **FAIL** `UNKNOWN_EPD`, `error_offset=0` | **FAIL** `UNKNOWN_EPD`, `error_offset=0` |
+| `2e0501c9730000` (outer length too short) | **FAIL** `INCOMPLETE_RULE`, rule `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`, field `non_3gpp_delay_budget`, `error_offset=null` | **FAIL** `INVALID_LENGTH`, field `non_3gpp_delay_budget`, `error_offset=null` |
+| `2e0501c9730003000001` (valid outer length, incomplete inner list) | **FAIL** `INCOMPLETE_RULE`, rule `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`, field `non_3gpp_delay_budget`, `error_offset=null` | **FAIL** `UNSUPPORTED_RULE`, field `non_3gpp_delay_budget`, `error_offset=0` |
+
+`error_offset` is copied verbatim from `nascodec.Error.Offset` (the 0-based
+octet-offset field; `null` means the engine reported `-1` or the error is not an
+engine error). `error_location` in the evidence JSON is a human-authored
+readable description, **not** an engine output; the evidence records that
+provenance separately. The pinned engine's nested IE-value decoder can report an
+offset relative to the IE value buffer rather than the full NAS input (the
+100-rule `UNSUPPORTED_RULE` vector reports `0`, while its IE value starts at NAS
+octet 7); the harness records the engine value verbatim and does not reinterpret
+it.
+
+### Valid-outer-length INCOMPLETE vector
+
+The vector `2e0501c9730003000001` was re-derived from the committed descriptor,
+not assumed from the candidate:
+
+- Header: EPD `0x2E` (5GSM), PDU session identity `0x05`, procedure transaction
+  identity `0x01`, message type `0xC9` (PDU SESSION MODIFICATION REQUEST).
+- IE: IEI `0x73` (`non_3gpp_delay_budget`), format TLV-E (two-octet length),
+  length `0x0003`, value `00 00 01`.
+- Value: two-octet delay budget `0x0000`, then the flag octet `0x01`; PFPI
+  (bit 1) = 1, QFIPI (bit 2) = 0, spare bits 8..3 = 0. The three-octet value
+  satisfies `value_min_octets: 3`.
+- PFPI=1 requires the packet filter list, but the value has no octets left and
+  the rule `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` is `INCOMPLETE` because the
+  list boundary is not derivable.
+
+Expected and actual behaviour: the 108-rule subset identifies the INCOMPLETE
+rule and fails closed with `INCOMPLETE_RULE`; the 100-rule subset has filtered
+that rule out and must still fail closed rather than silently decode. It fails
+with `UNSUPPORTED_RULE` because the repeated `delay_budgets` field no longer
+has an element-layout rule. Neither subset silently succeeds. The older vector
+`2e0501c9730000` only triggers the outer minimum-length check on the filtered
+subset (`INVALID_LENGTH`).
+
+### Engine preflight
+
+Before reading the descriptor, the harness verifies: the probe `go.mod` exists;
+the module replace path actually compiled into the binary is
+`../nas-codec-pinned`; the replaced checkout's origin remote is
+`odango-chan/nas-codec`; its `git rev-parse HEAD` is
+`1ad5f90dc810967974d31d6bc311c827703bc6be`; `git status --porcelain` is empty;
+and the Go toolchain satisfies the `go` directive in `go.mod`. Any failure
+aborts with exit status 2 before a report can be emitted. The report and the
+evidence record repository, commit, worktree cleanliness, module replace path,
+Go version and probe time, without a user-machine absolute path.
 
 ## Reproducing
 
 Prerequisites: Go toolchain, a checkout of `odango-chan/nas-codec` at commit
-`1ad5f90`, a local copy of the module cache for `google.golang.org/protobuf
-v1.36.12`.
+`1ad5f90` at `../nas-codec-pinned` relative to this directory, and a local copy
+of the module cache for `google.golang.org/protobuf v1.36.12`. The harness
+refuses a different path, commit, dirty worktree or older Go version.
 
-1. Build the verification subset from the committed schema (local only; the
+1. Build the verification subsets from the committed schema (local only; the
    output must be outside the repository):
 
    ```sh
-   python scripts/build_nas_codec_probe_subset.py --out /tmp/nas_0xc9_subset.descriptor.pb
+   python scripts/build_nas_codec_probe_subset.py --out /tmp/nas_0xc9_108.descriptor.pb
+   python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out /tmp/nas_0xc9_100.descriptor.pb
    ```
 
-2. Point a `go.mod` at the pinned engine and the committed descriptor set:
-
-   ```
-   module codecprobe
-   go 1.26.2
-   require (
-       github.com/odango-chan/nas-codec v0.0.0
-       google.golang.org/protobuf v1.36.12
-   )
-   replace github.com/odango-chan/nas-codec => /path/to/nas-codec-at-1ad5f90
-   ```
-
-3. Build and run:
+2. Run the harness tests and build (from this directory; the `go.mod` already
+   replaces `github.com/odango-chan/nas-codec` with `../nas-codec-pinned`):
 
    ```sh
+   go test ./...
    go build -o codecprobe .
+   ```
+
+3. Run the full-descriptor checks and the two subset vector runs:
+
+   ```sh
+   # full descriptor, default options -> UNSUPPORTED_REGISTRY_VERSION
+   ./codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+
+   # full descriptor, registry-5 override -> INVALID_DESCRIPTOR
+   PROBE_ACCEPT_REGISTRY=5 \
+   ./codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+
+   # both 0xC9 subsets with all seven vectors
    PROBE_ACCEPT_REGISTRY=5 \
    PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
-   ./codecprobe /tmp/nas_0xc9_subset.descriptor.pb \
-     2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f
+   ./codecprobe /tmp/nas_0xc9_108.descriptor.pb \
+     2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
+     2e0501c9730000 2e0501c9730003000001
+   PROBE_ACCEPT_REGISTRY=5 \
+   PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
+   ./codecprobe /tmp/nas_0xc9_100.descriptor.pb \
+     2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
+     2e0501c9730000 2e0501c9730003000001
    ```
 
    `PROBE_ACCEPT_REGISTRY` passes `LoadOptions.SupportedRegistryVersions`;
@@ -81,4 +190,23 @@ The three valid vectors are minimal, spec-conformant 5GSM vectors derived from
 TS 24.501 table 8.3.7.1.1 (header only; header + one TV IE; header + one TLV
 IE). **No OpenAMSM C-oracle golden vector exists in this repository tree**, so
 the vectors are not an independent oracle; they are recorded with their
-derivation and are used only to measure engine behaviour on the schema.
+derivation and are used only to measure engine behaviour on the schema. The
+OpenAMSM C-oracle comparison remains **NOT_RUN**.
+
+## Historical probe records (superseded; not current)
+
+- **Pre-round-2 probe (2026-12-15).** Head
+  `c55e0f5c335b1f8626fa1f0b95e89879e1f77536`; descriptor sha256
+  `640cdbaf29479ef2033b6f50e5eb29384de393ef57cce739233d38a1d1d836a3`
+  (677,393 bytes), schema 2.2.0, registry v5, 488 rules, 101 0xC9-reachable
+  rules, 93 filtered rules. It recorded the full-descriptor Load failures and
+  the 93-rule filtered subset results; it did not have the current 833/108
+  descriptor, the 108/100-rule subsets, engine preflight or structured
+  `error_offset`. Do not cite it as current.
+- **Interim round-2 evidence (2026-12-16).** Baseline head
+  `8e7943c78135570be9991984c53e5c5c8e9413a5`; descriptor sha256
+  `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`,
+  833 rules, 108 0xC9-reachable rules. It recorded the 108/100-rule subset Load
+  PASS results and six vectors, but had no engine preflight, no structured
+  `error_offset` and no valid-outer-length INCOMPLETE vector. It is superseded
+  by the current evidence and must not be cited as current.

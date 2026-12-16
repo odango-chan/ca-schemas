@@ -25,8 +25,20 @@
 > [nas-codec capability gaps](docs/codec-capability-gaps.md). Structural
 > coverage of TS 24.501 V19.6.2 is complete at the type level. Remaining gaps
 > are external-spec version pinning, contract expressiveness limits, three
-> fail-closed `INCOMPLETE` rules, the unchanged Codec full-descriptor
-> limitation, and the unapproved rights position.
+> fail-closed `INCOMPLETE` rules, the Codec full-descriptor Load limitation, and
+> the unapproved rights position.
+>
+> **Current Codec probe (2026-12-16).** The full DescriptorSet still fails the
+> pinned engine's `Load`. The 0xC9 108-rule subset and the filtered 100-rule
+> subset both Load PASS under the registry-5 override; the recorded vectors cover
+> three positive decode/encode round-trips and four fail-closed negative or
+> incomplete cases. Only the `PduSessionModificationRequest` (0xC9) message
+> family was exercised: no 5GMM message, no other 5GSM message and no
+> full-descriptor Decode/Encode was run. The OpenAMSM C-oracle comparison is
+> **NOT_RUN**. The subsets are verification-only and are not the schema of
+> record; the formal 833-rule schema and registry v5 are unchanged. See
+> [`evidence/codec-probe.json`](evidence/codec-probe.json) and
+> [`codec-probe/README.md`](codec-probe/README.md).
 >
 > The package still does **not** implement a NAS binary codec, does not replace
 > the Free5GC-based Codec, and does not modify any published contract. See
@@ -34,9 +46,11 @@
 > Rights are **not** approved: `rights_status` remains `review-required` and the
 > owner has selected Rights option B; current-tree implementation and historical
 > exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
-> The 0xC9 validation remains. After the round-2 condition and lower-level rule
-> audits its reachable rule family is 108 (up from 101): one purpose-only
-> occurrence rule was removed and lower-level rules were added.
+> The 0xC9 validation scope remains the `PduSessionModificationRequest` message
+> family. After the round-2 condition and lower-level rule audits its reachable
+> rule family is 108 (up from 101): one purpose-only occurrence rule was removed
+> and lower-level rules were added. Other NAS message families have not received
+> the same Codec verification.
 
 ## Purpose
 
@@ -101,6 +115,7 @@ and the engine design do not diverge:
 | Generated-code / descriptor / rule-registry drift | PASS | `scripts/generate_nas_proto.py --check` in CI; `SchemaCompilationTests` and `EmbeddedRuleRegistryTests` locally |
 | Pyright type checking and IDE-style typed access | PASS (local-only gate) | `evidence/pyright-report.json`, `examples/`; Pyright is **not** part of repository CI and no local result is described as a CI result |
 | NAS binary encoding / decoding | **NOT IMPLEMENTED** | `evidence/conformance.json`, boundary tests |
+| nas-codec auxiliary probe (0xC9 verification subsets only) | **PARTIAL / SUBSET ONLY**: full DescriptorSet `Load` **FAIL** (registry vocabulary and mandatory non-IEI LV/LV-E IEs); 108-rule subset `Load` **PASS**; filtered 100-rule subset `Load` **PASS**; three positive 0xC9 vectors decode/encode round-trip, four negative/incomplete vectors fail closed; no 5GMM or non-0xC9 message executed; OpenAMSM C-oracle **NOT_RUN**. Not a NAS codec and not full-descriptor verification. | [`evidence/codec-probe.json`](evidence/codec-probe.json), [`codec-probe/README.md`](codec-probe/README.md) |
 
 ## Layout
 
@@ -420,6 +435,10 @@ spans), not only against a plain-text conversion:
   encoder/decoder here. `evidence/conformance.json` states
   `nas_binary_encoding: NOT_IMPLEMENTED` and the tests enforce that no such
   symbol appears.
+- The Codec probe results are for the 0xC9 verification subsets only. They do not
+  establish full-descriptor decoding, any 5GMM or other 5GSM message family, or
+  a production NAS codec. The full DescriptorSet still fails the pinned engine's
+  `Load`, and the OpenAMSM C-oracle comparison is **NOT_RUN**.
 - No Free5GC replacement, no `ca-client-tools` Codec change, no Provider v3
   JSON/YAML contract change, no `ca-agent-next` Runtime/Host change, no Owner
   contract change.
@@ -453,9 +472,10 @@ spans), not only against a plain-text conversion:
    many references remain non-specific; (d) the full descriptor does not load
    on the pinned nas-codec build (engine capability gaps: registry vocabulary
    version, mandatory imperative IEs, half-octet header fields, security
-   wrapper, four rule kinds); the 0xC9 subset probe predates this round and was
-   not re-executed; (e) `rights_status` remains `review-required` even though
-   the verbatim scan is 0. See
+   wrapper, four rule kinds); the current 0xC9 probe records 108/100-rule subset
+   Load PASS results, but only the 0xC9 message family was exercised and full
+   descriptor Decode/Encode remains blocked; the OpenAMSM C-oracle is NOT_RUN;
+   (e) `rights_status` remains `review-required` even though the verbatim scan is 0. See
    [docs/full-schema-20261215.md](docs/full-schema-20261215.md) §8 and
    [docs/codec-capability-gaps.md](docs/codec-capability-gaps.md).
 

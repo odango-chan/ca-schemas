@@ -331,8 +331,10 @@ python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness \
   `rights_status` remains `review-required`; no licence, release or tag is
   implied.
 - **Codec**: see §8.4. The full DescriptorSet still does not load in the pinned
-  nas-codec build; this round did not change nas-codec and did not trim the
-  schema for codec success.
+  nas-codec build; the current probe records 108-rule and 100-rule 0xC9 subset
+  Load PASS results and the recorded vectors. This round did not change
+  nas-codec, did not trim the schema for codec success, and did not verify any
+  message family other than 0xC9.
 
 ## 8. Remaining gaps and non-claims
 
@@ -386,18 +388,44 @@ See §6. The structural boundary is complete; pinning every external
 specification version (or invariant source ID) is not. This is a Schema/Contract
 gap, not a reason to weaken the structure.
 
-### 8.4 Codec gap (unchanged engine, not a schema failure)
+### 8.4 Codec gap (unchanged engine, current probe results)
 
-The pinned nas-codec build (`1ad5f90`) cannot load the full DescriptorSet:
-its rule-registry vocabulary accepts version 1 while this schema uses 5, and
-its message model does not accept mandatory non-IEI IEs in LV/LV-E form
-(e.g. `authorized_qos_rules`, `abba`). Those are Engine/Contract capability
-gaps, not schema defects; the full descriptor is preserved rather than trimmed.
-The `evidence/codec-probe.json` and `codec-probe/` harness record the last
-executed probe, which predates this round (488-rule schema, 101-rule 0xC9
-family). The current schema has 833 rules and a 108-rule 0xC9 family; a codec
-probe refresh is required before making any Codec-level claim for this head.
-The 0xC9 verification subset is explicitly not a full-descriptor verification.
+The pinned nas-codec build (`1ad5f90`) still cannot load the full DescriptorSet.
+`Load` with default options fails `UNSUPPORTED_REGISTRY_VERSION` (the engine
+accepts registry version 1 while this schema uses 5). With
+`SupportedRegistryVersions:[5]` it fails `INVALID_DESCRIPTOR` at the first
+mandatory non-IEI LV/LV-E field. The final recorded run reported
+`PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E); repeated
+runs also reported `AuthenticationRequest.abba` (format LV) first because the
+engine iterates files through `protoregistry.Files.RangeFiles`. The error code
+and capability class are stable; the specific first field is not. These are
+Engine/Contract capability gaps, not schema defects; the full descriptor is
+preserved rather than trimmed.
+
+The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 3)
+ran after the engine preflight verified the pinned commit, a clean engine
+worktree, module replace path `../nas-codec-pinned` and Go 1.26.2. The 0xC9
+108-rule subset (all 108 reachable rules retained) and the filtered 100-rule
+subset (8 unsupported/incomplete rules removed) both load PASS under the
+registry-5 override. The seven recorded vectors cover three positive 0xC9
+decode/encode/round-trip cases, two negative cases (`UNKNOWN_IEI`,
+`UNKNOWN_EPD`), and two INCOMPLETE-rule cases. The new vector
+`2e0501c9730003000001` has valid outer lengths and PFPI=1 but an incomplete
+inner packet-filter-list boundary; the 108-rule subset rejects it with
+`INCOMPLETE_RULE` for `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` and the filtered
+100-rule subset rejects it with `UNSUPPORTED_RULE`. Neither silently succeeds.
+Structured `error_offset` values come from `nascodec.Error.Offset`; the recorded
+`error_location` strings are human-authored descriptions, not engine output.
+The older vector `2e0501c9730000` remains `INCOMPLETE_RULE` on the 108 subset and
+`INVALID_LENGTH` on the 100 subset.
+
+The subset probe is not full-descriptor verification. Only the 0xC9 message
+family was exercised; no 5GMM message, no other 5GSM message and no
+full-descriptor Decode/Encode was executed. The OpenAMSM C-oracle comparison
+remains **NOT_RUN** (no independent golden vector is present in the tree). A
+subset Load PASS or a recorded round-trip is not a claim of a complete NAS
+codec, a full-descriptor Load PASS, or correctness for other NAS message
+families. See `docs/codec-capability-gaps.md` and `codec-probe/README.md`.
 
 ### 8.5 Rights
 
@@ -418,7 +446,8 @@ document, table extract or DOCX is committed.
 - Conflicts: **22 structured records**, including all 11 required IDs.
 - Verifier: **10,017 PASS / 0 FAIL / 73 explained SKIP / 0 PARTIAL**.
 - Remaining gaps are stated above: external-spec version pinning, contract
-  expressiveness limits, three fail-closed rules, the unchanged Codec
-  full-descriptor limitation, and the unapproved rights position. Structural
+  expressiveness limits, three fail-closed rules, the Codec full-descriptor Load
+  limitation (the 0xC9 108/100-rule subsets currently Load PASS, but only that
+  message family was probed), and the unapproved rights position. Structural
   schema coverage is complete for TS 24.501 V19.6.2; this is **not** a claim of
   a working NAS binary codec or of rights approval.

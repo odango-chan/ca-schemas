@@ -1,5 +1,17 @@
 # Validation evidence: commands and results
 
+> **Historical command log.** Sections 1–7 record pre-round-2 validation runs
+> (55–101 rules, earlier descriptor sizes, and generated paths before the
+> contract move); sections 8–12 are earlier round records. Section 13 records
+> the first 2026-12-16 codec-probe remediation (engine preflight, structured
+> `error_offset`, the valid-outer-length INCOMPLETE vector and the refreshed
+> evidence); section 14 records the build-time engine attestation round; section
+> 15 records the build-trust remediation (GOENV/GOFLAGS isolation, unified
+> remote normalization and explicit exit-code semantics). Round-2 schema
+> commands and results are in
+> [../docs/full-schema-20261215.md](../docs/full-schema-20261215.md) §7 and
+> `evidence/conformance.json`.
+
 Environment notes:
 
 - Authoring environment: Windows, CPython 3.14.6, protobuf runtime 7.37.0,
@@ -574,17 +586,14 @@ DOCX files:
 
 ```console
 $ python <locate TMGI clauses with python-docx>
-# TS 24.501 V19.6.2, table 9.11.4.30.1:
-#   "... the multicast MBS session ID contains the TMGI (octet 5 to i) and is
-#    coded as described in clause 10.5.6.13 in 3GPP TS 24.008 [12] starting
-#    from octet 2. The structure of the TMGI is defined in 3GPP TS 23.003 [4]."
-# TS 24.008 V19.5.0, clause 10.5.6.13:
-#   "The content of the TMGI element is shown in Figure 10.5.154/3GPP TS 24.008
-#    and table 10.5.168/3GPP TS 24.008."
-# TS 23.003 V19.8.0, clause 30.2 "Structure of TMGI" (5GS MBS):
-#   MBS Service ID = three octets / 6 hexadecimal digits; MCC = three digits;
-#   MNC = two or three digits. NOTE: the 5GS structure is similar to the EPS
-#   MBMS structure defined in clause 15.2.
+# TS 24.501 V19.6.2, table 9.11.4.30.1 (paraphrased): the MBS session ID
+#   carries the TMGI in octets 5..i; digit coding is delegated to TS 24.008
+#   clause 10.5.6.13 from octet 2, and TMGI structure to TS 23.003.
+# TS 24.008 V19.5.0, clause 10.5.6.13: TMGI content is shown in figure
+#   10.5.154 and table 10.5.168.
+# TS 23.003 V19.8.0, clause 30.2: 5GS MBS TMGI = 3-octet (6 hex digit) MBS
+#   Service ID + MCC (3 digits) + MNC (2 or 3 digits); the NOTE compares it
+#   with the EPS MBMS structure of clause 15.2.
 ```
 
 Interpretation boundaries kept explicit:
@@ -895,3 +904,526 @@ The follow-up evidence commit that records this run changes documentation and
 evidence files only; it does not change the descriptor, generated artifacts,
 validator or tests. The final evidence head's own CI run is reported in the
 PR #41 self-review comment.
+
+## 13. Codec probe remediation (2026-12-16)
+
+This round changed only the probe harness, probe evidence and probe/schema
+documentation; no `.proto`, formal DescriptorSet, rule registry, engine source or
+`ca-client-tools` file was modified. Local environment: Windows, Go 1.26.2,
+Python 3.14.6, protobuf 7.37.0, protoc 37.0, the official TS 24.501 V19.6.2 DOCX
+(sha256 `b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`) and
+the OpenAMSM 0xC9 snapshot (sha256 `c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc`).
+
+### 13.1 Subset builder
+
+```powershell
+python scripts/build_nas_codec_probe_subset.py --out <path>/nas_0xc9_108.descriptor.pb
+python scripts/build_nas_codec_probe_subset.py --out <path>/nas_0xc9_108_repeat.descriptor.pb
+python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out <path>/nas_0xc9_100.descriptor.pb
+python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out <path>/nas_0xc9_100_repeat.descriptor.pb
+python -m unittest tests.test_nas_codec_probe_subset -v
+```
+
+Results:
+
+- 108-rule subset: 204,090 bytes, sha256
+  `9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861`;
+  108 rules reachable, 108 kept, 0 dropped; 136 messages retained; 8 descriptor
+  files; dependency-only `nas_5gmm_common.proto`; repeated generation
+  byte-identical.
+- 100-rule subset: 198,181 bytes, sha256
+  `c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524`;
+  108 rules reachable, 100 kept, 8 dropped; repeated generation byte-identical.
+- The 8 dropped rules are the ones listed in
+  `evidence/codec-probe.json` under `verification_subset.filtered_100_rules`.
+- Subset builder tests: **Ran 14 tests, OK**.
+
+### 13.2 Probe harness (Go)
+
+```powershell
+go test -v ./...
+go build -o codecprobe .
+go version -m codecprobe.exe
+```
+
+Results:
+
+- `go test`: **4 top-level tests (5 subtests), all PASS**. Coverage includes
+  `nascodec.Error.Offset` 0, positive, -1, plain and wrapped errors; preserving
+  the outer engine error; JSON serialization of `error_offset`; and the
+  expected relative module replace path.
+- `go build`: **OK**.
+- `go version -m`: `go1.26.2`; dependency
+  `github.com/odango-chan/nas-codec v0.0.0 => ../nas-codec-pinned`.
+- A deliberately wrong replace path (`../nas-codec-pinned-bad`) built and then
+  exited 2 before reading the descriptor:
+  `preflight failed: actual module replace path "../nas-codec-pinned-bad" does not match expected "../nas-codec-pinned"`.
+- The Go probe is **not part of repository CI**; it is a local verification
+  harness.
+
+### 13.3 Probe runs
+
+Commands (the full descriptor path is relative to the repository; the subset
+paths are the local outputs above):
+
+```sh
+codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+PROBE_ACCEPT_REGISTRY=5 codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+PROBE_ACCEPT_REGISTRY=5 \
+PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
+codecprobe /path/nas_0xc9_108.descriptor.pb \
+  2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
+  2e0501c9730000 2e0501c9730003000001
+PROBE_ACCEPT_REGISTRY=5 \
+PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
+codecprobe /path/nas_0xc9_100.descriptor.pb \
+  2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
+  2e0501c9730000 2e0501c9730003000001
+```
+
+Results:
+
+- Full DescriptorSet, default options: **FAIL**
+  `UNSUPPORTED_REGISTRY_VERSION`; `error_offset` null.
+- Full DescriptorSet, `SupportedRegistryVersions:[5]`: **FAIL**
+  `INVALID_DESCRIPTOR` at a mandatory non-IEI LV/LV-E field; `error_offset`
+  null. The first reported field varies between runs because the pinned engine
+  iterates files through `protoregistry.Files.RangeFiles`; observed messages
+  include `AuthenticationRequest.abba` (format LV, enum 4) and
+  `PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E, enum 6).
+  The evidence records the message for its run and a repeat-run observation.
+  The error code and capability class did not change.
+- 108-rule subset Load: **PASS** (schema 2.2.0, registry 5, 1 `nas_message`).
+- 100-rule subset Load: **PASS** (schema 2.2.0, registry 5, 1 `nas_message`).
+- `2e0501c9`, `2e0501c9591a`, `2e0501c9280100`: decode → encode → round-trip
+  equal **PASS** on both subsets.
+- `2e0501c92a0100`: **FAIL** `UNKNOWN_IEI`, `error_offset=4`, on both subsets.
+- `7e00640f`: **FAIL** `UNKNOWN_EPD`, `error_offset=0`, on both subsets.
+- `2e0501c9730000`: 108 subset **FAIL** `INCOMPLETE_RULE` for
+  `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` (`error_offset` null); 100 subset
+  **FAIL** `INVALID_LENGTH` (`error_offset` null).
+- `2e0501c9730003000001` (valid outer length, incomplete inner packet-filter
+  list): 108 subset **FAIL** `INCOMPLETE_RULE` for
+  `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT` (`error_offset` null), field
+  `non_3gpp_delay_budget`; 100 subset **FAIL** `UNSUPPORTED_RULE`
+  (`error_offset=0`), field `non_3gpp_delay_budget`. Neither subset silently
+  succeeded.
+- Engine provenance recorded by every run: repository
+  `odango-chan/nas-codec`, commit
+  `1ad5f90dc810967974d31d6bc311c827703bc6be`, worktree clean,
+  module replace path `../nas-codec-pinned`, Go `go1.26.2` (go.mod requirement
+  `1.26.2`), preflight **PASS**.
+- `error_offset` is copied from `nascodec.Error.Offset`; it is not parsed from
+  the error string. `error_location` in the evidence is a human-authored
+  description. The 100-subset new-vector offset `0` is the engine value; the
+  pinned engine's nested IE-value decoder reports offsets relative to the IE
+  value buffer rather than the full NAS input (the IE value starts at NAS octet
+  7). The harness preserves the value verbatim.
+- OpenAMSM C-oracle comparison: **NOT_RUN** (no independent golden vector in the
+  repository tree).
+
+### 13.4 Schema, registry and full-suite checks
+
+```powershell
+python scripts/validate_nas_rules.py --check-coverage
+python scripts/generate_nas_proto.py --protoc <pinned-protoc-37.0> --check
+python scripts/verify_nas_full_schema.py --docx <official-24501-j62.docx>
+python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness tests.test_nas_full_schema_spec
+python -m unittest discover -s tests
+```
+
+Results:
+
+- `validate_nas_rules.py --check-coverage`: **OK**; 108/833 rules reachable from
+  0xC9; known incomplete rule `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`.
+- `generate_nas_proto.py --check`: **OK**; generated artifacts, descriptor set,
+  descriptor identity and `conditional-rules.json` match the `.proto` sources.
+- `verify_nas_full_schema.py`: **PASS=10017 FAIL=0 SKIP=73 PARTIAL=0**.
+- Four NAS test modules: **Ran 178 tests, OK** with the DOCX, 0xC9 snapshot and
+  pinned protoc provisioned.
+- Full suite (`unittest discover -s tests`): **Ran 291 tests, OK (skipped=6)**.
+- Environment note: the first 178-test invocation used the default process TEMP
+  directory, which denied three protoc-generated file writes
+  (`Permission denied`). Re-running with `TEMP`/`TMP` pointed at a writable
+  workspace directory passed all 178 tests. The failure was environmental, not
+  a schema or test failure. The full suite used the same writable TEMP setting.
+- The repository CI (Python schema/registry jobs) does not run the Go probe.
+  Results above are local unless the PR description cites a GitHub Actions run.
+
+## 14. Codec probe build-time engine attestation (2026-12-16)
+
+This corrective round addressed the two items from the second independent
+review of PR #42 at head `77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af`: P2, bind
+the engine commit into the compiled probe and verify it at runtime; P3, correct
+the `error_offset` source comment. No `nas-codec` source, formal `.proto`,
+DescriptorSet, Registry v5, 833-rule registry, 108/100-rule subset definition,
+vector expectation, `ca-client-tools` file or generated schema artifact was
+changed.
+
+Local environment: Windows, Go `go1.26.6` (the probe `go.mod` requires
+`1.26.2`), Python 3.14.6, protobuf 7.37.0, pinned official protoc 37.0
+(`libprotoc 37.0`), and a clean checkout of `odango-chan/nas-codec` at
+`1ad5f90dc810967974d31d6bc311c827703bc6be` at
+`packages/ca/protocol/nas/v1/nas-codec-pinned` (the module replace
+`../nas-codec-pinned`). The local parent directory contains a `go.work` that
+does not include the standalone probe module, so the Go commands below set
+`GOWORK=off`; the controlled build script sets the same value internally.
+
+### 14.1 Build-time identity and Go tests
+
+The single commit pin is `codec-probe/engine-pin.json`. The Go harness embeds
+that file, and `codec-probe/build-probe.ps1` reads the same file. The script
+resolves the replace through `go list`, checks the replace path, origin remote,
+Git HEAD and clean worktree, and only then injects the verified HEAD with
+`-X main.buildEngineCommit=<verified HEAD>`.
+
+```powershell
+$env:GOWORK = 'off'
+go test -v -count=1 ./...
+.\build-probe.ps1 -Output <local-work>/codecprobe.exe
+go version -m <local-work>/codecprobe.exe
+```
+
+Results:
+
+- `go test -v -count=1 ./...`: **exit 0**, `ok codecprobe 20.600s`.
+  **10 top-level tests and 11 subtests, all PASS** (21 `PASS` records). The
+  existing offset tests and replace-path test remain PASS.
+- EP-01 to EP-06 pass in `TestEP01ToEP06EngineIdentityPreflight`: correct
+  identity PASS; empty build commit, build commit different from pin, runtime
+  HEAD different from pin, dirty worktree and wrong replace path all FAIL with
+  the expected diagnostic.
+- EP-07 (`TestEP07ControlledBuildAndPreflightPass`) builds the probe with the
+  controlled script, runs it, and observes a valid report with pinned/build/
+  runtime commits all equal to the pin, `commit_match=true`, clean worktree and
+  `preflight_status=PASS`.
+- EP-08 (`TestEP08WrongBuildCommitBinaryFailsPreflightBeforeEvidence`) builds a
+  real wrong-identity binary, runs it against the valid full descriptor and
+  against a nonexistent descriptor, and observes exit 2, empty stdout, and the
+  preflight build-commit mismatch **before** the descriptor is read.
+- `TestControlledBuildDoesNotReplaceBinaryWhenGoBuildFails` injects a failing
+  compiler flag, observes failure at the `go build` step, and confirms the
+  previous binary is byte-identical.
+- Controlled build: **exit 0**, output:
+  `built <local-work>\codecprobe.exe with build_engine_commit=1ad5f90dc810967974d31d6bc311c827703bc6be`.
+- `go version -m`: `go1.26.6`; module replace
+  `github.com/odango-chan/nas-codec v0.0.0 => ../nas-codec-pinned`; build
+  metadata includes
+  `-ldflags="-X main.buildEngineCommit=1ad5f90dc810967974d31d6bc311c827703bc6be"`.
+
+The deliberate wrong-identity binary was built only for the negative test:
+
+```powershell
+go build -ldflags "-X main.buildEngineCommit=0000000000000000000000000000000000000000" -o <local-work>/codecprobe-wrong.exe .
+<local-work>/codecprobe-wrong.exe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+```
+
+Results: wrong-identity build **exit 0**; probe run **exit 2**; stdout
+**0 bytes**; stderr:
+`preflight failed: build engine commit 0000000000000000000000000000000000000000 does not match pinned engine commit 1ad5f90dc810967974d31d6bc311c827703bc6be`.
+The same exit and message were observed with a nonexistent descriptor path.
+This direct linker command is a negative-test harness only; the supported
+`build-probe.ps1` entry point has no commit override.
+
+A separate rebuild-preservation check on an existing valid binary forced a
+build failure with `GOFLAGS=-gcflags=all=-definitely-not-a-compiler-flag`. The
+script exited **1** with `go build failed ... existing output ... was not
+replaced`; the SHA-256 before and after was unchanged
+`c9aa27f52adbd1487ea276723fc5cfb5cb4d4043bf7f6c5cb4d1a36efd05019c`.
+
+### 14.2 Probe runs and evidence version 4
+
+The probe was rebuilt with `build-probe.ps1`. The subset builder was run from
+the repository root, with outputs outside the repository:
+
+```powershell
+python scripts/build_nas_codec_probe_subset.py --out <local-work>/nas_0xc9_108.descriptor.pb
+python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out <local-work>/nas_0xc9_100.descriptor.pb
+```
+
+Subset builder exits: **0** and **0**. The 108-rule subset is 204,090 bytes with
+sha256 `9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861`;
+the filtered 100-rule subset is 198,181 bytes with sha256
+`c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524`.
+These are unchanged from the prior evidence.
+
+The full descriptor and both subsets were run with the controlled binary.
+Full-descriptor default, full-descriptor registry-5 override, both subset Load
+runs, both seven-vector runs, and both single new-incomplete-vector runs all
+exited **0** and emitted JSON. This exit code is the probe process contract
+(preflight passed and a report was emitted); it does **not** mean the full
+descriptor loaded.
+
+Results:
+
+- Full DescriptorSet, default options: **Load FAIL**
+  `UNSUPPORTED_REGISTRY_VERSION`, `error_offset=null`.
+- Full DescriptorSet, `SupportedRegistryVersions:[5]`: **Load FAIL**
+  `INVALID_DESCRIPTOR` at
+  `field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`,
+  `error_offset=null`.
+- 108-rule subset Load: **PASS**, schema 2.2.0, registry 5, 1 `nas_message`,
+  descriptor sha256 `9ba6e798...`.
+- 100-rule filtered subset Load: **PASS**, schema 2.2.0, registry 5, 1
+  `nas_message`, descriptor sha256 `c6de459f...`.
+- Vectors, 108-rule subset: `2e0501c9`, `2e0501c9591a` and `2e0501c9280100`
+  decode/encode/round-trip **PASS**; `2e0501c92a0100` **FAIL** `UNKNOWN_IEI`
+  with `error_offset=4`; `7e00640f` **FAIL** `UNKNOWN_EPD` with
+  `error_offset=0`; `2e0501c9730000` and `2e0501c9730003000001` **FAIL**
+  `INCOMPLETE_RULE` for `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`,
+  `error_offset=null`.
+- Vectors, 100-rule subset: the three positive vectors **PASS**
+  round-trip; `2e0501c92a0100` **FAIL** `UNKNOWN_IEI`, offset 4;
+  `7e00640f` **FAIL** `UNKNOWN_EPD`, offset 0; `2e0501c9730000` **FAIL**
+  `INVALID_LENGTH`, offset null; `2e0501c9730003000001` **FAIL**
+  `UNSUPPORTED_RULE`, offset 0. These are unchanged from the prior evidence.
+- Every run's `engine_provenance` records
+  `pinned_engine_commit=build_engine_commit=runtime_engine_commit=1ad5f90dc810967974d31d6bc311c827703bc6be`,
+  `commit_match=true`, `worktree_clean=true`, module replace path
+  `../nas-codec-pinned`, Go `go1.26.6`, required `1.26.2`, and
+  `preflight_status=PASS`.
+- `error_offset` remains the verbatim `nascodec.Error.Offset`; it is not
+  reinterpreted. The source comment now states that nested IE-value decoders
+  may report an offset relative to the IE value buffer rather than the full
+  NAS input.
+- OpenAMSM C-oracle: **NOT_RUN** (no independent golden vector in the tree).
+  The full-descriptor failure and the subset-only scope are unchanged; no
+  subset Load PASS is presented as full NAS Codec PASS.
+
+`evidence/codec-probe.json` was updated from evidence version 3 to **version 4**.
+It records `harness_commit=951ab615719d18f5f4486ac553b11d9828857674`, the
+corrective harness/test/build-script/pin SHA-256 values, all eight probe runs
+with build/runtime identity, and the build-identity note. The formal descriptor
+sha256 remains
+`6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`
+(1,237,115 bytes); no schema artifact was regenerated.
+A field-by-field comparison of the evidence against the eight captured probe
+JSON outputs (full-descriptor Load errors, both subset Load states, all seven
+vectors and build/runtime provenance) completed with **exit 0** and no mismatch.
+
+### 14.3 Schema, registry and full-suite checks
+
+```powershell
+python scripts/validate_nas_rules.py --check-coverage
+$env:NAS_PROTOC = '<pinned protoc 37.0>/bin/protoc.exe'
+$env:TEMP = '<writable-temp>'; $env:TMP = '<writable-temp>'
+python scripts/generate_nas_proto.py --check
+python -m unittest discover -s tests
+```
+
+Results:
+
+- `validate_nas_rules.py --check-coverage`: **exit 0**;
+  `OK: rule metadata is internally consistent; 108/833 rules are reachable from 0xC9.`
+  Known incomplete rule: `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`;
+  `0xC9 known wire metadata complete: NO` (unchanged).
+- `generate_nas_proto.py --check`: the first attempt without `NAS_PROTOC`
+  exited **1** with `protoc was not found`; a second attempt with the pinned
+  protoc but the default process TEMP exited **1** with a TEMP write
+  `Permission denied`. With `NAS_PROTOC` set to the pinned `libprotoc 37.0` and
+  TEMP/TMP set to a writable workspace directory, the check exited **0**:
+  `OK: generated artifacts, descriptor set, descriptor identity and conditional-rules.json match the .proto sources`.
+- `python -m unittest discover -s tests`: **exit 0**, **Ran 291 tests**,
+  **OK (skipped=9)**. The nine skips are optional external-source gates
+  requiring separately acquired pinned 3GPP files or the CA_NAS_FULL_SPEC_DOCX /
+  CA_NAS_SPEC_SOURCE_DOCX environment inputs; they were not provisioned in
+  this run and are not reported as PASS. The verbose run confirms the same
+  exit and skip reasons.
+- The Python schema/registry test suite is unrelated to the Go probe source but
+  was rerun to confirm the schema baseline is unchanged.
+
+The repository CI does not run the Go probe; its Go tests and EP-07/EP-08
+real-binary checks are local verification. The final pushed head's GitHub
+Actions result is reported with the PR delivery, not inferred from these local
+results.
+
+## 15. Codec probe build-trust remediation (2026-12-16)
+
+This round addressed the three independent-review items for PR #42 from
+reviewed head `b42519a9d15a3f04dad133af3e3566721bd6859a`:
+
+- **CP-ATT-01 (P2):** isolate the Go build environment. `build-probe.ps1` now
+  sets `GOENV=off`, retains `GOWORK=off`, checks the inherited `GOFLAGS`
+  separately, and rejects any non-empty value fail-closed before `go list` and
+  `go build`. Both Go commands run under the same controlled environment.
+- **CP-ATT-02 (P3):** unify engine-remote normalization. PowerShell
+  `Test-EngineRemote` and Go `matchesExpectedRemote` trim whitespace, lowercase,
+  drop one trailing slash, drop a `.git` suffix, then require an exact match of
+  an allowed GitHub form and the full path `odango-chan/nas-codec`. Tests cover
+  the accepted forms and other-organisation, other-repository, other-domain,
+  extra-path and fake-domain rejections.
+- **CP-ATT-03 (P3):** document that probe execution success is not codec
+  verification success. The exit-code table is in
+  `codec-probe/README.md`; automation must inspect `loaded`, `error_code`,
+  `vectors[].decoded`, `vectors[].encoded` and `vectors[].round_trip_equal`.
+  The failure-evidence collection design is unchanged.
+
+No `nas-codec` source, formal `.proto`, DescriptorSet, Registry v5, 833-rule
+registry, 108/100-rule subset definition, vector expectation, `ca-client-tools`
+file or public contract was changed.
+
+Local environment: Windows, Go `go1.26.6` (the probe `go.mod` requires
+`1.26.2`), Python 3.14.6, protobuf 7.37.0, pinned official protoc 37.0
+(`libprotoc 37.0`), and a clean checkout of `odango-chan/nas-codec` at
+`1ad5f90dc810967974d31d6bc311c827703bc6be` at
+`packages/ca/protocol/nas/v1/nas-codec-pinned` (the module replace
+`../nas-codec-pinned`). The local parent directory contains a `go.work` that
+does not include the standalone probe module, so the Go commands below set
+`GOWORK=off`; the controlled build script sets the same value internally.
+
+### 15.1 Harness tests and controlled build
+
+The harness source commit containing the CP-ATT changes is
+`074796800671465d9cc22d3b10abb1957890680f`. The build was invoked through the
+formal script (the machine's execution policy required the explicit bypass):
+
+```powershell
+$env:GOWORK = 'off'
+$env:GOENV = 'off'
+$env:GOFLAGS = ''
+go test -v -count=1 ./...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-probe.ps1 -Output <local-work>\codecprobe.exe
+go version -m <local-work>\codecprobe.exe
+```
+
+Results:
+
+- `go test -v -count=1 ./...`: **exit 0**, `ok codecprobe 20.755s`.
+  **12 top-level tests and 24 subtests, all PASS** (36 `PASS` records).
+- EP-01 to EP-06 pass in `TestEP01ToEP06EngineIdentityPreflight`.
+- EP-07 (`TestEP07ControlledBuildAndPreflightPass`) passes with a report whose
+  pinned, build-time and runtime commits all equal
+  `1ad5f90dc810967974d31d6bc311c827703bc6be`, `commit_match=true`, a clean
+  worktree and `preflight_status=PASS`.
+- EP-08 (`TestEP08WrongBuildCommitBinaryFailsPreflightBeforeEvidence`) passes
+  with exit 2, empty stdout, and the build-commit mismatch before the
+  descriptor is read.
+- EP-09 (`TestEP09ControlledBuildIsolatesGoBuildEnvironment`) passes:
+  `GOFLAGS=-overlay=<temporary overlay>` is rejected before `go build`, the
+  existing binary is byte-identical, no probe evidence is emitted, and a
+  persisted `GOENV` file containing an invalid `GOFLAGS` is not inherited.
+- `TestBuildProbePowerShellRemoteIdentityMatchesGoNormalization` passes all 11
+  PowerShell cases (6 accepted forms and 5 rejection classes); the Go matcher
+  returns the same expected result for each case.
+- `TestControlledBuildDoesNotReplaceBinaryWhenGoBuildFails` now forces a real
+  `go build` failure with `GOOS=definitely-not-a-goos` (an unsupported GOOS
+  passes `go list -m` and fails the build), because a non-empty `GOFLAGS` is
+  now rejected by policy before the build. It still confirms the previous
+  binary is not replaced.
+- Controlled build: **exit 0**,
+  `built <local-work>\codecprobe.exe with build_engine_commit=1ad5f90dc810967974d31d6bc311c827703bc6be`;
+  binary sha256
+  `54eb92621b2cd413915e2949237d1393a162d951a701cc99c79e706714541c83`,
+  7,352,832 bytes.
+- `go version -m`: `go1.26.6`; module replace
+  `github.com/odango-chan/nas-codec v0.0.0 => ../nas-codec-pinned`; build
+  metadata includes
+  `-ldflags="-X main.buildEngineCommit=1ad5f90dc810967974d31d6bc311c827703bc6be"`.
+- Build environment: `GOWORK=off`, `GOENV=off`, `GOFLAGS` empty; the script
+  rejects a non-empty inherited `GOFLAGS` and reads no persisted Go env file.
+  The evidence records these as `source_integrity.go_build_environment`.
+
+### 15.2 Probe runs and evidence version 5
+
+The subset builder was run from the repository root, with outputs outside the
+repository:
+
+```powershell
+python scripts/build_nas_codec_probe_subset.py --out <local-work>/nas_0xc9_108.descriptor.pb
+python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out <local-work>/nas_0xc9_100.descriptor.pb
+```
+
+Subset builder exits: **0** and **0**. Both outputs were regenerated and
+compared byte-for-byte. The 108-rule subset is 204,090 bytes with sha256
+`9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861`; the
+filtered 100-rule subset is 198,181 bytes with sha256
+`c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524`. These are
+the same fixed SHAs as the prior evidence.
+
+The full descriptor and both subsets were run with the controlled binary. All
+eight runs exited **0** and emitted JSON; stderr was empty. This exit code is
+the probe process contract (the probe executed and emitted a report); it does
+**not** mean the full descriptor loaded or that a codec verification passed.
+
+Results (run times are recorded in `engine_provenance.probe_runs` in the
+evidence JSON; all are 2026-12-16 +08:00):
+
+- Full DescriptorSet, default options: **Load FAIL**
+  `UNSUPPORTED_REGISTRY_VERSION`, `error_offset=null`.
+- Full DescriptorSet, `SupportedRegistryVersions:[5]`: **Load FAIL**
+  `INVALID_DESCRIPTOR`; this run observed
+  `field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`,
+  `error_offset=null`. A separate 12-run repeat observation of the same
+  override reported that message 5 times and
+  `field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`
+  7 times; the error code and capability class were unchanged.
+- 108-rule subset Load: **PASS**, schema 2.2.0, registry 5, 1 `nas_message`,
+  descriptor sha256 `9ba6e798...`.
+- 100-rule filtered subset Load: **PASS**, schema 2.2.0, registry 5, 1
+  `nas_message`, descriptor sha256 `c6de459f...`.
+- Vectors, 108-rule subset: `2e0501c9`, `2e0501c9591a` and `2e0501c9280100`
+  decode/encode/round-trip **PASS**; `2e0501c92a0100` **FAIL** `UNKNOWN_IEI`
+  with `error_offset=4`; `7e00640f` **FAIL** `UNKNOWN_EPD` with
+  `error_offset=0`; `2e0501c9730000` and `2e0501c9730003000001` **FAIL**
+  `INCOMPLETE_RULE` for `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`,
+  `error_offset=null`.
+- Vectors, 100-rule subset: the three positive vectors **PASS**
+  round-trip; `2e0501c92a0100` **FAIL** `UNKNOWN_IEI`, offset 4;
+  `7e00640f` **FAIL** `UNKNOWN_EPD`, offset 0; `2e0501c9730000` **FAIL**
+  `INVALID_LENGTH`, offset null; `2e0501c9730003000001` **FAIL**
+  `UNSUPPORTED_RULE`, offset 0.
+- Every run's `engine_provenance` records
+  `pinned_engine_commit=build_engine_commit=runtime_engine_commit=1ad5f90dc810967974d31d6bc311c827703bc6be`,
+  `commit_match=true`, `worktree_clean=true`, module replace path
+  `../nas-codec-pinned`, Go `go1.26.6`, required `1.26.2`, and
+  `preflight_status=PASS`.
+- OpenAMSM C-oracle: **NOT_RUN** (no independent golden vector in the tree).
+  The full-descriptor failure and the subset-only scope are unchanged; no
+  subset Load PASS is presented as full NAS Codec PASS.
+
+`evidence/codec-probe.json` was updated from evidence version 4 to **version
+5**. It records harness commit
+`074796800671465d9cc22d3b10abb1957890680f`, the corrective
+harness/test/build-script SHA-256 values, the eight probe runs with
+build/runtime identity, the `source_integrity` environment-isolation and
+remote-normalization records, and the explicit `exit_code_semantics` record.
+The formal descriptor sha256 remains
+`6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`
+(1,237,115 bytes); no schema artifact was regenerated.
+
+### 15.3 Schema, registry, coverage and Python checks
+
+```powershell
+python scripts/generate_nas_proto.py --check
+python scripts/validate_nas_rules.py --check-coverage
+python scripts/nas_coverage_report.py --check
+python scripts/verify_nas_full_schema.py --docx <pinned official 24501-j62.docx>
+python -m unittest discover -s tests
+```
+
+Results:
+
+- `generate_nas_proto.py --check`: **exit 0**;
+  `OK: generated artifacts, descriptor set, descriptor identity and conditional-rules.json match the .proto sources`.
+- `validate_nas_rules.py --check-coverage`: **exit 0**;
+  `OK: rule metadata is internally consistent; 108/833 rules are reachable from 0xC9.`;
+  known incomplete rule `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`;
+  `0xC9 known wire metadata complete: NO`.
+- `nas_coverage_report.py --check`: **exit 0**;
+  `OK: coverage-full.json matches the descriptor`.
+- `verify_nas_full_schema.py --docx <official DOCX>`: **exit 0**;
+  `SUMMARY checks: PASS=10017 FAIL=0 SKIP=73 PARTIAL=0`.
+- `python -m unittest discover -s tests`: **exit 0**, **Ran 291 tests**,
+  **OK (skipped=6)**, with the pinned protoc and both local DOCX inputs
+  provisioned; the six skips are the pre-existing optional external-source
+  gates. A run without `NAS_PROTOC` correctly skipped four additional
+  protoc-dependent tests (skipped=10) and is not reported as the provisioned
+  result.
+- Git diff check: the round changes only the probe harness, its README, the
+  evidence JSON, `evidence/commands.md` and the two NAS evidence documents
+  named in this section. There is no Schema, Descriptor, Registry or public
+  Contract change.
+
+The repository CI does not run the Go probe. The final pushed head's GitHub
+Actions result is reported with the PR delivery, not inferred from these local
+results.

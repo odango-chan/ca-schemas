@@ -1,5 +1,12 @@
 # Phase A — executable NAS rule metadata for PDU SESSION MODIFICATION REQUEST (0xC9)
 
+> **Historical Phase A document.** The Phase A rule family described here was
+> 101 rules at the Phase A head. The round-2 full schema has 833 rules, of
+> which 108 are reachable from 0xC9 (the Phase A counts below are retained as
+> the historical baseline). Current counts and readiness are in
+> [full-schema-20261215.md](full-schema-20261215.md) §4 and
+> `evidence/rule-coverage-0xc9.json`.
+
 Status: **Phase A implementation branch, stacked on PR #39, Draft PR only.**
 Not merged, not registered, not published, not tagged. `rights_status` remains
 `review-required`.

@@ -174,6 +174,24 @@
       }
     }
   },
+  "public_contracts": {
+    "note": "Public custom-options contract consumed by this schema package. ca-schemas does not define or duplicate the option declarations; it imports nascodec/v1/nas_options.proto from the pinned nas-codec commit and carries the CA-specific rule registry in its own (nascodec.v1.nas_file).rules option (nas_rules.proto).",
+    "contracts": {
+      "nascodec/v1/nas_options.proto": {
+        "repository": "odango-chan/nas-codec",
+        "path": "contracts/nascodec/v1/nas_options.proto",
+        "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_date": "2026-12-14T18:04:48+08:00",
+        "commit_subject": "feat: introduce descriptor-driven 5GS NAS codec library",
+        "branch": "main (origin/main at the pin)",
+        "sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
+        "bytes": 46256,
+        "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
+        "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
+        "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"
+      }
+    }
+  },
   "type_checking": {
     "pyright_in_ci": false,
     "note": "Pyright 1.1.414 is a local/authoring gate only. Its result is not a repository-CI result and must never be described as one. Adding it to CI is a separate, explicit decision because it needs a pinned Node/pyright installation in the workflow."

@@ -86,9 +86,9 @@ ProtoBuf 原生只描述"消息/字段/类型/字段号"，不描述：IEI、NAS
    operation code（create/delete/modify 的多种子操作），schema 只声明
    `condition_rule_id`/`condition_spec_ref`；是否合法由未来 generator/validator 按
    TS 24.501 Table 9.11.4.13.1 实现。
-8. **规则注册表是 schema 的组成部分。** 101 条规则（schema 2.1.0、registry
-   version 4）定义在 `nas_options.proto` 的
-   `(nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
+8. **规则注册表是 schema 的组成部分。** round-2 全量 833 条规则（schema 2.2.0、
+   registry version 5；Phase A 时为 101 条、schema 2.1.0、registry version 4）定义在 `nas_rules.proto` 的
+   `(nascodec.v1.nas_file).rules` 中，随 FileDescriptorSet 一起序列化，因此 generator 只需要
    descriptor 一个输入。`conditional-rules.json` 由
    `scripts/generate_nas_proto.py` 从 descriptor 确定性生成并在 `--check` 中逐字节
    校对，是"可审阅投影"而不是独立规则文件或第二套协议模型。规则 registry 有
@@ -322,8 +322,8 @@ generator 不得解析 notes、summary 或字段名。
 ### 13.2 P1-03 规则定义统一
 
 - 规则注册表不再只存在于 `conditional-rules.json`：当时 55 条规则定义在
-  `nas_options.proto` 的 `(nas_file).rules`，进入 `FileDescriptorSet`
-  （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0，见 §16）；
+  `nas_options.proto` 的 `(nas_file).rules`（round-2 起在 `nas_rules.proto` 的 `(nascodec.v1.nas_file).rules`），进入 `FileDescriptorSet`
+  （Phase A 后扩展为 101 条并升级到 registry version 4 / schema 2.1.0；round-2 全量为 833 条 / registry version 5 / schema 2.2.0，见 §16 与 `full-schema-20261215.md`）；
   `conditional-rules.json` 是生成投影，带 `schema_version`、
   `registry_version`、`authoritative_source` 与 `generation` 信息。
 - 漂移门禁：`scripts/generate_nas_proto.py --check` 同时校验 generated
@@ -454,7 +454,8 @@ NAS Codec 的条件。本轮改造与验证结果见
 
 1. `nas_options.proto` 新增 4 类结构化规则（count、length-derivation、consistency、
    delegated-structure）以及 condition / element-layout / placement 的机器可解释
-   payload；规则注册表从 55 条扩展到 101 条（registry version 4，schema 2.1.0）。
+   payload；规则注册表从 55 条扩展到 101 条（registry version 4，schema 2.1.0）；
+   round-2 全量随后扩展到 833 条（registry version 5，schema 2.2.0）。
 2. 每个 field/message option 引用的规则都必须是已注册、kind 匹配且 payload 完整的规则；
    条件规则必须为引用它的字段提供 binding；布局步骤必须解析到真实字段、oneof、嵌套
    布局规则和 count/length 规则；计数与长度推导必须给出计算来源和方式；delegated
@@ -466,8 +467,9 @@ NAS Codec 的条件。本轮改造与验证结果见
 5. `evidence/nas_schema.descriptor.identity.json` 记录 descriptor 的规范化 SHA-256、
    schema/registry 版本、schema 身份、每个 `.proto` 的 SHA-256 与生成器身份；摘要
    存放在 side-car 中，避免自引用。
-6. 0xC9 结论：101/101 规则均有结构化元数据并可从 0xC9 到达；其中 68 executable、
+6. **Phase A 历史结论**：0xC9 结论：101/101 规则均有结构化元数据并可从 0xC9 到达；其中 68 executable、
    17 executable-with-context、14 delegated-with-known-boundary、2 incomplete。
+   round-2 全量为 833 条规则，0xC9 可达 108 条（74/16/16/2，见 `full-schema-20261215.md` §4）。
    2 条 incomplete 中只有 1 条是 known wire gap（non-3GPP delay budget packet
    filter list 边界，`R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`），
    `known_wire_metadata_complete = false` 仅由它决定；另 1 条为

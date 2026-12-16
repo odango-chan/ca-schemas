@@ -37,6 +37,16 @@ from google.protobuf import descriptor_pb2
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
+PROTO_FILES = [
+    "nas_5gsm_common.proto",
+    "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
+    "nas_5gsm_ies.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
+    "nas_5gsm.proto",
+    "nas_5gmm.proto",
+]
 DESCRIPTOR = PKG / "evidence/nas_schema.descriptor.pb"
 IDENTITY = PKG / "evidence/nas_schema.descriptor.identity.json"
 COVERAGE = PKG / "evidence/rule-coverage-0xc9.json"
@@ -48,7 +58,7 @@ if str(GEN) not in sys.path:
 
 import nas_5gsm_ies_pb2 as ies  # noqa: E402
 import nas_5gsm_pb2 as message_pb2  # noqa: E402
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 def load_validator():
@@ -72,7 +82,7 @@ def committed_descriptor_set() -> descriptor_pb2.FileDescriptorSet:
 
 def file_metadata(descriptor_set: descriptor_pb2.FileDescriptorSet):
     file_proto = next(
-        item for item in descriptor_set.file if item.name == "nas_options.proto"
+        item for item in descriptor_set.file if item.name == "nas_rules.proto"
     )
     return file_proto, file_proto.options.Extensions[options.nas_file]
 
@@ -146,15 +156,15 @@ class DescriptorDeterminismTests(unittest.TestCase):
     def test_identity_records_schema_identity_and_generator(self):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
-        self.assertEqual(schema["schema_version"], "2.1.0")
+        self.assertEqual(schema["schema_version"], "2.2.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 4)
+        self.assertEqual(schema["rules_registry_version"], 5)
         self.assertEqual(
             set(schema["schema_identities"]),
-            {"nas_options.proto", "nas_5gsm.proto", "nas_5gsm_ies.proto", "nas_5gsm_common.proto"},
+            set(PROTO_FILES),
         )
         for proto_name, digest in identity["schema_file_sha256"].items():
-            self.assertEqual(digest, VALIDATOR.sha256_file(PKG / proto_name))
+            self.assertEqual(digest, VALIDATOR.sha256_text_file(PKG / proto_name))
         self.assertEqual(identity["generator"]["protoc_version_output"], "libprotoc 37.0")
         self.assertEqual(
             identity["generator"]["script_sha256"],
@@ -171,6 +181,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
                     [
                         str(protoc),
                         f"--proto_path={PKG}",
+                        f"--proto_path={ROOT / 'contracts'}",
                         f"--proto_path={protoc.parent.parent / 'include'}",
                         f"--descriptor_set_out={Path(output) / 'schema.pb'}",
                         "--include_imports",
@@ -189,7 +200,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -204,7 +215,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 4)
+        self.assertEqual(registry.meta.rules_registry_version, 5)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)
@@ -292,14 +303,14 @@ class ProjectionConsistencyTests(unittest.TestCase):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         self.assertEqual(coverage["descriptor_sha256"], identity["descriptor_sha256"])
-        self.assertEqual(coverage["schema_version"], "2.1.0")
+        self.assertEqual(coverage["schema_version"], "2.2.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
-        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"],
-                         coverage["summary"]["rules_total"])
+        self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 108)
+        self.assertGreater(coverage["summary"]["rules_total"], 108)
 
     def test_inventory_projection_still_matches_descriptor(self):
-        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
+        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
         self.assertEqual(len(INVENTORY["entries"]), 21)
 
 
@@ -423,7 +434,11 @@ class C09MetadataCoverageTests(unittest.TestCase):
         for field in ie_fields:
             meta = field.options.Extensions[options.nas]
             with self.subTest(field=field.name):
-                self.assertTrue(meta.condition_rule_id)
+                # five_gsm_cause is genuinely optional in 0xC9: clause 8.3.7.3
+                # is a purpose statement, not an independently evaluable
+                # inclusion condition, so no condition rule is required.
+                if not meta.HasField("condition_rule_id"):
+                    continue
                 rule = registry.rules[meta.condition_rule_id]
                 self.assertEqual(
                     options.NasRuleKind.Name(rule.kind), "NAS_RULE_KIND_CONDITIONAL"
@@ -442,16 +457,21 @@ class C09MetadataCoverageTests(unittest.TestCase):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
         self.assertEqual(summary["rules_total"], len(meta.rules))
-        self.assertEqual(summary["rules_referenced_by_0xc9"], summary["rules_total"])
-        # Final Phase A counts after the independent-review remediation. They are
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 108)
+        self.assertGreater(summary["rules_total"], summary["rules_referenced_by_0xc9"])
+        # The readiness histogram is the 0xC9-reachable subset (the Phase A rule
+        # family); rules_total covers the whole schema rule registry. Both are
         # recomputed from the descriptor on every run, never copied from a report.
-        self.assertEqual(summary["rules_total"], 101)
+        self.assertEqual(
+            sum(summary["readiness"].values()), summary["rules_referenced_by_0xc9"]
+        )
+        self.assertEqual(summary["rules_referenced_by_0xc9"], 108)
         self.assertEqual(
             summary["readiness"],
             {
-                "NAS_RULE_READINESS_EXECUTABLE": 68,
-                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 17,
-                "NAS_RULE_READINESS_DELEGATED": 14,
+                "NAS_RULE_READINESS_EXECUTABLE": 74,
+                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 16,
+                "NAS_RULE_READINESS_DELEGATED": 16,
                 "NAS_RULE_READINESS_INCOMPLETE": 2,
             },
         )
@@ -472,6 +492,38 @@ class C09MetadataCoverageTests(unittest.TestCase):
         for rule in coverage["known_incomplete_rules"]:
             self.assertTrue(rule["readiness_note"])
             self.assertTrue(rule["referenced_by"])
+
+    def test_full_schema_coverage_projection_matches_descriptor(self):
+        coverage_path = PKG / "evidence/coverage-full.json"
+        self.assertTrue(coverage_path.is_file(), "evidence/coverage-full.json is missing")
+        coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+        counts = coverage["counts"]
+        self.assertEqual(counts["messages_total"], 58)
+        self.assertEqual(counts["messages_5gmm"], 37)
+        self.assertEqual(counts["messages_5gsm"], 20)
+        self.assertEqual(counts["security_protected_wrappers"], 1)
+        self.assertEqual(counts["message_content_rows_total"], 669)
+        self.assertEqual(counts["message_content_rows_header_fields"], 196)
+        self.assertEqual(counts["message_content_rows_spare_half_octets"], 46)
+        self.assertEqual(counts["message_content_rows_ie_occurrences"], 427)
+        self.assertEqual(counts["ie_occurrences_total"], 427)
+        self.assertEqual(counts["ie_occurrences_iei_bearing"], 365)
+        self.assertEqual(counts["ie_occurrences_mandatory_imperative"], 62)
+        self.assertEqual(counts["ie_definitions_total"], 177)
+        self.assertEqual(
+            counts["ie_definitions_structurally_complete"]
+            + counts["ie_definitions_partial"],
+            177,
+        )
+        self.assertEqual(counts["ie_definitions_partial"], 0)
+        self.assertGreater(counts["ie_definitions_with_external_delegation"], 0)
+        # The projection must be reproducible from the committed descriptor.
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/nas_coverage_report.py"), "--check"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_tmgi_is_no_longer_an_incomplete_rule_family(self):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
@@ -827,7 +879,7 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
             "R-NON-3GPP-DELAY-BUDGET-PACKET-FILTERS"
         )
         file_proto = next(
-            item for item in descriptor_set.file if item.name == "nas_options.proto"
+            item for item in descriptor_set.file if item.name == "nas_rules.proto"
         )
         registry = VALIDATOR.Registry(
             file_proto.options.Extensions[options.nas_file],
@@ -1168,17 +1220,30 @@ class IeiEncodingOrderTests(unittest.TestCase):
         ).encoding_order
         self.assertIn("duplicates", validate_error(descriptor_set))
 
-    def test_optional_ie_metadata_requires_condition_rule(self):
+    def test_optional_ie_metadata_does_not_require_condition_rule(self):
+        """An OPTIONAL occurrence may be genuinely optional.
+
+        Only a CONDITIONAL occurrence must carry a condition rule; an OPTIONAL
+        occurrence may still carry one, but its absence is not an error.
+        """
         descriptor_set, message = self._root()
         self._meta(message, "five_gsm_capability").ClearField("condition_rule_id")
-        self.assertIn(
+        self.assertNotIn(
             "optional IE without condition rule", validate_error(descriptor_set)
+        )
+        # CONDITIONAL presence still requires a rule (the gate is not gone).
+        self._meta(message, "five_gsm_capability").presence = (
+            options.NAS_IE_PRESENCE_CONDITIONAL
+        )
+        self.assertIn(
+            "conditional presence without condition_rule_id",
+            validate_error(descriptor_set),
         )
 
     def test_iei_uniqueness_is_per_message_not_global(self):
         descriptor_set = committed_descriptor_set()
         file_proto = next(
-            item for item in descriptor_set.file if item.name == "nas_options.proto"
+            item for item in descriptor_set.file if item.name == "nas_rules.proto"
         )
         for name in ("SyntheticIeiMessageA", "SyntheticIeiMessageB"):
             synthetic = file_proto.message_type.add()

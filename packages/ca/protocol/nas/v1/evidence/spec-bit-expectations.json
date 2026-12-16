@@ -79,7 +79,6 @@
   },
   "message_level_condition_rules": [
     "R-MODREQ-5GSM-CAPABILITY",
-    "R-MODREQ-5GSM-CAUSE",
     "R-MODREQ-MAX-PACKET-FILTERS",
     "R-MODREQ-ALWAYS-ON-REQUESTED",
     "R-MODREQ-INTEGRITY-MAX-DATA-RATE",

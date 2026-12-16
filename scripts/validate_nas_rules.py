@@ -47,15 +47,21 @@ DESCRIPTOR = PACKAGE / "evidence/nas_schema.descriptor.pb"
 IDENTITY = PACKAGE / "evidence/nas_schema.descriptor.identity.json"
 COVERAGE = PACKAGE / "evidence/rule-coverage-0xc9.json"
 PROTO_FILES = [
-    "nas_options.proto",
     "nas_5gsm_common.proto",
+    "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
     "nas_5gsm_ies.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
     "nas_5gsm.proto",
+    "nas_5gmm.proto",
 ]
+CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
+RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
-SUPPORTED_SCHEMA_VERSIONS = {"2.1.0"}
-SUPPORTED_REGISTRY_VERSIONS = {4}
+SUPPORTED_SCHEMA_VERSIONS = {"2.2.0"}
+SUPPORTED_REGISTRY_VERSIONS = {5}
 SUPPORTED_RULE_KINDS = {
     "NAS_RULE_KIND_CONDITIONAL": "condition",
     "NAS_RULE_KIND_ELEMENT_LAYOUT": "element_layout",
@@ -116,7 +122,7 @@ SCALAR_TYPES = {
 sys.dont_write_bytecode = True
 if str(GENERATED) not in sys.path:
     sys.path.insert(0, str(GENERATED))
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 class ValidationError(Exception):
@@ -143,6 +149,11 @@ def fail(errors: Errors, message: str) -> None:
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def sha256_text_file(path: Path) -> str:
+    """Hash a text source with CRLF normalized to LF (see generate_nas_proto.py)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load_descriptor_set() -> descriptor_pb2.FileDescriptorSet:
@@ -1251,14 +1262,11 @@ def check_iei_and_encoding_order(registry: Registry, errors: Errors) -> None:
                 )
                 if meta.presence == options.NAS_IE_PRESENCE_UNSPECIFIED:
                     fail(errors, f"{message_name}.{field.name}: IEI without presence")
-                if (
-                    meta.presence == options.NAS_IE_PRESENCE_OPTIONAL
-                    and not meta.condition_rule_id
-                ):
-                    fail(
-                        errors,
-                        f"{message_name}.{field.name}: optional IE without condition rule",
-                    )
+                # An OPTIONAL occurrence is not automatically a hidden
+                # conditional IE: it may be genuinely optional. A condition
+                # rule is required only for CONDITIONAL presence (checked
+                # below); an OPTIONAL occurrence that does carry one is still
+                # validated against the registry.
                 if not (
                     (meta.HasField("value_min_octets") and meta.HasField("value_max_octets"))
                     or meta.value_bits
@@ -1816,8 +1824,6 @@ def ie_occurrence_errors(index: SchemaIndex, message_name: str, errors: Errors) 
                 fail(errors, f"{message_name}.{field.name}: IEI without presence")
             if not meta.encoding_order:
                 fail(errors, f"{message_name}.{field.name}: IEI without encoding_order")
-            if meta.presence == options.NAS_IE_PRESENCE_OPTIONAL and not meta.condition_rule_id:
-                fail(errors, f"{message_name}.{field.name}: optional IE without condition rule")
             if meta.format in {
                 options.NAS_IE_FORMAT_LV,
                 options.NAS_IE_FORMAT_TLV,
@@ -2192,17 +2198,17 @@ def check_identity(registry: Registry, errors: Errors) -> None:
     if schema.get("rule_count") != len(registry.rules):
         fail(errors, "descriptor identity rule count disagrees with the registry")
     for proto_name, digest in identity.get("schema_file_sha256", {}).items():
-        if sha256_file(PACKAGE / proto_name) != digest:
+        if sha256_text_file(PACKAGE / proto_name) != digest:
             fail(errors, f"descriptor identity sha256 for {proto_name} is stale")
 
 
 def validate(descriptor_set: descriptor_pb2.FileDescriptorSet) -> tuple[Registry, dict]:
     index = SchemaIndex(descriptor_set)
     file_proto = next(
-        (item for item in descriptor_set.file if item.name == "nas_options.proto"), None
+        (item for item in descriptor_set.file if item.name == RULE_REGISTRY_PROTO), None
     )
     if file_proto is None:
-        raise ValidationError("nas_options.proto is missing from the descriptor set")
+        raise ValidationError(f"{RULE_REGISTRY_PROTO} is missing from the descriptor set")
     meta = file_proto.options.Extensions[options.nas_file]
     if meta.schema_version not in SUPPORTED_SCHEMA_VERSIONS:
         raise ValidationError(

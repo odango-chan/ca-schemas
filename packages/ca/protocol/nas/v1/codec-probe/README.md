@@ -45,13 +45,16 @@ not schema defects (see also [`../docs/codec-capability-gaps.md`](../docs/codec-
 | `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **FAIL** `INVALID_DESCRIPTOR` at a mandatory non-IEI LV/LV-E field; `error_offset` is null |
 | Decode / Encode / Round-trip | **BLOCKED** by the Load failures |
 
-The final recorded registry-5-override run reported
-`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
-The pinned engine iterates files through `protoregistry.Files.RangeFiles`, so
-the first reported field can vary between runs; repeated runs also reported
+The registry-5 override fails `INVALID_DESCRIPTOR` at a mandatory non-IEI
+LV/LV-E field. The pinned engine iterates files through
+`protoregistry.Files.RangeFiles`, so the first reported field varies between
+runs; observed messages include
 `field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`
-first. The error code and the capability class are stable; the specific first
-field is not. The full descriptor was preserved, not trimmed.
+and
+`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
+The error code and the capability class are stable; the specific first field is
+not, and the evidence records the particular observed message and a repeat-run
+observation. The full descriptor was preserved, not trimmed.
 
 ### 0xC9 verification subsets
 

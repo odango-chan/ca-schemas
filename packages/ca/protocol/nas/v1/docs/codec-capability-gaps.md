@@ -35,15 +35,17 @@ general Encode/Round-trip claim.
 | 1 | `Load(descriptor, LoadOptions{})` | `UNSUPPORTED_REGISTRY_VERSION`: rule registry version 5 is not supported by this engine build (supported `[1]`); `error_offset` is null |
 | 2 | `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | `INVALID_DESCRIPTOR`: the first reported mandatory non-IEI LV/LV-E field is rejected; `error_offset` is null |
 
-The final recorded attempt-2 run reported
-`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
-The pinned engine iterates files through `protoregistry.Files.RangeFiles`; a
-12-run observation also reported
+The pinned engine iterates files through `protoregistry.Files.RangeFiles`, so
+the first reported field varies between runs. Observed messages include
 `field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`
-first. The error code and capability class are stable; the first reported field
-is not. The full schema keeps the TS 24.501 imperative-part model (mandatory IEs
-with format V/LV/LV-E and no IEI); the engine only accepts non-IEI fields as
-fixed-octet `V` header fields. The full descriptor is preserved, not trimmed.
+and
+`field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
+The error code and capability class are stable; the particular first reported
+field is not. The evidence records the observed message for its run and a
+repeat-run observation. The full schema keeps the TS 24.501 imperative-part
+model (mandatory IEs with format V/LV/LV-E and no IEI); the engine only accepts
+non-IEI fields as fixed-octet `V` header fields. The full descriptor is
+preserved, not trimmed.
 
 ## 3. Current 0xC9 subset verification
 

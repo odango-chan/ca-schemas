@@ -983,13 +983,13 @@ Results:
 - Full DescriptorSet, default options: **FAIL**
   `UNSUPPORTED_REGISTRY_VERSION`; `error_offset` null.
 - Full DescriptorSet, `SupportedRegistryVersions:[5]`: **FAIL**
-  `INVALID_DESCRIPTOR` at `PduSessionEstablishmentAccept.authorized_qos_rules`
-  (mandatory non-IEI, format LV-E, enum 6); `error_offset` null. A 12-run
-  observation reported that field in 7 runs and
-  `AuthenticationRequest.abba` (mandatory non-IEI, format LV, enum 4) in 5
-  runs, because the pinned engine iterates files through
-  `protoregistry.Files.RangeFiles`. The error code and capability class did not
-  change.
+  `INVALID_DESCRIPTOR` at a mandatory non-IEI LV/LV-E field; `error_offset`
+  null. The first reported field varies between runs because the pinned engine
+  iterates files through `protoregistry.Files.RangeFiles`; observed messages
+  include `AuthenticationRequest.abba` (format LV, enum 4) and
+  `PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E, enum 6).
+  The evidence records the message for its run and a repeat-run observation.
+  The error code and capability class did not change.
 - 108-rule subset Load: **PASS** (schema 2.2.0, registry 5, 1 `nas_message`).
 - 100-rule subset Load: **PASS** (schema 2.2.0, registry 5, 1 `nas_message`).
 - `2e0501c9`, `2e0501c9591a`, `2e0501c9280100`: decode → encode → round-trip

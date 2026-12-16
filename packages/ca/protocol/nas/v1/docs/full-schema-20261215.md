@@ -394,13 +394,14 @@ The pinned nas-codec build (`1ad5f90`) still cannot load the full DescriptorSet.
 `Load` with default options fails `UNSUPPORTED_REGISTRY_VERSION` (the engine
 accepts registry version 1 while this schema uses 5). With
 `SupportedRegistryVersions:[5]` it fails `INVALID_DESCRIPTOR` at the first
-mandatory non-IEI LV/LV-E field. The final recorded run reported
-`PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E); repeated
-runs also reported `AuthenticationRequest.abba` (format LV) first because the
-engine iterates files through `protoregistry.Files.RangeFiles`. The error code
-and capability class are stable; the specific first field is not. These are
-Engine/Contract capability gaps, not schema defects; the full descriptor is
-preserved rather than trimmed.
+mandatory non-IEI LV/LV-E field. The engine iterates files through
+`protoregistry.Files.RangeFiles`, so the first reported field varies between
+runs; observed messages include `AuthenticationRequest.abba` (format LV) and
+`PduSessionEstablishmentAccept.authorized_qos_rules` (format LV-E). The error
+code and capability class are stable; the particular first field is not. The
+evidence records the observed message for its run and a repeat-run observation.
+These are Engine/Contract capability gaps, not schema defects; the full
+descriptor is preserved rather than trimmed.
 
 The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 3)
 ran after the engine preflight verified the pinned commit, a clean engine

@@ -12,6 +12,7 @@ package main
 
 import (
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -34,9 +35,21 @@ import (
 const (
 	engineRepository          = "odango-chan/nas-codec"
 	engineModule              = "github.com/odango-chan/nas-codec"
-	engineCommit              = "1ad5f90dc810967974d31d6bc311c827703bc6be"
 	expectedModuleReplacePath = "../nas-codec-pinned"
+	enginePinFile             = "engine-pin.json"
 )
+
+// buildEngineCommit is injected by the controlled build script from the
+// verified Git HEAD of the replaced engine checkout. A raw go build leaves it
+// empty, and preflight then fails closed.
+var buildEngineCommit = ""
+
+//go:embed engine-pin.json
+var enginePinJSON []byte
+
+type enginePin struct {
+	EngineCommit string `json:"engine_commit"`
+}
 
 type loadReport struct {
 	Descriptor       string            `json:"descriptor"`
@@ -79,14 +92,17 @@ type vectorReport struct {
 }
 
 type engineProvenance struct {
-	Repository        string `json:"repository"`
-	Commit            string `json:"commit"`
-	WorktreeClean     bool   `json:"worktree_clean"`
-	ModuleReplacePath string `json:"module_replace_path"`
-	GoVersion         string `json:"go_version"`
-	GoRequiredVersion string `json:"go_required_version"`
-	ProbeTime         string `json:"probe_time"`
-	PreflightStatus   string `json:"preflight_status"`
+	Repository          string `json:"repository"`
+	PinnedEngineCommit  string `json:"pinned_engine_commit"`
+	BuildEngineCommit   string `json:"build_engine_commit"`
+	RuntimeEngineCommit string `json:"runtime_engine_commit"`
+	CommitMatch         bool   `json:"commit_match"`
+	WorktreeClean       bool   `json:"worktree_clean"`
+	ModuleReplacePath   string `json:"module_replace_path"`
+	GoVersion           string `json:"go_version"`
+	GoRequiredVersion   string `json:"go_required_version"`
+	ProbeTime           string `json:"probe_time"`
+	PreflightStatus     string `json:"preflight_status"`
 }
 
 type errorInfo struct {
@@ -98,8 +114,10 @@ type errorInfo struct {
 }
 
 // errInfo extracts the engine's structured error metadata. Offset is copied
-// from nascodec.Error.Offset (0-based octet offset in the NAS input) and is
-// nil when the engine reports -1 or the error is not an engine error.
+// verbatim from nascodec.Error.Offset. For ordinary errors it may be a 0-based
+// offset into the full NAS input; nested IE-value decoders may report an offset
+// relative to the IE value buffer instead. Offset is nil when the engine
+// reports -1 or the error is not an engine error.
 func errInfo(err error) errorInfo {
 	info := errorInfo{Message: err.Error()}
 	var e *nascodec.Error
@@ -120,6 +138,95 @@ func errInfo(err error) errorInfo {
 
 func matchesExpectedReplacePath(path string) bool {
 	return filepath.ToSlash(filepath.Clean(path)) == expectedModuleReplacePath
+}
+
+func isCommitSHA(commit string) bool {
+	if len(commit) != 40 || strings.ToLower(commit) != commit {
+		return false
+	}
+	_, err := hex.DecodeString(commit)
+	return err == nil
+}
+
+func loadEnginePin() (enginePin, error) {
+	var pin enginePin
+	if err := json.Unmarshal(enginePinJSON, &pin); err != nil {
+		return enginePin{}, fmt.Errorf("parse embedded %s: %w", enginePinFile, err)
+	}
+	pin.EngineCommit = strings.TrimSpace(pin.EngineCommit)
+	if !isCommitSHA(pin.EngineCommit) {
+		return enginePin{}, fmt.Errorf("%s engine_commit %q must be a 40-character lowercase hexadecimal Git commit", enginePinFile, pin.EngineCommit)
+	}
+	return pin, nil
+}
+
+func validateBuildEngineCommit(pinCommit, buildCommit string) error {
+	buildCommit = strings.TrimSpace(buildCommit)
+	switch {
+	case buildCommit == "":
+		return errors.New("build engine commit is missing; build the probe with the controlled build script")
+	case !isCommitSHA(buildCommit):
+		return fmt.Errorf("build engine commit %q is not a 40-character lowercase hexadecimal Git commit", buildCommit)
+	}
+	if !strings.EqualFold(buildCommit, pinCommit) {
+		return fmt.Errorf("build engine commit %s does not match pinned engine commit %s", buildCommit, pinCommit)
+	}
+	return nil
+}
+
+func matchesExpectedRemote(remote string) bool {
+	remote = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(remote)), ".git")
+	const repositoryPath = "odango-chan/nas-codec"
+	for _, prefix := range []string{
+		"git@github.com:",
+		"https://github.com/",
+		"http://github.com/",
+		"ssh://git@github.com/",
+	} {
+		if remote == prefix+repositoryPath {
+			return true
+		}
+	}
+	return false
+}
+
+type engineIdentity struct {
+	PinnedCommit      string
+	BuildCommit       string
+	RuntimeCommit     string
+	ModuleReplacePath string
+	Remote            string
+	WorktreeStatus    string
+}
+
+// validateEngineIdentity checks the complete identity chain: the commit
+// injected at build time, the pin embedded in the binary and the HEAD of the
+// checkout currently on disk must all agree. Replace path, origin remote and
+// worktree cleanliness are checked at the same time.
+func validateEngineIdentity(identity engineIdentity) error {
+	if !isCommitSHA(identity.PinnedCommit) {
+		return fmt.Errorf("pinned engine commit %q is not a 40-character lowercase hexadecimal Git commit", identity.PinnedCommit)
+	}
+	if err := validateBuildEngineCommit(identity.PinnedCommit, identity.BuildCommit); err != nil {
+		return err
+	}
+	if !strings.EqualFold(identity.RuntimeCommit, identity.PinnedCommit) {
+		return fmt.Errorf("runtime engine HEAD %s does not match pinned engine commit %s", identity.RuntimeCommit, identity.PinnedCommit)
+	}
+	if !strings.EqualFold(identity.BuildCommit, identity.RuntimeCommit) {
+		return fmt.Errorf("build engine commit %s does not match runtime engine HEAD %s", identity.BuildCommit, identity.RuntimeCommit)
+	}
+	if !matchesExpectedReplacePath(identity.ModuleReplacePath) {
+		return fmt.Errorf("actual module replace path %q does not match expected %q", identity.ModuleReplacePath, expectedModuleReplacePath)
+	}
+	if !matchesExpectedRemote(identity.Remote) {
+		return fmt.Errorf("engine origin remote %q is not %s", identity.Remote, engineRepository)
+	}
+	if identity.WorktreeStatus != "" {
+		first := strings.Split(identity.WorktreeStatus, "\n")[0]
+		return fmt.Errorf("engine worktree is not clean (%s)", first)
+	}
+	return nil
 }
 
 func moduleDirectory() (string, error) {
@@ -181,9 +288,18 @@ func gitOutput(dir string, args ...string) (string, error) {
 }
 
 // preflight proves that the engine actually compiled into this probe is the
-// pinned checkout, not merely that the report claims so. Any failure aborts the
-// probe before it can emit evidence.
+// pinned checkout, not merely that the report claims so. The build-time
+// commitment is checked against the embedded pin and the runtime checkout.
+// Any failure aborts the probe before it can read a descriptor or emit evidence.
 func preflight() (*engineProvenance, error) {
+	pin, err := loadEnginePin()
+	if err != nil {
+		return nil, err
+	}
+	if err := validateBuildEngineCommit(pin.EngineCommit, buildEngineCommit); err != nil {
+		return nil, err
+	}
+
 	moduleDir, err := moduleDirectory()
 	if err != nil {
 		return nil, err
@@ -230,34 +346,37 @@ func preflight() (*engineProvenance, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cannot read engine origin remote: %w", err)
 	}
-	if !strings.Contains(strings.ToLower(remote), "odango-chan/nas-codec") {
-		return nil, fmt.Errorf("engine origin remote %q is not %s", remote, engineRepository)
-	}
 	head, err := gitOutput(engineDir, "rev-parse", "HEAD")
 	if err != nil {
 		return nil, fmt.Errorf("cannot read engine HEAD: %w", err)
-	}
-	if !strings.EqualFold(head, engineCommit) {
-		return nil, fmt.Errorf("engine HEAD %s does not match pinned commit %s", head, engineCommit)
 	}
 	status, err := gitOutput(engineDir, "status", "--porcelain")
 	if err != nil {
 		return nil, fmt.Errorf("cannot read engine worktree status: %w", err)
 	}
-	if status != "" {
-		first := strings.Split(status, "\n")[0]
-		return nil, fmt.Errorf("engine worktree is not clean (%s)", first)
+	if err := validateEngineIdentity(engineIdentity{
+		PinnedCommit:      pin.EngineCommit,
+		BuildCommit:       buildEngineCommit,
+		RuntimeCommit:     head,
+		ModuleReplacePath: replacePath,
+		Remote:            remote,
+		WorktreeStatus:    status,
+	}); err != nil {
+		return nil, err
 	}
 
 	return &engineProvenance{
-		Repository:        engineRepository,
-		Commit:            engineCommit,
-		WorktreeClean:     true,
-		ModuleReplacePath: replacePath,
-		GoVersion:         actualGo,
-		GoRequiredVersion: required,
-		ProbeTime:         time.Now().Format(time.RFC3339),
-		PreflightStatus:   "PASS",
+		Repository:          engineRepository,
+		PinnedEngineCommit:  pin.EngineCommit,
+		BuildEngineCommit:   buildEngineCommit,
+		RuntimeEngineCommit: head,
+		CommitMatch:         strings.EqualFold(buildEngineCommit, pin.EngineCommit) && strings.EqualFold(head, pin.EngineCommit),
+		WorktreeClean:       true,
+		ModuleReplacePath:   replacePath,
+		GoVersion:           actualGo,
+		GoRequiredVersion:   required,
+		ProbeTime:           time.Now().Format(time.RFC3339),
+		PreflightStatus:     "PASS",
 	}, nil
 }
 

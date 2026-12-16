@@ -4,3 +4,8 @@ __pycache__/
 dist/
 site/
 .pytest_cache/
+
+# Local codec-probe engine checkout and build outputs (see codec-probe/README.md)
+packages/ca/protocol/nas/v1/nas-codec-pinned/
+packages/ca/protocol/nas/v1/codec-probe/codecprobe
+packages/ca/protocol/nas/v1/codec-probe/codecprobe.exe

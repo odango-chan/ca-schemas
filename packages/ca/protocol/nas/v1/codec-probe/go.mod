@@ -7,5 +7,6 @@ require (
 	google.golang.org/protobuf v1.36.12
 )
 
-// Point this at a checkout of odango-chan/nas-codec at commit 1ad5f90.
+// Point this at the pinned checkout of odango-chan/nas-codec. The authoritative
+// commit pin is engine-pin.json; build-probe.ps1 verifies both before building.
 replace github.com/odango-chan/nas-codec => ../nas-codec-pinned

@@ -1,14 +1,14 @@
 {
-  "evidence_version": 3,
+  "evidence_version": 4,
   "date": "2026-12-16",
-  "scope": "Codec-probe remediation for PR #42 from reviewed head 786136eed5cfa3f25285c8b1bae5e416c7144560. The full DescriptorSet still cannot be loaded by the pinned nas-codec build. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records engine provenance from a preflight that checked the actual replaced module path, repository, commit, clean worktree and Go version; structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location); and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
+  "scope": "Codec-probe corrective change for PR #42 from reviewed head 77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af. This round adds a controlled build entry (build-probe.ps1) that verifies the pinned nas-codec checkout and injects the verified Git HEAD as build_engine_commit, and makes runtime preflight require the injected commit, embedded pin and runtime HEAD to agree before a descriptor is read. The build-time commitment is a controlled-build identity record, not a cryptographic binary-reproducibility proof. The full DescriptorSet still cannot be loaded by the pinned nas-codec build. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location) and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
   "baseline": {
     "repository": "odango-chan/ca-schemas",
     "pr": 42,
     "branch": "feat/nas-full-schema-20261215",
-    "head": "9b2b055e83cf8ab8d68e8de6ae3bfd5c9388aa6d",
-    "review_base_head": "786136eed5cfa3f25285c8b1bae5e416c7144560",
-    "harness_commit": "d594c28238041f3985e967c6f3c80d171cbc47d1",
+    "head": "77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af",
+    "review_base_head": "77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af",
+    "harness_commit": "951ab615719d18f5f4486ac553b11d9828857674",
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "descriptor_file": "evidence/nas_schema.descriptor.pb",
@@ -19,11 +19,11 @@
     "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
     "nas_codec_repository": "odango-chan/nas-codec",
     "nas_codec_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-    "go_version": "go1.26.2",
+    "go_version": "go1.26.6",
     "protobuf_version": "v1.36.12",
     "probe_date": "2026-12-16",
     "probe_timezone": "Asia/Shanghai",
-    "probe_time": "2026-12-16T10:40:03+08:00"
+    "probe_time": "2026-12-16T11:00:46+08:00"
   },
   "engine": {
     "repository": "odango-chan/nas-codec",
@@ -31,61 +31,95 @@
     "module": "github.com/odango-chan/nas-codec",
     "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
     "harness_source": "packages/ca/protocol/nas/v1/codec-probe/main.go",
-    "harness_source_sha256": "ef34be28926788c685f5116bde4de0150df3d264c49af8bff43930ae0a487c7d",
+    "harness_source_sha256": "ec0bdc223eb52ad2dd46c2391d65efeb83a399f129b43200411bcdc6840eedcf",
     "harness_test_source": "packages/ca/protocol/nas/v1/codec-probe/main_test.go",
-    "harness_test_source_sha256": "ead0d2bb1722477f651dd7da9edaff248d8f0272240ab3a4af23e89261a6b0be",
-    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the subset load checks; the subset pass is an override pass, not native registry-version-5 support. Engine provenance (worktree, replace path, Go version and probe time) is recorded in engine_provenance."
+    "harness_test_source_sha256": "2087249499b829d8f7478339b37bae4fedf7cb8ecd4ed0811d31f8f44319c0b3",
+    "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the subset load checks; the subset pass is an override pass, not native registry-version-5 support. Engine provenance (worktree, replace path, Go version and probe time) is recorded in engine_provenance.",
+    "harness_commit": "951ab615719d18f5f4486ac553b11d9828857674",
+    "pin_file": "packages/ca/protocol/nas/v1/codec-probe/engine-pin.json",
+    "pin_file_sha256": "14c86a6b366b0fa8a755b902e2a56eeded50cb79df5f4a9d5b9cae29d4d78abe",
+    "build_script": "packages/ca/protocol/nas/v1/codec-probe/build-probe.ps1",
+    "build_script_sha256": "f42b0b414727142735699bbfc15ab02f6f04b946931e7d2073fa2471a8eef6a8",
+    "go_mod_sha256": "d0aa71422e221b1ce5b0ad6b5e378212179d2a2ae233e39b54a659c692a9dfdd",
+    "build_identity_note": "build-probe.ps1 reads engine-pin.json, resolves the go.mod replace through go list, verifies the engine origin remote, HEAD, clean worktree and replace path, then injects only that verified HEAD with the Go linker -X main.buildEngineCommit flag. Runtime preflight requires the injected commit, embedded pin and runtime HEAD to agree before a descriptor is read. This is a controlled-build identity record, not a cryptographic binary-reproducibility proof."
   },
   "engine_provenance": {
     "repository": "odango-chan/nas-codec",
-    "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "pinned_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+    "commit_match": true,
     "worktree_clean": true,
     "module_replace_path": "../nas-codec-pinned",
-    "go_version": "go1.26.2",
+    "go_version": "go1.26.6",
     "go_required_version": "1.26.2",
     "preflight_status": "PASS",
-    "probe_time": "2026-12-16T10:40:03+08:00",
-    "probe_time_latest": "2026-12-16T10:40:05+08:00",
+    "probe_time": "2026-12-16T11:00:46+08:00",
+    "probe_time_latest": "2026-12-16T11:00:49+08:00",
     "probe_runs": [
       {
         "target": "full_descriptor_default",
-        "probe_time": "2026-12-16T10:40:03+08:00",
-        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1"
+        "probe_time": "2026-12-16T11:00:46+08:00",
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "full_descriptor_registry5_override",
-        "probe_time": "2026-12-16T10:40:04+08:00",
-        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1"
+        "probe_time": "2026-12-16T11:00:46+08:00",
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_108_rule_load",
-        "probe_time": "2026-12-16T10:40:04+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+        "probe_time": "2026-12-16T11:00:47+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_100_rule_load",
-        "probe_time": "2026-12-16T10:40:04+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+        "probe_time": "2026-12-16T11:00:47+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_108_rule_vectors",
-        "probe_time": "2026-12-16T10:40:04+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+        "probe_time": "2026-12-16T11:00:48+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_100_rule_vectors",
-        "probe_time": "2026-12-16T10:40:05+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+        "probe_time": "2026-12-16T11:00:48+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_108_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T10:40:05+08:00",
-        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861"
+        "probe_time": "2026-12-16T11:00:48+08:00",
+        "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       },
       {
         "target": "subset_100_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T10:40:05+08:00",
-        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524"
+        "probe_time": "2026-12-16T11:00:49+08:00",
+        "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
+        "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
+        "commit_match": true
       }
     ]
   },

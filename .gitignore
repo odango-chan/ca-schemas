@@ -9,3 +9,4 @@ site/
 packages/ca/protocol/nas/v1/nas-codec-pinned/
 packages/ca/protocol/nas/v1/codec-probe/codecprobe
 packages/ca/protocol/nas/v1/codec-probe/codecprobe.exe
+packages/ca/protocol/nas/v1/codec-probe/codecprobe-wrong.exe

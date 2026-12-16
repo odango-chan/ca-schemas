@@ -6,12 +6,13 @@ Pinned engine: `odango-chan/nas-codec` commit `1ad5f90dc810967974d31d6bc311c8277
 `f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9`).
 
 Recorded current probe output: [`../evidence/codec-probe.json`](../evidence/codec-probe.json)
-(evidence version 3, 2026-12-16). Harness: [`../codec-probe/`](../codec-probe/README.md).
+(evidence version 4, 2026-12-16). Harness: [`../codec-probe/`](../codec-probe/README.md).
 
 The engine was **not** modified in this round, and the formal schema was not
 changed. The gaps below are recorded, not implemented. The probe preflight
-verified the engine at the pinned commit, a clean worktree, module replace path
-`../nas-codec-pinned`, and Go `go1.26.2`; the evidence records that provenance.
+verified the embedded pin, the engine commit injected at build time and the
+runtime HEAD as the same pinned commit, a clean worktree, module replace path
+`../nas-codec-pinned`, and Go `go1.26.6`; the evidence records that provenance.
 
 ## 1. Current status by verification level
 

@@ -2,20 +2,23 @@
 
 This directory holds the CA-authored harness that exercises the committed
 `FileDescriptorSet` with the independent **nas-codec** engine at the pinned
-commit `1ad5f90dc810967974d31d6bc311c827703bc6be`. It is a verification harness,
+commit in [`engine-pin.json`](engine-pin.json). It is a verification harness,
 not a protocol model, and it is **not** part of CI.
 
 Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-## Current result (2026-12-16)
+## Current result (2026-12-16, evidence version 4)
 
 The current probe ran against descriptor `evidence/nas_schema.descriptor.pb`
 (sha256 `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`,
 1,237,115 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
-commit `d594c28238041f3985e967c6f3c80d171cbc47d1`. The engine preflight passed
-for the pinned repository and commit, with a clean worktree, module replace path
-`../nas-codec-pinned` and Go `go1.26.2`; the complete provenance is recorded in
-`engine_provenance` in the evidence JSON.
+commit `951ab615719d18f5f4486ac553b11d9828857674`. The controlled build verified
+the pinned checkout and injected its Git HEAD; preflight passed with the
+embedded pin, build-time commit and runtime HEAD all equal to
+`1ad5f90dc810967974d31d6bc311c827703bc6be`, `commit_match: true` and a clean
+worktree. The module replace path was `../nas-codec-pinned`, and Go
+`go1.26.6` satisfied the `go.mod` requirement `1.26.2`. The complete provenance
+is recorded in `engine_provenance` in the evidence JSON.
 
 | Metric | Current result |
 |---|---|
@@ -126,66 +129,104 @@ subset (`INVALID_LENGTH`).
 
 ### Engine preflight
 
-Before reading the descriptor, the harness verifies: the probe `go.mod` exists;
-the module replace path actually compiled into the binary is
-`../nas-codec-pinned`; the replaced checkout's origin remote is
-`odango-chan/nas-codec`; its `git rev-parse HEAD` is
-`1ad5f90dc810967974d31d6bc311c827703bc6be`; `git status --porcelain` is empty;
-and the Go toolchain satisfies the `go` directive in `go.mod`. Any failure
-aborts with exit status 2 before a report can be emitted. The report and the
-evidence record repository, commit, worktree cleanliness, module replace path,
-Go version and probe time, without a user-machine absolute path.
+Before reading the descriptor, the harness verifies:
+
+- The binary contains a build-time commit injected by the controlled build
+  script. A raw `go build` leaves it empty and fails preflight.
+- The build-time commit equals the commit embedded from `engine-pin.json`.
+- The runtime replaced checkout's `git rev-parse HEAD` equals the pin and the
+  build-time commit.
+- The module replace path actually compiled into the binary is
+  `../nas-codec-pinned`.
+- The replaced checkout's origin remote is `odango-chan/nas-codec`, and
+  `git status --porcelain` is empty.
+- The Go toolchain satisfies the `go` directive in `go.mod`.
+
+Any failure aborts with exit status 2 before a descriptor is read or a report
+can be emitted. The report and the evidence record the repository, the pinned,
+build-time and runtime commits, `commit_match`, worktree cleanliness, module
+replace path, Go version and probe time, without a user-machine absolute path.
+The build-time commit is a controlled-build identity record, not a
+cryptographic binary-reproducibility proof.
 
 ## Reproducing
 
-Prerequisites: Go toolchain, a checkout of `odango-chan/nas-codec` at commit
-`1ad5f90` at `../nas-codec-pinned` relative to this directory, and a local copy
-of the module cache for `google.golang.org/protobuf v1.36.12`. The harness
-refuses a different path, commit, dirty worktree or older Go version.
+Prerequisites: a Go toolchain satisfying `go.mod`, Windows PowerShell (5.1 or
+7), a checkout of `odango-chan/nas-codec` at the committed `engine-pin.json`
+commit at `../nas-codec-pinned` relative to this directory, and a local copy of
+the module cache for `google.golang.org/protobuf v1.36.12`. The build script
+and runtime preflight refuse a different path, commit, origin remote, dirty
+worktree or older Go version.
 
 1. Build the verification subsets from the committed schema (local only; the
    output must be outside the repository):
 
-   ```sh
-   python scripts/build_nas_codec_probe_subset.py --out /tmp/nas_0xc9_108.descriptor.pb
-   python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out /tmp/nas_0xc9_100.descriptor.pb
+   ```powershell
+   $work = Join-Path $env:TEMP 'nas-codec-probe'
+   python scripts/build_nas_codec_probe_subset.py --out (Join-Path $work 'nas_0xc9_108.descriptor.pb')
+   python scripts/build_nas_codec_probe_subset.py --filter-unsupported --out (Join-Path $work 'nas_0xc9_100.descriptor.pb')
    ```
 
-2. Run the harness tests and build (from this directory; the `go.mod` already
-   replaces `github.com/odango-chan/nas-codec` with `../nas-codec-pinned`):
+2. Run the harness tests and build the probe through the controlled entry point
+   (from this directory). The probe is a standalone module; `GOWORK=off` avoids
+   inheriting an unrelated `go.work` from a parent directory. The build script
+   reads the pin, verifies the engine checkout, and injects only the verified
+   Git HEAD with the Go linker:
 
-   ```sh
-   go test ./...
-   go build -o codecprobe .
+   ```powershell
+   $env:GOWORK = 'off'
+   go test -v -count=1 ./...
+   .\build-probe.ps1 -Output .\codecprobe.exe
    ```
+
+   `-count=1` ensures the real-binary EP-07/EP-08 checks execute rather than
+   returning a cached test result. The build script does not accept a commit
+   override. It writes to a temporary output and replaces `codecprobe.exe` only
+   after a successful build, so a failed rebuild leaves the previous binary
+   intact. Raw `go build` is not a supported probe build path.
 
 3. Run the full-descriptor checks and the two subset vector runs:
 
-   ```sh
+   ```powershell
    # full descriptor, default options -> UNSUPPORTED_REGISTRY_VERSION
-   ./codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+   .\codecprobe.exe packages\ca\protocol\nas\v1\evidence\nas_schema.descriptor.pb
 
    # full descriptor, registry-5 override -> INVALID_DESCRIPTOR
-   PROBE_ACCEPT_REGISTRY=5 \
-   ./codecprobe packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+   $env:PROBE_ACCEPT_REGISTRY = '5'
+   .\codecprobe.exe packages\ca\protocol\nas\v1\evidence\nas_schema.descriptor.pb
 
    # both 0xC9 subsets with all seven vectors
-   PROBE_ACCEPT_REGISTRY=5 \
-   PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
-   ./codecprobe /tmp/nas_0xc9_108.descriptor.pb \
-     2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
-     2e0501c9730000 2e0501c9730003000001
-   PROBE_ACCEPT_REGISTRY=5 \
-   PROBE_CONTEXT=ue_indicates_5gsm_cause,ue_indicates_5gsm_capability \
-   ./codecprobe /tmp/nas_0xc9_100.descriptor.pb \
-     2e0501c9 2e0501c9591a 2e0501c9280100 2e0501c92a0100 7e00640f \
-     2e0501c9730000 2e0501c9730003000001
+   $env:PROBE_CONTEXT = 'ue_indicates_5gsm_cause,ue_indicates_5gsm_capability'
+   $vectors = @(
+     '2e0501c9', '2e0501c9591a', '2e0501c9280100', '2e0501c92a0100',
+     '7e00640f', '2e0501c9730000', '2e0501c9730003000001'
+   )
+   .\codecprobe.exe (Join-Path $work 'nas_0xc9_108.descriptor.pb') @vectors
+   .\codecprobe.exe (Join-Path $work 'nas_0xc9_100.descriptor.pb') @vectors
    ```
 
    `PROBE_ACCEPT_REGISTRY` passes `LoadOptions.SupportedRegistryVersions`;
    `PROBE_CONTEXT` supplies the caller decisions the
    `EXECUTABLE_WITH_CONTEXT` condition rules require; `PROBE_PB_FILE` /
    `PROBE_PB_MESSAGE` optionally encode a protobuf binary produced by Python.
+
+4. Negative identity check (test-only harness; not a supported build path):
+   with the correct engine checkout on disk, build a deliberate wrong-identity
+   binary directly and confirm that it exits 2 with an empty stdout before the
+   descriptor is read:
+
+   ```powershell
+   $env:GOWORK = 'off'
+   $wrong = '0' * 40
+   go build -ldflags "-X main.buildEngineCommit=$wrong" -o .\codecprobe-wrong.exe .
+   .\codecprobe-wrong.exe packages\ca\protocol\nas\v1\evidence\nas_schema.descriptor.pb
+   # exit 2; stderr: preflight failed: build engine commit ... does not match pinned engine commit ...
+   ```
+
+   The `go test` suite includes the same real-binary check as EP-08, plus the
+   controlled-build EP-07 check and the failed-rebuild preservation check. The
+   integration checks are Windows-PowerShell-specific and are skipped on other
+   hosts.
 
 ## Vectors
 
@@ -213,3 +254,10 @@ OpenAMSM C-oracle comparison remains **NOT_RUN**.
   PASS results and six vectors, but had no engine preflight, no structured
   `error_offset` and no valid-outer-length INCOMPLETE vector. It is superseded
   by the current evidence and must not be cited as current.
+- **Round-2 review evidence, version 3 (2026-12-16).** Evidence head
+  `77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af` (baseline head
+  `9b2b055e83cf8ab8d68e8de6ae3bfd5c9388aa6d`). It recorded the mounted engine's
+  runtime repository, HEAD, clean worktree, replace path and Go version, but it
+  did not attest the engine commit used at build time, so swapping the checkout
+  after building was not detectable. It is superseded by evidence version 4
+  and must not be cited as current.

@@ -168,7 +168,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
         self.assertEqual(identity["generator"]["protoc_version_output"], "libprotoc 37.0")
         self.assertEqual(
             identity["generator"]["script_sha256"],
-            VALIDATOR.sha256_file(ROOT / "scripts/generate_nas_proto.py"),
+            VALIDATOR.sha256_text_file(ROOT / "scripts/generate_nas_proto.py"),
         )
 
     def test_descriptor_generation_is_byte_deterministic(self):

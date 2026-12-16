@@ -5,7 +5,7 @@
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
-    "script_sha256": "2c271c658498c05619e9fc1e99976d53f9c6f3c300be75881f4576be5bb071bd"
+    "script_sha256": "55c4a2f4ac97ef19ce389757ea660e08670c5eba323c5373a3c9819ce0bc20b5"
   },
   "identity_version": 1,
   "schema": {

@@ -1,14 +1,14 @@
 {
-  "evidence_version": 4,
+  "evidence_version": 5,
   "date": "2026-12-16",
-  "scope": "Codec-probe corrective change for PR #42 from reviewed head 77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af. This round adds a controlled build entry (build-probe.ps1) that verifies the pinned nas-codec checkout and injects the verified Git HEAD as build_engine_commit, and makes runtime preflight require the injected commit, embedded pin and runtime HEAD to agree before a descriptor is read. The build-time commitment is a controlled-build identity record, not a cryptographic binary-reproducibility proof. The full DescriptorSet still cannot be loaded by the pinned nas-codec build. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location) and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
+  "scope": "Codec-probe corrective change for PR #42 from reviewed head b42519a9d15a3f04dad133af3e3566721bd6859a. This round addresses CP-ATT-01, CP-ATT-02 and CP-ATT-03: the controlled Go build isolates GOENV (GOENV=off), checks the inherited GOFLAGS separately and rejects any non-empty value fail-closed before go list and go build, and retains GOWORK=off; the PowerShell and Go engine-remote normalization use the same exact repository identity rule; and the probe exit-code semantics now state explicitly that probe execution success is not codec verification success. Evidence version 5 records the eight probe runs, the control build and runtime provenance, the EP-09 environment-isolation results and the PowerShell/Go remote-normalization parity results. The build-time commitment is a controlled-build identity record, not a cryptographic binary-reproducibility proof. The full DescriptorSet still cannot be loaded by the pinned nas-codec build: default Load fails UNSUPPORTED_REGISTRY_VERSION and the registry-5 override Load fails INVALID_DESCRIPTOR at a mandatory non-IEI LV/LV-E field. The standard 0xC9 108-rule and filtered 100-rule subsets are derived deterministically from the same authoritative schema and are NOT full-descriptor verification. This evidence records structured error_offset values from nascodec.Error.Offset (distinct from human-authored error_location) and the valid-outer-length, internally incomplete vector 2e0501c9730003000001. Only the 0xC9 message family was exercised; the OpenAMSM C-oracle was NOT_RUN.",
   "baseline": {
     "repository": "odango-chan/ca-schemas",
     "pr": 42,
     "branch": "feat/nas-full-schema-20261215",
-    "head": "77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af",
-    "review_base_head": "77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af",
-    "harness_commit": "951ab615719d18f5f4486ac553b11d9828857674",
+    "head": "b42519a9d15a3f04dad133af3e3566721bd6859a",
+    "review_base_head": "b42519a9d15a3f04dad133af3e3566721bd6859a",
+    "harness_commit": "074796800671465d9cc22d3b10abb1957890680f",
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "descriptor_file": "evidence/nas_schema.descriptor.pb",
@@ -23,7 +23,7 @@
     "protobuf_version": "v1.36.12",
     "probe_date": "2026-12-16",
     "probe_timezone": "Asia/Shanghai",
-    "probe_time": "2026-12-16T11:00:46+08:00"
+    "probe_time": "2026-12-16T11:57:51+08:00"
   },
   "engine": {
     "repository": "odango-chan/nas-codec",
@@ -31,17 +31,88 @@
     "module": "github.com/odango-chan/nas-codec",
     "public_contract_sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
     "harness_source": "packages/ca/protocol/nas/v1/codec-probe/main.go",
-    "harness_source_sha256": "ec0bdc223eb52ad2dd46c2391d65efeb83a399f129b43200411bcdc6840eedcf",
+    "harness_source_sha256": "ff6f216882f93d3f87a5bf4968315908495d0a6980d6095953f886e4a7f66af0",
     "harness_test_source": "packages/ca/protocol/nas/v1/codec-probe/main_test.go",
-    "harness_test_source_sha256": "2087249499b829d8f7478339b37bae4fedf7cb8ecd4ed0811d31f8f44319c0b3",
+    "harness_test_source_sha256": "359dcc2ea3f7e4c7761d87c4876092d9a9c0733705b3fa58a64ab647b727968f",
     "note": "The pinned engine build declares ContractRulesRegistryVersion = 1; the schema registry is version 5. The caller overrides SupportedRegistryVersions with [5] for the subset load checks; the subset pass is an override pass, not native registry-version-5 support. Engine provenance (worktree, replace path, Go version and probe time) is recorded in engine_provenance.",
-    "harness_commit": "951ab615719d18f5f4486ac553b11d9828857674",
+    "harness_commit": "074796800671465d9cc22d3b10abb1957890680f",
     "pin_file": "packages/ca/protocol/nas/v1/codec-probe/engine-pin.json",
     "pin_file_sha256": "14c86a6b366b0fa8a755b902e2a56eeded50cb79df5f4a9d5b9cae29d4d78abe",
     "build_script": "packages/ca/protocol/nas/v1/codec-probe/build-probe.ps1",
-    "build_script_sha256": "f42b0b414727142735699bbfc15ab02f6f04b946931e7d2073fa2471a8eef6a8",
+    "build_script_sha256": "1d016c7406e1f8084943c7288a9d95155538d7a08e89c5a133e2055b091d5de8",
     "go_mod_sha256": "d0aa71422e221b1ce5b0ad6b5e378212179d2a2ae233e39b54a659c692a9dfdd",
-    "build_identity_note": "build-probe.ps1 reads engine-pin.json, resolves the go.mod replace through go list, verifies the engine origin remote, HEAD, clean worktree and replace path, then injects only that verified HEAD with the Go linker -X main.buildEngineCommit flag. Runtime preflight requires the injected commit, embedded pin and runtime HEAD to agree before a descriptor is read. This is a controlled-build identity record, not a cryptographic binary-reproducibility proof."
+    "build_identity_note": "build-probe.ps1 sets GOWORK=off and GOENV=off, rejects a non-empty inherited GOFLAGS fail-closed before go list and go build, and uses the same controlled environment for both commands. It reads engine-pin.json, resolves the go.mod replace through go list, verifies the engine origin remote with the same normalization as the Go matcher, verifies HEAD, a clean worktree and the replace path, then injects only that verified HEAD with the Go linker -X main.buildEngineCommit flag. Runtime preflight requires the injected commit, embedded pin and runtime HEAD to agree before a descriptor is read. This is a controlled-build identity record, not a cryptographic binary-reproducibility proof."
+  },
+  "source_integrity": {
+    "go_build_environment": {
+      "gowork": "off",
+      "goenv": "off",
+      "goflags": "must be empty; a non-empty inherited GOFLAGS is rejected fail-closed before go list and go build",
+      "controlled_commands": [
+        "go list -m -json github.com/odango-chan/nas-codec",
+        "go build -ldflags \"-X main.buildEngineCommit=<verified HEAD>\" -o <temporary output> ."
+      ],
+      "same_environment_for_go_list_and_go_build": true,
+      "ep09": {
+        "test": "TestEP09ControlledBuildIsolatesGoBuildEnvironment",
+        "result": "PASS",
+        "goflags_overlay_rejected_before_go_build": true,
+        "goflags_rejection_reported": true,
+        "go_build_not_started": true,
+        "existing_binary_preserved": true,
+        "no_probe_evidence_emitted": true,
+        "persisted_goenv_goflags_isolated": true,
+        "scope": "The GOFLAGS case used an overlay that maps an engine decode.go source file to a temporary replacement. A GOENV file containing an invalid GOFLAGS was supplied in the environment; the controlled build succeeded because the script sets GOENV=off."
+      }
+    },
+    "remote_identity_normalization": {
+      "rule": "Trim whitespace, lowercase, drop one trailing slash, drop a .git suffix, then require an exact match against an allowed GitHub prefix plus the full path odango-chan/nas-codec.",
+      "go_function": "matchesExpectedRemote in codec-probe/main.go",
+      "powershell_function": "Test-EngineRemote in codec-probe/build-probe.ps1",
+      "parity_test": "TestBuildProbePowerShellRemoteIdentityMatchesGoNormalization",
+      "parity_result": "PASS",
+      "parity_cases": 11,
+      "accepted_forms": [
+        "https://github.com/odango-chan/nas-codec",
+        "https://github.com/odango-chan/nas-codec.git",
+        "https://github.com/odango-chan/nas-codec/",
+        "https://github.com/odango-chan/nas-codec.git/",
+        "git@github.com:odango-chan/nas-codec.git",
+        "ssh://git@github.com:odango-chan/nas-codec.git"
+      ],
+      "rejected_classes": [
+        "other organization",
+        "other repository or repository-prefix match",
+        "other domain",
+        "extra path",
+        "fake GitHub domain"
+      ],
+      "exact_repository_path_required": true,
+      "non_github_domains_rejected": true
+    }
+  },
+  "exit_code_semantics": {
+    "note": "Probe execution success is not codec verification success. Exit status 0 means the probe executed and emitted a report; automation must inspect the JSON report.",
+    "exit_codes": {
+      "arguments_or_preflight_failure": 2,
+      "descriptor_read_failure": 2,
+      "descriptor_load_failure": 0,
+      "vector_decode_or_encode_failure": 0,
+      "all_expected_verification_checks_passed": 0
+    },
+    "automation_must_check": [
+      "loaded",
+      "error_code",
+      "vectors[].decoded",
+      "vectors[].encoded",
+      "vectors[].round_trip_equal"
+    ],
+    "round_trip_field": "vectors[].round_trip_equal",
+    "documented_in": [
+      "codec-probe/README.md",
+      "evidence/commands.md"
+    ],
+    "failure_evidence_collection_preserved": true
   },
   "engine_provenance": {
     "repository": "odango-chan/nas-codec",
@@ -54,12 +125,12 @@
     "go_version": "go1.26.6",
     "go_required_version": "1.26.2",
     "preflight_status": "PASS",
-    "probe_time": "2026-12-16T11:00:46+08:00",
-    "probe_time_latest": "2026-12-16T11:00:49+08:00",
+    "probe_time": "2026-12-16T11:57:51+08:00",
+    "probe_time_latest": "2026-12-16T11:57:52+08:00",
     "probe_runs": [
       {
         "target": "full_descriptor_default",
-        "probe_time": "2026-12-16T11:00:46+08:00",
+        "probe_time": "2026-12-16T11:57:51+08:00",
         "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -67,7 +138,7 @@
       },
       {
         "target": "full_descriptor_registry5_override",
-        "probe_time": "2026-12-16T11:00:46+08:00",
+        "probe_time": "2026-12-16T11:57:51+08:00",
         "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -75,7 +146,7 @@
       },
       {
         "target": "subset_108_rule_load",
-        "probe_time": "2026-12-16T11:00:47+08:00",
+        "probe_time": "2026-12-16T11:57:51+08:00",
         "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -83,7 +154,7 @@
       },
       {
         "target": "subset_100_rule_load",
-        "probe_time": "2026-12-16T11:00:47+08:00",
+        "probe_time": "2026-12-16T11:57:51+08:00",
         "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -91,7 +162,7 @@
       },
       {
         "target": "subset_108_rule_vectors",
-        "probe_time": "2026-12-16T11:00:48+08:00",
+        "probe_time": "2026-12-16T11:57:51+08:00",
         "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -99,7 +170,7 @@
       },
       {
         "target": "subset_100_rule_vectors",
-        "probe_time": "2026-12-16T11:00:48+08:00",
+        "probe_time": "2026-12-16T11:57:52+08:00",
         "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -107,7 +178,7 @@
       },
       {
         "target": "subset_108_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T11:00:48+08:00",
+        "probe_time": "2026-12-16T11:57:52+08:00",
         "descriptor_sha256": "9ba6e798239b44f596acfe5a3fe5935e30368490d392ce4bf1bfed33706e7861",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -115,7 +186,7 @@
       },
       {
         "target": "subset_100_rule_new_incomplete_vector",
-        "probe_time": "2026-12-16T11:00:49+08:00",
+        "probe_time": "2026-12-16T11:57:52+08:00",
         "descriptor_sha256": "c6de459ff85e35f8827b20be5abc0d4278bc33d8f223fab891efd676a2e77524",
         "build_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
         "runtime_engine_commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
@@ -152,22 +223,22 @@
       "options": "LoadOptions{SupportedRegistryVersions:[5]}",
       "loaded": false,
       "error_code": "INVALID_DESCRIPTOR",
-      "error_message": "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6",
+      "error_message": "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4",
       "error_offset": null,
       "error_field": null,
       "error_rule_id": null,
       "first_blocking_position": {
         "kind": "field",
-        "message": "ca.protocol.nas.v1.PduSessionEstablishmentAccept",
-        "field": "authorized_qos_rules",
-        "format": "NAS_IE_FORMAT_LV_E",
-        "detail": "Mandatory information element without an IEI, carried in format LV-E (format enum value 6); the engine only accepts non-IEI mandatory fields in fixed-octet format V."
+        "message": "ca.protocol.nas.v1.AuthenticationRequest",
+        "field": "abba",
+        "format": "NAS_IE_FORMAT_LV",
+        "detail": "Mandatory information element without an IEI, carried in format LV (format enum value 4); the engine only accepts non-IEI mandatory fields in fixed-octet format V."
       },
       "first_blocker_variation": {
         "deterministic": false,
         "observed_in_12_runs": {
-          "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6": 8,
-          "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4": 4
+          "field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4": 5,
+          "field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6": 7
         },
         "reason": "First-blocker selection varies because the pinned engine iterates files through protoregistry.Files.RangeFiles. The capability class (mandatory non-IEI LV/LV-E field) is unchanged."
       }
@@ -880,6 +951,10 @@
         "status": "PASS"
       },
       "note": "The vector has a valid 4-octet NAS header, IEI 0x73 and TLV-E length 3; the 3-octet value satisfies value_min_octets. PFPI=1 indicates a packet-filter list with no derivable boundary. The filtered 100-rule subset fails through the remaining missing element-layout reference, not by executing the filtered INCOMPLETE rule."
+    },
+    "probe_exit_status": {
+      "all_eight_runs": 0,
+      "note": "All eight runs exited 0 and emitted JSON. This is the probe process contract, not a codec verification PASS; see exit_code_semantics."
     }
   },
   "engine_gaps": [
@@ -893,7 +968,7 @@
       "id": "C-MANDATORY-LV-LVE",
       "status": "OPEN",
       "summary": "Mandatory LV/LV-E information elements without an IEI are not supported.",
-      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR at field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. Repeat observation: 4 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6."
+      "evidence": "Full descriptor registry-5 override fails INVALID_DESCRIPTOR. This run observed field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4. Repeat observation in 12 runs: 5 run(s): field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s): field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6."
     },
     {
       "id": "C-HALF-OCTET-MANDATORY-V",
@@ -965,7 +1040,7 @@
       "id": "C-FULL-LOAD-FIRST-BLOCKER-ORDER",
       "status": "OPEN",
       "summary": "The pinned engine's first full-descriptor Load blocker varies between runs because it iterates files through protoregistry.Files.RangeFiles.",
-      "evidence": "12 registry-5 override runs: 4 run(s) reported field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 8 run(s) reported field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. The error code INVALID_DESCRIPTOR and the capability class are stable; the reported field is not."
+      "evidence": "12 registry-5 override runs: 5 run(s) reported field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4; 7 run(s) reported field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6. The error code INVALID_DESCRIPTOR and the capability class are stable; the reported field is not."
     }
   ],
   "classification": {
@@ -994,9 +1069,18 @@
         "rule_count": 833,
         "reachable_rules_from_0xc9": 108,
         "note": "Interim round-2 subset evidence before this remediation; it lacked engine preflight, structured error_offset and the valid-outer-length INCOMPLETE vector. Superseded by this evidence and must not be reported as current."
+      },
+      "previous_evidence_version_4": {
+        "date": "2026-12-16",
+        "evidence_head": "b42519a9d15a3f04dad133af3e3566721bd6859a",
+        "baseline_head": "77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af",
+        "harness_commit": "951ab615719d18f5f4486ac553b11d9828857674",
+        "evidence_version": 4,
+        "descriptor_sha256": "6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1",
+        "note": "Pre-remediation evidence for the build-time engine attestation round; it did not isolate GOENV/GOFLAGS, did not unify the remote matcher, and left the exit-code semantics implicit. Superseded by evidence version 5 and must not be reported as current."
       }
     },
-    "probe_harness_remediation": "The harness now runs an engine preflight before probing (actual module replace path, repository remote, pinned commit, clean engine worktree and Go version), records engine provenance in every report, and emits structured error_offset from nascodec.Error.Offset while keeping error_location as a human-authored description.",
+    "probe_harness_remediation": "The harness isolates the Go build environment (GOWORK=off, GOENV=off and a non-empty inherited GOFLAGS rejected fail-closed before go list/go build), normalizes the engine origin remote identically in PowerShell and Go, and documents that exit 0 means a report was emitted, not that the codec verification passed. It runs an engine preflight before probing (actual module replace path, repository remote, pinned commit, clean engine worktree and Go version), records engine provenance in every report, and emits structured error_offset from nascodec.Error.Offset while keeping error_location as a human-authored description.",
     "follow_ups": [
       "Engine: nested IE value decoder error offsets are relative to the IE value buffer, not the full NAS input.",
       "Engine: the full descriptor Load first reported blocker varies between runs because of protoregistry.Files.RangeFiles iteration order.",

@@ -403,13 +403,17 @@ evidence records the observed message for its run and a repeat-run observation.
 These are Engine/Contract capability gaps, not schema defects; the full
 descriptor is preserved rather than trimmed.
 
-The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 4)
+The current probe (2026-12-16, `evidence/codec-probe.json` evidence version 5)
 ran after the controlled build and engine preflight verified the embedded pin,
 the build-time commit and the runtime HEAD as the same pinned commit, a clean
 engine worktree, module replace path `../nas-codec-pinned` and Go 1.26.6. The
-0xC9 108-rule subset (all 108 reachable rules retained) and the filtered
-100-rule subset (8 unsupported/incomplete rules removed) both load PASS under
-the registry-5 override. The seven recorded vectors cover three positive 0xC9
+controlled build sets `GOENV=off`, rejects a non-empty inherited `GOFLAGS`
+fail-closed and retains `GOWORK=off`; EP-09 records the overlay-rejection and
+persisted-`GOENV` isolation checks, and the PowerShell/Go remote-normalization
+parity check passes. The 0xC9 108-rule subset (all 108 reachable rules
+retained) and the filtered 100-rule subset (8 unsupported/incomplete rules
+removed) both load PASS under the registry-5 override. The seven recorded
+vectors cover three positive 0xC9
 decode/encode/round-trip cases, two negative cases (`UNKNOWN_IEI`,
 `UNKNOWN_EPD`), and two INCOMPLETE-rule cases. The new vector
 `2e0501c9730003000001` has valid outer lengths and PFPI=1 but an incomplete
@@ -418,8 +422,10 @@ inner packet-filter-list boundary; the 108-rule subset rejects it with
 100-rule subset rejects it with `UNSUPPORTED_RULE`. Neither silently succeeds.
 Structured `error_offset` values come from `nascodec.Error.Offset`; the recorded
 `error_location` strings are human-authored descriptions, not engine output.
-The older vector `2e0501c9730000` remains `INCOMPLETE_RULE` on the 108 subset and
-`INVALID_LENGTH` on the 100 subset.
+A probe exit status of 0 means a report was emitted, not that codec verification
+passed; automation must inspect the JSON report (see the exit-status table in
+`codec-probe/README.md`). The older vector `2e0501c9730000` remains
+`INCOMPLETE_RULE` on the 108 subset and `INVALID_LENGTH` on the 100 subset.
 
 The subset probe is not full-descriptor verification. Only the 0xC9 message
 family was exercised; no 5GMM message, no other 5GSM message and no

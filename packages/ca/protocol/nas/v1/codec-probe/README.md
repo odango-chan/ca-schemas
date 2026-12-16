@@ -7,18 +7,22 @@ not a protocol model, and it is **not** part of CI.
 
 Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-## Current result (2026-12-16, evidence version 4)
+## Current result (2026-12-16, evidence version 5)
 
 The current probe ran against descriptor `evidence/nas_schema.descriptor.pb`
 (sha256 `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`,
 1,237,115 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
-commit `951ab615719d18f5f4486ac553b11d9828857674`. The controlled build verified
+commit `074796800671465d9cc22d3b10abb1957890680f`. The controlled build verified
 the pinned checkout and injected its Git HEAD; preflight passed with the
 embedded pin, build-time commit and runtime HEAD all equal to
 `1ad5f90dc810967974d31d6bc311c827703bc6be`, `commit_match: true` and a clean
 worktree. The module replace path was `../nas-codec-pinned`, and Go
 `go1.26.6` satisfied the `go.mod` requirement `1.26.2`. The complete provenance
-is recorded in `engine_provenance` in the evidence JSON.
+is recorded in `engine_provenance` in the evidence JSON. The controlled build
+also sets `GOENV=off`, rejects a non-empty inherited `GOFLAGS` fail-closed
+(EP-09), keeps `GOWORK=off`, and uses the same controlled environment for
+`go list` and `go build`; the PowerShell and Go remote matchers agree on the
+tested cases (recorded in `source_integrity` in the evidence JSON).
 
 | Metric | Current result |
 |---|---|
@@ -30,6 +34,8 @@ is recorded in `engine_provenance` in the evidence JSON.
 | 100-rule subset load | **PASS** |
 | 108-rule subset filtered rules | 0 |
 | 100-rule subset filtered rules | 8 |
+| Build environment isolation (EP-09) | **PASS** |
+| PowerShell/Go remote normalization parity | **PASS** (11 cases) |
 | Full DescriptorSet load | **FAIL** (default and registry-5 override) |
 | OpenAMSM C-oracle | **NOT_RUN** |
 
@@ -57,7 +63,11 @@ and
 `field ca.protocol.nas.v1.PduSessionEstablishmentAccept.authorized_qos_rules has no IEI but format 6`.
 The error code and the capability class are stable; the specific first field is
 not, and the evidence records the particular observed message and a repeat-run
-observation. The full descriptor was preserved, not trimmed.
+observation. This run observed
+`field ca.protocol.nas.v1.AuthenticationRequest.abba has no IEI but format 4`;
+the 12-run repeat observation reported that message 5 times and the
+`PduSessionEstablishmentAccept.authorized_qos_rules` message 7 times. The full
+descriptor was preserved, not trimmed.
 
 ### 0xC9 verification subsets
 
@@ -296,5 +306,15 @@ OpenAMSM C-oracle comparison remains **NOT_RUN**.
   `9b2b055e83cf8ab8d68e8de6ae3bfd5c9388aa6d`). It recorded the mounted engine's
   runtime repository, HEAD, clean worktree, replace path and Go version, but it
   did not attest the engine commit used at build time, so swapping the checkout
-  after building was not detectable. It is superseded by evidence version 4
-  and must not be cited as current.
+  after building was not detectable. It is superseded by evidence version 4,
+  and then by the current version 5, and must not be cited as current.
+- **Build-attestation evidence, version 4 (2026-12-16).** Evidence head
+  `b42519a9d15a3f04dad133af3e3566721bd6859a` (baseline head
+  `77dae24b3c1e97aadcd1e3b2a97a7ff8dc6b65af`); harness commit
+  `951ab615719d18f5f4486ac553b11d9828857674`; descriptor sha256
+  `6d965cb63a6ca289595fd124e7a8e3f0dda45fc00dd3b28ff831c44e6fa836f1`. It
+  recorded the controlled build's build-time engine identity, runtime
+  preflight, structured `error_offset` and the valid-outer-length INCOMPLETE
+  vector, but it did not isolate `GOENV`/`GOFLAGS`, did not unify the
+  PowerShell/Go remote matcher, and left the exit-code semantics implicit. It
+  is superseded by evidence version 5 and must not be cited as current.

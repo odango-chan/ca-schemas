@@ -11,6 +11,47 @@ $ErrorActionPreference = 'Stop'
 # resolve exactly the same module graph that preflight checks.
 $env:GOWORK = 'off'
 
+# Build provenance is only meaningful if the Go toolchain cannot inject extra
+# build arguments. GOENV=off stops Go from reading the user's persisted Go
+# environment file (which may define GOFLAGS); the process-inherited GOFLAGS
+# variable is checked separately because GOENV=off does not clear it. Any
+# non-empty GOFLAGS is rejected fail-closed: flags such as -overlay=... could
+# substitute the source files that are actually compiled while Git HEAD, the
+# worktree and the module replace path still look correct.
+$env:GOENV = 'off'
+$inheritedGoFlags = [string]$env:GOFLAGS
+if (-not [string]::IsNullOrWhiteSpace($inheritedGoFlags)) {
+    throw "refusing to build: inherited GOFLAGS '$inheritedGoFlags' is not allowed; clear GOFLAGS before running the controlled build"
+}
+$env:GOFLAGS = ''
+
+function Test-EngineRemote {
+    param(
+        [string]$Remote
+    )
+    # Keep this normalization identical to matchesExpectedRemote in main.go:
+    # trim whitespace, lowercase, drop one trailing slash, drop a .git suffix,
+    # then require an exact match of an allowed GitHub form and repository path.
+    $normalized = $Remote.Trim().ToLowerInvariant()
+    if ($normalized.EndsWith('/')) {
+        $normalized = $normalized.Substring(0, $normalized.Length - 1)
+    }
+    if ($normalized.EndsWith('.git')) {
+        $normalized = $normalized.Substring(0, $normalized.Length - 4)
+    }
+    foreach ($prefix in @(
+        'git@github.com:',
+        'https://github.com/',
+        'http://github.com/',
+        'ssh://git@github.com/'
+    )) {
+        if ($normalized -ceq ($prefix + 'odango-chan/nas-codec')) {
+            return $true
+        }
+    }
+    return $false
+}
+
 $probeDir = $PSScriptRoot
 $pinPath = Join-Path $probeDir 'engine-pin.json'
 $pin = Get-Content -LiteralPath $pinPath -Raw | ConvertFrom-Json
@@ -57,7 +98,7 @@ $remote = (& git -C $engineDir config --get remote.origin.url | Out-String).Trim
 if ($LASTEXITCODE -ne 0) {
     throw 'cannot read the engine origin remote'
 }
-if ($remote -notmatch '^(?i)(git@github\.com:|https://github\.com/|http://github\.com/|ssh://git@github\.com/)odango-chan/nas-codec(\.git)?/?$') {
+if (-not (Test-EngineRemote -Remote $remote)) {
     throw "engine origin remote '$remote' is not odango-chan/nas-codec"
 }
 

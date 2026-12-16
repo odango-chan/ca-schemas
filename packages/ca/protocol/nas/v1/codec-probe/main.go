@@ -174,8 +174,22 @@ func validateBuildEngineCommit(pinCommit, buildCommit string) error {
 	return nil
 }
 
+// normalizeRemoteURL keeps the remote identity comparison in one place. It
+// deliberately accepts only the GitHub forms listed by matchesExpectedRemote;
+// normalization never broadens the host, organization or repository path.
+func normalizeRemoteURL(remote string) string {
+	normalized := strings.ToLower(strings.TrimSpace(remote))
+	normalized = strings.TrimSuffix(normalized, "/")
+	normalized = strings.TrimSuffix(normalized, ".git")
+	return normalized
+}
+
+// matchesExpectedRemote must stay in lockstep with Test-EngineRemote in
+// build-probe.ps1: trim whitespace, lowercase, drop one trailing slash, drop a
+// .git suffix, then require an exact match of an allowed GitHub form and the
+// full repository path.
 func matchesExpectedRemote(remote string) bool {
-	remote = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(remote)), ".git")
+	normalized := normalizeRemoteURL(remote)
 	const repositoryPath = "odango-chan/nas-codec"
 	for _, prefix := range []string{
 		"git@github.com:",
@@ -183,7 +197,7 @@ func matchesExpectedRemote(remote string) bool {
 		"http://github.com/",
 		"ssh://git@github.com/",
 	} {
-		if remote == prefix+repositoryPath {
+		if normalized == prefix+repositoryPath {
 			return true
 		}
 	}

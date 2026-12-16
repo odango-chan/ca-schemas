@@ -287,11 +287,17 @@ func TestEP01ToEP06EngineIdentityPreflight(t *testing.T) {
 
 func TestEngineOriginRemoteMustIdentifyThePinnedRepository(t *testing.T) {
 	accepted := []string{
-		"git@github.com:odango-chan/nas-codec.git",
-		"git@github.com:odango-chan/nas-codec",
-		"https://github.com/odango-chan/nas-codec.git",
 		"https://github.com/odango-chan/nas-codec",
+		"https://github.com/odango-chan/nas-codec.git",
+		"https://github.com/odango-chan/nas-codec/",
+		"https://github.com/odango-chan/nas-codec.git/",
+		"git@github.com:odango-chan/nas-codec",
+		"git@github.com:odango-chan/nas-codec.git",
+		"ssh://git@github.com/odango-chan/nas-codec",
 		"ssh://git@github.com/odango-chan/nas-codec.git",
+		"http://github.com/odango-chan/nas-codec",
+		"  https://github.com/odango-chan/nas-codec.git  ",
+		"HTTPS://GITHUB.COM/odango-chan/nas-codec.GIT/",
 	}
 	for _, remote := range accepted {
 		if !matchesExpectedRemote(remote) {
@@ -300,9 +306,19 @@ func TestEngineOriginRemoteMustIdentifyThePinnedRepository(t *testing.T) {
 	}
 	rejected := []string{
 		"",
+		"   ",
 		"https://github.com/odango-chan/nas-codec-fork.git",
 		"https://github.com/evil/nas-codec.git",
+		"https://gitlab.com/odango-chan/nas-codec.git",
 		"https://evil.example/github.com/odango-chan/nas-codec.git",
+		"https://github.com.evil.example/odango-chan/nas-codec.git",
+		"git@github.com.evil.example:odango-chan/nas-codec.git",
+		"ssh://git@github.com.evil.example/odango-chan/nas-codec.git",
+		"https://github.com/odango-chan/nas-codec/extra",
+		"https://github.com/odango-chan/nas-codec.git/extra",
+		"https://github.com/odango-chan/nas-codec/.git",
+		"https://github.com/odango-chan/nas-codec//",
+		"https://github.com/odango-chan/nas-codec.git.git",
 	}
 	for _, remote := range rejected {
 		if matchesExpectedRemote(remote) {
@@ -404,6 +420,37 @@ func runProbe(t *testing.T, dir, binary string, args ...string) (string, string,
 	return stdout.String(), stderr.String(), exitErr.ExitCode()
 }
 
+// isolatedGoEnv removes inherited Go build-argument controls so the tests
+// exercise the policy under test instead of whatever the host shell exported.
+// GOENV is part of the removal set; callers that want to test a persisted
+// GOENV file pass an explicit override.
+func isolatedGoEnv(overrides ...string) []string {
+	env := make([]string, 0, len(os.Environ())+len(overrides))
+	for _, entry := range os.Environ() {
+		name := entry
+		if i := strings.IndexByte(entry, '='); i >= 0 {
+			name = entry[:i]
+		}
+		if strings.EqualFold(name, "GOFLAGS") ||
+			strings.EqualFold(name, "GOENV") ||
+			strings.EqualFold(name, "GOWORK") {
+			continue
+		}
+		env = append(env, entry)
+	}
+	return append(env, overrides...)
+}
+
+func runControlledBuild(powershell, script, output string, extraEnv ...string) (string, error) {
+	cmd := exec.Command(
+		powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+		"-File", script, "-Output", output,
+	)
+	cmd.Env = isolatedGoEnv(extraEnv...)
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
 func TestEP07ControlledBuildAndPreflightPass(t *testing.T) {
 	powershell := requireWindowsPowerShell(t)
 	moduleDir := probeModuleDirectory(t)
@@ -411,10 +458,7 @@ func TestEP07ControlledBuildAndPreflightPass(t *testing.T) {
 	output := filepath.Join(t.TempDir(), "codecprobe.exe")
 	script := filepath.Join(moduleDir, "build-probe.ps1")
 
-	buildOutput, err := exec.Command(
-		powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
-		"-File", script, "-Output", output,
-	).CombinedOutput()
+	buildOutput, err := runControlledBuild(powershell, script, output)
 	if err != nil {
 		t.Fatalf("controlled build failed: %v\n%s", err, buildOutput)
 	}
@@ -457,7 +501,7 @@ func TestEP08WrongBuildCommitBinaryFailsPreflightBeforeEvidence(t *testing.T) {
 
 	cmd := exec.Command(goBinary, "build", "-ldflags", "-X main.buildEngineCommit="+wrong, "-o", output, ".")
 	cmd.Dir = moduleDir
-	cmd.Env = append(os.Environ(), "GOWORK=off")
+	cmd.Env = isolatedGoEnv("GOWORK=off", "GOENV=off")
 	if buildOutput, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("building the wrong-identity test binary failed: %v\n%s", err, buildOutput)
 	}
@@ -493,10 +537,7 @@ func TestControlledBuildDoesNotReplaceBinaryWhenGoBuildFails(t *testing.T) {
 	output := filepath.Join(t.TempDir(), "codecprobe.exe")
 	script := filepath.Join(moduleDir, "build-probe.ps1")
 
-	buildOutput, err := exec.Command(
-		powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
-		"-File", script, "-Output", output,
-	).CombinedOutput()
+	buildOutput, err := runControlledBuild(powershell, script, output)
 	if err != nil {
 		t.Fatalf("initial controlled build failed: %v\n%s", err, buildOutput)
 	}
@@ -505,18 +546,19 @@ func TestControlledBuildDoesNotReplaceBinaryWhenGoBuildFails(t *testing.T) {
 		t.Fatalf("read initial binary: %v", err)
 	}
 
-	cmd := exec.Command(
-		powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
-		"-File", script, "-Output", output,
-	)
-	cmd.Dir = moduleDir
-	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-gcflags=all=-definitely-not-a-compiler-flag")
-	failedBuild, err := cmd.CombinedOutput()
+	// GOFLAGS is no longer a way to force a compiler failure: a non-empty
+	// GOFLAGS is rejected before the build starts (EP-09). An unsupported GOOS
+	// lets go list resolve the module graph and makes the real go build step
+	// fail, so this test still covers the temporary-output replacement logic.
+	failedBuild, err := runControlledBuild(powershell, script, output, "GOOS=definitely-not-a-goos")
 	if err == nil {
-		t.Fatalf("controlled build unexpectedly succeeded with an invalid compiler flag:\n%s", failedBuild)
+		t.Fatalf("controlled build unexpectedly succeeded with an invalid GOOS:\n%s", failedBuild)
 	}
-	if !strings.Contains(string(failedBuild), "go build failed with exit code") {
+	if !strings.Contains(failedBuild, "go build failed with exit code") {
 		t.Fatalf("controlled build did not fail at the go build step:\n%s", failedBuild)
+	}
+	if !strings.Contains(failedBuild, "unsupported GOOS/GOARCH pair") {
+		t.Fatalf("controlled build did not report the go build platform failure:\n%s", failedBuild)
 	}
 
 	after, err := os.ReadFile(output)
@@ -526,4 +568,209 @@ func TestControlledBuildDoesNotReplaceBinaryWhenGoBuildFails(t *testing.T) {
 	if string(after) != string(original) {
 		t.Fatal("a failed controlled build replaced the previously built binary")
 	}
+}
+
+func TestBuildProbePowerShellRemoteIdentityMatchesGoNormalization(t *testing.T) {
+	powershell := requireWindowsPowerShell(t)
+	moduleDir := probeModuleDirectory(t)
+
+	root := t.TempDir()
+	probeDir := filepath.Join(root, "probe")
+	if err := os.MkdirAll(probeDir, 0o755); err != nil {
+		t.Fatalf("create probe copy: %v", err)
+	}
+	for _, name := range []string{"build-probe.ps1", "engine-pin.json", "go.mod", "go.sum"} {
+		data, err := os.ReadFile(filepath.Join(moduleDir, name))
+		if err != nil {
+			t.Fatalf("read %s: %v", name, err)
+		}
+		if err := os.WriteFile(filepath.Join(probeDir, name), data, 0o644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+
+	engineDir := filepath.Join(root, "nas-codec-pinned")
+	if err := os.MkdirAll(engineDir, 0o755); err != nil {
+		t.Fatalf("create temporary engine: %v", err)
+	}
+	engineGoMod := "module github.com/odango-chan/nas-codec\n\ngo 1.26.2\n"
+	if err := os.WriteFile(filepath.Join(engineDir, "go.mod"), []byte(engineGoMod), 0o644); err != nil {
+		t.Fatalf("write temporary engine go.mod: %v", err)
+	}
+
+	runGit := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", args...)
+		cmd.Env = isolatedGoEnv()
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v\n%s", strings.Join(args, " "), err, out)
+		}
+	}
+	runGit("-C", engineDir, "init", "-q")
+	runGit("-C", engineDir, "config", "user.email", "ep-att-02@example.invalid")
+	runGit("-C", engineDir, "config", "user.name", "EP ATT 02")
+	runGit("-C", engineDir, "add", "go.mod")
+	runGit("-C", engineDir, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "temporary remote identity probe")
+	runGit("-C", engineDir, "remote", "add", "origin", "https://github.com/odango-chan/nas-codec.git")
+
+	cases := []struct {
+		name     string
+		remote   string
+		accepted bool
+	}{
+		{"https without suffix", "https://github.com/odango-chan/nas-codec", true},
+		{"https with .git", "https://github.com/odango-chan/nas-codec.git", true},
+		{"https with trailing slash", "https://github.com/odango-chan/nas-codec/", true},
+		{"https with .git and trailing slash", "https://github.com/odango-chan/nas-codec.git/", true},
+		{"scp form with .git", "git@github.com:odango-chan/nas-codec.git", true},
+		{"ssh form with .git", "ssh://git@github.com/odango-chan/nas-codec.git", true},
+		{"other organization", "https://github.com/evil/nas-codec.git", false},
+		{"other repository prefix", "https://github.com/odango-chan/nas-codec-fork.git", false},
+		{"other domain", "https://gitlab.com/odango-chan/nas-codec.git", false},
+		{"extra path", "https://github.com/odango-chan/nas-codec/extra", false},
+		{"fake github domain", "https://github.com.evil.example/odango-chan/nas-codec.git", false},
+	}
+	script := filepath.Join(probeDir, "build-probe.ps1")
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if got := matchesExpectedRemote(test.remote); got != test.accepted {
+				t.Fatalf("Go matchesExpectedRemote(%q) = %v, want %v", test.remote, got, test.accepted)
+			}
+			runGit("-C", engineDir, "remote", "set-url", "origin", test.remote)
+			output := filepath.Join(t.TempDir(), "codecprobe.exe")
+			buildOutput, err := runControlledBuild(powershell, script, output)
+			if err == nil {
+				t.Fatalf("build script accepted remote %q:\n%s", test.remote, buildOutput)
+			}
+			if test.accepted {
+				if strings.Contains(buildOutput, "origin remote") {
+					t.Fatalf("build script rejected accepted remote %q:\n%s", test.remote, buildOutput)
+				}
+				if !strings.Contains(buildOutput, "engine HEAD") {
+					t.Fatalf("build script did not reach the engine HEAD check for accepted remote %q:\n%s", test.remote, buildOutput)
+				}
+				return
+			}
+			if !strings.Contains(buildOutput, "origin remote") || !strings.Contains(buildOutput, "is not odango-chan/nas-codec") {
+				t.Fatalf("build script did not report the remote identity rejection for %q:\n%s", test.remote, buildOutput)
+			}
+		})
+	}
+}
+
+func TestEP09ControlledBuildIsolatesGoBuildEnvironment(t *testing.T) {
+	powershell := requireWindowsPowerShell(t)
+	moduleDir := probeModuleDirectory(t)
+	script := filepath.Join(moduleDir, "build-probe.ps1")
+
+	output := filepath.Join(t.TempDir(), "codecprobe.exe")
+	goEnvFile := filepath.Join(t.TempDir(), "go-env")
+	goEnvContent := "GOFLAGS=-gcflags=all=-definitely-not-a-compiler-flag\n"
+	if err := os.WriteFile(goEnvFile, []byte(goEnvContent), 0o644); err != nil {
+		t.Fatalf("write temporary Go env file: %v", err)
+	}
+
+	var goEnvErr error
+	t.Run("persisted GOENV GOFLAGS are not inherited", func(t *testing.T) {
+		buildOutput, err := runControlledBuild(powershell, script, output, "GOENV="+goEnvFile)
+		goEnvErr = err
+		if err != nil {
+			t.Fatalf("controlled build inherited the persisted GOENV GOFLAGS: %v\n%s", err, buildOutput)
+		}
+		if info, statErr := os.Stat(output); statErr != nil || info.IsDir() {
+			t.Fatalf("controlled build produced no binary at %s: %v", output, statErr)
+		}
+	})
+	if goEnvErr != nil {
+		t.Fatal("cannot continue EP-09 preservation checks because the GOENV isolation build failed")
+	}
+
+	existingBefore, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatalf("read existing EP-09 binary: %v", err)
+	}
+	evidencePath := filepath.Join(moduleDir, "..", "evidence", "codec-probe.json")
+	evidenceBefore, err := os.ReadFile(evidencePath)
+	if err != nil {
+		t.Fatalf("read recorded probe evidence before EP-09: %v", err)
+	}
+	outputDir := filepath.Dir(output)
+	entriesBefore, err := os.ReadDir(outputDir)
+	if err != nil {
+		t.Fatalf("read EP-09 output directory before overlay test: %v", err)
+	}
+
+	engineDir, err := filepath.Abs(filepath.Join(moduleDir, filepath.FromSlash(expectedModuleReplacePath)))
+	if err != nil {
+		t.Fatalf("resolve engine checkout: %v", err)
+	}
+	sourceFile := filepath.Join(engineDir, "decode.go")
+	sourceData, err := os.ReadFile(sourceFile)
+	if err != nil {
+		t.Fatalf("read engine decode.go: %v", err)
+	}
+	replacement := filepath.Join(t.TempDir(), "decode.go")
+	replacementData := append(append([]byte{}, sourceData...), []byte("\n// EP-09 overlay source marker\n")...)
+	if err := os.WriteFile(replacement, replacementData, 0o644); err != nil {
+		t.Fatalf("write overlay source: %v", err)
+	}
+	overlayPath := filepath.Join(t.TempDir(), "ep09-overlay.json")
+	overlay := struct {
+		Replace map[string]string `json:"Replace"`
+	}{
+		Replace: map[string]string{sourceFile: replacement},
+	}
+	overlayJSON, err := json.Marshal(overlay)
+	if err != nil {
+		t.Fatalf("encode overlay JSON: %v", err)
+	}
+	if err := os.WriteFile(overlayPath, overlayJSON, 0o644); err != nil {
+		t.Fatalf("write overlay JSON: %v", err)
+	}
+	overlayFlag := "-overlay=" + filepath.ToSlash(overlayPath)
+	if strings.ContainsAny(overlayFlag, " \t") {
+		overlayFlag = `"` + overlayFlag + `"`
+	}
+
+	t.Run("GOFLAGS overlay is rejected before go build", func(t *testing.T) {
+		buildOutput, err := runControlledBuild(powershell, script, output, "GOFLAGS="+overlayFlag)
+		if err == nil {
+			t.Fatalf("controlled build accepted an injected GOFLAGS overlay:\n%s", buildOutput)
+		}
+		if !strings.Contains(buildOutput, "GOFLAGS") || !strings.Contains(buildOutput, "refusing to build") {
+			t.Fatalf("build failure did not report the GOFLAGS policy rejection:\n%s", buildOutput)
+		}
+		if strings.Contains(buildOutput, "go build failed") || strings.Contains(buildOutput, "go list") {
+			t.Fatalf("GOFLAGS rejection happened after a Go command ran:\n%s", buildOutput)
+		}
+		if strings.Contains(buildOutput, `"engine_provenance"`) || strings.Contains(buildOutput, `"descriptor_sha256"`) {
+			t.Fatalf("rejected build emitted probe evidence JSON:\n%s", buildOutput)
+		}
+		existingAfter, err := os.ReadFile(output)
+		if err != nil {
+			t.Fatalf("read existing binary after rejected build: %v", err)
+		}
+		if string(existingAfter) != string(existingBefore) {
+			t.Fatal("rejected build replaced the existing probe binary")
+		}
+		entriesAfter, err := os.ReadDir(outputDir)
+		if err != nil {
+			t.Fatalf("read output directory after rejected build: %v", err)
+		}
+		if len(entriesAfter) != len(entriesBefore) {
+			t.Fatalf("rejected build left files in the output directory: before=%d after=%d", len(entriesBefore), len(entriesAfter))
+		}
+		for i := range entriesAfter {
+			if entriesAfter[i].Name() != entriesBefore[i].Name() {
+				t.Fatalf("rejected build changed output directory entry %d: before=%q after=%q", i, entriesBefore[i].Name(), entriesAfter[i].Name())
+			}
+		}
+		evidenceAfter, err := os.ReadFile(evidencePath)
+		if err != nil {
+			t.Fatalf("read recorded probe evidence after EP-09: %v", err)
+		}
+		if string(evidenceAfter) != string(evidenceBefore) {
+			t.Fatal("rejected build changed the recorded probe evidence")
+		}
+	})
 }

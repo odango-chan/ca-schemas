@@ -142,12 +142,44 @@ Before reading the descriptor, the harness verifies:
   `git status --porcelain` is empty.
 - The Go toolchain satisfies the `go` directive in `go.mod`.
 
-Any failure aborts with exit status 2 before a descriptor is read or a report
-can be emitted. The report and the evidence record the repository, the pinned,
-build-time and runtime commits, `commit_match`, worktree cleanliness, module
-replace path, Go version and probe time, without a user-machine absolute path.
-The build-time commit is a controlled-build identity record, not a
+Any preflight failure aborts with exit status 2 before a descriptor is read or
+a report can be emitted. The report and the evidence record the repository, the
+pinned, build-time and runtime commits, `commit_match`, worktree cleanliness,
+module replace path, Go version and probe time, without a user-machine absolute
+path. The build-time commit is a controlled-build identity record, not a
 cryptographic binary-reproducibility proof.
+
+### Exit status and result semantics
+
+**Probe execution success is not codec verification success.** The probe is
+designed to finish normally after recording a descriptor Load failure, a
+Decode failure or an Encode failure, so the report is not lost at the first
+failure. Automation must therefore inspect the JSON report, not just the
+process exit status.
+
+| Situation | Exit code | Meaning |
+|---|---:|---|
+| Wrong arguments | 2 | The probe could not start |
+| Preflight failure | 2 | The probe could not establish the engine identity |
+| Descriptor file read failure | 2 | The input file was not readable |
+| Descriptor Load failure | 0 | A structured negative report was emitted |
+| Vector Decode / Encode failure | 0 | The verification result was emitted |
+| All expected verification checks passed | 0 | Still requires a JSON check to confirm |
+
+An automated caller must check at least:
+
+- `loaded`
+- `error_code` (the top-level Load error, when present)
+- `vectors[].decoded`
+- `vectors[].encoded`
+- `vectors[].round_trip_equal`
+
+The top-level `loaded` and the per-vector `decoded` / `encoded` /
+`round_trip_equal` flags are the verification result. The process exit code
+only says whether the probe itself executed and emitted a report. An exit
+status of 0 with `loaded: false` or a false vector flag is a **recorded
+verification failure**, not a codec PASS. A non-zero exit status with an empty
+stdout means no report was produced and the reason is on stderr.
 
 ## Reproducing
 
@@ -170,8 +202,10 @@ worktree or older Go version.
 2. Run the harness tests and build the probe through the controlled entry point
    (from this directory). The probe is a standalone module; `GOWORK=off` avoids
    inheriting an unrelated `go.work` from a parent directory. The build script
-   reads the pin, verifies the engine checkout, and injects only the verified
-   Git HEAD with the Go linker:
+   sets `GOENV=off` so the user's persisted Go environment file is not read,
+   rejects a non-empty inherited `GOFLAGS` fail-closed (for example an
+   `-overlay=...` that would substitute compiled sources), and then injects
+   only the verified Git HEAD with the Go linker:
 
    ```powershell
    $env:GOWORK = 'off'
@@ -180,7 +214,9 @@ worktree or older Go version.
    ```
 
    `-count=1` ensures the real-binary EP-07/EP-08 checks execute rather than
-   returning a cached test result. The build script does not accept a commit
+   returning a cached test result. The suite also contains EP-09, which checks
+   the `GOFLAGS` overlay rejection and the `GOENV` isolation, and a PowerShell
+   remote-identity parity check. The build script does not accept a commit
    override. It writes to a temporary output and replaces `codecprobe.exe` only
    after a successful build, so a failed rebuild leaves the previous binary
    intact. Raw `go build` is not a supported probe build path.
@@ -223,10 +259,11 @@ worktree or older Go version.
    # exit 2; stderr: preflight failed: build engine commit ... does not match pinned engine commit ...
    ```
 
-   The `go test` suite includes the same real-binary check as EP-08, plus the
-   controlled-build EP-07 check and the failed-rebuild preservation check. The
-   integration checks are Windows-PowerShell-specific and are skipped on other
-   hosts.
+   The `go test` suite includes the same real-binary check as EP-08, the
+   controlled-build EP-07 check, the EP-09 build-environment isolation checks,
+   the PowerShell remote-identity parity check and the failed-rebuild
+   preservation check. The integration checks are Windows-PowerShell-specific
+   and are skipped on other hosts.
 
 ## Vectors
 

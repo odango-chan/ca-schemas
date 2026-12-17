@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+  "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
   "direction": "UE to network",
   "ie_coverage": [
     {

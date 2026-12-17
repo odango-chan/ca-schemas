@@ -1,7 +1,7 @@
 {
   "descriptor_bytes": 1241029,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+  "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -25,7 +25,7 @@
     "specification": "3GPP TS 24.501 V19.6.2"
   },
   "schema_file_sha256": {
-    "nas_5gmm.proto": "78dcbd67d918f046fc7d7d6d3b33ce7073ff1d44bbef0030440d256e2ea45a7f",
+    "nas_5gmm.proto": "2a61790081257b29ae0443a7ab98310b7b72b43bb3d232198791dafc9195fc8c",
     "nas_5gmm_common.proto": "30defb44eeec5fac334f12a87bfc40333f2604583f15529b8f22ca7285720299",
     "nas_5gmm_ies.proto": "9edc90ce99578fa894c36bc26bf53e1fcbbc152c94b4347eda647636e0469637",
     "nas_5gsm.proto": "122ecce8b47fa0dfc2afa7974f8296f75e4fbc53b97c0f5995c9ff6ee2239873",

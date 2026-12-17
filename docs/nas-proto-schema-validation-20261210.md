@@ -8,6 +8,7 @@
 - [README（范围、验证矩阵、边界、限制）](../packages/ca/protocol/nas/v1/README.md)
 - [完整 IE Inventory](../packages/ca/protocol/nas/v1/docs/ie-inventory.md)
 - [设计与 ProtoBuf 表达力评估](../packages/ca/protocol/nas/v1/docs/design.md)
+- [**Phase A：可执行规则元数据与 0xC9 覆盖矩阵**](../packages/ca/protocol/nas/v1/docs/phase-a-rule-readiness.md)
 - [Free5GC NAS v1.3.1 映射分析](../packages/ca/protocol/nas/v1/docs/free5gc-mapping.md)
 - [命令与实测结果](../packages/ca/protocol/nas/v1/evidence/commands.md)
 

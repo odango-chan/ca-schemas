@@ -33,7 +33,7 @@
 | 14 | Port management information container | 74 | TLV-E | 4–65538 | O | 容器内容为 TS 24.539 §8 的 port management service message（显式委托） | §9.11.4.27；§8.3.7.11 | `PortManagementInformationContainer` |
 | 15 | IP header compression configuration | 66 | TLV | 5–257 | O | ROHC profile 7 个 bit + spare + MAX_CID（2 octets，值域 1–16383）+可选 additional parameters type/container | §9.11.4.24；§8.3.7.12 | `IpHeaderCompressionConfiguration` |
 | 16 | Ethernet header compression configuration | 1F | TLV | 3 | O | CID length 2 bit（00 未使用/01 7bit/10 15bit，11 解释为 7bit）；其余 spare | §9.11.4.28；§8.3.7.13 | `EthernetHeaderCompressionConfiguration` |
-| 17 | Requested MBS container | 70 | TLV-E | 8–65538 | O | `multicast MBS session information*`：MBS operation(2bit)+session ID type(2bit)；session ID oneof：TMGI（TS 24.008 编码委托）或 IPv4/IPv6 source-specific multicast 地址 | §9.11.4.30；§8.3.7.14 | `RequestedMbsContainer` → `MulticastMbsSessionInformation` |
+| 17 | Requested MBS container | 70 | TLV-E | 8–65538 | O | `multicast MBS session information*`：MBS operation(2bit)+session ID type(2bit)；session ID oneof：TMGI（内嵌 TS 24.008 §10.5.6.13 的 1-octet length of TMGI contents + 3-octet MBMS Service ID + 可选 3-octet MCC/MNC；外层 framing 由 `R-MBS-TMGI-SESSION-ID-LAYOUT` 可执行表达，仅 MBMS Service ID / MCC-MNC 值域委托且边界已知）或 IPv4/IPv6 source-specific multicast 地址 | §9.11.4.30；§8.3.7.14 | `RequestedMbsContainer` → `MulticastMbsSessionInformation` |
 | 18 | Service-level-AA container | 72 | TLV-E | 4–65538 | O | `Service-level-AA parameter*`：type(=嵌入 IE 的 IEI,1)+length（由嵌入 IE 类型决定：type 1 的 A- 无长度字段、type 4 为 1 字节、type 6 为 2 字节，由 `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` 结构化声明）+value；嵌入 IE：Service-level device ID（UTF-8）、AA server address（IPv4/IPv6/IPv4v6/FQDN）、AA response（SLAR/C2AR）、payload type、payload、pending indication、service status indication | §9.11.2.10；§8.3.7.15；§9.11.2.11–.18 | `ServiceLevelAaContainer` → `ServiceLevelAaParameter` → 各嵌入 IE message |
 | 19 | Non-3GPP delay budget | 73 | TLV-E | 6–65538 | O | `delay budget entry*`：2-octet 数值（0.5ms 单位）+PFPI/QFIPI flags+可选 QFI count/list+可选 packet filter list（复用 §9.11.4.13 结构）；clause 9.11.4.37 的 8-octet 最小长度与 table/figure 的 6-octet 冲突以结构化 `spec_conflicts` 记录，validator_treatment 为 DO_NOT_ENFORCE_PENDING_REVIEW | §9.11.4.37；§8.3.7.16 | `Non3gppDelayBudget` → `Non3gppDelayBudgetEntry` |
 | 20 | URSP rule enforcement reports | 36 | TLV | 4–257 | O | `report*`：1-octet connection capability identifier 个数 + 相应个数的 identifier（coding 由 TS 24.526 Table 5.2.1 定义，显式委托） | §9.11.4.38；§8.3.7.17 | `UrspRuleEnforcementReports` → `UrspRuleEnforcementReport` |
@@ -71,9 +71,10 @@
 9. **测试与证据**：`evidence/spec-bit-expectations.json` 是 CA 维护的、从规范文本/图表
    独立编码的位/枚举期望 fixture，`tests/test_nas_proto_schema.py` 的
    `SpecDerivedComparisonTests` 用它直接与 descriptor 对拍。整表抽取已按 Rights 方案 B
-   从当前树删除；两项依赖整表的对拍（17 个 optional IE 行、Type/Reference 到 schema
-   clause 的映射）只在本地指向 SHA-256 固定的外部 DOCX 时执行，CI 按设计跳过。
-10. **规则注册表是 schema 的组成部分**：55 条规则定义在 `nas_options.proto` 的
+   从当前树删除；两项依赖整表的对拍（21 行 = 4 个 mandatory + 17 个 optional、
+   Type/Reference 到 schema clause 的映射）只在本地指向 SHA-256 固定的外部 DOCX 时执行，CI 按设计跳过。
+10. **规则注册表是 schema 的组成部分**：101 条规则（schema 2.1.0、registry
+    version 4）定义在 `nas_options.proto` 的
     `(nas_file).rules` 中，随 `evidence/nas_schema.descriptor.pb` 序列化；
     `conditional-rules.json` 是由 `scripts/generate_nas_proto.py` 从 descriptor
     生成的确定性投影，`--check` 逐字节校验，不是独立规则文件或第二套模型。

@@ -108,6 +108,10 @@ RULE_KIND_TO_JSON = {
     "NAS_RULE_KIND_PLACEMENT": "placement",
     "NAS_RULE_KIND_LENGTH_WIDTH": "length-width",
     "NAS_RULE_KIND_ALTERNATE_IEI": "alternate-iei",
+    "NAS_RULE_KIND_COUNT": "count",
+    "NAS_RULE_KIND_LENGTH_DERIVATION": "length-derivation",
+    "NAS_RULE_KIND_CONSISTENCY": "consistency",
+    "NAS_RULE_KIND_DELEGATED_STRUCTURE": "delegated-structure",
 }
 WIDTH_TO_JSON = {
     "NAS_LENGTH_INDICATOR_NONE": "none",
@@ -365,7 +369,9 @@ class OneofTests(unittest.TestCase):
 
     def test_qos_rule_packet_filter_list_is_exclusive(self):
         rule = ies.QosRule()
-        rule.packet_filter_identifiers.identifiers.extend([1, 2])
+        identifiers = rule.packet_filter_identifiers.identifiers
+        identifiers.add().identifier = 1
+        identifiers.add().identifier = 2
         self.assertEqual(rule.WhichOneof("packet_filter_list"), "packet_filter_identifiers")
         rule.packet_filters.packet_filters.add().identifier = 3
         self.assertEqual(rule.WhichOneof("packet_filter_list"), "packet_filters")
@@ -429,7 +435,9 @@ class OneofTests(unittest.TestCase):
         parameter.service_level_device_id.device_id = "device-1"
         self.assertEqual(parameter.WhichOneof("value"), "service_level_device_id")
         session = ies.MulticastMbsSessionInformation()
-        session.tmgi.tmgi = b"\x01\x02"
+        session.tmgi.length_of_tmgi_contents = 6
+        session.tmgi.mbms_service_id = b"\x01\x02\x03"
+        session.tmgi.mcc_mnc = b"\x04\x05\x06"
         self.assertEqual(session.WhichOneof("multicast_mbs_session_id"), "tmgi")
         session.source_specific_ip_multicast_address_ipv4.source_ipv4_address = bytes([1, 2, 3, 4])
         self.assertEqual(session.WhichOneof("multicast_mbs_session_id"), "source_specific_ip_multicast_address_ipv4")
@@ -479,7 +487,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "1.1.0")
+        self.assertEqual(file_meta.schema_version, "2.1.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -512,6 +520,22 @@ class CustomOptionTests(unittest.TestCase):
     def test_all_rule_ids_are_registered(self):
         registry = registry_rules()
         referenced = set()
+
+        def collect_rule_ids_from_message(value):
+            """Collect every string field whose name ends in _rule_id."""
+            descriptor = value.DESCRIPTOR
+            for field in descriptor.fields:
+                field_value = getattr(value, field.name)
+                if field.name.endswith("_rule_id") and field_value:
+                    referenced.add(field_value)
+                if field.type == field.TYPE_MESSAGE and not field.is_repeated:
+                    if value.HasField(field.name):
+                        collect_rule_ids_from_message(field_value)
+                elif field.type == field.TYPE_MESSAGE and field.is_repeated:
+                    for item in field_value:
+                        collect_rule_ids_from_message(item)
+
+        # Every typed option reference on a field or message.
         for proto in PROTO_FILES:
             text = (PKG / proto).read_text(encoding="utf-8")
             for pattern in (
@@ -519,12 +543,23 @@ class CustomOptionTests(unittest.TestCase):
                 "element_layout_rule_id",
                 "placement_rule_id",
                 "length_width_rule_id",
+                "count_rule_id",
+                "length_derivation_rule_id",
+                "delegation_rule_id",
+                "consistency_rule_id",
+                "value_layout_rule_id",
+                "layout_rule_id",
             ):
                 referenced.update(re.findall(pattern + r':\s*"([^"]+)"', text))
+        # Rule references that only exist inside another rule payload are part
+        # of the same executable graph and must also be registered.
+        for rule in registry.values():
+            collect_rule_ids_from_message(rule)
         self.assertTrue(referenced)
         self.assertEqual(referenced - set(registry), set(), "unregistered rule identifier")
         # The embedded registry is authoritative: every declared rule must be
-        # reachable from a typed option, so no dead rule can accumulate.
+        # reachable from a typed option or another rule payload, so no dead rule
+        # can accumulate.
         unused = set(registry) - referenced
         self.assertEqual(unused, set(), "registered rule is not referenced by any typed option")
         # The legacy IEI rule is now referenced from (nas).alternate_iei, which
@@ -915,8 +950,8 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "1.1.0")
-        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertEqual(meta.schema_version, "2.1.0")
+        self.assertEqual(meta.rules_registry_version, 4)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1108,7 +1143,6 @@ class LengthWidthRuleTests(unittest.TestCase):
         expectations = [
             (ies.ProtocolConfigurationOption.DESCRIPTOR, "length", "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"),
             (ies.AdditionalParameter.DESCRIPTOR, "length", "R-EPCO-CONTAINER-LENGTH-WIDTH"),
-            (ies.UnknownAdditionalParameter.DESCRIPTOR, "length_field_octets", "R-EPCO-CONTAINER-LENGTH-WIDTH"),
             (ies.ServiceLevelAaParameter.DESCRIPTOR, "length", "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH"),
         ]
         for descriptor, field_name, rule_id in expectations:
@@ -1119,8 +1153,21 @@ class LengthWidthRuleTests(unittest.TestCase):
                     options.NasRuleKind.Name(rules[rule_id].kind),
                     "NAS_RULE_KIND_LENGTH_WIDTH",
                 )
-                # A length width is never expressed through a presence rule.
-                self.assertFalse(meta.HasField("condition_rule_id"))
+                # A length width is never expressed through a presence rule,
+                # except for the Service-level-AA parameter whose embedded type
+                # decides whether a length field exists at all.
+                if descriptor.name != "ServiceLevelAaParameter":
+                    self.assertFalse(meta.HasField("condition_rule_id"))
+                else:
+                    self.assertEqual(
+                        meta.condition_rule_id,
+                        "R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-PRESENCE",
+                    )
+        # The untyped ePCO container is framed by the enclosing
+        # AdditionalParameter length field, so it carries no length field of
+        # its own any more.
+        unknown_fields = {field.name for field in ies.UnknownAdditionalParameter.DESCRIPTOR.fields}
+        self.assertEqual(unknown_fields, {"contents"})
 
     def test_epco_inner_length_width_cases(self):
         rules = registry_rules()
@@ -1175,9 +1222,10 @@ class SpecConflictTests(unittest.TestCase):
     def test_non_3gpp_delay_budget_conflict_is_structured(self):
         meta = message_ie_option(ies.Non3gppDelayBudget.DESCRIPTOR)
         conflicts = list(meta.spec_conflicts)
-        self.assertEqual(len(conflicts), 1)
-        conflict = conflicts[0]
-        self.assertEqual(conflict.id, "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH")
+        self.assertEqual(len(conflicts), 2)
+        conflict = next(
+            item for item in conflicts if item.id == "C-NON-3GPP-DELAY-BUDGET-MIN-LENGTH"
+        )
         self.assertIn("8 octets", conflict.clause_assertion)
         self.assertIn("6", conflict.table_assertion)
         self.assertIn("value_min_octets 3", conflict.schema_resolution)
@@ -1185,6 +1233,23 @@ class SpecConflictTests(unittest.TestCase):
         self.assertEqual(
             options.NasSpecConflictTreatment.Name(conflict.validator_treatment),
             "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
+        )
+        # The second recorded conflict is the packet filter list boundary.
+        boundary_conflict = next(
+            item
+            for item in conflicts
+            if item.id == "C-NON-3GPP-DELAY-BUDGET-PF-LIST-BOUNDARY"
+        )
+        self.assertEqual(
+            options.NasSpecConflictTreatment.Name(boundary_conflict.validator_treatment),
+            "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
+        )
+        self.assertEqual(
+            set(boundary_conflict.rule_ids),
+            {
+                "R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+                "R-PACKET-FILTER-LIST-LAYOUT",
+            },
         )
         # A strict validator must not report the disputed minimum as an
         # unconditional normative conclusion.
@@ -1198,15 +1263,27 @@ class SpecConflictTests(unittest.TestCase):
         self.assertEqual(field_option(field).value_min_octets, 3)
 
     def test_conflicts_are_recorded_only_where_they_are_modelled(self):
+        expected = {
+            "Non3gppDelayBudget": 2,
+        }
         for message in ies.DESCRIPTOR.message_types_by_name.values():
             options_value = message.GetOptions()
             if not options_value.HasExtension(options.nas_ie):
                 continue
             conflicts = options_value.Extensions[options.nas_ie].spec_conflicts
-            if message.name == "Non3gppDelayBudget":
-                self.assertEqual(len(conflicts), 1)
-            else:
-                self.assertEqual(len(conflicts), 0, message.name)
+            self.assertEqual(len(conflicts), expected.get(message.name, 0), message.name)
+        # The former TMGI width conflict was wrong and must not come back: the
+        # embedded TMGI carries the TS 24.008 length octet, so its boundary is
+        # derivable.
+        self.assertNotIn(
+            "C-MBS-TMGI-LENGTH",
+            {
+                conflict.id
+                for message in ies.DESCRIPTOR.message_types_by_name.values()
+                for conflict in message.GetOptions().Extensions[options.nas_ie].spec_conflicts
+                if message.GetOptions().HasExtension(options.nas_ie)
+            },
+        )
 
 
 class MandatoryHeaderPresenceTests(unittest.TestCase):
@@ -1351,15 +1428,15 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "1.1.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "1.1.0")
+            self.assertEqual(meta.schema_version, "2.1.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "1.1.0")
-        self.assertEqual(RULES["schema_version"], "1.1.0")
+        self.assertEqual(conformance["schema_version"], "2.1.0")
+        self.assertEqual(RULES["schema_version"], "2.1.0")
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertGreaterEqual(meta.rules_registry_version, 2)
+        self.assertEqual(meta.rules_registry_version, 4)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

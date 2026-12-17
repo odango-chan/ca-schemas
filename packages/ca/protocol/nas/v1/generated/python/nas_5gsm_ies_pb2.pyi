@@ -146,14 +146,10 @@ class EpcoSupportIndicator(_message.Message):
     def __init__(self) -> None: ...
 
 class UnknownAdditionalParameter(_message.Message):
-    __slots__ = ("length_field_octets", "length", "contents")
-    LENGTH_FIELD_OCTETS_FIELD_NUMBER: _ClassVar[int]
-    LENGTH_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("contents",)
     CONTENTS_FIELD_NUMBER: _ClassVar[int]
-    length_field_octets: int
-    length: int
     contents: bytes
-    def __init__(self, length_field_octets: _Optional[int] = ..., length: _Optional[int] = ..., contents: _Optional[bytes] = ...) -> None: ...
+    def __init__(self, contents: _Optional[bytes] = ...) -> None: ...
 
 class MappedEpsBearerContexts(_message.Message):
     __slots__ = ("contexts",)
@@ -220,8 +216,14 @@ class QosRule(_message.Message):
 class PacketFilterIdentifiers(_message.Message):
     __slots__ = ("identifiers",)
     IDENTIFIERS_FIELD_NUMBER: _ClassVar[int]
-    identifiers: _containers.RepeatedScalarFieldContainer[int]
-    def __init__(self, identifiers: _Optional[_Iterable[int]] = ...) -> None: ...
+    identifiers: _containers.RepeatedCompositeFieldContainer[PacketFilterIdentifier]
+    def __init__(self, identifiers: _Optional[_Iterable[_Union[PacketFilterIdentifier, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class PacketFilterIdentifier(_message.Message):
+    __slots__ = ("identifier",)
+    IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    identifier: int
+    def __init__(self, identifier: _Optional[int] = ...) -> None: ...
 
 class PacketFilterList(_message.Message):
     __slots__ = ("packet_filters",)
@@ -432,10 +434,18 @@ class RtpMultiplexedMediaIdentificationInformationEntry(_message.Message):
     rtcp_packet_type_present: bool
     ssrc: int
     payload_type: int
-    mid_identification_tag: bytes
+    mid_identification_tag: MidIdentificationTag
     rtp_sdes_header_extension_id_for_mid: int
     rtcp_packet_type: int
-    def __init__(self, length_of_value_part: _Optional[int] = ..., ssrc_present: _Optional[bool] = ..., payload_type_present: _Optional[bool] = ..., mid_identification_tag_present: _Optional[bool] = ..., rtp_sdes_header_extension_id_for_mid_present: _Optional[bool] = ..., rtcp_packet_type_present: _Optional[bool] = ..., ssrc: _Optional[int] = ..., payload_type: _Optional[int] = ..., mid_identification_tag: _Optional[bytes] = ..., rtp_sdes_header_extension_id_for_mid: _Optional[int] = ..., rtcp_packet_type: _Optional[int] = ...) -> None: ...
+    def __init__(self, length_of_value_part: _Optional[int] = ..., ssrc_present: _Optional[bool] = ..., payload_type_present: _Optional[bool] = ..., mid_identification_tag_present: _Optional[bool] = ..., rtp_sdes_header_extension_id_for_mid_present: _Optional[bool] = ..., rtcp_packet_type_present: _Optional[bool] = ..., ssrc: _Optional[int] = ..., payload_type: _Optional[int] = ..., mid_identification_tag: _Optional[_Union[MidIdentificationTag, _Mapping[_Any, _Any]]] = ..., rtp_sdes_header_extension_id_for_mid: _Optional[int] = ..., rtcp_packet_type: _Optional[int] = ...) -> None: ...
+
+class MidIdentificationTag(_message.Message):
+    __slots__ = ("length", "tag")
+    LENGTH_FIELD_NUMBER: _ClassVar[int]
+    TAG_FIELD_NUMBER: _ClassVar[int]
+    length: int
+    tag: bytes
+    def __init__(self, length: _Optional[int] = ..., tag: _Optional[bytes] = ...) -> None: ...
 
 class UnknownPacketFilterComponent(_message.Message):
     __slots__ = ("type_identifier", "value")
@@ -542,10 +552,14 @@ class MulticastMbsSessionInformation(_message.Message):
     def __init__(self, mbs_operation: _Optional[_Union[_nas_5gsm_common_pb2.MbsOperation, str]] = ..., type_of_multicast_mbs_session_id: _Optional[_Union[_nas_5gsm_common_pb2.MulticastMbsSessionIdType, str]] = ..., tmgi: _Optional[_Union[Tmgi, _Mapping[_Any, _Any]]] = ..., source_specific_ip_multicast_address_ipv4: _Optional[_Union[SourceSpecificIpMulticastAddressIpv4, _Mapping[_Any, _Any]]] = ..., source_specific_ip_multicast_address_ipv6: _Optional[_Union[SourceSpecificIpMulticastAddressIpv6, _Mapping[_Any, _Any]]] = ...) -> None: ...
 
 class Tmgi(_message.Message):
-    __slots__ = ("tmgi",)
-    TMGI_FIELD_NUMBER: _ClassVar[int]
-    tmgi: bytes
-    def __init__(self, tmgi: _Optional[bytes] = ...) -> None: ...
+    __slots__ = ("length_of_tmgi_contents", "mbms_service_id", "mcc_mnc")
+    LENGTH_OF_TMGI_CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    MBMS_SERVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    MCC_MNC_FIELD_NUMBER: _ClassVar[int]
+    length_of_tmgi_contents: int
+    mbms_service_id: bytes
+    mcc_mnc: bytes
+    def __init__(self, length_of_tmgi_contents: _Optional[int] = ..., mbms_service_id: _Optional[bytes] = ..., mcc_mnc: _Optional[bytes] = ...) -> None: ...
 
 class SourceSpecificIpMulticastAddressIpv4(_message.Message):
     __slots__ = ("source_ipv4_address", "destination_ipv4_address")
@@ -689,9 +703,15 @@ class Non3gppDelayBudgetEntry(_message.Message):
     packet_filter_present: bool
     qfi_present: bool
     number_of_qfis: int
-    qfis: _containers.RepeatedScalarFieldContainer[int]
+    qfis: _containers.RepeatedCompositeFieldContainer[QosFlowIdentifierValue]
     packet_filters: PacketFilterList
-    def __init__(self, non_3gpp_delay_budget_value: _Optional[int] = ..., packet_filter_present: _Optional[bool] = ..., qfi_present: _Optional[bool] = ..., number_of_qfis: _Optional[int] = ..., qfis: _Optional[_Iterable[int]] = ..., packet_filters: _Optional[_Union[PacketFilterList, _Mapping[_Any, _Any]]] = ...) -> None: ...
+    def __init__(self, non_3gpp_delay_budget_value: _Optional[int] = ..., packet_filter_present: _Optional[bool] = ..., qfi_present: _Optional[bool] = ..., number_of_qfis: _Optional[int] = ..., qfis: _Optional[_Iterable[_Union[QosFlowIdentifierValue, _Mapping[_Any, _Any]]]] = ..., packet_filters: _Optional[_Union[PacketFilterList, _Mapping[_Any, _Any]]] = ...) -> None: ...
+
+class QosFlowIdentifierValue(_message.Message):
+    __slots__ = ("qfi",)
+    QFI_FIELD_NUMBER: _ClassVar[int]
+    qfi: int
+    def __init__(self, qfi: _Optional[int] = ...) -> None: ...
 
 class UrspRuleEnforcementReports(_message.Message):
     __slots__ = ("reports",)
@@ -704,8 +724,14 @@ class UrspRuleEnforcementReport(_message.Message):
     NUMBER_OF_CONNECTION_CAPABILITY_IDENTIFIERS_FIELD_NUMBER: _ClassVar[int]
     CONNECTION_CAPABILITY_IDENTIFIERS_FIELD_NUMBER: _ClassVar[int]
     number_of_connection_capability_identifiers: int
-    connection_capability_identifiers: _containers.RepeatedScalarFieldContainer[bytes]
-    def __init__(self, number_of_connection_capability_identifiers: _Optional[int] = ..., connection_capability_identifiers: _Optional[_Iterable[bytes]] = ...) -> None: ...
+    connection_capability_identifiers: _containers.RepeatedCompositeFieldContainer[ConnectionCapabilityIdentifier]
+    def __init__(self, number_of_connection_capability_identifiers: _Optional[int] = ..., connection_capability_identifiers: _Optional[_Iterable[_Union[ConnectionCapabilityIdentifier, _Mapping[_Any, _Any]]]] = ...) -> None: ...
+
+class ConnectionCapabilityIdentifier(_message.Message):
+    __slots__ = ("identifier",)
+    IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    identifier: bytes
+    def __init__(self, identifier: _Optional[bytes] = ...) -> None: ...
 
 class Non3gppDeviceInformation(_message.Message):
     __slots__ = ("pdu_session_type", "devices")

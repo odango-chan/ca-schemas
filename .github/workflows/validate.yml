@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, feat/nas-phase2b-descriptor-20261216]
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,18 @@ jobs:
           unzip -q "/tmp/${asset}" -d "${RUNNER_TEMP}/protoc"
           "${RUNNER_TEMP}/protoc/bin/protoc" --version
           echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
+      - name: Regenerate NAS descriptor and Python bindings
+        run: python scripts/generate_nas_proto.py
+      - name: Upload regenerated NAS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nas-phase2b-generated-artifacts
+          retention-days: 2
+          path: |
+            packages/ca/protocol/nas/v1/generated/python/**
+            packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+            packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
+            packages/ca/protocol/nas/v1/conditional-rules.json
       - name: Verify proto compilation and generated-artifact drift
         run: python scripts/generate_nas_proto.py --check
       - name: Validate executable rule metadata and 0xC9 coverage

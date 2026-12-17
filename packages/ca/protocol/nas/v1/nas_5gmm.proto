@@ -7305,7 +7305,7 @@ message SecurityProtected5gsNasMessage {
     }
     opaque_payload { field: "plain_5gs_nas_message" }
     opaque_payload_boundary: NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END
-    opaque_payload_min_octets: 3
+    opaque_payload_min_octets: 2
     opaque_payload_max_octets: 65535
     notes: "Security-protected envelope: EPD 0x7E and security header type 1..4 locate the wrapper; the plain NAS payload is opaque and extends to the envelope end. No MAC validation, decryption or inner-message dispatch is implied."
   };
@@ -7393,13 +7393,13 @@ message SecurityProtected5gsNasMessage {
     format: NAS_IE_FORMAT_V
     category: NAS_IE_CATEGORY_TYPE_3
     presence: NAS_IE_PRESENCE_MANDATORY
-    value_min_octets: 3
+    value_min_octets: 2
     value_max_octets: 65535
     spec_clause: "TS 24.501 9.9"
     value_source: "wire"
     notes: "octets 8..n; complete plain 5GS NAS message (TS 24.501 9.9); may be as short as 2 octets when it carries a TS 38.509 Test Mode Control message, otherwise the minimum is 3 octets."
     repetition: NAS_IE_REPETITION_NOT_REPEATED
-    wire_role: NAS_WIRE_ROLE_HEADER
+    wire_role: NAS_WIRE_ROLE_MANDATORY_IE
   }];
 
   // ProtoBuf field numbers are an ABI namespace independent of NAS IEIs.

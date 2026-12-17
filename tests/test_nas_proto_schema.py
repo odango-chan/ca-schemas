@@ -1626,7 +1626,17 @@ class Phase2BLoaderMetadataTests(unittest.TestCase):
             ],
         )
         self.assertEqual(meta.opaque_payload.field, "plain_5gs_nas_message")
+        self.assertEqual(meta.opaque_payload_min_octets, 2)
+        self.assertEqual(meta.opaque_payload_max_octets, 65535)
         self.assertEqual(meta.opaque_payload_boundary, options.NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END)
+        payload = next(field for field in envelope.field if field.name == "plain_5gs_nas_message")
+        payload_meta = payload.options.Extensions[options.nas]
+        self.assertEqual(payload_meta.value_min_octets, 2)
+        self.assertEqual(payload_meta.value_max_octets, 65535)
+        self.assertEqual(payload_meta.format, options.NAS_IE_FORMAT_V)
+        self.assertEqual(payload_meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        self.assertFalse(payload_meta.HasField("iei"))
+        self.assertEqual(payload_meta.wire_role, options.NAS_WIRE_ROLE_MANDATORY_IE)
 
 
 if __name__ == "__main__":

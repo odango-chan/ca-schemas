@@ -708,7 +708,7 @@ def descriptor_identity(
         },
         "generator": {
             "script": "scripts/generate_nas_proto.py",
-            "script_sha256": sha256_file(Path(__file__).resolve()),
+            "script_sha256": sha256_text_file(Path(__file__).resolve()),
             "protoc_version_output": subprocess.run(
                 [str(protoc), "--version"], check=True, capture_output=True, text=True
             ).stdout.strip(),

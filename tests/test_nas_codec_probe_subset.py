@@ -226,11 +226,14 @@ class CommittedSubsetTests(unittest.TestCase):
         ):
             self.assertEqual(info["target_messages"], 83)
             self.assertEqual(info["reachable_messages_from_0xc9"], 81)
-            self.assertEqual(info["support_type_messages"], 53)
+            # The Phase 2-B contract adds NasEnvelopeMetadata and
+            # NasEnvelopeSelectorTerm to the support schema, so the
+            # requirement/package support-message count increases by two.
+            self.assertEqual(info["support_type_messages"], 55)
             self.assertEqual(info["dependency_only_proto_files"], ["nas_5gmm_common.proto"])
             self.assertEqual(info["dependency_only_proto_count"], 1)
             self.assertEqual(info["dependency_only_proto_messages"], 0)
-            self.assertEqual(info["messages_retained"], 136)
+            self.assertEqual(info["messages_retained"], 138)
             self.assertEqual(info["descriptor_file_count"], 8)
             self.assertEqual(len(descriptor_set.file), 8)
             self.assertIn("nas_5gmm_common.proto", [item.name for item in descriptor_set.file])

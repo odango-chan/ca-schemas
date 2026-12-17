@@ -6,7 +6,7 @@
 > rows, 427 IE occurrences) and **177 structurally complete** information-element
 > definitions. Schema version **2.2.0**, rule registry **v5** (833 rules),
 > using the public **`nascodec/v1`** custom-options contract vendored from
-> nas-codec commit `1ad5f90`.
+> nas-codec commit `70fcff1` (Phase 2-B contract extension).
 >
 > Full-schema spec-derived verification: `scripts/verify_nas_full_schema.py`
 > compares all 58 message tables and 177 IE clauses against the hash-pinned
@@ -25,12 +25,15 @@
 > [nas-codec capability gaps](docs/codec-capability-gaps.md). Structural
 > coverage of TS 24.501 V19.6.2 is complete at the type level. Remaining gaps
 > are external-spec version pinning, contract expressiveness limits, three
-> fail-closed `INCOMPLETE` rules, the Codec full-descriptor Load limitation, and
-> the unapproved rights position.
+> fail-closed `INCOMPLETE` rules, the not-yet-implemented full runtime and the
+> unapproved rights position.
 >
-> **Current Codec probe (2026-12-16).** The full DescriptorSet still fails the
-> pinned engine's `Load`. The 0xC9 108-rule subset and the filtered 100-rule
-> subset both Load PASS under the registry-5 override; the recorded vectors cover
+> **Current Codec probe (2026-12-16, Phase 2-B).** The complete, untrimmed
+> DescriptorSet Loads with the native registry-v5 engine
+> `777de33` and default `LoadOptions{}`. This is Loader acceptance only: the
+> full-descriptor Decode/Encode Runtime, Rule Interpreter and security runtime
+> were not executed. The 0xC9 108-rule subset and the filtered 100-rule
+> subset also Load PASS; the recorded vectors cover
 > three positive decode/encode round-trips and four fail-closed negative or
 > incomplete cases. Only the `PduSessionModificationRequest` (0xC9) message
 > family was exercised: no 5GMM message, no other 5GSM message and no
@@ -46,6 +49,15 @@
 > Rights are **not** approved: `rights_status` remains `review-required` and the
 > owner has selected Rights option B; current-tree implementation and historical
 > exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
+> **Phase 2-B schema metadata (2026-12-16).** All 670 top-level fields of the 58
+> NAS messages now declare an explicit `wire_role`: 196 `HEADER`, 46
+> `SPARE_HALF_OCTET`, 62 `MANDATORY_IE` and 365 `OPTIONAL_IE`; the one
+> `decoder_only` field remains independent metadata and has no role. The
+> `SecurityProtected5gsNasMessage` carries explicit generic envelope metadata
+> (role, composite selector, opaque payload boundary) and is not treated as a
+> message-type-0 dispatch. These are descriptor/Loader facts; no security
+> runtime is implemented.
+>
 > The 0xC9 validation scope remains the `PduSessionModificationRequest` message
 > family. After the round-2 condition and lower-level rule audits its reachable
 > rule family is 108 (up from 101): one purpose-only occurrence rule was removed
@@ -108,6 +120,8 @@ and the engine design do not diverge:
 | Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at the Phase A remediation head (all 21 rows; 8 comparison tests OK); skipped in CI by design | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/conformance.json` (`local_spec_comparison_execution`) |
 | Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
 | Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
+| Explicit wire roles / dual-origin coordinates | PASS | every top-level `nas_message` field declares `wire_role`; 196 HEADER / 46 SPARE_HALF_OCTET / 62 MANDATORY_IE / 365 OPTIONAL_IE plus 1 independent decoder-only field; `Phase2BLoaderMetadataTests` and the nas-codec Loader tests |
+| Generic security envelope structure | PASS (Loader only) | `SecurityProtected5gsNasMessage` declares `(nascodec.v1.nas_envelope)`: role, two-term EPD + security-header selector and a `plain_5gs_nas_message` opaque payload bounded to the envelope end; no decrypt/MAC/security runtime is claimed |
 | IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at the Phase A remediation head (21 rows) | `IeiCompletenessTests`; the validator also enforces that a 4-bit IEI is a type 1 half-octet IEI with format TV (TS 24.007 11.2.1.1.3/11.2.1.1.4) and that IEI uniqueness is per message; hash-pinned comparison from external DOCX (`evidence/conformance.json` `local_spec_comparison_execution`); no table extract is committed |
 | Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
 | Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
@@ -115,7 +129,7 @@ and the engine design do not diverge:
 | Generated-code / descriptor / rule-registry drift | PASS | `scripts/generate_nas_proto.py --check` in CI; `SchemaCompilationTests` and `EmbeddedRuleRegistryTests` locally |
 | Pyright type checking and IDE-style typed access | PASS (local-only gate) | `evidence/pyright-report.json`, `examples/`; Pyright is **not** part of repository CI and no local result is described as a CI result |
 | NAS binary encoding / decoding | **NOT IMPLEMENTED** | `evidence/conformance.json`, boundary tests |
-| nas-codec auxiliary probe (0xC9 verification subsets only) | **PARTIAL / SUBSET ONLY**: full DescriptorSet `Load` **FAIL** (registry vocabulary and mandatory non-IEI LV/LV-E IEs); 108-rule subset `Load` **PASS**; filtered 100-rule subset `Load` **PASS**; three positive 0xC9 vectors decode/encode round-trip, four negative/incomplete vectors fail closed; no 5GMM or non-0xC9 message executed; OpenAMSM C-oracle **NOT_RUN**. Not a NAS codec and not full-descriptor verification. | [`evidence/codec-probe.json`](evidence/codec-probe.json), [`codec-probe/README.md`](codec-probe/README.md) |
+| nas-codec auxiliary probe | **LOADER / SUBSET EVIDENCE**: full DescriptorSet `Load` **PASS** with native registry v5, untrimmed; 108-rule and filtered 100-rule subsets `Load` **PASS**; three positive 0xC9 vectors decode/encode round-trip, four negative/incomplete vectors fail closed; full-descriptor Decode/Encode **NOT_RUN**; no 5GMM or non-0xC9 message executed at runtime; OpenAMSM C-oracle **NOT_RUN**. Not a NAS codec and not full runtime verification. | [`evidence/codec-probe.json`](evidence/codec-probe.json), [`codec-probe/README.md`](codec-probe/README.md) |
 
 ## Layout
 
@@ -435,10 +449,10 @@ spans), not only against a plain-text conversion:
   encoder/decoder here. `evidence/conformance.json` states
   `nas_binary_encoding: NOT_IMPLEMENTED` and the tests enforce that no such
   symbol appears.
-- The Codec probe results are for the 0xC9 verification subsets only. They do not
+- The Codec probe Loader result covers the complete DescriptorSet, but its
+  runtime vectors are for the 0xC9 verification subsets only. They do not
   establish full-descriptor decoding, any 5GMM or other 5GSM message family, or
-  a production NAS codec. The full DescriptorSet still fails the pinned engine's
-  `Load`, and the OpenAMSM C-oracle comparison is **NOT_RUN**.
+  a production NAS codec. The OpenAMSM C-oracle comparison is **NOT_RUN**.
 - No Free5GC replacement, no `ca-client-tools` Codec change, no Provider v3
   JSON/YAML contract change, no `ca-agent-next` Runtime/Host change, no Owner
   contract change.
@@ -469,12 +483,12 @@ spans), not only against a plain-text conversion:
    max-one-entry lists, bit-level partial delegation) and are recorded in notes;
    (c) external-specification versions are only pinned where a hash-verified
    local document exists (24.008 V19.5.0, 24.007 V19.5.0, 23.003 V19.8.0);
-   many references remain non-specific; (d) the full descriptor does not load
-   on the pinned nas-codec build (engine capability gaps: registry vocabulary
-   version, mandatory imperative IEs, half-octet header fields, security
-   wrapper, four rule kinds); the current 0xC9 probe records 108/100-rule subset
-   Load PASS results, but only the 0xC9 message family was exercised and full
-   descriptor Decode/Encode remains blocked; the OpenAMSM C-oracle is NOT_RUN;
+   many references remain non-specific; (d) the Phase 2-B Loader now loads the
+   complete descriptor natively on registry v5 (no trimming, no registry
+   override), but full-descriptor Decode/Encode Runtime, Rule Interpreter and
+   security runtime remain unimplemented; the current 0xC9 probe records
+   108/100-rule subset Load PASS results plus seven vectors, but only the 0xC9
+   message family was exercised at runtime; the OpenAMSM C-oracle is NOT_RUN;
    (e) `rights_status` remains `review-required` even though the verbatim scan is 0. See
    [docs/full-schema-20261215.md](docs/full-schema-20261215.md) §8 and
    [docs/codec-capability-gaps.md](docs/codec-capability-gaps.md).

@@ -1,6 +1,9 @@
 # Package locks pin the exact committed bytes.
 packages/** text eol=lf
 
+# The public nascodec.v1 contract is compared byte-for-byte with nas-codec.
+contracts/** text eol=lf
+
 # The protoc descriptor set is a binary fixture; text normalization would corrupt it.
 packages/ca/protocol/nas/v1/**/*.pb binary
 

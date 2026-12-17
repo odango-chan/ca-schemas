@@ -1524,10 +1524,138 @@ class VersionConsistencyTests(unittest.TestCase):
         self.assertEqual(conformance["schema_version"], "2.2.0")
         self.assertEqual(RULES["schema_version"], "2.2.0")
 
+    def test_all_nas_messages_declare_the_file_schema_version(self):
+        for file_proto in committed_file_descriptor_set().file:
+            file_meta = (
+                file_proto.options.Extensions[options.nas_file]
+                if file_proto.options.HasExtension(options.nas_file)
+                else None
+            )
+            if file_meta is None:
+                continue
+            for msg in file_proto.message_type:
+                if not msg.options.HasExtension(options.nas_message):
+                    continue
+                meta = msg.options.Extensions[options.nas_message]
+                self.assertEqual(
+                    meta.schema_version,
+                    file_meta.schema_version,
+                    f"{file_proto.name}:{msg.name}",
+                )
+
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
         self.assertEqual(meta.rules_registry_version, 5)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
+
+
+class Phase2BLoaderMetadataTests(unittest.TestCase):
+    """D-03/D-07 metadata checks for the complete 5GS NAS schema."""
+
+    def _messages(self):
+        for file_proto in committed_file_descriptor_set().file:
+            if file_proto.name not in ("nas_5gmm.proto", "nas_5gsm.proto"):
+                continue
+            for msg in file_proto.message_type:
+                yield file_proto, msg
+
+    def test_wire_role_classification_counts(self):
+        counts = {
+            "HEADER": 0,
+            "SPARE_HALF_OCTET": 0,
+            "MANDATORY_IE": 0,
+            "OPTIONAL_IE": 0,
+        }
+        total = 0
+        decoder_only = 0
+        for _, msg in self._messages():
+            if not msg.options.HasExtension(options.nas_message):
+                continue
+            for field in msg.field:
+                self.assertTrue(
+                    field.options.HasExtension(options.nas),
+                    f"{msg.name}.{field.name} has no (nas) metadata",
+                )
+                meta = field.options.Extensions[options.nas]
+                total += 1
+                if meta.decoder_only:
+                    decoder_only += 1
+                    self.assertEqual(
+                        meta.wire_role,
+                        options.NAS_WIRE_ROLE_UNSPECIFIED,
+                        f"decoder_only field {msg.name}.{field.name} must not have a wire role",
+                    )
+                    continue
+                self.assertNotEqual(
+                    meta.wire_role,
+                    options.NAS_WIRE_ROLE_UNSPECIFIED,
+                    f"{msg.name}.{field.name} has no wire role",
+                )
+                role = options.NasWireRole.Name(meta.wire_role).removeprefix("NAS_WIRE_ROLE_")
+                self.assertIn(role, counts, f"unexpected wire role {role} on {msg.name}.{field.name}")
+                counts[role] += 1
+        self.assertEqual(total, 670)
+        self.assertEqual(decoder_only, 1)
+        self.assertEqual(counts, {
+            "HEADER": 195,
+            "SPARE_HALF_OCTET": 46,
+            "MANDATORY_IE": 63,
+            "OPTIONAL_IE": 365,
+        })
+
+    def test_wire_role_only_on_top_level_nas_message_fields(self):
+        for file_proto in committed_file_descriptor_set().file:
+            if not file_proto.name.startswith("nas_"):
+                continue
+            for msg in file_proto.message_type:
+                top_level = msg.options.HasExtension(options.nas_message)
+                for field in msg.field:
+                    if not field.options.HasExtension(options.nas):
+                        continue
+                    meta = field.options.Extensions[options.nas]
+                    if not top_level:
+                        self.assertEqual(
+                            meta.wire_role,
+                            options.NAS_WIRE_ROLE_UNSPECIFIED,
+                            f"{msg.name}.{field.name} declares a wire_role outside a nas_message",
+                        )
+
+    def test_security_protected_message_has_generic_envelope_metadata(self):
+        envelope = None
+        for _, msg in self._messages():
+            if msg.name == "SecurityProtected5gsNasMessage":
+                envelope = msg
+                break
+        self.assertIsNotNone(envelope)
+        self.assertEqual(envelope.options.Extensions[options.nas_message].message_type_code, 0)
+        self.assertTrue(envelope.options.HasExtension(options.nas_envelope))
+        meta = envelope.options.Extensions[options.nas_envelope]
+        self.assertEqual(meta.role, options.NAS_ENVELOPE_ROLE_SECURITY_PROTECTED)
+        self.assertEqual(len(meta.selector), 2)
+        self.assertEqual(meta.selector[0].field.field, "extended_protocol_discriminator")
+        self.assertEqual(list(meta.selector[0].enum_values), ["EXTENDED_PROTOCOL_DISCRIMINATOR_5GMM"])
+        self.assertEqual(meta.selector[1].field.field, "security_header_type")
+        self.assertEqual(
+            list(meta.selector[1].enum_values),
+            [
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_WITH_NEW_5G_NAS_SECURITY_CONTEXT",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_5G_NAS_SECURITY_CONTEXT",
+            ],
+        )
+        self.assertEqual(meta.opaque_payload.field, "plain_5gs_nas_message")
+        self.assertEqual(meta.opaque_payload_min_octets, 2)
+        self.assertEqual(meta.opaque_payload_max_octets, 65535)
+        self.assertEqual(meta.opaque_payload_boundary, options.NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END)
+        payload = next(field for field in envelope.field if field.name == "plain_5gs_nas_message")
+        payload_meta = payload.options.Extensions[options.nas]
+        self.assertEqual(payload_meta.value_min_octets, 2)
+        self.assertEqual(payload_meta.value_max_octets, 65535)
+        self.assertEqual(payload_meta.format, options.NAS_IE_FORMAT_V)
+        self.assertEqual(payload_meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        self.assertFalse(payload_meta.HasField("iei"))
+        self.assertEqual(payload_meta.wire_role, options.NAS_WIRE_ROLE_MANDATORY_IE)
 
 
 if __name__ == "__main__":

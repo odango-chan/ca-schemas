@@ -172,6 +172,52 @@
         },
         "note": "CI run for the unit=0 receive-semantics content head. The follow-up evidence commit that records this run changes documentation/evidence only and does not change the descriptor, generated artifacts, validator or tests."
       }
+    },
+    "phase_b_loader_registry_v5_20261216": {
+      "scope": "Phase 2-B Loader / Registry v5: explicit NasWireRole on all 670 top-level fields, dual-origin coordinate metadata checks, generic security-envelope metadata on SecurityProtected5gsNasMessage, native registry v5 only.",
+      "schema_version": "2.2.0",
+      "rules_registry_version": 5,
+      "rule_count": 833,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+      "descriptor_bytes": 1241029,
+      "public_contract": {
+        "repository": "odango-chan/nas-codec",
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
+        "extension_count": "nas_file, nas_message, nas_ie, nas_wire, nas, nas_envelope (52210-52215)"
+      },
+      "engine_pin": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The closeout also corrects PduSessionModificationRequest's stale message-level schema_version from 2.1.0 to the file-level 2.2.0; no wire-facing field or type changed. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
+      "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
+      "role_counts": {
+        "HEADER": 195,
+        "SPARE_HALF_OCTET": 46,
+        "MANDATORY_IE": 63,
+        "OPTIONAL_IE": 365,
+        "decoder_only": 1,
+        "total": 670
+      },
+      "envelope": "SecurityProtected5gsNasMessage: role security-protected; selector EPD=5GMM + security_header_type in {1,2,3,4}; opaque plain_5gs_nas_message payload (MANDATORY_IE, minimum 2 octets including the TS 38.509 Test Mode Control exception) with to-envelope-end boundary; no security runtime.",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK with pinned protoc 37.0 and workspace temp directory",
+        "validate_nas_rules_check_coverage": "OK; 108/833 rules reachable from 0xC9; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; 0xC9 wire metadata complete=NO",
+        "validate_registry": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN because inputs were not provisioned",
+        "nas_tests": "final closeout: schema suites 182 tests OK, 3 external-DOCX skips; full unittest discover 295 tests OK, 9 skips (external 3GPP source/optional gates)",
+        "codec_probe_tests": "PASS (go test -v -count=1 ./...; controlled build and preflight tests on Windows PowerShell)",
+        "codec_probe_full_load": "PASS with LoadOptions{}; 58 messages; full untrimmed descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; Decode/Encode NOT_RUN",
+        "codec_probe_subsets": "Historical diagnostic PASS for 108-rule and 100-rule subsets; not rerun in the final closeout full-descriptor pass",
+        "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
+        "openamsm_c_oracle": "NOT_RUN"
+      },
+      "ci_run": "PASS: nas-codec PR #6 pull_request run 49966454177 (head aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0; build, vet, gofmt, go test and race tests) and ca-schemas pull_request run 49966709691 (head 12b99eabb304919ca4e6f88acc03eae61d767ae3; pinned protoc, generated-artifact check, rule coverage, NAS schema gates and registry suite). The full-descriptor Load is a separate controlled local probe result with engine aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0 and descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; it is not claimed as a CI run. Decode/Encode and runtime remain NOT_RUN.",
+      "probe_run_id": null,
+      "probe_head": "12b99eabb304919ca4e6f88acc03eae61d767ae3",
+      "probe_engine_commit": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "probe_descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+      "probe_result": "PASS",
+      "probe_execution": "controlled local build (not CI)"
     }
   },
   "public_contracts": {
@@ -180,12 +226,12 @@
       "nascodec/v1/nas_options.proto": {
         "repository": "odango-chan/nas-codec",
         "path": "contracts/nascodec/v1/nas_options.proto",
-        "commit": "1ad5f90dc810967974d31d6bc311c827703bc6be",
-        "commit_date": "2026-12-14T18:04:48+08:00",
-        "commit_subject": "feat: introduce descriptor-driven 5GS NAS codec library",
-        "branch": "main (origin/main at the pin)",
-        "sha256": "f4a6ba8994c59977828deb3460bb8630188a7f47e559306ac357c6ccd0aa79c9",
-        "bytes": 46256,
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "commit_date": "2026-12-16T17:09:31+08:00",
+        "commit_subject": "feat(contract): add wire role and security envelope metadata",
+        "branch": "feat/phase2b-loader-registry-20261216",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
         "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
         "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
         "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"

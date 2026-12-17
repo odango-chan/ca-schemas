@@ -1,0 +1,56 @@
+name: Phase 2-B full descriptor codec probe
+
+on:
+  push:
+    branches: [feat/nas-phase2b-descriptor-20261216]
+
+permissions:
+  contents: read
+
+jobs:
+  full-descriptor-load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.2"
+          cache: false
+      - name: Fetch exact nas-codec PR head
+        env:
+          ENGINE_COMMIT: e4060d18c2eb0e2d10463d3a13bf413302152a84
+        run: |
+          set -euo pipefail
+          engine_dir="packages/ca/protocol/nas/v1/nas-codec-pinned"
+          git clone https://github.com/odango-chan/nas-codec.git "$engine_dir"
+          git -C "$engine_dir" checkout --detach "$ENGINE_COMMIT"
+          test "$(git -C "$engine_dir" rev-parse HEAD)" = "$ENGINE_COMMIT"
+          test -z "$(git -C "$engine_dir" status --porcelain)"
+      - name: Pin probe to the exact checked-out engine
+        env:
+          ENGINE_COMMIT: e4060d18c2eb0e2d10463d3a13bf413302152a84
+        run: |
+          printf '{\n  "engine_commit": "%s"\n}\n' "$ENGINE_COMMIT" > packages/ca/protocol/nas/v1/codec-probe/engine-pin.json
+      - name: Test, build and load the full untrimmed descriptor
+        env:
+          ENGINE_COMMIT: e4060d18c2eb0e2d10463d3a13bf413302152a84
+          GOWORK: "off"
+          GOENV: "off"
+          GOFLAGS: ""
+        working-directory: packages/ca/protocol/nas/v1/codec-probe
+        run: |
+          set -euo pipefail
+          go version
+          go test ./...
+          go list -m -json github.com/odango-chan/nas-codec
+          go build -ldflags "-X main.buildEngineCommit=$ENGINE_COMMIT" -o "$RUNNER_TEMP/codecprobe" .
+          "$RUNNER_TEMP/codecprobe" ../evidence/nas_schema.descriptor.pb | tee "$RUNNER_TEMP/phase2b-codec-probe.json"
+      - name: Upload full-descriptor probe evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2b-full-descriptor-codec-probe
+          retention-days: 7
+          path: ${{ runner.temp }}/phase2b-codec-probe.json

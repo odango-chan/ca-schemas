@@ -1,0 +1,436 @@
+# CA NAS ProtoBuf schema — PDU SESSION MODIFICATION REQUEST (technical validation)
+
+> **Status: technical validation branch, not a released or registered package.**
+> This package proves that ProtoBuf can carry the complete structure and the
+> 3GPP encoding metadata of one 5GS NAS message. It does **not** implement a NAS
+> binary codec, does not replace the Free5GC-based Codec, and does not modify any
+> published contract. See [Boundaries and non-claims](#boundaries-and-non-claims).
+> Rights are **not** approved: `rights_status` remains `review-required` and the
+> owner has selected Rights option B; current-tree implementation and historical
+> exposure are recorded in [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md).
+
+## Purpose
+
+The CA project needs one authoritative, machine-readable source for NAS protocol
+structure that can generate Python today, Go later, and a NAS binary codec after
+that, without maintaining a second protocol model. This package tests that
+hypothesis on the hardest realistic sample: the 3GPP TS 24.501 V19.6.2
+**PDU SESSION MODIFICATION REQUEST** (clause 8.3.7, table 8.3.7.1.1), including
+its nested QoS rule, packet filter and QoS flow description structures.
+
+The design rule is: **ProtoBuf describes protocol structure; ProtoBuf custom
+options describe 3GPP wire encoding metadata; protoc descriptors are the only
+generator input.** There is no separate CA Protocol IR and no second NAS IE
+metadata catalogue.
+
+## What is validated
+
+| Requirement | Result | Evidence |
+|---|---|---|
+| ProtoBuf schema compiles with official protoc | PASS | 4 `.proto` files, protoc 37.0 pinned with sha256, exit 0; verified in PR CI run 48708179689 (commit `4f1c58d`, `.github/workflows/validate.yml`, job `nas-proto-schema`; 90 NAS tests: 88 passed + 2 external-DOCX skips; full repo suite 189 tests) |
+| Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
+| All nested IEs described structurally | PASS, with explicit delegation boundaries | QoS rules, QoS rule, packet filter list variants, all 25 packet filter component types, QoS flow descriptions/parameters, mapped EPS contexts, ePCO, MBS container, Service-level-AA container, Non-3GPP delay budget, URSP reports, Non-3GPP device information |
+| Structured encoding metadata (not inferred from notes/names) | PASS | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, independent `length_width_rule_id` with structured 0/1/2-octet cases, `spec_conflicts` records |
+| Rule registry is part of the schema | PASS | 55 rules embedded in `(nas_file).rules` of `nas_options.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` is a byte-checked projection (`generate_nas_proto.py --check`) |
+| proto3 optional presence | PASS | `OptionalPresenceTests` |
+| repeated absent / present-empty distinction | PASS for IE presence via optional message wrapper; limitation documented | `RepeatedPresenceTests` |
+| oneof mutual exclusion | PASS | `OneofTests` (packet filter components, QoS rule filter list, ePCO containers, Service-level-AA parameters, MBS session IDs, device connection information) |
+| Enum wire values and forward compatibility | PASS | `EnumTests`, open enum preserves unknown 5GSM cause |
+| Bit-level NAS fields | PASS (descriptor compared with a spec-derived expectation fixture) | `evidence/spec-bit-expectations.json`, `SpecDerivedComparisonTests` |
+| Conditional appearance rules (message level and nested) | PASS (declared as stable rule IDs; not executable in ProtoBuf) | 17 message-level `R-MODREQ-*` rules + nested layout/placement rules in the embedded registry; `SpecDerivedComparisonTests` |
+| Table Type/Reference to schema clause mapping | LOCAL ONLY: PASS against the hash-pinned external DOCX at commit `4f1c58d` (all 21 rows); skipped in CI | `scripts/generate_nas_spec_fixture.py`; `SpecDerivedComparisonTests.test_type_reference_column_maps_to_schema_clause`; result recorded in `evidence/commands.md` §1b |
+| Mandatory header ProtoBuf presence policy | PASS | implicit proto3 presence documented and asserted; generator must always encode the four header fields |
+| Custom options readable from Python descriptors | PASS | `CustomOptionTests`, `IeiCompletenessTests` |
+| IEI / format / length / presence / order metadata completeness | CI: inventory/descriptor consistency PASS; independent table comparison is LOCAL ONLY and PASS at commit `4f1c58d` (21 rows) | `IeiCompletenessTests`; hash-pinned comparison from external DOCX (`evidence/commands.md` §1b); no table extract is committed |
+| Unknown IE / extension compatibility | PARTIAL | unknown IEs preserved in `unknown_information_elements`; order across known/unknown IEs needs an explicit `wire_position` (documented) |
+| Versioned ABI for field numbers | PASS (policy documented + reserved-range enforcement by protoc) | field numbers independent from IEIs, reserved ranges 22–99/101–199 are permanently retired, new IEs start at 200; reuse is rejected by `protoc` and by `test_reserved_field_numbers_reject_reuse`. No renumbering golden exists yet. |
+| Python `_pb2.py` + `.pyi` generation | PASS | committed under `generated/python/`; CI regenerates and byte-compares |
+| Generated-code / descriptor / rule-registry drift | PASS | `scripts/generate_nas_proto.py --check` in CI; `SchemaCompilationTests` and `EmbeddedRuleRegistryTests` locally |
+| Pyright type checking and IDE-style typed access | PASS (local-only gate) | `evidence/pyright-report.json`, `examples/`; Pyright is **not** part of repository CI and no local result is described as a CI result |
+| NAS binary encoding / decoding | **NOT IMPLEMENTED** | `evidence/conformance.json`, boundary tests |
+
+## Layout
+
+```text
+packages/ca/protocol/nas/v1/
+  nas_options.proto         custom options vocabulary: IE format/category/presence,
+                            IEI, alternate IEI, length width, bit coordinates,
+                            oneof discriminator source, delegation, specification
+                            conflicts; also hosts the embedded rule registry
+  nas_5gsm_common.proto     shared enums (message type, cause, packet filter
+                            component types, operation codes, ...)
+  nas_5gsm_ies.proto        information element value-part structures
+  nas_5gsm.proto            the message: header + 17 IE occurrences + unknown-IE
+                            collection + reserved ABI ranges
+  conditional-rules.json    generated projection of (nas_file).rules: stable rule
+                            registry (id, kind, normative reference, structured
+                            length-width/alternate-IEI parameters); byte-checked
+  ie-inventory.json         machine-checkable complete IE inventory
+  free5gc-mapping.json      Free5GC NAS v1.3.1 implementation mapping
+  pyrightconfig.json        Pyright project for the generated stubs + example
+  examples/                 typed Python example (field completion / oneof access)
+  generated/python/         protoc 37.0 output: *_pb2.py and *_pb2.pyi
+  evidence/                 descriptor set, toolchain pin, conformance, pyright
+  docs/                     IE inventory, design, Free5GC mapping
+```
+
+## Quick start
+
+```sh
+# install the pinned toolchain (protoc 37.0 + protobuf runtime 7.37.0)
+# regenerate with the pinned official protoc (never committed by magic)
+python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc
+
+# verify that generated Python/.pyi, the descriptor set and the embedded rule
+# registry match the .proto sources (this is the same command CI runs)
+python scripts/generate_nas_proto.py --protoc /path/to/protoc-37.0/bin/protoc --check
+
+# run the package gates
+NAS_PROTOC=/path/to/protoc-37.0/bin/protoc python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v
+
+# run the typed example
+python packages/ca/protocol/nas/v1/examples/pdu_session_modification_request_example.py
+```
+
+Pinned toolchain and specification provenance: `evidence/toolchain.json`.
+Actual commands and outputs: `evidence/commands.md`. The repository CI
+provisions the pinned protoc (`nas-proto-schema` job); Pyright is a local gate
+only and is not run by CI.
+
+### Optional local comparison with the external 3GPP source
+
+The two table-backed comparisons are intentionally **not run in CI**. No 3GPP
+table extract is committed. To run them locally, obtain the exact OpenAMSM
+snapshot listed in `evidence/toolchain.json`, install the optional parser
+dependency, and point the test at that external file:
+
+```sh
+python -m pip install -r requirements-nas-spec.txt
+CA_NAS_SPEC_SOURCE_DOCX=/absolute/path/24501-j62-ch8-ch9.docx python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v
+```
+
+PowerShell:
+
+```powershell
+python -m pip install -r requirements-nas-spec.txt
+$env:CA_NAS_SPEC_SOURCE_DOCX = "C:\path\to\24501-j62-ch8-ch9.docx"
+python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v
+```
+
+The generator verifies the exact SHA-256 before parsing table 45 and writes a
+temporary JSON fixture only to a path outside this repository. It does not
+download the source, retain a copy, or alter the committed schema. Without the
+environment variable, the two table-backed tests are skipped; the remaining
+descriptor, inventory, bit-field, enum and structural tests continue to run.
+
+## Design in one page
+
+- **Structure lives in messages/fields.** One message per information element.
+  The message `PduSessionModificationRequest` has exactly one field per IE
+  occurrence of table 8.3.7.1.1 (4 header fields + 17 optional IEs).
+- **Wire encoding metadata lives in custom options.** `(nas)` on a field carries
+  the IEI, alternate IEIs, IEI width (8 or 4 bits for type 1 IEs), format
+  (V/T/TV/LV/TLV/LV-E/TLV-E), TS 24.007 category, presence, canonical encoding
+  order, length-indicator width, an independent length-width rule id, value
+  min/max octets, bit coordinates, the normative clause/table, and — for oneof
+  members — the discriminator value together with its structured source
+  (`discriminator_source_kind`, `_field`, `_message`). `(nas_ie)` on an IE
+  message carries the 3GPP name, specification version, clause/table, value
+  length bounds and any structured `spec_conflicts` record.
+- **Encoding rules are structured metadata, not prose.** A generator must read
+  the typed option fields and the structured rule payloads. It must never infer
+  a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
+- **The rule registry is part of the schema.** 55 stable rules are declared in
+  `(nas_file).rules` of `nas_options.proto` and therefore serialized into
+  `evidence/nas_schema.descriptor.pb`. `conditional-rules.json` is a generated,
+  byte-checked projection, not a side-car protocol model. Length-width rules and
+  the legacy-IEI rule carry structured payloads (default width, per
+  discriminator/direction cases; primary/alternate IEI, message type).
+- **Conditional semantics are identifiers, not code.** Rules such as
+  `R-QOSRULE-PACKET-FILTER-LIST-VARIANT`, `R-EPCO-CONTAINER-LENGTH-WIDTH`
+  or `R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING` are stable IDs in the embedded
+  registry with the normative reference. The ProtoBuf schema never embeds
+  business logic; a future generator resolves the IDs.
+- **ProtoBuf field numbers are a separate ABI namespace.** They are never derived
+  from IEIs (`test_field_numbers_are_not_ieis`), never reused, and numbers
+  22–99 and 101–199 are permanently retired; a future information element is
+  assigned from 200 upward. `protoc` itself rejects any attempt to reuse a
+  reserved number. Changing an IEI in a later 3GPP release changes option data
+  only, not the ABI. The top-level message field numbers (1–21, 100) are frozen
+  for this branch. Nested information-element message field numbers are **not
+  frozen before registration**: this branch has no consumer, is not registered
+  and is not released, so corrections to nested structure may adjust them; they
+  are frozen when a package is registered.
+- **Lists preserve protocol order and framing.** Repeated fields model IE content
+  lists. Element framing that is not a plain length prefix (QoS rule identifier +
+  2-octet length, packet filter direction/identifier + 1-octet length, PCO
+  protocol identifier + 1-octet length, ...) is named by an element layout rule.
+- **Specification delegations stay explicit.** Where TS 24.501 itself delegates a
+  value structure to another specification (TS 24.008 for ePCO contents,
+  TS 24.301/24.008 for mapped EPS parameter payloads, TS 24.539 for the port
+  management container, TS 23.003 for identifiers, TS 24.526 for URSP connection
+  capability identifiers), the field is typed octets with an explicit
+  `spec_delegation` option. These are recorded specification boundaries, not
+  silent simplifications. Only the packet filter structure — which the task
+  explicitly forbids simplifying — is modelled down to every component type and
+  value layout inside TS 24.501.
+
+## Complete IE inventory
+
+The full table is in [docs/ie-inventory.md](docs/ie-inventory.md). Summary:
+
+| # | IE | IEI | Format | Total octets | Presence |
+|---|---|---|---|---|---|
+| 1 | Extended protocol discriminator | — | V | 1 | M |
+| 2 | PDU session ID | — | V | 1 | M |
+| 3 | PTI | — | V | 1 | M |
+| 4 | Message identity | — | V | 1 | M |
+| 5 | 5GSM capability | 28 | TLV | 3–15 | O |
+| 6 | 5GSM cause | 59 | TV | 2 | O |
+| 7 | Maximum number of supported packet filters | 55 | TV | 3 | O |
+| 8 | Always-on PDU session requested | B (4-bit IEI) | TV | 1 | O |
+| 9 | Integrity protection maximum data rate | 13 | TV | 3 | O |
+| 10 | Requested QoS rules | 7A | TLV-E | 7–65538 | O |
+| 11 | Requested QoS flow descriptions | 79 | TLV-E | 6–65538 | O |
+| 12 | Mapped EPS bearer contexts | 75 | TLV-E | 7–65538 | O |
+| 13 | Extended protocol configuration options | 7B | TLV-E | 4–65538 | O |
+| 14 | Port management information container | 74 | TLV-E | 4–65538 | O |
+| 15 | IP header compression configuration | 66 | TLV | 5–257 | O |
+| 16 | Ethernet header compression configuration | 1F | TLV | 3 | O |
+| 17 | Requested MBS container | 70 | TLV-E | 8–65538 | O |
+| 18 | Service-level-AA container | 72 | TLV-E | 4–65538 | O |
+| 19 | Non-3GPP delay budget | 73 | TLV-E | 6–65538 | O |
+| 20 | URSP rule enforcement reports | 36 | TLV | 4–257 | O |
+| 21 | Non-3GPP device information | 7C | TLV-E | 7–65538 | O |
+
+The count was re-derived from the specification table, not from an existing
+implementation. The Free5GC NAS v1.3.1 message struct declares 14 of the 17
+optional IEs; the three Rel-19 IEs 73, 36 and 7C are absent there. See
+[docs/free5gc-mapping.md](docs/free5gc-mapping.md).
+
+## Specification facts, extraction artefacts and contradictions
+
+Recorded because a schema must encode the specification, not silently repair it.
+Values below were re-checked against the Word source (including merged-cell grid
+spans), not only against a plain-text conversion:
+
+1. **Non-3GPP device information, PDU session type is three bits.** Table
+   9.11.4.41.1 and figure 9.11.4.41.1 give bits 3..1 with spare bits 8..4; the
+   values are `001/010/011/101` = IPv4/IPv6/IPv4v6/Ethernet (1/2/3/5), the same
+   PDU session type codes as table 9.11.4.11.1. A naive plain-text extraction of
+   the table duplicates the merged "bit 2" column and can be misread as a
+   four-bit field with values 6/7/9; that reading is wrong and is not used.
+2. **ePCO configuration protocol is three bits.** TS 24.008 table 10.5.154
+   defines "Configuration protocol (octet 3) bits 3 2 1"; bits 4..7 are spare
+   and bit 8 is the extension bit.
+3. **Maximum number of supported packet filters is 11 bits.** Table 9.11.4.9.1:
+   bit 8 of the first value octet is the MSB and bit 6 of the second value octet
+   is the LSB (8 + 3 bits); the range 17..1024 also requires 11 bits.
+4. **5GSM capability, SDNAEPC bit.** Figure 9.11.4.1.1 shows an `SDNAEPC` bit in
+   octet 4 bit 2, but table 9.11.4.1.1 does not define it in V19.6.2. The bit is
+   represented with an explicit "undefined in this release" note.
+5. **5GSM capability, reserved ATSSS-ST code points.** Table 9.11.4.1.1 lists
+   codes 0..3 and marks the rest reserved; the enum keeps them open (proto3 open
+   enum) rather than inventing names.
+6. **Mapped EPS bearer contexts legacy IEI.** Table 8.3.7.1.1 note allows IEI
+   `7F` from UEs compliant with version 15.2.1 or earlier. The schema models
+   IEI `75` with a structured `(nas).alternate_iei { iei: 0x7F ... }` entry and
+   the rule `R-MAPPED-EPS-LEGACY-IEI-7F` (kind `alternate-iei`) records the
+   primary/alternate codepoint and the message type; the mapping is not carried
+   only in a free-form note.
+7. **Non-3GPP delay budget minimum length contradicts itself.** Clause 9.11.4.37
+   says "minimum length of 8 octets" while table 8.3.7.1.1 says `6-n` and figure
+   9.11.4.37.1 requires three value octets. The contradiction is recorded as a
+   structured `spec_conflicts` entry on the IE metadata with
+   `validator_treatment: DO_NOT_ENFORCE_PENDING_REVIEW`; the schema follows the
+   table/figure (value minimum 3) and a strict validator must not report the
+   disputed clause value as an unconditional normative conclusion.
+8. **Ethernet header compression configuration length is not a defect.** The
+   table's `TLV` length 3 and clause 9.11.4.28's "length of 3 octets" agree; the
+   value part is one octet.
+9. **Maximum number of supported packet filters is 11 bits.** Eight bits of the
+   first value octet plus bits 8..6 of the second value octet; bits 5..1 of the
+   second octet are spare. The earlier "ten-bit" phrasing was wrong and is
+   corrected in the IE comment, the inventory and `spec-bit-expectations.json`.
+10. **The official specification date and the internal snapshot date are
+    different facts.** TS 24.501 V19.6.2 was published in the 3GPP FTP archive
+    as `24501-j62.zip` on 2026-03-23; the OpenAMSM internal snapshot used to
+    read chapters 8–9 was imported on 2026-11-16 and has different bytes. Both
+    are recorded separately in `evidence/toolchain.json`; neither is presented
+    as the schema authoring date (2026-12-10).
+11. **Service-level-AA parameter length widths are 0, 1 or 2 octets.** The width
+    is selected by the embedded IE type: `A-` (pending indication, type 1) has no
+    length field, `10H/20H/30H/40H/50H` (type 4) use one octet and `70H` (type 6)
+    uses two octets. This is declared by the structured
+    `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` length-width rule; it is not
+    inferred from a note or from the embedded IE name.
+12. **ePCO container IDs 0023H/0024H are direction-dependent.** In the
+    MS-to-network direction (the direction of PDU SESSION MODIFICATION REQUEST)
+    TS 24.008 clause 10.5.6.3A, table 10.5.6.3A.1 defines them as "QoS rules /
+    QoS flow descriptions with the length of two octets support indicator": the
+    container contents are empty and the length is zero. They are modelled as an
+    explicitly empty `EpcoSupportIndicator` oneof member, not as QoS rules / QoS
+    flow description values; the network-to-MS value form is outside this
+    UE-to-network message and is preserved by the unknown-container fallback.
+13. **Non-3GPP device IPv6 address and prefix are mutually exclusive.** The
+    `I6ATI` bit (9.11.4.41.4) and the `I6APPI` two-bit field (9.11.4.41.5)
+    select exactly one of an IPv6 address or an IPv6 prefix. Both connection
+    information messages model this as a oneof with a structured sibling-field
+    discriminator, not as two independently optional fields.
+
+## Rights, provenance and publication status
+
+- This package is **CA-authored, derived from 3GPP TS 24.501 clause references**
+  and factual IE metadata. The independent rights analysis is
+  [docs/nas-rights-risk.md](../../../../../docs/nas-rights-risk.md): owner selected
+  option B, so the full-table extract is removed from the current tree and the
+  two table-backed comparisons use a hash-pinned external DOCX locally only.
+- `rights_status` is **review-required**. No license is granted, no
+  redistribution or publication is authorized, and the package must not be
+  registered, released or tagged until the repository owner records a rights
+  decision (see `docs/publication-and-rights.md` and `CONTRIBUTING.md`). This
+  branch does not claim that rights have been approved.
+- The source specifications themselves are **external evidence**, not committed
+  documents: TS 24.501 V19.6.2, TS 24.007 V19.5.0 and TS 24.008 V19.5.0 are
+  identified by version, origin and (where available) hash in
+  `evidence/toolchain.json`. The 24.501 entry records the official 3GPP archive
+  publication date (2026-03-23) and the OpenAMSM internal snapshot import date
+  (2026-11-16) as separate provenance facts; the 24.007/24.008 archives are
+  public 3GPP FTP downloads without a repository-held hash, so their provenance
+  is "external, re-downloadable by version/URL", not "reproducible from this
+  repo".
+
+## Boundaries and non-claims
+
+- ProtoBuf serialization success is **not** NAS binary encoding. There is no NAS
+  encoder/decoder here. `evidence/conformance.json` states
+  `nas_binary_encoding: NOT_IMPLEMENTED` and the tests enforce that no such
+  symbol appears.
+- No Free5GC replacement, no `ca-client-tools` Codec change, no Provider v3
+  JSON/YAML contract change, no `ca-agent-next` Runtime/Host change, no Owner
+  contract change.
+- No package release, no tag, no merge. This branch is a Draft PR for review.
+- The package is deliberately **not registered** in `catalog/index.yaml` and has
+  no `manifest.yaml` or `source.lock.yaml`. This is an **explicit, owner-approved
+  exception for a technical validation branch**, not a governance-compliant
+  package: `CONTRIBUTING.md` requires every package change to add a manifest,
+  lock and catalog entry, and the registry's `contract.kind` /
+  `file.document_kind` enums have no protobuf contract kind. Registering it would
+  require the registry schema change described in "Known limitations" below. Do
+  not describe this branch as a registered or releasable package.
+- The directory `packages/ca/protocol/nas/v1/` is a provisional validation
+  layout. A future registered package must follow
+  `packages/<namespace>/<domain>/<package-name>/` from `docs/package-format.md`
+  and the `schema_version` values in this branch are validation metadata, not a
+  released contract version.
+
+## Known limitations and open issues
+
+1. **repeated absent vs present-empty cannot be distinguished by ProtoBuf
+   itself.** A bare `repeated` field serializes identically when absent and when
+   present with zero elements. The IE-level distinction is preserved because the
+   IE occurrence is an `optional` message (presence of the wrapper is the IE
+   presence). Any future IE whose *value part* legitimately has an empty list but
+   no other content would need an explicit presence marker. This is inherent to
+   ProtoBuf, not a defect of this schema.
+2. **Wire ordering across different IE fields is not representable.** ProtoBuf
+   preserves order within one repeated field, not across fields. A byte-exact NAS
+   re-encoder must either re-emit a canonical IE order (spec order) or keep
+   `wire_position` in the unknown-IE collection. Byte-exact round-trip is
+   therefore not claimed. The canonical order is recorded in `encoding_order`;
+   the unknown-IE `wire_position` is decoder evidence, not a way for the
+   ProtoBuf serializer to interleave known and unknown fields.
+3. **Conditional semantics need a generator or validator.** `oneof` expresses
+   mutual exclusion, but not "this oneof variant is required *because* a sibling
+   enum has value X", nor count/list agreement. Encoding-level facts that a
+   generator needs (oneof discriminator source, alternate IEI, length-field
+   width) are now structured metadata; message-inclusion conditions (clause
+   8.3.7.x), element layout rules and direction-specific prohibitions remain
+   stable rule IDs plus normative references, because their semantics are not
+   declaratively encodable in this round. The tests verify that every rule ID is
+   registered and that the structured payloads agree with the descriptor.
+4. **Delegated value structures remain delegated.** ePCO inner protocol contents
+   (PPP/LCP/PAP/CHAP/IPCP), mapped EPS parameter payloads (TS 24.301/24.008),
+   the port management container (TS 24.539), TMGI internal coding (TS 23.003),
+   URSP connection capability identifier size (TS 24.526) and FQDN coding are
+   typed octets with an explicit delegation. Fully modelling them would require
+   additional per-specification schema packages, not a NAS IE schema shortcut.
+5. **Unknown information elements are preserved with limits.** The collection
+   records IEI, IEI width, format, length, value, `value_bit_offset` (for 4-bit
+   type 1 IEIs) and `wire_position`. It cannot preserve a half-octet packing
+   beyond the modelled offset if a future release changes type 1 IEI placement,
+   and untyped ePCO containers keep their length-field width explicitly
+   (`UnknownAdditionalParameter.length_field_octets`). An unknown packet filter
+   component can only be round-tripped when its value length is known from the
+   component type; otherwise decoding of the packet filter contents must stop.
+6. **The security-protected NAS wrapper is out of scope.** This round models the
+   content of a plain 5GSM message. The security-protected 5GS NAS message
+   (EPD + security header type + MAC + sequence number, TS 24.007 clause
+   11.2.3.1) is not modelled and is not claimed.
+7. **Field numbers are semantic placeholders, not a wire contract.** The schema
+   fixes ProtoBuf field numbers, but the authoritative wire identity remains the
+   IEI in the custom options; a codec generator must not use field numbers as IEIs.
+8. **Registry integration is unresolved.** ca-schemas currently publishes
+   OpenAPI Source Bundles, capability inventories, Owner contract bundles, codec
+   contracts and schema sets. It has no protobuf package kind, no generated-code
+   file kind and no protobuf validation profile. The minimal extension proposal
+   (protobuf contract kind, generated-artifact kinds, manifest/catalog/lock
+   organization, compile/descriptor/generated-code drift gates, rights gate) is
+   [docs/registry-protobuf-extension.md](../../../../../docs/registry-protobuf-extension.md).
+   Registering this schema requires that reviewed extension; this branch is
+   intentionally left outside the release registry and remains Draft.
+9. **protoc / protobuf runtime pinning.** Generated Python is only valid with a
+   compatible protobuf runtime; `requirements.txt` pins `protobuf==7.37.0` for
+   the test suite. Regeneration must use the pinned official protoc; the
+   generator refuses a different compiler version. The repository CI installs
+   protoc 37.0 (sha256-verified), runs the compile and the
+   `scripts/generate_nas_proto.py --check` drift gate, so the byte-level drift
+   gate is no longer a maintainer-local convention. Pyright remains a local gate
+   only (see item 11).
+10. **Python is the only generated language in this round.** Go generation is not
+    performed (no unnecessary Go dependency was introduced). The descriptor set is
+    the input a Go generator would consume.
+11. **Pyright is not a CI gate.** `evidence/pyright-report.json` is a local
+    authoring result (0 errors / 0 warnings with pyright 1.1.414). It is not a
+    repository-CI result and must never be described as one; adding Pyright to CI
+    is a separate explicit decision (documented in `conformance.json` and the CI
+    workflow's notice step).
+
+## Next steps (Establishment / Release / 5GMM, Go, codec generator)
+
+The recommended path is in [docs/design.md](docs/design.md#readiness-and-next-steps).
+Short version:
+
+1. Build a **generator** that reads the `FileDescriptorSet` (which now carries
+   structure, encoding metadata *and* the rule registry) and emits (a) a
+   table-driven NAS encoder/decoder for the modelled message and (b) a validator
+   that enforces mandatory/conditional rules. No side-car rule file is needed;
+   `conditional-rules.json` exists only as a checked projection for humans and
+   tooling.
+2. Add the **remaining 5GSM lifecycle messages** (Establishment, Release) by
+   reusing the IE messages already defined here; the IE structures are the
+   expensive part and they are shared.
+3. **5GMM** messages need their own IE family but the same option vocabulary and
+   generator; do not fold 5GMM IEs into this file.
+4. **Go** types can be generated from the same descriptor set with `protoc
+   --go_out`; the custom options are language-neutral.
+5. Resolve **registry governance** (protobuf contract/artifact kinds,
+   descriptor and generated-code drift gates) using
+   [docs/registry-protobuf-extension.md](../../../../../docs/registry-protobuf-extension.md)
+   before registering or releasing anything. Rights must also be decided first.
+6. Keep NGAP on ASN.1/APER; only reuse the upper-layer generation/diagnostic
+   machinery, never the NAS IE schema.
+
+## Specification provenance
+
+- 3GPP TS 24.501 V19.6.2 — two separately recorded artefacts:
+  - official 3GPP archive `24501-j62.zip` (sha256
+    `ac94ed96…757d9d`), published in the 3GPP FTP archive on **2026-03-23**;
+  - OpenAMSM internal snapshot `24501-j62-ch8-ch9.docx` (sha256
+    `c9529ab7…ebcbcc`, chapters 8 and 9), imported from the pinned OpenAMSM
+    snapshot on **2026-11-16**, with different bytes from the official docx.
+- 3GPP TS 24.007 V19.5.0 (ETSI/3GPP archive `24007-j50.zip`) for IE formats,
+  categories, IEI and length-indicator rules.
+- 3GPP TS 24.008 V19.5.0 (3GPP archive `24008-j50.zip`) for PCO/ePCO contents.
+
+Full pin, version, official date, snapshot date and hashes: `evidence/toolchain.json`.

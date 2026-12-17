@@ -1,0 +1,93 @@
+{
+  "evidence_version": 3,
+  "schema_identity": "ca.protocol.nas.v1",
+  "schema_version": "1.1.0",
+  "specification": "3GPP TS 24.501 V19.6.2",
+  "message": "PDU SESSION MODIFICATION REQUEST",
+  "rights_status": "review-required; no 3GPP/ETSI rights or redistribution permission is approved. The committed full-table extract has been removed from the current tree. A hash-pinned local-only comparison fixture may be generated from the external OpenAMSM DOCX and must be written outside the repository. This change does not erase the earlier public commit containing the extract. See docs/nas-rights-risk.md.",
+  "runtime_scope": {
+    "authoring_environment": {
+      "python": "3.14.6",
+      "protobuf_runtime": "7.37.0",
+      "protoc": "37.0",
+      "pyright": "1.1.414 (local only, not in repository CI)"
+    },
+    "ci_environment": {
+      "python": "3.12.16",
+      "protobuf_runtime": "7.37.0",
+      "protoc": "37.0 (pinned asset protoc-37.0-linux-x86_64.zip, sha256 verified in the workflow)",
+      "protoc_in_ci": true,
+      "pyright_in_ci": false,
+      "workflow": ".github/workflows/validate.yml (job nas-proto-schema)",
+      "commands": [
+        "python scripts/generate_nas_proto.py --protoc <pinned protoc> --check",
+        "python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture -v"
+      ],
+      "observed_ci_run": {
+        "status": "SUCCESS",
+        "run_id": 48708179689,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/48708179689",
+        "commit": "4f1c58d82342452d1049d6e2c9efea92c4c172ec",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned protoc 37.0 installed and verified; schema compilation and generated-artifact drift gate passed; 90 tests ran, 88 passed and 2 external-DOCX table comparisons skipped as designed.",
+          "registry": "SUCCESS: full test suite (189 tests, 10 skipped: 6 pre-existing external-source skips + 2 protoc-dependent + 2 external-DOCX), registry/package gates and portal build passed."
+        },
+        "note": "CI run for the 2026-12-11 review-correction code/test state at commit 4f1c58d, which includes the corrected TS 24.008 ePCO citation; later commits on this branch are evidence/documentation only and cannot change the validated artifacts. No external 3GPP source document was downloaded or provisioned in CI; Pyright remains local-only. Run 48706406912 on commit 5ed5b24 validated the pre-citation-correction state, and run 48695488331 on commit 8b12230 validated the pre-correction Rights option B state."
+      },
+      "local_spec_comparison_execution": {
+        "local_only": true,
+        "not_a_ci_result": true,
+        "executed_at_commit": "4f1c58d82342452d1049d6e2c9efea92c4c172ec",
+        "command": "CA_NAS_SPEC_SOURCE_DOCX=<external DOCX> NAS_PROTOC=<pinned protoc> python -m unittest tests.test_nas_proto_schema.SpecDerivedComparisonTests -v",
+        "source": {
+          "kind": "OpenAMSM pinned upstream snapshot",
+          "file_name": "24501-j62-ch8-ch9.docx",
+          "sha256": "c9529ab724caae9ccf8342b735ccdeebb92ca92d5349ad759c09ed38e5ebcbcc"
+        },
+        "result": {
+          "tests_run": 8,
+          "outcome": "OK",
+          "table_backed_tests_executed": [
+            "test_spec_table_fixture_matches_descriptor (all 21 rows: 4 mandatory + 17 optional, vs descriptor/inventory)",
+            "test_type_reference_column_maps_to_schema_clause (all 21 Type/Reference clauses vs schema clauses)"
+          ]
+        },
+        "note": "executed locally against commit 4f1c58d (the code/test state; the citation correction in this commit changes proto notes only, not wire or assertions); the fixture was generated to a temporary path outside the repository from the SHA-256-verified DOCX, and no table extract is committed. Local full shapes: module pair 90 tests OK (skipped=0); full suite 189 tests OK (skipped=6)."
+      }
+    }
+  },
+  "rule_registry": {
+    "authoritative_source": "packages/ca/protocol/nas/v1/nas_options.proto (nas_file).rules, serialized into evidence/nas_schema.descriptor.pb",
+    "projection": "packages/ca/protocol/nas/v1/conditional-rules.json",
+    "registry_version": 2,
+    "integrity": "scripts/generate_nas_proto.py --check byte-compares the projection; tests compare the projection with the embedded descriptor registry",
+    "drift_gates": [
+      "proto -> generated Python/.pyi",
+      "proto -> FileDescriptorSet",
+      "proto rule registry -> conditional-rules.json"
+    ]
+  },
+  "validation_scope": {
+    "protobuf_serialization": "VERIFIED by tests; this proves ProtoBuf wire round-trip of the modelled structure only",
+    "protobuf_compile_in_ci": "VERIFIED in GitHub Actions run 48708179689 (job nas-proto-schema, commit 4f1c58d): pinned protoc 37.0 installed, compile and --check drift gate passed, 90 NAS tests with 2 external-DOCX skips.",
+    "rule_registry_consistency": "VERIFIED by tests: the embedded (nas_file).rules registry and its conditional-rules.json projection agree",
+    "nas_binary_encoding": "NOT_IMPLEMENTED; no NAS encoder or decoder exists in this package and none is claimed",
+    "nas_binary_decoding": "NOT_IMPLEMENTED",
+    "nas_codec_round_trip": "NOT_CLAIMED",
+    "ide_type_checking": "VERIFIED locally with pyright (0 errors / 0 warnings); not part of repository CI",
+    "protoc_version": "37.0 (official release)",
+    "python_runtime": "3.12.16 (CI form) and 3.14.6 (authoring)",
+    "protobuf_runtime": "7.37.0",
+    "specification_table_comparison": "LOCAL_ONLY; the two table-backed tests compare all 21 rows (4 mandatory + 17 optional) and were executed locally against the exact hash-pinned external DOCX (8 tests OK, including the 21-row descriptor/inventory comparison and the 21-row Type/Reference clause mapping) and are skipped in CI because the external source is not provisioned. This is recorded as a local result, never as a CI result."
+  },
+  "explicit_non_claims": [
+    "Passing ProtoBuf SerializeToString / ParseFromString does not prove NAS binary encoding.",
+    "The ProtoBuf wire bytes are not 5GS NAS bytes and must never be used as N1 payloads.",
+    "The schema describes 3GPP TS 24.501 structure; it does not replace or modify the Free5GC-based Codec.",
+    "No Provider v3 JSON/YAML contract, ca-client-tools Codec, ca-agent-next Runtime or Owner contract is changed by this package.",
+    "No package release, tag or merge is part of this validation. The package is not registered in the release catalog.",
+    "No rights are approved: rights_status remains review-required.",
+    "The rule registry is part of the schema and travels in the FileDescriptorSet; conditional-rules.json is a byte-checked projection, not a second protocol model.",
+    "The table-derived local comparison fixture is not committed; its prior appearance in public branch history is not erased by the deletion commit."
+  ]
+}

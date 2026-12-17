@@ -3,67 +3,43 @@
 This directory holds the CA-authored harness that exercises the committed
 `FileDescriptorSet` with the independent **nas-codec** engine at the pinned
 commit in [`engine-pin.json`](engine-pin.json). It is a verification harness,
-not a protocol model, and it is **not** part of CI.
+not a protocol model, and it is **not** part of regular CI. A one-off validation workflow was used for the latest full-descriptor Load, then removed.
 
 Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-## Current result (2026-12-16, evidence version 6)
+## Latest full-descriptor Load (2026-12-17, evidence version 7)
 
-The current Phase 2-B probe ran against descriptor `evidence/nas_schema.descriptor.pb`
-(sha256 `33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc`,
-1,241,029 bytes, schema 2.2.0, registry v5, 833 rules) with the harness at
-commit `95e3a46f769897e544c20886cfeedb1ca34d4a35`. The controlled build verified
-the pinned checkout and injected its Git HEAD; preflight passed with the
-embedded pin, build-time commit and runtime HEAD all equal to
-`777de33fb857899ee10fb528adbe677435d64dc6`, `commit_match: true` and a clean
-worktree. The module replace path was `../nas-codec-pinned`, and Go
-`go1.26.6` satisfied the `go.mod` requirement `1.26.2`. The complete provenance
-is recorded in `engine_provenance` in the evidence JSON. The controlled build
-also sets `GOENV=off`, rejects a non-empty inherited `GOFLAGS` fail-closed
-(EP-09), keeps `GOWORK=off`, and uses the same controlled environment for
-`go list` and `go build`; the PowerShell and Go remote matchers agree on the
-tested cases (recorded in `source_integrity` in the evidence JSON).
+The latest one-off controlled probe used the untrimmed descriptor
+`evidence/nas_schema.descriptor.pb` (SHA-256
+`b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007`, 1,241,029 bytes, schema 2.2.0, registry v5, 833 rules)
+and the exact nas-codec PR #6 head `e4060d18c2eb0e2d10463d3a13bf413302152a84`. It ran on Go 1.26.2
+against ca-schemas checkout `f9d5b432706f24acf2add0639def3c4e4de889fc` (probe workflow run
+`49953687204`). The embedded pin, build-time commit and runtime Git HEAD all
+matched; the engine worktree was clean and the module replacement was
+`../nas-codec-pinned`.
 
-| Metric | Current result |
+| Check | Latest result |
 |---|---|
-| Schema | 2.2.0 |
-| Registry | v5 |
-| Full rules | 833 |
-| 0xC9 reachable rules | 108 |
-| 108-rule subset load | **PASS** |
-| 100-rule subset load | **PASS** |
-| 108-rule subset filtered rules | 0 |
-| 100-rule subset filtered rules | 8 |
-| Build environment isolation (EP-09) | **PASS** |
-| PowerShell/Go remote normalization parity | **PASS** (11 recorded cases; 3 follow-up cases added, not yet executed) |
-| Full DescriptorSet load | **PASS** (native registry v5; default `LoadOptions{}`) |
+| Full DescriptorSet `Load(descriptor, LoadOptions{})` | **PASS**; native registry v5; 58 NAS messages |
+| Engine identity preflight | **PASS**; pin/build/runtime commit match and clean worktree |
+| Probe harness `go test ./...` | **PASS** |
+| nas-codec PR #6 build, vet, format, tests and race tests | **PASS** (workflow run `49952631172`) |
+| ca-schemas NAS schema validation | **PASS** (workflow run `49952486990`) |
+| Full-descriptor Decode / Encode / Round-trip | **NOT_RUN** |
+| Rule Interpreter, Presence/Readiness Runtime and security runtime | **NOT_RUN** |
 | OpenAMSM C-oracle | **NOT_RUN** |
 
-The full descriptor **Loads** with the native v5 engine. This is Loader
-acceptance only: full-descriptor Decode/Encode Runtime, the Rule Interpreter,
-Presence/Readiness Runtime and security runtime were not executed by this
-phase. The subsets are derived deterministically from the same authoritative
-schema and are only auxiliary probe inputs; they must never be reported as
-full-descriptor verification or as a replacement for the schema of record.
+This proves structural Loader acceptance only. It does not claim that the
+full descriptor is runtime-decodable/encodable, that every rule executes, or
+that NAS security processing exists. The one-off probe workflow was removed
+after evidence capture; it is not a permanent cross-repository CI dependency.
 
-### Full DescriptorSet
+### Historical 0xC9 verification subsets (2026-12-16)
 
-| Attempt | Result |
-|---|---|
-| `Load(descriptor, LoadOptions{})` | **PASS**; native registry v5; 58 NAS messages; `error_offset` is null |
-| `Load(descriptor, LoadOptions{SupportedRegistryVersions:[5]})` | **PASS**; recorded as a narrowing check, not required by the native v5 engine |
-| Decode / Encode / Round-trip | **NOT_RUN** for the full descriptor; Phase 2-B is Loader-only |
-
-The full descriptor was preserved, not trimmed. The Loader validates the
-explicit `NasWireRole` fields, dual-origin coordinates, the generic security
-envelope metadata on `SecurityProtected5gsNasMessage`, rule payloads, field
-references and nested layout references. Decode/Encode of the full descriptor
-is explicitly outside this phase and is not reported as PASS.
-
-### 0xC9 verification subsets
-
-Both subsets come from `scripts/build_nas_codec_probe_subset.py` and are written
-outside the repository. The retained files are closed over the complete
+These retained diagnostic results were generated with descriptor SHA-256
+`33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc` and engine commit `777de33fb857899ee10fb528adbe677435d64dc6`; they were not rerun
+in the latest 2026-12-17 full-descriptor probe. Both subsets come from
+`scripts/build_nas_codec_probe_subset.py` and are written outside the repository. The retained files are closed over the complete
 `FileDescriptorProto.dependency` graph, including the dependency-only
 `nas_5gmm_common.proto` (zero messages). Repeated generation is byte-identical.
 
@@ -82,7 +58,7 @@ The eight filtered rules are:
 `R-SERVICE-LEVEL-AA-PARAMETER-LENGTH-WIDTH` and
 `R-SERVICE-LEVEL-AA-PAYLOAD-PAIRING`.
 
-### Vectors and runtime results
+### Historical 0xC9 subset vector/runtime results
 
 | Vector | 108-rule subset | 100-rule filtered subset |
 |---|---|---|
@@ -104,7 +80,7 @@ offset relative to the IE value buffer rather than the full NAS input (the
 octet 7); the harness records the engine value verbatim and does not reinterpret
 it.
 
-### Valid-outer-length INCOMPLETE vector
+### Historical valid-outer-length INCOMPLETE vector
 
 The vector `2e0501c9730003000001` was re-derived from the committed descriptor,
 not assumed from the candidate:

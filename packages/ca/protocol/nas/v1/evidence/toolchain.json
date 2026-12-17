@@ -188,7 +188,7 @@
         "bytes": 50619,
         "extension_count": "nas_file, nas_message, nas_ie, nas_wire, nas, nas_envelope (52210-52215)"
       },
-      "engine_pin": "777de33fb857899ee10fb528adbe677435d64dc6",
+      "engine_pin": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
       "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
       "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
       "role_counts": {
@@ -211,7 +211,12 @@
         "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
         "openamsm_c_oracle": "NOT_RUN"
       },
-      "ci_run": "Pending; generated artifacts are being synchronized and CI has not yet passed."
+      "ci_run": "PASS: nas-codec PR #6 workflow run 49952631172 (build, vet, gofmt, go test and race tests) and ca-schemas schema workflow run 49952486990; exact full-descriptor Load PASS with native registry v5 on engine e4060d18c2eb0e2d10463d3a13bf413302152a84 using descriptor SHA-256 b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007 in one-off probe workflow run 49953687204 (58 messages; Go 1.26.2). Decode/Encode and runtime remain NOT_RUN.",
+      "probe_run_id": 49953687204,
+      "probe_head": "f9d5b432706f24acf2add0639def3c4e4de889fc",
+      "probe_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
+      "probe_descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
+      "probe_result": "PASS"
     }
   },
   "public_contracts": {

@@ -1,44 +1,44 @@
 {
-  "evidence_version": 6,
-  "date": "2026-12-16",
-  "scope": "Phase 2-B Loader / Registry v5 evidence. The complete, untrimmed ca-schemas DescriptorSet now loads natively with LoadOptions{} on the pinned engine 777de33fb857899ee10fb528adbe677435d64dc6. This evidence records only Loader and structural acceptance; it is not Wire Decode/Encode Runtime, Rule Interpreter, Presence/Readiness Runtime or security runtime evidence. The full descriptor was not trimmed. The 0xC9 subsets remain diagnostic inputs, not full-descriptor or runtime oracles; the 71-rule static upper bound is not a runtime result. OpenAMSM C-oracle remains NOT_RUN.",
+  "evidence_version": 7,
+  "date": "2026-12-17",
+  "scope": "Phase 2-B Loader / Registry v5 evidence. The latest full-descriptor Load was executed against the current untrimmed ca-schemas DescriptorSet (SHA-256 b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007) with nas-codec commit e4060d18c2eb0e2d10463d3a13bf413302152a84 using a one-off controlled probe workflow. This proves structural Loader acceptance only: full-descriptor Decode/Encode, Rule Interpreter, Presence/Readiness Runtime and security runtime were not run. The 0xC9 subset and vector observations retained below are historical diagnostic evidence from 2026-12-16 against descriptor 33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc and engine 777de33fb857899ee10fb528adbe677435d64dc6; they were not rerun in the latest full-descriptor probe.",
   "baseline": {
     "repository": "odango-chan/ca-schemas",
     "pr": null,
     "branch": "feat/nas-phase2b-descriptor-20261216",
-    "head": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
+    "head": "f9d5b432706f24acf2add0639def3c4e4de889fc",
     "review_base_head": "c6ddb7faee607df9fa16e43f9775f3167ef3e0d1",
     "harness_commit": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
     "descriptor_file": "evidence/nas_schema.descriptor.pb",
-    "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+    "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
     "descriptor_bytes": 1241029,
     "rule_count": 833,
     "reachable_rules_from_0xc9": 108,
     "public_contract_sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
     "nas_codec_repository": "odango-chan/nas-codec",
-    "nas_codec_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-    "go_version": "go1.26.6",
+    "nas_codec_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
+    "go_version": "go1.26.2",
     "protobuf_version": "v1.36.12",
-    "probe_date": "2026-12-16",
-    "probe_timezone": "Asia/Shanghai",
-    "probe_time": "2026-12-16T17:38:14+08:00",
+    "probe_date": "2026-12-17",
+    "probe_timezone": "UTC",
+    "probe_time": "2026-12-17T01:47:50Z",
     "pr_status": "Draft pending"
   },
   "engine": {
     "repository": "odango-chan/nas-codec",
-    "commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
     "module": "github.com/odango-chan/nas-codec",
     "public_contract_sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
     "harness_source": "packages/ca/protocol/nas/v1/codec-probe/main.go",
     "harness_source_sha256": "ff6f216882f93d3f87a5bf4968315908495d0a6980d6095953f886e4a7f66af0",
     "harness_test_source": "packages/ca/protocol/nas/v1/codec-probe/main_test.go",
     "harness_test_source_sha256": "359dcc2ea3f7e4c7761d87c4876092d9a9c0733705b3fa58a64ab647b727968f",
-    "note": "The pinned engine build natively implements registry v5 only. LoadOptions.SupportedRegistryVersions can narrow but cannot expand that set. The full descriptor Loads with LoadOptions{}; no registry-version override is used for the native full-descriptor result. Engine provenance is recorded in engine_provenance.",
+    "note": "The latest full-descriptor probe used the exact nas-codec PR #6 head e4060d18c2eb0e2d10463d3a13bf413302152a84. The public nascodec.v1 contract hash is unchanged. The controlled one-off workflow checked out that commit, built the harness with the verified commit injected, and required the pinned, build-time and runtime commits to agree. Historical 0xC9 subset/vector results below remain tied to engine 777de33fb857899ee10fb528adbe677435d64dc6 and are not current runtime evidence.",
     "harness_commit": "95e3a46f769897e544c20886cfeedb1ca34d4a35",
     "pin_file": "packages/ca/protocol/nas/v1/codec-probe/engine-pin.json",
-    "pin_file_sha256": "6d4b53b951d806bfd786f8dcbd25b2035f6b74243e622d113bbc15c7c939725d",
+    "pin_file_sha256": "319f34098acfa15544aba4c245904f2a52d922dad5a5da99ae79233418716e30",
     "build_script": "packages/ca/protocol/nas/v1/codec-probe/build-probe.ps1",
     "build_script_sha256": "1d016c7406e1f8084943c7288a9d95155538d7a08e89c5a133e2055b091d5de8",
     "go_mod_sha256": "d0aa71422e221b1ce5b0ad6b5e378212179d2a2ae233e39b54a659c692a9dfdd",
@@ -117,55 +117,32 @@
   },
   "engine_provenance": {
     "repository": "odango-chan/nas-codec",
-    "pinned_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-    "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-    "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "pinned_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
+    "build_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
+    "runtime_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
     "commit_match": true,
     "worktree_clean": true,
     "module_replace_path": "../nas-codec-pinned",
-    "go_version": "go1.26.6",
+    "go_version": "go1.26.2",
     "go_required_version": "1.26.2",
     "preflight_status": "PASS",
-    "probe_time": "2026-12-16T17:38:14+08:00",
-    "probe_time_latest": "2026-12-16T17:39:54+08:00",
+    "probe_time": "2026-12-17T01:47:50Z",
+    "workflow_run_id": 49953687204,
+    "workflow_head": "f9d5b432706f24acf2add0639def3c4e4de889fc",
     "probe_runs": [
       {
         "target": "full_descriptor_default_native_v5",
-        "probe_time": "2026-12-16T17:38:14+08:00",
-        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
-        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "commit_match": true
-      },
-      {
-        "target": "full_descriptor_registry5_option",
-        "probe_time": "2026-12-16T17:39:54+08:00",
-        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
-        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "commit_match": true
-      },
-      {
-        "target": "subset_108_rule_vectors",
-        "probe_time": "2026-12-16T17:38:21+08:00",
-        "descriptor_sha256": "a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929",
-        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "commit_match": true
-      },
-      {
-        "target": "subset_100_rule_vectors",
-        "probe_time": "2026-12-16T17:38:22+08:00",
-        "descriptor_sha256": "685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567",
-        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
-        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "probe_time": "2026-12-17T01:47:50Z",
+        "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
+        "build_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
+        "runtime_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
         "commit_match": true
       }
     ]
   },
   "descriptor": {
     "file": "evidence/nas_schema.descriptor.pb",
-    "sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+    "sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
     "bytes": 1241029,
     "schema_version": "2.2.0",
     "rules_registry_version": 5,
@@ -185,16 +162,12 @@
       "messages": 58
     },
     "registry_5_override": {
-      "options": "LoadOptions{SupportedRegistryVersions:[5]}",
-      "loaded": true,
-      "error_code": null,
-      "error_offset": null,
-      "schema_version": "2.2.0",
-      "registry_version": 5,
-      "messages": 58,
-      "note": "The override is not required for the native v5 engine; it was recorded as a LoadOptions narrowing check."
+      "status": "NOT_RUN",
+      "note": "The latest probe tested the native default LoadOptions{} path only; no override is needed for the native v5 engine."
     },
-    "scope": "Structural Loader acceptance only. No full-descriptor Decode/Encode, Rule Interpreter, security runtime or inner plain-NAS dispatch was executed."
+    "scope": "Structural Loader acceptance only. No full-descriptor Decode/Encode, Rule Interpreter, Presence/Readiness Runtime, security runtime or inner plain-NAS dispatch was executed.",
+    "workflow_run_id": 49953687204,
+    "workflow_head": "f9d5b432706f24acf2add0639def3c4e4de889fc"
   },
   "full_descriptor_blockers": [],
   "verification_subset": {
@@ -374,7 +347,15 @@
       "note": "Both fixed standard subset outputs are byte-identical to the round-2 diagnostic subsets that manually restored nas_5gmm_common.proto. The dependency closure now produces that repair generically."
     },
     "repeated_generation_byte_identical": true,
-    "generation_observation": "Both standard subset outputs were generated twice in this run and compared byte-for-byte; the repeated outputs were identical."
+    "generation_observation": "Both standard subset outputs were generated twice in this run and compared byte-for-byte; the repeated outputs were identical.",
+    "evidence_status": "HISTORICAL_DIAGNOSTIC_NOT_RERUN",
+    "provenance": {
+      "evidence_version": 6,
+      "date": "2026-12-16",
+      "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+      "engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+      "note": "Subset generation and 0xC9 vectors were not part of the 2026-12-17 full-descriptor Loader probe."
+    }
   },
   "runtime": {
     "harness_options": {
@@ -866,11 +847,30 @@
         },
         "status": "PASS"
       },
-      "note": "The vector has a valid 4-octet NAS header, IEI 0x73 and TLV-E length 3; the 3-octet value satisfies value_min_octets. PFPI=1 indicates a packet-filter list with no derivable boundary. The filtered 100-rule subset fails through the remaining missing element-layout reference, not by executing the filtered INCOMPLETE rule."
+      "note": "The vector has a valid 4-octet NAS header, IEI 0x73 and TLV-E length 3; the 3-octet value satisfies value_min_octets. PFPI=1 indicates a packet-filter list with no derivable boundary. The filtered 100-rule subset fails through the remaining missing element-layout reference, not by executing the filtered INCOMPLETE rule.",
+      "provenance": {
+        "date": "2026-12-16",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "evidence_status": "HISTORICAL_DIAGNOSTIC_NOT_RERUN"
+      }
     },
     "probe_exit_status": {
       "all_eight_runs": 0,
-      "note": "All eight runs exited 0 and emitted JSON. This is the probe process contract, not a codec verification PASS; see exit_code_semantics."
+      "note": "All eight runs exited 0 and emitted JSON. This is the probe process contract, not a codec verification PASS; see exit_code_semantics.",
+      "evidence_status": "HISTORICAL_DIAGNOSTIC_NOT_RERUN",
+      "provenance": {
+        "date": "2026-12-16",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6"
+      }
+    },
+    "evidence_status": "HISTORICAL_DIAGNOSTIC_NOT_RERUN",
+    "provenance": {
+      "date": "2026-12-16",
+      "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+      "engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+      "note": "The retained 0xC9 subset runtime vectors are historical; they were not rerun against the refreshed descriptor or engine commit."
     }
   },
   "engine_gaps": [
@@ -1036,5 +1036,59 @@
       "resolution": "Deterministic file/message/rule traversal; full Load no longer fails.",
       "status": "CLOSED"
     }
-  ]
+  ],
+  "historical_engine_provenance": {
+    "repository": "odango-chan/nas-codec",
+    "pinned_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "commit_match": true,
+    "worktree_clean": true,
+    "module_replace_path": "../nas-codec-pinned",
+    "go_version": "go1.26.6",
+    "go_required_version": "1.26.2",
+    "preflight_status": "PASS",
+    "probe_time": "2026-12-16T17:38:14+08:00",
+    "probe_time_latest": "2026-12-16T17:39:54+08:00",
+    "probe_runs": [
+      {
+        "target": "full_descriptor_default_native_v5",
+        "probe_time": "2026-12-16T17:38:14+08:00",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "commit_match": true
+      },
+      {
+        "target": "full_descriptor_registry5_option",
+        "probe_time": "2026-12-16T17:39:54+08:00",
+        "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "commit_match": true
+      },
+      {
+        "target": "subset_108_rule_vectors",
+        "probe_time": "2026-12-16T17:38:21+08:00",
+        "descriptor_sha256": "a73f18395a1272df3d50331196faa0eb83259a40b4693f818898e547bff9d929",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "commit_match": true
+      },
+      {
+        "target": "subset_100_rule_vectors",
+        "probe_time": "2026-12-16T17:38:22+08:00",
+        "descriptor_sha256": "685d4b3869644f9a1628a790763e1b749d3c96146228ff0fa25b6cf3c4f49567",
+        "build_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "runtime_engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+        "commit_match": true
+      }
+    ]
+  },
+  "engine_gaps_provenance": {
+    "date": "2026-12-16",
+    "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+    "engine_commit": "777de33fb857899ee10fb528adbe677435d64dc6",
+    "note": "Runtime gap observations below are historical code-inspection/vector evidence and have not been revalidated against engine e4060d."
+  }
 }

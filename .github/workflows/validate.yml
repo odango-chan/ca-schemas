@@ -8,10 +8,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   nas-proto-schema:
+    permissions:
+      contents: write
     # The ProtoBuf NAS schema is validated with the pinned official protoc in
     # CI, not from a maintainer's local machine: compile, regenerate and
     # byte-compare the generated Python/.pyi modules, the descriptor set and

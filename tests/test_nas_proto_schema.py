@@ -1524,6 +1524,25 @@ class VersionConsistencyTests(unittest.TestCase):
         self.assertEqual(conformance["schema_version"], "2.2.0")
         self.assertEqual(RULES["schema_version"], "2.2.0")
 
+    def test_all_nas_messages_declare_the_file_schema_version(self):
+        for file_proto in committed_file_descriptor_set().file:
+            file_meta = (
+                file_proto.options.Extensions[options.nas_file]
+                if file_proto.options.HasExtension(options.nas_file)
+                else None
+            )
+            if file_meta is None:
+                continue
+            for msg in file_proto.message_type:
+                if not msg.options.HasExtension(options.nas_message):
+                    continue
+                meta = msg.options.Extensions[options.nas_message]
+                self.assertEqual(
+                    meta.schema_version,
+                    file_meta.schema_version,
+                    f"{file_proto.name}:{msg.name}",
+                )
+
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
         self.assertEqual(meta.rules_registry_version, 5)

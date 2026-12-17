@@ -2,9 +2,8 @@ name: Validate Registry
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main, feat/nas-phase2b-descriptor-20261216]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,12 +11,9 @@ permissions:
 
 jobs:
   nas-proto-schema:
-    permissions:
-      contents: write
     # The ProtoBuf NAS schema is validated with the pinned official protoc in
-    # CI, not from a maintainer's local machine: compile, regenerate and
-    # byte-compare the generated Python/.pyi modules, the descriptor set and
-    # conditional-rules.json, then run the descriptor-level gates.
+    # CI, not from a maintainer's local machine. Both jobs only verify; no step
+    # writes generated artifacts back into the repository or pushes commits.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,33 +40,7 @@ jobs:
           unzip -q "/tmp/${asset}" -d "${RUNNER_TEMP}/protoc"
           "${RUNNER_TEMP}/protoc/bin/protoc" --version
           echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
-      - name: Regenerate NAS descriptor and Python bindings
-        run: |
-          python scripts/generate_nas_proto.py
-          python scripts/validate_nas_rules.py --write-coverage
-      - name: Upload regenerated NAS artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: nas-phase2b-generated-artifacts
-          retention-days: 2
-          path: |
-            packages/ca/protocol/nas/v1/generated/python/**
-            packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
-            packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
-            packages/ca/protocol/nas/v1/conditional-rules.json
-            packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
-      - name: Commit regenerated NAS artifacts
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/ca/protocol/nas/v1/generated/python packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json packages/ca/protocol/nas/v1/conditional-rules.json packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(nas-schema): regenerate descriptor and coverage artifacts"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
-      - name: Verify proto compilation and generated-artifact drift
+      - name: Verify pinned proto compilation and generated artifacts
         run: python scripts/generate_nas_proto.py --check
       - name: Validate executable rule metadata and 0xC9 coverage
         run: python scripts/validate_nas_rules.py --check-coverage
@@ -83,6 +53,9 @@ jobs:
       - name: Report Pyright scope honestly
         run: |
           echo '::notice::Pyright is not part of repository CI in this round. evidence/pyright-report.json is a local authoring result and is not a CI result; adding Pyright to CI is a separate explicit decision.'
+      - name: Report full-descriptor Loader scope
+        run: |
+          echo '::notice::This job verifies schema compilation, generated artifacts, registry metadata and rule coverage. It does not execute the nas-codec full-descriptor Loader; that cross-repository check uses the pinned engine commit and is recorded separately.'
   registry:
     runs-on: ubuntu-latest
     steps:
@@ -115,7 +88,7 @@ jobs:
         if: vars.CA_CAPABILITY_CONTRACTS != ''
         shell: bash
         run: |
-          set -o pipefail  # without it, `tee` hides the validator's exit code
+          set -o pipefail
           python scripts/validate_registry.py --capability-contracts "${{ vars.CA_CAPABILITY_CONTRACTS }}" 2>&1 | tee -a validate.log
       - name: Report whether the capability contract set is configured
         if: vars.CA_CAPABILITY_CONTRACTS == ''

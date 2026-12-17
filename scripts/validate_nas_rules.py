@@ -1738,6 +1738,13 @@ def fixed_region_errors(
 def check_message_graph(registry: Registry, index: SchemaIndex, errors: Errors) -> None:
     for message_name, message in index.messages.items():
         fixed_region_errors(index, message_name, message, errors)
+        message_meta = message_option(message)
+        if message_meta is not None and message_meta.schema_version != registry.meta.schema_version:
+            fail(
+                errors,
+                f"{message_name}: schema_version {message_meta.schema_version!r} "
+                f"differs from the schema file version {registry.meta.schema_version!r}",
+            )
         for field in message.field:
             meta = field_option(field)
             if meta is None:

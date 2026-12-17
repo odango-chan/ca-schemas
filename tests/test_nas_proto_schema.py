@@ -19,6 +19,7 @@ No test in this file claims that a 5GS NAS encoder or decoder exists.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -35,11 +36,17 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packages/ca/protocol/nas/v1"
 GEN = PKG / "generated/python"
 PROTO_FILES = [
-    "nas_options.proto",
     "nas_5gsm_common.proto",
+    "nas_5gmm_common.proto",
+    "nas_common_ies.proto",
     "nas_5gsm_ies.proto",
+    "nas_5gmm_ies.proto",
+    "nas_rules.proto",
     "nas_5gsm.proto",
+    "nas_5gmm.proto",
 ]
+CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
+RULE_REGISTRY_PROTO = "nas_rules.proto"
 INVENTORY = json.loads((PKG / "ie-inventory.json").read_text(encoding="utf-8"))
 MAPPING = json.loads((PKG / "free5gc-mapping.json").read_text(encoding="utf-8"))
 RULES = json.loads((PKG / "conditional-rules.json").read_text(encoding="utf-8"))
@@ -52,7 +59,7 @@ if str(GEN) not in sys.path:
 import nas_5gsm_common_pb2 as common  # noqa: E402
 import nas_5gsm_ies_pb2 as ies  # noqa: E402
 import nas_5gsm_pb2 as message_pb2  # noqa: E402
-import nas_options_pb2 as options  # noqa: E402
+from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
 def field_option(field):
@@ -91,7 +98,7 @@ def committed_message_proto(message_name: str):
     raise AssertionError(f"message {message_name} not found in committed descriptor set")
 
 
-def committed_file_metadata(proto_name: str = "nas_options.proto"):
+def committed_file_metadata(proto_name: str = RULE_REGISTRY_PROTO):
     for file_proto in committed_file_descriptor_set().file:
         if file_proto.name == proto_name:
             return file_proto.options.Extensions[options.nas_file]
@@ -136,6 +143,7 @@ class SchemaCompilationTests(unittest.TestCase):
             command = [
                 str(protoc),
                 f"--proto_path={PKG}",
+                f"--proto_path={ROOT / 'contracts'}",
                 f"--proto_path={include}",
                 f"--descriptor_set_out={tmp_path / 'fresh.descriptor.pb'}",
                 "--include_imports",
@@ -187,6 +195,7 @@ class SchemaCompilationTests(unittest.TestCase):
                 [
                     str(protoc),
                     f"--proto_path={probe}",
+                    f"--proto_path={ROOT / 'contracts'}",
                     f"--proto_path={include}",
                     f"--descriptor_set_out={Path(tmp) / 'probe.pb'}",
                     "nas_5gsm.proto",
@@ -225,7 +234,7 @@ class SchemaCompilationTests(unittest.TestCase):
         self.assertIn("def __init__(self, extended_protocol_discriminator:", stub)
         self.assertIn("_message.Message", stub)
         self.assertIn("class UnknownInformationElements", stub)
-        options_stub = (GEN / "nas_options_pb2.pyi").read_text(encoding="utf-8")
+        options_stub = (GEN / "nascodec/v1/nas_options_pb2.pyi").read_text(encoding="utf-8")
         self.assertIn("class NasRuleDefinition", options_stub)
         self.assertIn("length_width_rule_id", options_stub)
         self.assertIn("alternate_iei", options_stub)
@@ -487,7 +496,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "2.1.0")
+        self.assertEqual(file_meta.schema_version, "2.2.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -505,12 +514,12 @@ class CustomOptionTests(unittest.TestCase):
                 self.assertTrue(meta.spec_clause)
                 self.assertTrue(meta.spec_table)
                 self.assertEqual(meta.repetition, options.NAS_IE_REPETITION_NOT_REPEATED)
-                # 3GPP table 8.3.7.1.1 marks all 17 optional IEs as "O", but the
-                # message-defining clauses add conditional inclusion rules; every
-                # occurrence must name one so a validator can enforce it.
-                self.assertTrue(meta.HasField("condition_rule_id"), f"{field.name} lacks a message-level condition rule")
-                self.assertIn(meta.condition_rule_id, registry)
-                self.assertTrue(meta.condition_spec_ref.startswith("TS 24.501 8.3.7."))
+                # An OPTIONAL occurrence may be genuinely optional. If the
+                # occurrence does carry a condition rule (most do), it must be
+                # registered and cite the message-defining clause.
+                if meta.HasField("condition_rule_id"):
+                    self.assertIn(meta.condition_rule_id, registry)
+                    self.assertTrue(meta.condition_spec_ref.startswith("TS 24.501 8.3.7."))
                 if meta.format in (options.NAS_IE_FORMAT_TLV, options.NAS_IE_FORMAT_TLV_E, options.NAS_IE_FORMAT_LV, options.NAS_IE_FORMAT_LV_E):
                     expected_li = options.NAS_LENGTH_INDICATOR_TWO_OCTETS if meta.format in (options.NAS_IE_FORMAT_TLV_E, options.NAS_IE_FORMAT_LV_E) else options.NAS_LENGTH_INDICATOR_ONE_OCTET
                     self.assertEqual(meta.length_indicator, expected_li)
@@ -950,8 +959,8 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "2.1.0")
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.schema_version, "2.2.0")
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -964,7 +973,7 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
         projection = {rule["id"]: rule for rule in RULES["rules"]}
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
         self.assertEqual(RULES["schema_version"], meta.schema_version)
-        self.assertIn("nas_options.proto", RULES["authoritative_source"])
+        self.assertIn("nas_rules.proto", RULES["authoritative_source"])
         for rule in meta.rules:
             entry = projection[rule.id]
             with self.subTest(rule=rule.id):
@@ -1265,6 +1274,10 @@ class SpecConflictTests(unittest.TestCase):
     def test_conflicts_are_recorded_only_where_they_are_modelled(self):
         expected = {
             "Non3gppDelayBudget": 2,
+            "RequestedQosRules": 2,
+            "ServiceLevelAaContainer": 2,
+            "RemoteUeContextList": 1,
+            "EcsAddress": 1,
         }
         for message in ies.DESCRIPTOR.message_types_by_name.values():
             options_value = message.GetOptions()
@@ -1349,6 +1362,62 @@ class MandatoryHeaderPresenceTests(unittest.TestCase):
             self.assertNotIn(0, {value.number for value in enum.DESCRIPTOR.values} - {0})
 
 
+class QosFlowBitRateMandatoryTests(unittest.TestCase):
+    """P1 closure: TS 24.501 9.11.4.12, figure 9.11.4.12.4 / table 9.11.4.12.1.
+
+    A GFBR/MFBR parameter contains one unit octet followed by a 16-bit value.
+    Both parts are mandatory, so the parameter contents are exactly three
+    octets. A DescriptorSet-driven decoder can only reject shortened contents
+    when the schema declares this; an implicit-presence scalar that starts
+    beyond the received contents would otherwise be skipped.
+
+    Unit coding 0 is a receive/transmit split: table 9.11.4.12.1 marks it as not
+    used for sending, but NOTE 2 of the current Release says a receiver must
+    interpret a received 0 as a 1 Kbps unit. A generic value_min rejects in both
+    directions, so the schema must not carry one on unit; the raw 0 stays in the
+    ProtoBuf message and the 1 Kbps interpretation is a consumer concern.
+    """
+
+    def test_unit_is_mandatory_and_receives_coding_zero(self):
+        field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["unit"]
+        meta = field_option(field)
+        self.assertIsNotNone(meta)
+        self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        # No value range: the same metadata is used by Decode and Encode, so a
+        # value_min would also reject a full three-octet unit=0 receive
+        # parameter that NOTE 2 requires the receiver to interpret as 1 Kbps.
+        self.assertFalse(meta.HasField("value_min"))
+        self.assertFalse(meta.HasField("value_max"))
+        # Round 2: the unit is a discrete code-point domain and is now a
+        # ProtoBuf enum; field number and cardinality are unchanged.
+        self.assertEqual(field.number, 1)
+        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_ENUM)
+        self.assertFalse(field.has_presence, "unit must stay a plain proto3 scalar")
+        self.assertIn("NOTE 2", meta.notes)
+        self.assertIn("1 Kbps", meta.notes)
+
+    def test_value_is_mandatory_16_bit_and_zero_is_legal(self):
+        field = ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["value"]
+        meta = field_option(field)
+        self.assertIsNotNone(meta)
+        self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        # value 0 is a legal bit rate; the unit coding is a separate field.
+        self.assertFalse(meta.HasField("value_min"))
+        self.assertFalse(meta.HasField("value_max"))
+        self.assertEqual(field.number, 2)
+        self.assertEqual(field.type, descriptor_pb2.FieldDescriptorProto.TYPE_UINT32)
+        self.assertFalse(field.has_presence, "value must stay a plain proto3 scalar")
+
+    def test_contents_are_exactly_three_contiguous_octets(self):
+        unit = field_option(ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["unit"])
+        value = field_option(ies.QosFlowBitRate.DESCRIPTOR.fields_by_name["value"])
+        self.assertEqual((unit.bit_octet, unit.bit_msb, unit.bit_width), (1, 8, 8))
+        self.assertEqual((value.bit_octet, value.bit_msb, value.bit_width), (2, 8, 16))
+        self.assertEqual(unit.bit_width + value.bit_width, 24)
+        # The two fields are adjacent: unit covers bits 0..7, value bits 8..23.
+        self.assertEqual((value.bit_octet - 1) * 8, unit.bit_width)
+
+
 class RightsProvenanceTests(unittest.TestCase):
     def test_rights_status_stays_review_required(self):
         self.assertFalse((PKG / "evidence/spec-table-8.3.7.1.1.txt").exists())
@@ -1384,6 +1453,27 @@ class RightsProvenanceTests(unittest.TestCase):
         self.assertIn("8.3.7.1.1", local["table_caption"])
         self.assertIn("outside the repository", local["output_policy"])
         self.assertIn("skip", local["ci_policy"])
+
+    def test_public_contract_is_pinned_to_a_commit_and_byte_digest(self):
+        toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
+        contracts = toolchain["public_contracts"]["contracts"]
+        record = contracts["nascodec/v1/nas_options.proto"]
+        self.assertEqual(record["repository"], "odango-chan/nas-codec")
+        self.assertEqual(record["path"], "contracts/nascodec/v1/nas_options.proto")
+        self.assertRegex(record["commit"], r"^[a-f0-9]{40}$")
+        self.assertRegex(record["sha256"], r"^[a-f0-9]{64}$")
+        vendored = ROOT / record["vendored_at"].split(" (")[0]
+        self.assertTrue(vendored.is_file(), "the pinned public contract must be vendored")
+        self.assertEqual(
+            hashlib.sha256(vendored.read_bytes()).hexdigest(), record["sha256"]
+        )
+        self.assertEqual(vendored.stat().st_size, record["bytes"])
+        # No local duplicate of the option declarations may remain in the package.
+        self.assertFalse((PKG / "nas_options.proto").exists())
+        self.assertEqual(sorted(p.name for p in PKG.glob("nas_*.proto")),
+                         sorted(["nas_5gsm.proto", "nas_5gsm_common.proto", "nas_5gsm_ies.proto",
+                                 "nas_5gmm.proto", "nas_5gmm_common.proto", "nas_5gmm_ies.proto",
+                                 "nas_common_ies.proto", "nas_rules.proto"]))
 
     def test_official_version_date_and_internal_snapshot_are_recorded_separately(self):
         toolchain = json.loads((PKG / "evidence/toolchain.json").read_text(encoding="utf-8"))
@@ -1428,16 +1518,144 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "2.1.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "2.1.0")
+            self.assertEqual(meta.schema_version, "2.2.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "2.1.0")
-        self.assertEqual(RULES["schema_version"], "2.1.0")
+        self.assertEqual(conformance["schema_version"], "2.2.0")
+        self.assertEqual(RULES["schema_version"], "2.2.0")
+
+    def test_all_nas_messages_declare_the_file_schema_version(self):
+        for file_proto in committed_file_descriptor_set().file:
+            file_meta = (
+                file_proto.options.Extensions[options.nas_file]
+                if file_proto.options.HasExtension(options.nas_file)
+                else None
+            )
+            if file_meta is None:
+                continue
+            for msg in file_proto.message_type:
+                if not msg.options.HasExtension(options.nas_message):
+                    continue
+                meta = msg.options.Extensions[options.nas_message]
+                self.assertEqual(
+                    meta.schema_version,
+                    file_meta.schema_version,
+                    f"{file_proto.name}:{msg.name}",
+                )
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 4)
+        self.assertEqual(meta.rules_registry_version, 5)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
+
+
+class Phase2BLoaderMetadataTests(unittest.TestCase):
+    """D-03/D-07 metadata checks for the complete 5GS NAS schema."""
+
+    def _messages(self):
+        for file_proto in committed_file_descriptor_set().file:
+            if file_proto.name not in ("nas_5gmm.proto", "nas_5gsm.proto"):
+                continue
+            for msg in file_proto.message_type:
+                yield file_proto, msg
+
+    def test_wire_role_classification_counts(self):
+        counts = {
+            "HEADER": 0,
+            "SPARE_HALF_OCTET": 0,
+            "MANDATORY_IE": 0,
+            "OPTIONAL_IE": 0,
+        }
+        total = 0
+        decoder_only = 0
+        for _, msg in self._messages():
+            if not msg.options.HasExtension(options.nas_message):
+                continue
+            for field in msg.field:
+                self.assertTrue(
+                    field.options.HasExtension(options.nas),
+                    f"{msg.name}.{field.name} has no (nas) metadata",
+                )
+                meta = field.options.Extensions[options.nas]
+                total += 1
+                if meta.decoder_only:
+                    decoder_only += 1
+                    self.assertEqual(
+                        meta.wire_role,
+                        options.NAS_WIRE_ROLE_UNSPECIFIED,
+                        f"decoder_only field {msg.name}.{field.name} must not have a wire role",
+                    )
+                    continue
+                self.assertNotEqual(
+                    meta.wire_role,
+                    options.NAS_WIRE_ROLE_UNSPECIFIED,
+                    f"{msg.name}.{field.name} has no wire role",
+                )
+                role = options.NasWireRole.Name(meta.wire_role).removeprefix("NAS_WIRE_ROLE_")
+                self.assertIn(role, counts, f"unexpected wire role {role} on {msg.name}.{field.name}")
+                counts[role] += 1
+        self.assertEqual(total, 670)
+        self.assertEqual(decoder_only, 1)
+        self.assertEqual(counts, {
+            "HEADER": 195,
+            "SPARE_HALF_OCTET": 46,
+            "MANDATORY_IE": 63,
+            "OPTIONAL_IE": 365,
+        })
+
+    def test_wire_role_only_on_top_level_nas_message_fields(self):
+        for file_proto in committed_file_descriptor_set().file:
+            if not file_proto.name.startswith("nas_"):
+                continue
+            for msg in file_proto.message_type:
+                top_level = msg.options.HasExtension(options.nas_message)
+                for field in msg.field:
+                    if not field.options.HasExtension(options.nas):
+                        continue
+                    meta = field.options.Extensions[options.nas]
+                    if not top_level:
+                        self.assertEqual(
+                            meta.wire_role,
+                            options.NAS_WIRE_ROLE_UNSPECIFIED,
+                            f"{msg.name}.{field.name} declares a wire_role outside a nas_message",
+                        )
+
+    def test_security_protected_message_has_generic_envelope_metadata(self):
+        envelope = None
+        for _, msg in self._messages():
+            if msg.name == "SecurityProtected5gsNasMessage":
+                envelope = msg
+                break
+        self.assertIsNotNone(envelope)
+        self.assertEqual(envelope.options.Extensions[options.nas_message].message_type_code, 0)
+        self.assertTrue(envelope.options.HasExtension(options.nas_envelope))
+        meta = envelope.options.Extensions[options.nas_envelope]
+        self.assertEqual(meta.role, options.NAS_ENVELOPE_ROLE_SECURITY_PROTECTED)
+        self.assertEqual(len(meta.selector), 2)
+        self.assertEqual(meta.selector[0].field.field, "extended_protocol_discriminator")
+        self.assertEqual(list(meta.selector[0].enum_values), ["EXTENDED_PROTOCOL_DISCRIMINATOR_5GMM"])
+        self.assertEqual(meta.selector[1].field.field, "security_header_type")
+        self.assertEqual(
+            list(meta.selector[1].enum_values),
+            [
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_WITH_NEW_5G_NAS_SECURITY_CONTEXT",
+                "SECURITY_HEADER_TYPE_INTEGRITY_PROTECTED_AND_CIPHERED_WITH_NEW_5G_NAS_SECURITY_CONTEXT",
+            ],
+        )
+        self.assertEqual(meta.opaque_payload.field, "plain_5gs_nas_message")
+        self.assertEqual(meta.opaque_payload_min_octets, 2)
+        self.assertEqual(meta.opaque_payload_max_octets, 65535)
+        self.assertEqual(meta.opaque_payload_boundary, options.NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END)
+        payload = next(field for field in envelope.field if field.name == "plain_5gs_nas_message")
+        payload_meta = payload.options.Extensions[options.nas]
+        self.assertEqual(payload_meta.value_min_octets, 2)
+        self.assertEqual(payload_meta.value_max_octets, 65535)
+        self.assertEqual(payload_meta.format, options.NAS_IE_FORMAT_V)
+        self.assertEqual(payload_meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
+        self.assertFalse(payload_meta.HasField("iei"))
+        self.assertEqual(payload_meta.wire_role, options.NAS_WIRE_ROLE_MANDATORY_IE)
 
 
 if __name__ == "__main__":

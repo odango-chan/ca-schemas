@@ -35,6 +35,14 @@ class NasIePresence(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NAS_IE_PRESENCE_OPTIONAL: _ClassVar[NasIePresence]
     NAS_IE_PRESENCE_CONDITIONAL: _ClassVar[NasIePresence]
 
+class NasWireRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NAS_WIRE_ROLE_UNSPECIFIED: _ClassVar[NasWireRole]
+    NAS_WIRE_ROLE_HEADER: _ClassVar[NasWireRole]
+    NAS_WIRE_ROLE_SPARE_HALF_OCTET: _ClassVar[NasWireRole]
+    NAS_WIRE_ROLE_MANDATORY_IE: _ClassVar[NasWireRole]
+    NAS_WIRE_ROLE_OPTIONAL_IE: _ClassVar[NasWireRole]
+
 class NasIeRepetition(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     NAS_IE_REPETITION_UNSPECIFIED: _ClassVar[NasIeRepetition]
@@ -95,6 +103,16 @@ class NasRuleReadiness(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT: _ClassVar[NasRuleReadiness]
     NAS_RULE_READINESS_DELEGATED: _ClassVar[NasRuleReadiness]
     NAS_RULE_READINESS_INCOMPLETE: _ClassVar[NasRuleReadiness]
+
+class NasEnvelopeRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NAS_ENVELOPE_ROLE_UNSPECIFIED: _ClassVar[NasEnvelopeRole]
+    NAS_ENVELOPE_ROLE_SECURITY_PROTECTED: _ClassVar[NasEnvelopeRole]
+
+class NasEnvelopePayloadBoundary(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NAS_ENVELOPE_PAYLOAD_BOUNDARY_UNSPECIFIED: _ClassVar[NasEnvelopePayloadBoundary]
+    NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END: _ClassVar[NasEnvelopePayloadBoundary]
 
 class NasConditionScope(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -203,6 +221,11 @@ NAS_IE_PRESENCE_UNSPECIFIED: NasIePresence
 NAS_IE_PRESENCE_MANDATORY: NasIePresence
 NAS_IE_PRESENCE_OPTIONAL: NasIePresence
 NAS_IE_PRESENCE_CONDITIONAL: NasIePresence
+NAS_WIRE_ROLE_UNSPECIFIED: NasWireRole
+NAS_WIRE_ROLE_HEADER: NasWireRole
+NAS_WIRE_ROLE_SPARE_HALF_OCTET: NasWireRole
+NAS_WIRE_ROLE_MANDATORY_IE: NasWireRole
+NAS_WIRE_ROLE_OPTIONAL_IE: NasWireRole
 NAS_IE_REPETITION_UNSPECIFIED: NasIeRepetition
 NAS_IE_REPETITION_NOT_REPEATED: NasIeRepetition
 NAS_IE_REPETITION_REPEATED_OPTIONAL: NasIeRepetition
@@ -243,6 +266,10 @@ NAS_RULE_READINESS_EXECUTABLE: NasRuleReadiness
 NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT: NasRuleReadiness
 NAS_RULE_READINESS_DELEGATED: NasRuleReadiness
 NAS_RULE_READINESS_INCOMPLETE: NasRuleReadiness
+NAS_ENVELOPE_ROLE_UNSPECIFIED: NasEnvelopeRole
+NAS_ENVELOPE_ROLE_SECURITY_PROTECTED: NasEnvelopeRole
+NAS_ENVELOPE_PAYLOAD_BOUNDARY_UNSPECIFIED: NasEnvelopePayloadBoundary
+NAS_ENVELOPE_PAYLOAD_BOUNDARY_TO_ENVELOPE_END: NasEnvelopePayloadBoundary
 NAS_CONDITION_SCOPE_UNSPECIFIED: NasConditionScope
 NAS_CONDITION_SCOPE_ENCODE: NasConditionScope
 NAS_CONDITION_SCOPE_DECODE: NasConditionScope
@@ -308,6 +335,8 @@ NAS_MESSAGE_FIELD_NUMBER: int
 nas_message: _descriptor.FieldDescriptor
 NAS_WIRE_FIELD_NUMBER: int
 nas_wire: _descriptor.FieldDescriptor
+NAS_ENVELOPE_FIELD_NUMBER: int
+nas_envelope: _descriptor.FieldDescriptor
 NAS_FIELD_NUMBER: int
 nas: _descriptor.FieldDescriptor
 
@@ -417,6 +446,34 @@ class NasConditionBinding(_message.Message):
     scope: NasConditionScope
     note: str
     def __init__(self, field: _Optional[_Union[NasFieldReference, _Mapping[_Any, _Any]]] = ..., expression: _Optional[_Union[NasConditionExpression, _Mapping[_Any, _Any]]] = ..., scope: _Optional[_Union[NasConditionScope, str]] = ..., note: _Optional[str] = ...) -> None: ...
+
+class NasEnvelopeSelectorTerm(_message.Message):
+    __slots__ = ("field", "integer_values", "enum_values")
+    FIELD_FIELD_NUMBER: _ClassVar[int]
+    INTEGER_VALUES_FIELD_NUMBER: _ClassVar[int]
+    ENUM_VALUES_FIELD_NUMBER: _ClassVar[int]
+    field: NasFieldReference
+    integer_values: _containers.RepeatedScalarFieldContainer[int]
+    enum_values: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, field: _Optional[_Union[NasFieldReference, _Mapping[_Any, _Any]]] = ..., integer_values: _Optional[_Iterable[int]] = ..., enum_values: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class NasEnvelopeMetadata(_message.Message):
+    __slots__ = ("role", "selector", "opaque_payload", "opaque_payload_boundary", "opaque_payload_min_octets", "opaque_payload_max_octets", "notes")
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    SELECTOR_FIELD_NUMBER: _ClassVar[int]
+    OPAQUE_PAYLOAD_FIELD_NUMBER: _ClassVar[int]
+    OPAQUE_PAYLOAD_BOUNDARY_FIELD_NUMBER: _ClassVar[int]
+    OPAQUE_PAYLOAD_MIN_OCTETS_FIELD_NUMBER: _ClassVar[int]
+    OPAQUE_PAYLOAD_MAX_OCTETS_FIELD_NUMBER: _ClassVar[int]
+    NOTES_FIELD_NUMBER: _ClassVar[int]
+    role: NasEnvelopeRole
+    selector: _containers.RepeatedCompositeFieldContainer[NasEnvelopeSelectorTerm]
+    opaque_payload: NasFieldReference
+    opaque_payload_boundary: NasEnvelopePayloadBoundary
+    opaque_payload_min_octets: int
+    opaque_payload_max_octets: int
+    notes: str
+    def __init__(self, role: _Optional[_Union[NasEnvelopeRole, str]] = ..., selector: _Optional[_Iterable[_Union[NasEnvelopeSelectorTerm, _Mapping[_Any, _Any]]]] = ..., opaque_payload: _Optional[_Union[NasFieldReference, _Mapping[_Any, _Any]]] = ..., opaque_payload_boundary: _Optional[_Union[NasEnvelopePayloadBoundary, str]] = ..., opaque_payload_min_octets: _Optional[int] = ..., opaque_payload_max_octets: _Optional[int] = ..., notes: _Optional[str] = ...) -> None: ...
 
 class NasConditionRule(_message.Message):
     __slots__ = ("bindings", "context_description")
@@ -667,7 +724,7 @@ class NasSpecConflict(_message.Message):
     def __init__(self, id: _Optional[str] = ..., clause: _Optional[str] = ..., clause_assertion: _Optional[str] = ..., table: _Optional[str] = ..., table_assertion: _Optional[str] = ..., schema_resolution: _Optional[str] = ..., validator_treatment: _Optional[_Union[NasSpecConflictTreatment, str]] = ..., rule_ids: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class NasFieldMetadata(_message.Message):
-    __slots__ = ("iei", "iei_width_bits", "format", "category", "presence", "encoding_order", "length_indicator", "value_min_octets", "value_max_octets", "bit_octet", "bit_msb", "bit_width", "spec_clause", "spec_table", "condition_rule_id", "condition_spec_ref", "repetition", "element_layout_rule_id", "count_source_field", "value_source", "spec_delegation", "discriminator", "discriminator_kind", "variable_position", "placement_rule_id", "notes", "value_min", "value_max", "value_bits", "length_width_rule_id", "alternate_iei", "discriminator_source_kind", "discriminator_source_field", "discriminator_source_message", "count_rule_id", "length_derivation_rule_id", "delegation_rule_id", "consistency_rule_id", "decoder_only")
+    __slots__ = ("iei", "iei_width_bits", "format", "category", "presence", "encoding_order", "length_indicator", "value_min_octets", "value_max_octets", "bit_octet", "bit_msb", "bit_width", "spec_clause", "spec_table", "condition_rule_id", "condition_spec_ref", "repetition", "element_layout_rule_id", "count_source_field", "value_source", "spec_delegation", "discriminator", "discriminator_kind", "variable_position", "placement_rule_id", "notes", "value_min", "value_max", "value_bits", "length_width_rule_id", "alternate_iei", "discriminator_source_kind", "discriminator_source_field", "discriminator_source_message", "count_rule_id", "length_derivation_rule_id", "delegation_rule_id", "consistency_rule_id", "decoder_only", "wire_role")
     IEI_FIELD_NUMBER: _ClassVar[int]
     IEI_WIDTH_BITS_FIELD_NUMBER: _ClassVar[int]
     FORMAT_FIELD_NUMBER: _ClassVar[int]
@@ -707,6 +764,7 @@ class NasFieldMetadata(_message.Message):
     DELEGATION_RULE_ID_FIELD_NUMBER: _ClassVar[int]
     CONSISTENCY_RULE_ID_FIELD_NUMBER: _ClassVar[int]
     DECODER_ONLY_FIELD_NUMBER: _ClassVar[int]
+    WIRE_ROLE_FIELD_NUMBER: _ClassVar[int]
     iei: int
     iei_width_bits: int
     format: NasIeFormat
@@ -746,7 +804,8 @@ class NasFieldMetadata(_message.Message):
     delegation_rule_id: str
     consistency_rule_id: str
     decoder_only: bool
-    def __init__(self, iei: _Optional[int] = ..., iei_width_bits: _Optional[int] = ..., format: _Optional[_Union[NasIeFormat, str]] = ..., category: _Optional[_Union[NasIeCategory, str]] = ..., presence: _Optional[_Union[NasIePresence, str]] = ..., encoding_order: _Optional[int] = ..., length_indicator: _Optional[_Union[NasLengthIndicator, str]] = ..., value_min_octets: _Optional[int] = ..., value_max_octets: _Optional[int] = ..., bit_octet: _Optional[int] = ..., bit_msb: _Optional[int] = ..., bit_width: _Optional[int] = ..., spec_clause: _Optional[str] = ..., spec_table: _Optional[str] = ..., condition_rule_id: _Optional[str] = ..., condition_spec_ref: _Optional[str] = ..., repetition: _Optional[_Union[NasIeRepetition, str]] = ..., element_layout_rule_id: _Optional[str] = ..., count_source_field: _Optional[str] = ..., value_source: _Optional[str] = ..., spec_delegation: _Optional[str] = ..., discriminator: _Optional[int] = ..., discriminator_kind: _Optional[_Union[NasDiscriminatorKind, str]] = ..., variable_position: _Optional[bool] = ..., placement_rule_id: _Optional[str] = ..., notes: _Optional[str] = ..., value_min: _Optional[int] = ..., value_max: _Optional[int] = ..., value_bits: _Optional[int] = ..., length_width_rule_id: _Optional[str] = ..., alternate_iei: _Optional[_Iterable[_Union[NasAlternateIei, _Mapping[_Any, _Any]]]] = ..., discriminator_source_kind: _Optional[_Union[NasDiscriminatorSourceKind, str]] = ..., discriminator_source_field: _Optional[str] = ..., discriminator_source_message: _Optional[str] = ..., count_rule_id: _Optional[str] = ..., length_derivation_rule_id: _Optional[str] = ..., delegation_rule_id: _Optional[str] = ..., consistency_rule_id: _Optional[str] = ..., decoder_only: _Optional[bool] = ...) -> None: ...
+    wire_role: NasWireRole
+    def __init__(self, iei: _Optional[int] = ..., iei_width_bits: _Optional[int] = ..., format: _Optional[_Union[NasIeFormat, str]] = ..., category: _Optional[_Union[NasIeCategory, str]] = ..., presence: _Optional[_Union[NasIePresence, str]] = ..., encoding_order: _Optional[int] = ..., length_indicator: _Optional[_Union[NasLengthIndicator, str]] = ..., value_min_octets: _Optional[int] = ..., value_max_octets: _Optional[int] = ..., bit_octet: _Optional[int] = ..., bit_msb: _Optional[int] = ..., bit_width: _Optional[int] = ..., spec_clause: _Optional[str] = ..., spec_table: _Optional[str] = ..., condition_rule_id: _Optional[str] = ..., condition_spec_ref: _Optional[str] = ..., repetition: _Optional[_Union[NasIeRepetition, str]] = ..., element_layout_rule_id: _Optional[str] = ..., count_source_field: _Optional[str] = ..., value_source: _Optional[str] = ..., spec_delegation: _Optional[str] = ..., discriminator: _Optional[int] = ..., discriminator_kind: _Optional[_Union[NasDiscriminatorKind, str]] = ..., variable_position: _Optional[bool] = ..., placement_rule_id: _Optional[str] = ..., notes: _Optional[str] = ..., value_min: _Optional[int] = ..., value_max: _Optional[int] = ..., value_bits: _Optional[int] = ..., length_width_rule_id: _Optional[str] = ..., alternate_iei: _Optional[_Iterable[_Union[NasAlternateIei, _Mapping[_Any, _Any]]]] = ..., discriminator_source_kind: _Optional[_Union[NasDiscriminatorSourceKind, str]] = ..., discriminator_source_field: _Optional[str] = ..., discriminator_source_message: _Optional[str] = ..., count_rule_id: _Optional[str] = ..., length_derivation_rule_id: _Optional[str] = ..., delegation_rule_id: _Optional[str] = ..., consistency_rule_id: _Optional[str] = ..., decoder_only: _Optional[bool] = ..., wire_role: _Optional[_Union[NasWireRole, str]] = ...) -> None: ...
 
 class NasFixedBitRegion(_message.Message):
     __slots__ = ("bit_octet", "bit_msb", "bit_width", "value", "spec_ref", "notes")

@@ -115,7 +115,128 @@
       "evidence/nas_schema.descriptor.pb",
       "evidence/nas_schema.descriptor.identity.json",
       "conditional-rules.json"
-    ]
+    ],
+    "phase_b_p1_qos_flow_bit_rate_followup_2026_12_14": {
+      "scope": "P1 follow-up for ca-client-tools Phase B: QosFlowBitRate.unit/.value are the mandatory GFBR/MFBR parameter contents defined by TS 24.501 9.11.4.12 (figure 9.11.4.12.4; table 9.11.4.12.1). Declaring the mandatory presence lets a DescriptorSet-driven decoder reject shortened contents instead of skipping a field that starts beyond the available octets.",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "fc17a2101b676bdf894f00f38b969cb4b258b9f0205f71bbc1cc505dd500f9d3",
+      "descriptor_bytes": 164140,
+      "schema_change": "nas_5gsm_ies.proto QosFlowBitRate.unit gains presence: NAS_IE_PRESENCE_MANDATORY and value_min: 1; QosFlowBitRate.value gains presence: NAS_IE_PRESENCE_MANDATORY (value 0 stays legal). No field number, type, cardinality, bit coordinate, message, rule, rule readiness or registry change.",
+      "version_decision": "Schema version stays 2.1.0 and the rule registry stays version 4. This unreleased technical-validation branch records schema_version as validation metadata, not a released contract version; this change adds no message/field/type/enum/rule and changes no wire position, and the descriptor identity side-car pins the exact bytes (digest plus per-proto SHA-256). The precedent for an option-metadata correction without a version bump is commit 4f1c58d.",
+      "python_bindings": "generated/python/nas_5gsm_ies_pb2.py is regenerated because field options are serialized into the descriptor; no .pyi change because no field/type changed. No Python NAS codec, wrapper, CLI or service is added.",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+        "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "173 tests OK (skipped=6: the pre-existing optional external-source gates; no new skips)",
+        "full_suite": "272 tests OK (skipped=12: the pre-existing optional external-source gates; no new skips)",
+        "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+        "workflow_validator": "OK: 1 workflow file structurally valid"
+      },
+      "ci_run": "SUCCESS: GitHub Actions run 49227082846 (https://github.com/odango-chan/ca-schemas/actions/runs/49227082846) on commit f1b028115f0018c05d121c2001758dc563a7cc91, workflow_dispatch on feat/nas-qos-flow-bitrate-presence-20261214 (stacked PR); nas-proto-schema job passed the pinned protoc install, the drift gate, the rule validator (101/101) and 173 NAS tests (2 external-DOCX skips); registry job passed 272 tests (12 skips) plus the registry/catalog/lock/standardRef/portal gates.",
+      "superseded_by": "phase_b_p1_qos_flow_bit_rate_receive_semantics_2026_12_14: the generic value_min: 1 on unit was removed because it also rejected a legal three-octet unit=0 receive parameter required by TS 24.501 9.11.4.12 table 9.11.4.12.1 NOTE 2."
+    },
+    "phase_b_p1_qos_flow_bit_rate_receive_semantics_2026_12_14": {
+      "scope": "Correction of the ca-client-tools Phase B P1 follow-up. TS 24.501 V19.6.2 9.11.4.12 table 9.11.4.12.1 marks unit coding 0 as not used for sending, but NOTE 2 of the current Release requires a receiver that receives unit 0 to interpret it as 1 Kbps. A generic value_min is evaluated in both directions, so value_min: 1 rejected a complete three-octet unit=0 receive parameter with VALUE_RANGE.",
+      "schema_version": "2.1.0",
+      "rules_registry_version": 4,
+      "rule_count": 101,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "fc032a71e96dab7a2268b8d28cce2550d2c0da20561e97d7df7994ea520461fa",
+      "descriptor_bytes": 164213,
+      "schema_change": "nas_5gsm_ies.proto QosFlowBitRate.unit keeps presence: NAS_IE_PRESENCE_MANDATORY and loses value_min: 1 (no value range); QosFlowBitRate.value keeps presence: NAS_IE_PRESENCE_MANDATORY (value 0 stays legal). No field number, type, cardinality, bit coordinate, message, rule, rule readiness or registry change. The unit/value notes now record the NOTE 2 1 Kbps receive interpretation.",
+      "version_decision": "Schema version stays 2.1.0 and the rule registry stays version 4: no message/field/type/enum/rule and no wire position changed, the branch records schema_version as validation metadata rather than a released contract version, and the descriptor identity side-car pins the exact bytes. Precedent for option-metadata corrections without a version bump: commit 4f1c58d. No new rule kind or direction-scoped value rule is introduced.",
+      "sender_side_limitation": "Registry v4 has no direction-scoped value-domain constraint, so an encoder driven only by this descriptor may emit unit 0. The receive path is corrected; the encode-side 'not used' restriction is NOT implemented and is not claimed as conformant. No GFBR/MFBR-specific parser or Parameter ID branch may compensate in the engine.",
+      "python_bindings": "generated/python/nas_5gsm_ies_pb2.py is regenerated because field options are serialized into the descriptor; no .pyi change because no field/type changed. No Python NAS codec, wrapper, CLI or service is added.",
+      "new_tests": "tests/test_nas_proto_schema.py::QosFlowBitRateMandatoryTests asserts both fields stay metadata-mandatory, unit has no value_min/value_max, the notes retain the NOTE 2 1 Kbps receive interpretation, and the contents stay exactly three contiguous octets (8+16 bits).",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK: generated Python modules, descriptor set, descriptor identity and conditional-rules.json match the .proto sources",
+        "rule_validator": "OK; 101/101 rules reachable; known_wire_metadata_complete=false; known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT",
+        "nas_modules": "173 tests OK (skipped=2: the two external-DOCX comparisons were not provisioned in this local run)",
+        "full_suite": "272 tests OK (skipped=8: 2 external-DOCX + 6 pre-existing optional external-source gates)",
+        "registry_validator": "PASS; RESOLUTION and CAPABILITY_CALLABLE are NOT_RUN because their inputs were not provisioned",
+        "workflow_validator": "OK: 1 workflow file structurally valid"
+      },
+      "ci_run": {
+        "status": "SUCCESS",
+        "run_id": 49232579686,
+        "run_url": "https://github.com/odango-chan/ca-schemas/actions/runs/49232579686",
+        "head_branch": "feat/nas-qos-flow-bitrate-presence-20261214",
+        "commit": "2d31ebdfc7157f27525d50dbc388474c32918e53",
+        "trigger": "workflow_dispatch on the P1 follow-up branch (the repository validate.yml pull_request trigger only targets main; this PR is based on the PR #40 branch)",
+        "jobs": {
+          "nas-proto-schema": "SUCCESS: pinned official protoc 37.0 installed with sha256 verification; generate_nas_proto.py --check passed (descriptor, identity, generated Python modules and conditional-rules.json match the .proto sources); validate_nas_rules.py --check-coverage passed (101/101 rules reachable, known_wire_metadata_complete=false, only known incomplete rule R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT); 173 NAS tests OK (skipped=2: the two external-DOCX table comparisons, which CI does not provision by design).",
+          "registry": "SUCCESS: full suite 272 tests OK (skipped=12: 2 protoc-dependent + 2 external-DOCX + 8 optional gate/provisioning skips); registry, catalog, lock, standardRef and portal gates passed; RESOLUTION and CAPABILITY_CALLABLE reported NOT_RUN because their inputs are not provisioned, not PASS."
+        },
+        "note": "CI run for the unit=0 receive-semantics content head. The follow-up evidence commit that records this run changes documentation/evidence only and does not change the descriptor, generated artifacts, validator or tests."
+      }
+    },
+    "phase_b_loader_registry_v5_20261216": {
+      "scope": "Phase 2-B Loader / Registry v5: explicit NasWireRole on all 670 top-level fields, dual-origin coordinate metadata checks, generic security-envelope metadata on SecurityProtected5gsNasMessage, native registry v5 only.",
+      "schema_version": "2.2.0",
+      "rules_registry_version": 5,
+      "rule_count": 833,
+      "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
+      "descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+      "descriptor_bytes": 1241029,
+      "public_contract": {
+        "repository": "odango-chan/nas-codec",
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
+        "extension_count": "nas_file, nas_message, nas_ie, nas_wire, nas, nas_envelope (52210-52215)"
+      },
+      "engine_pin": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The closeout also corrects PduSessionModificationRequest's stale message-level schema_version from 2.1.0 to the file-level 2.2.0; no wire-facing field or type changed. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
+      "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
+      "role_counts": {
+        "HEADER": 195,
+        "SPARE_HALF_OCTET": 46,
+        "MANDATORY_IE": 63,
+        "OPTIONAL_IE": 365,
+        "decoder_only": 1,
+        "total": 670
+      },
+      "envelope": "SecurityProtected5gsNasMessage: role security-protected; selector EPD=5GMM + security_header_type in {1,2,3,4}; opaque plain_5gs_nas_message payload (MANDATORY_IE, minimum 2 octets including the TS 38.509 Test Mode Control exception) with to-envelope-end boundary; no security runtime.",
+      "local_gate_results": {
+        "generate_nas_proto_check": "OK with pinned protoc 37.0 and workspace temp directory",
+        "validate_nas_rules_check_coverage": "OK; 108/833 rules reachable from 0xC9; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; 0xC9 wire metadata complete=NO",
+        "validate_registry": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN because inputs were not provisioned",
+        "nas_tests": "final closeout: schema suites 182 tests OK, 3 external-DOCX skips; full unittest discover 295 tests OK, 9 skips (external 3GPP source/optional gates)",
+        "codec_probe_tests": "PASS (go test -v -count=1 ./...; controlled build and preflight tests on Windows PowerShell)",
+        "codec_probe_full_load": "PASS with LoadOptions{}; 58 messages; full untrimmed descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; Decode/Encode NOT_RUN",
+        "codec_probe_subsets": "Historical diagnostic PASS for 108-rule and 100-rule subsets; not rerun in the final closeout full-descriptor pass",
+        "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
+        "openamsm_c_oracle": "NOT_RUN"
+      },
+      "ci_run": "PASS: nas-codec PR #6 pull_request run 49966454177 (head aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0; build, vet, gofmt, go test and race tests) and ca-schemas pull_request run 49966709691 (head 12b99eabb304919ca4e6f88acc03eae61d767ae3; pinned protoc, generated-artifact check, rule coverage, NAS schema gates and registry suite). The full-descriptor Load is a separate controlled local probe result with engine aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0 and descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; it is not claimed as a CI run. Decode/Encode and runtime remain NOT_RUN.",
+      "probe_run_id": null,
+      "probe_head": "12b99eabb304919ca4e6f88acc03eae61d767ae3",
+      "probe_engine_commit": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "probe_descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+      "probe_result": "PASS",
+      "probe_execution": "controlled local build (not CI)"
+    }
+  },
+  "public_contracts": {
+    "note": "Public custom-options contract consumed by this schema package. ca-schemas does not define or duplicate the option declarations; it imports nascodec/v1/nas_options.proto from the pinned nas-codec commit and carries the CA-specific rule registry in its own (nascodec.v1.nas_file).rules option (nas_rules.proto).",
+    "contracts": {
+      "nascodec/v1/nas_options.proto": {
+        "repository": "odango-chan/nas-codec",
+        "path": "contracts/nascodec/v1/nas_options.proto",
+        "commit": "70fcff1cb362ad4ca0d6a278f4fb183ebfa93ab0",
+        "commit_date": "2026-12-16T17:09:31+08:00",
+        "commit_subject": "feat(contract): add wire role and security envelope metadata",
+        "branch": "feat/phase2b-loader-registry-20261216",
+        "sha256": "73ad60ab6a710ee2a6e60ef26f2944ad56f76d3a26132fe3c406ae3ca2c9c0a8",
+        "bytes": 50619,
+        "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
+        "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
+        "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"
+      }
+    }
   },
   "type_checking": {
     "pyright_in_ci": false,

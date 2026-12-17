@@ -179,7 +179,7 @@
       "rules_registry_version": 5,
       "rule_count": 833,
       "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
-      "descriptor_sha256": "33d44f99325a9074f5f2fce9d67a71175e6725bbb95361297e64d9e92a6fb6cc",
+      "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
       "descriptor_bytes": 1241029,
       "public_contract": {
         "repository": "odango-chan/nas-codec",
@@ -192,14 +192,14 @@
       "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
       "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
       "role_counts": {
-        "HEADER": 196,
+        "HEADER": 195,
         "SPARE_HALF_OCTET": 46,
-        "MANDATORY_IE": 62,
+        "MANDATORY_IE": 63,
         "OPTIONAL_IE": 365,
         "decoder_only": 1,
         "total": 670
       },
-      "envelope": "SecurityProtected5gsNasMessage: role security-protected; selector EPD=5GMM + security_header_type in {1,2,3,4}; opaque plain_5gs_nas_message payload with to-envelope-end boundary; no security runtime.",
+      "envelope": "SecurityProtected5gsNasMessage: role security-protected; selector EPD=5GMM + security_header_type in {1,2,3,4}; opaque plain_5gs_nas_message payload (MANDATORY_IE, minimum 2 octets including the TS 38.509 Test Mode Control exception) with to-envelope-end boundary; no security runtime.",
       "local_gate_results": {
         "generate_nas_proto_check": "OK with pinned protoc 37.0 and workspace temp directory",
         "validate_nas_rules_check_coverage": "OK; 108/833 rules reachable from 0xC9; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; 0xC9 wire metadata complete=NO",
@@ -211,7 +211,7 @@
         "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
         "openamsm_c_oracle": "NOT_RUN"
       },
-      "ci_run": "Pending; report the actual GitHub Actions run separately and do not mark it PASS in advance."
+      "ci_run": "Pending; generated artifacts are being synchronized and CI has not yet passed."
     }
   },
   "public_contracts": {

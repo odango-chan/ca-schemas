@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   nas-proto-schema:
@@ -41,7 +41,9 @@ jobs:
           "${RUNNER_TEMP}/protoc/bin/protoc" --version
           echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
       - name: Regenerate NAS descriptor and Python bindings
-        run: python scripts/generate_nas_proto.py
+        run: |
+          python scripts/generate_nas_proto.py
+          python scripts/validate_nas_rules.py --write-coverage
       - name: Upload regenerated NAS artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -52,6 +54,18 @@ jobs:
             packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
             packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
             packages/ca/protocol/nas/v1/conditional-rules.json
+            packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
+      - name: Commit regenerated NAS artifacts
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/ca/protocol/nas/v1/generated/python packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json packages/ca/protocol/nas/v1/conditional-rules.json packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(nas-schema): regenerate descriptor and coverage artifacts"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
       - name: Verify proto compilation and generated-artifact drift
         run: python scripts/generate_nas_proto.py --check
       - name: Validate executable rule metadata and 0xC9 coverage

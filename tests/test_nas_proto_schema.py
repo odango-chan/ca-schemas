@@ -1578,9 +1578,9 @@ class Phase2BLoaderMetadataTests(unittest.TestCase):
         self.assertEqual(total, 670)
         self.assertEqual(decoder_only, 1)
         self.assertEqual(counts, {
-            "HEADER": 196,
+            "HEADER": 195,
             "SPARE_HALF_OCTET": 46,
-            "MANDATORY_IE": 62,
+            "MANDATORY_IE": 63,
             "OPTIONAL_IE": 365,
         })
 

@@ -179,7 +179,7 @@
       "rules_registry_version": 5,
       "rule_count": 833,
       "descriptor_identity": "evidence/nas_schema.descriptor.identity.json",
-      "descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
+      "descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
       "descriptor_bytes": 1241029,
       "public_contract": {
         "repository": "odango-chan/nas-codec",
@@ -188,8 +188,8 @@
         "bytes": 50619,
         "extension_count": "nas_file, nas_message, nas_ie, nas_wire, nas, nas_envelope (52210-52215)"
       },
-      "engine_pin": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
-      "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
+      "engine_pin": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "version_decision": "Schema version stays 2.2.0. Phase 2-B adds option metadata (wire_role, envelope role/selector/payload) and no message, field, enum, rule, field number or wire position. The closeout also corrects PduSessionModificationRequest's stale message-level schema_version from 2.1.0 to the file-level 2.2.0; no wire-facing field or type changed. The ca-schemas branch records schema_version as validation metadata and pins the exact descriptor with the identity side-car; no unapproved 2.3.0 bump is made.",
       "python_bindings": "generated/python nas_5gmm_pb2.py, nas_5gsm_pb2.py, nascodec/v1/nas_options_pb2.py and .pyi are regenerated because field/message options are serialized into descriptors; no NAS field or type was added.",
       "role_counts": {
         "HEADER": 195,
@@ -204,19 +204,20 @@
         "generate_nas_proto_check": "OK with pinned protoc 37.0 and workspace temp directory",
         "validate_nas_rules_check_coverage": "OK; 108/833 rules reachable from 0xC9; known incomplete R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT; 0xC9 wire metadata complete=NO",
         "validate_registry": "PASS; RESOLUTION and CAPABILITY_CALLABLE NOT_RUN because inputs were not provisioned",
-        "nas_tests": "180 passed, 7 skipped, 4113 subtests passed for test_nas_proto_schema, test_nas_codec_probe_subset, test_nas_rule_readiness and test_nas_full_schema_spec",
-        "codec_probe_tests": "PASS (go test -v -count=1 ./...)",
-        "codec_probe_full_load": "PASS with LoadOptions{}; 58 messages; full untrimmed descriptor; Decode/Encode NOT_RUN",
-        "codec_probe_subsets": "PASS for 108-rule and 100-rule diagnostic subsets; seven vectors unchanged",
+        "nas_tests": "final closeout: schema suites 182 tests OK, 3 external-DOCX skips; full unittest discover 295 tests OK, 9 skips (external 3GPP source/optional gates)",
+        "codec_probe_tests": "PASS (go test -v -count=1 ./...; controlled build and preflight tests on Windows PowerShell)",
+        "codec_probe_full_load": "PASS with LoadOptions{}; 58 messages; full untrimmed descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; Decode/Encode NOT_RUN",
+        "codec_probe_subsets": "Historical diagnostic PASS for 108-rule and 100-rule subsets; not rerun in the final closeout full-descriptor pass",
         "external_docx": "NOT_RUN in this local run; tests that need the DOCX are skipped by design",
         "openamsm_c_oracle": "NOT_RUN"
       },
-      "ci_run": "PASS: nas-codec PR #6 workflow run 49952631172 (build, vet, gofmt, go test and race tests) and ca-schemas schema workflow run 49952486990; exact full-descriptor Load PASS with native registry v5 on engine e4060d18c2eb0e2d10463d3a13bf413302152a84 using descriptor SHA-256 b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007 in one-off probe workflow run 49953687204 (58 messages; Go 1.26.2). Decode/Encode and runtime remain NOT_RUN.",
-      "probe_run_id": 49953687204,
-      "probe_head": "f9d5b432706f24acf2add0639def3c4e4de889fc",
-      "probe_engine_commit": "e4060d18c2eb0e2d10463d3a13bf413302152a84",
-      "probe_descriptor_sha256": "b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007",
-      "probe_result": "PASS"
+      "ci_run": "PASS: nas-codec PR #6 pull_request run 49966454177 (head aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0; build, vet, gofmt, go test and race tests) and ca-schemas pull_request run 49966709691 (head 12b99eabb304919ca4e6f88acc03eae61d767ae3; pinned protoc, generated-artifact check, rule coverage, NAS schema gates and registry suite). The full-descriptor Load is a separate controlled local probe result with engine aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0 and descriptor SHA-256 0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6; it is not claimed as a CI run. Decode/Encode and runtime remain NOT_RUN.",
+      "probe_run_id": null,
+      "probe_head": "12b99eabb304919ca4e6f88acc03eae61d767ae3",
+      "probe_engine_commit": "aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0",
+      "probe_descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+      "probe_result": "PASS",
+      "probe_execution": "controlled local build (not CI)"
     }
   },
   "public_contracts": {

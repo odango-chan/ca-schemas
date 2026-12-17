@@ -3,36 +3,36 @@
 This directory holds the CA-authored harness that exercises the committed
 `FileDescriptorSet` with the independent **nas-codec** engine at the pinned
 commit in [`engine-pin.json`](engine-pin.json). It is a verification harness,
-not a protocol model, and it is **not** part of regular CI. A one-off validation workflow was used for the latest full-descriptor Load, then removed.
+not a protocol model, and it is **not** part of regular CI. The latest
+full-descriptor Load was executed with a controlled local build of this harness.
 
 Recorded current results: [`../evidence/codec-probe.json`](../evidence/codec-probe.json).
 
-## Latest full-descriptor Load (2026-12-17, evidence version 7)
+## Latest full-descriptor Load (2026-12-17, evidence version 8)
 
-The latest one-off controlled probe used the untrimmed descriptor
+The latest controlled local probe used the untrimmed descriptor
 `evidence/nas_schema.descriptor.pb` (SHA-256
-`b04b04b47ac4d574c8d116785ce32520f4c3904841f53a6343b6dddb943a2007`, 1,241,029 bytes, schema 2.2.0, registry v5, 833 rules)
-and the exact nas-codec PR #6 head `e4060d18c2eb0e2d10463d3a13bf413302152a84`. It ran on Go 1.26.2
-against ca-schemas checkout `f9d5b432706f24acf2add0639def3c4e4de889fc` (probe workflow run
-`49953687204`). The embedded pin, build-time commit and runtime Git HEAD all
-matched; the engine worktree was clean and the module replacement was
-`../nas-codec-pinned`.
+`0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6`, 1,241,029 bytes, schema 2.2.0, registry v5, 833 rules)
+and the exact nas-codec PR #6 head `aa2a18b1cee7e7da2b90e20e4bb4380ed94aa7b0`. It ran on Go 1.26.6
+against ca-schemas code head `12b99eabb304919ca4e6f88acc03eae61d767ae3`. The embedded pin,
+build-time commit and runtime Git HEAD all matched; the engine worktree was
+clean and the module replacement was `../nas-codec-pinned`.
 
 | Check | Latest result |
 |---|---|
 | Full DescriptorSet `Load(descriptor, LoadOptions{})` | **PASS**; native registry v5; 58 NAS messages |
 | Engine identity preflight | **PASS**; pin/build/runtime commit match and clean worktree |
 | Probe harness `go test ./...` | **PASS** |
-| nas-codec PR #6 build, vet, format, tests and race tests | **PASS** (workflow run `49952631172`) |
-| ca-schemas NAS schema validation | **PASS** (workflow run `49952486990`) |
+| nas-codec PR #6 build, vet, format, tests and race tests | **PASS** (pull_request run `49966454177`) |
+| ca-schemas NAS schema validation | **PASS** (pull_request run `49966709691`) |
 | Full-descriptor Decode / Encode / Round-trip | **NOT_RUN** |
 | Rule Interpreter, Presence/Readiness Runtime and security runtime | **NOT_RUN** |
 | OpenAMSM C-oracle | **NOT_RUN** |
 
 This proves structural Loader acceptance only. It does not claim that the
 full descriptor is runtime-decodable/encodable, that every rule executes, or
-that NAS security processing exists. The one-off probe workflow was removed
-after evidence capture; it is not a permanent cross-repository CI dependency.
+that NAS security processing exists. The probe is not a permanent
+cross-repository CI dependency.
 
 ### Historical 0xC9 verification subsets (2026-12-16)
 

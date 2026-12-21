@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from rights import rights_clearance
 from source_bundle import build_source_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,8 +37,13 @@ def main() -> int:
 
     if package["status"] != "released":
         raise SystemExit("Refusing release: package.status is not released")
-    if not publication["release_enabled"] or publication["rights_status"] != "approved":
-        raise SystemExit("Refusing release: public release is disabled or rights are not approved")
+    if not publication["release_enabled"]:
+        raise SystemExit("Refusing release: public release is disabled")
+    lock_path = manifest_path.parent / "source.lock.yaml"
+    lock = yaml.safe_load(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else None
+    cleared, rights_reason = rights_clearance(manifest, lock)
+    if not cleared:
+        raise SystemExit(f"Refusing release: rights not cleared: {rights_reason}")
     if manifest["validation"]["status"] != "passed" or manifest["release"]["status"] != "released":
         raise SystemExit("Refusing release: validation or release status is not passed/released")
     if not publication.get("license"):

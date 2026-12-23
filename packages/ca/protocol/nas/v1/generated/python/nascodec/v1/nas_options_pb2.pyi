@@ -121,6 +121,13 @@ class NasConditionScope(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NAS_CONDITION_SCOPE_DECODE: _ClassVar[NasConditionScope]
     NAS_CONDITION_SCOPE_BOTH: _ClassVar[NasConditionScope]
 
+class NasConditionPresenceRelation(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED: _ClassVar[NasConditionPresenceRelation]
+    NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY: _ClassVar[NasConditionPresenceRelation]
+    NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY: _ClassVar[NasConditionPresenceRelation]
+    NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL: _ClassVar[NasConditionPresenceRelation]
+
 class NasConditionOperandKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     NAS_CONDITION_OPERAND_KIND_UNSPECIFIED: _ClassVar[NasConditionOperandKind]
@@ -274,6 +281,10 @@ NAS_CONDITION_SCOPE_UNSPECIFIED: NasConditionScope
 NAS_CONDITION_SCOPE_ENCODE: NasConditionScope
 NAS_CONDITION_SCOPE_DECODE: NasConditionScope
 NAS_CONDITION_SCOPE_BOTH: NasConditionScope
+NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED: NasConditionPresenceRelation
+NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY: NasConditionPresenceRelation
+NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY: NasConditionPresenceRelation
+NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL: NasConditionPresenceRelation
 NAS_CONDITION_OPERAND_KIND_UNSPECIFIED: NasConditionOperandKind
 NAS_CONDITION_OPERAND_KIND_CONTEXT_FLAG: NasConditionOperandKind
 NAS_CONDITION_OPERAND_KIND_FIELD_VALUE: NasConditionOperandKind
@@ -436,16 +447,18 @@ class NasConditionAnyOf(_message.Message):
     def __init__(self, operands: _Optional[_Iterable[_Union[NasConditionExpression, _Mapping[_Any, _Any]]]] = ...) -> None: ...
 
 class NasConditionBinding(_message.Message):
-    __slots__ = ("field", "expression", "scope", "note")
+    __slots__ = ("field", "expression", "scope", "note", "presence_relation")
     FIELD_FIELD_NUMBER: _ClassVar[int]
     EXPRESSION_FIELD_NUMBER: _ClassVar[int]
     SCOPE_FIELD_NUMBER: _ClassVar[int]
     NOTE_FIELD_NUMBER: _ClassVar[int]
+    PRESENCE_RELATION_FIELD_NUMBER: _ClassVar[int]
     field: NasFieldReference
     expression: NasConditionExpression
     scope: NasConditionScope
     note: str
-    def __init__(self, field: _Optional[_Union[NasFieldReference, _Mapping[_Any, _Any]]] = ..., expression: _Optional[_Union[NasConditionExpression, _Mapping[_Any, _Any]]] = ..., scope: _Optional[_Union[NasConditionScope, str]] = ..., note: _Optional[str] = ...) -> None: ...
+    presence_relation: NasConditionPresenceRelation
+    def __init__(self, field: _Optional[_Union[NasFieldReference, _Mapping[_Any, _Any]]] = ..., expression: _Optional[_Union[NasConditionExpression, _Mapping[_Any, _Any]]] = ..., scope: _Optional[_Union[NasConditionScope, str]] = ..., note: _Optional[str] = ..., presence_relation: _Optional[_Union[NasConditionPresenceRelation, str]] = ...) -> None: ...
 
 class NasEnvelopeSelectorTerm(_message.Message):
     __slots__ = ("field", "integer_values", "enum_values")

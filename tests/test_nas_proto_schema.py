@@ -592,7 +592,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "2.3.0")
+        self.assertEqual(file_meta.schema_version, "2.4.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -1055,8 +1055,8 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "2.3.0")
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.schema_version, "2.4.0")
+        self.assertEqual(meta.rules_registry_version, 7)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1614,11 +1614,11 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "2.3.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "2.3.0")
+            self.assertEqual(meta.schema_version, "2.4.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.4.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "2.3.0")
-        self.assertEqual(RULES["schema_version"], "2.3.0")
+        self.assertEqual(conformance["schema_version"], "2.4.0")
+        self.assertEqual(RULES["schema_version"], "2.4.0")
 
     def test_all_nas_messages_declare_the_file_schema_version(self):
         for file_proto in committed_file_descriptor_set().file:
@@ -1641,7 +1641,7 @@ class VersionConsistencyTests(unittest.TestCase):
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.rules_registry_version, 7)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

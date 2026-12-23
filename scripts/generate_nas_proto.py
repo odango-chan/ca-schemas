@@ -118,6 +118,12 @@ CONDITION_SCOPE_TO_JSON = {
     "NAS_CONDITION_SCOPE_DECODE": "decode",
     "NAS_CONDITION_SCOPE_BOTH": "both",
 }
+CONDITION_PRESENCE_RELATION_TO_JSON = {
+    "NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED": "unspecified",
+    "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY": "necessary-only",
+    "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY": "sufficient-only",
+    "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL": "biconditional",
+}
 OPERAND_KIND_TO_JSON = {
     "NAS_CONDITION_OPERAND_KIND_UNSPECIFIED": "unspecified",
     "NAS_CONDITION_OPERAND_KIND_CONTEXT_FLAG": "context-flag",
@@ -200,6 +206,7 @@ class Projector:
             self.pb2.NasLengthIndicator: WIDTH_TO_JSON,
             self.pb2.NasMessageDirection: DIRECTION_TO_JSON,
             self.pb2.NasConditionScope: CONDITION_SCOPE_TO_JSON,
+            self.pb2.NasConditionPresenceRelation: CONDITION_PRESENCE_RELATION_TO_JSON,
             self.pb2.NasConditionOperandKind: OPERAND_KIND_TO_JSON,
             self.pb2.NasConditionOperator: OPERATOR_TO_JSON,
             self.pb2.NasLayoutStepKind: LAYOUT_STEP_KIND_TO_JSON,
@@ -259,6 +266,10 @@ class Projector:
                     "field": self.field_ref(binding.field),
                     "scope": self.enum(
                         self.pb2.NasConditionScope, self.pb2.NasConditionScope.Name(binding.scope)
+                    ),
+                    "presence_relation": self.enum(
+                        self.pb2.NasConditionPresenceRelation,
+                        self.pb2.NasConditionPresenceRelation.Name(binding.presence_relation),
                     ),
                     "expression": self.expression(binding.expression),
                 }

@@ -60,8 +60,13 @@ CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
 RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
-SUPPORTED_SCHEMA_VERSIONS = {"2.3.0"}
-SUPPORTED_REGISTRY_VERSIONS = {5}
+SUPPORTED_SCHEMA_VERSIONS = {"2.4.0"}
+SUPPORTED_REGISTRY_VERSIONS = {7}
+SUPPORTED_PRESENCE_RELATIONS = {
+    "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY",
+    "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY",
+    "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL",
+}
 SUPPORTED_RULE_KINDS = {
     "NAS_RULE_KIND_CONDITIONAL": "condition",
     "NAS_RULE_KIND_ELEMENT_LAYOUT": "element_layout",
@@ -421,7 +426,7 @@ def check_condition_rules(registry: Registry, errors: Errors) -> None:
         payload = rule.condition
         if not payload.bindings:
             fail(errors, f"{rule.id}: conditional rule without bindings")
-        seen_targets = set()
+        seen_targets: dict[tuple[str, str], int] = {}
         for binding in payload.bindings:
             field, message = registry.index.resolve_field_ref(
                 binding.field, binding.field.message
@@ -434,11 +439,29 @@ def check_condition_rules(registry: Registry, errors: Errors) -> None:
                 )
                 continue
             target = (message, field.name)
-            if target in seen_targets:
-                fail(errors, f"{rule.id}: duplicate binding target {message}.{field.name}")
-            seen_targets.add(target)
+            scope_mask = {
+                options.NAS_CONDITION_SCOPE_ENCODE: 1,
+                options.NAS_CONDITION_SCOPE_DECODE: 2,
+                options.NAS_CONDITION_SCOPE_BOTH: 3,
+            }.get(binding.scope, 0)
+            if seen_targets.get(target, 0) & scope_mask:
+                fail(
+                    errors,
+                    f"{rule.id}: duplicate binding target {message}.{field.name} "
+                    "with overlapping scope",
+                )
+            seen_targets[target] = seen_targets.get(target, 0) | scope_mask
             if binding.scope == options.NAS_CONDITION_SCOPE_UNSPECIFIED:
                 fail(errors, f"{rule.id}: binding {message}.{field.name} without scope")
+            relation = options.NasConditionPresenceRelation.Name(
+                binding.presence_relation
+            )
+            if relation not in SUPPORTED_PRESENCE_RELATIONS:
+                fail(
+                    errors,
+                    f"{rule.id}: binding {message}.{field.name} has "
+                    f"unsupported presence_relation {relation}",
+                )
             check_condition_expression(
                 registry, binding.expression, message, rule.id, errors
             )

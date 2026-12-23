@@ -59,6 +59,7 @@ if str(GEN) not in sys.path:
 import nas_5gsm_common_pb2 as common  # noqa: E402
 import nas_5gsm_ies_pb2 as ies  # noqa: E402
 import nas_5gsm_pb2 as message_pb2  # noqa: E402
+import nas_5gmm_ies_pb2 as gmm_ies  # noqa: E402
 from nascodec.v1 import nas_options_pb2 as options  # noqa: E402
 
 
@@ -323,7 +324,102 @@ class OptionalPresenceTests(unittest.TestCase):
         ):
             meta = field_option(descriptor.fields_by_name[name])
             self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_MANDATORY)
-            self.assertFalse(meta.HasField("iei"))
+        self.assertFalse(meta.HasField("iei"))
+
+
+class MobileIdentityExplicitPresenceTests(unittest.TestCase):
+    """FiveGsMobileIdentity conditional zero values must not look absent."""
+
+    OPTIONAL_FIELDS = (
+        "identity_digit_1",
+        "odd_even_indication",
+        "supi_format",
+        "suci_spare_bit8",
+        "suci_spare_bit4",
+        "mauri",
+        "mac_spare_bits",
+        "no_identity_spare_bits",
+        "eui64_spare_bits",
+    )
+
+    def test_conditional_zero_capable_fields_declare_explicit_presence(self):
+        descriptor = gmm_ies.FiveGsMobileIdentity.DESCRIPTOR
+        for name in self.OPTIONAL_FIELDS:
+            with self.subTest(field=name):
+                field = descriptor.fields_by_name[name]
+                self.assertTrue(field.has_presence)
+                self.assertTrue(field.containing_oneof.name.startswith("_"))
+                meta = field_option(field)
+                self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_CONDITIONAL)
+                self.assertEqual(
+                    meta.condition_rule_id, "R-5GMM-MOBILE-IDENTITY-OCTET1-BITS"
+                )
+        # A field whose only legal value is non-zero does not need explicit
+        # presence and must not be changed mechanically.
+        self.assertFalse(
+            descriptor.fields_by_name["guti_or_stmsi_fixed_bits"].has_presence
+        )
+
+    def test_synthetic_oneofs_are_not_business_oneofs(self):
+        descriptor = gmm_ies.FiveGsMobileIdentity.DESCRIPTOR
+        business = [oneof for oneof in descriptor.oneofs if not oneof.name.startswith("_")]
+        self.assertEqual([oneof.name for oneof in business], ["identity"])
+        self.assertEqual(
+            {field.name for field in business[0].fields},
+            {
+                "five_g_guti",
+                "imei_or_imeisv",
+                "suci",
+                "five_g_s_tmsi",
+                "mac_address",
+                "eui64",
+                "no_identity",
+            },
+        )
+
+    def test_zero_false_enum_and_absent_survive_pb_marshal(self):
+        msg = gmm_ies.FiveGsMobileIdentity()
+        for name in self.OPTIONAL_FIELDS:
+            self.assertFalse(msg.HasField(name), name)
+        msg.supi_format = 0
+        msg.odd_even_indication = False
+        msg.eui64_spare_bits = 0
+        msg.identity_digit_1 = 0
+        msg.suci_spare_bit8 = 0
+        msg.suci_spare_bit4 = 0
+        msg.mauri = False
+        msg.mac_spare_bits = 0
+        msg.no_identity_spare_bits = 0
+        for name in self.OPTIONAL_FIELDS:
+            self.assertTrue(msg.HasField(name), name)
+
+        parsed = gmm_ies.FiveGsMobileIdentity()
+        parsed.ParseFromString(msg.SerializeToString())
+        for name in self.OPTIONAL_FIELDS:
+            self.assertTrue(parsed.HasField(name), name)
+        self.assertEqual(parsed.supi_format, 0)
+        self.assertFalse(parsed.odd_even_indication)
+        self.assertEqual(parsed.eui64_spare_bits, 0)
+
+        absent = gmm_ies.FiveGsMobileIdentity()
+        absent.type_of_identity = gmm_ies.FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI
+        decoded = gmm_ies.FiveGsMobileIdentity()
+        decoded.ParseFromString(absent.SerializeToString())
+        self.assertEqual(
+            decoded.type_of_identity, gmm_ies.FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI
+        )
+        self.assertFalse(decoded.HasField("supi_format"))
+
+    def test_business_oneof_selection_is_unaffected(self):
+        msg = gmm_ies.FiveGsMobileIdentity()
+        msg.suci.SetInParent()
+        msg.supi_format = 0
+        self.assertEqual(msg.WhichOneof("identity"), "suci")
+        parsed = gmm_ies.FiveGsMobileIdentity()
+        parsed.ParseFromString(msg.SerializeToString())
+        self.assertEqual(parsed.WhichOneof("identity"), "suci")
+        self.assertTrue(parsed.HasField("supi_format"))
+        self.assertEqual(parsed.supi_format, 0)
 
 
 class RepeatedPresenceTests(unittest.TestCase):
@@ -496,7 +592,7 @@ class CustomOptionTests(unittest.TestCase):
         self.assertEqual(meta.table, "8.3.7.1.1")
         self.assertEqual(meta.direction, "UE to network")
         file_meta = message_pb2.DESCRIPTOR.GetOptions().Extensions[options.nas_file]
-        self.assertEqual(file_meta.schema_version, "2.2.0")
+        self.assertEqual(file_meta.schema_version, "2.3.0")
         self.assertIn("never", file_meta.field_number_policy)
 
     def test_every_ie_occurrence_has_complete_metadata(self):
@@ -959,7 +1055,7 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
 
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.schema_version, "2.2.0")
+        self.assertEqual(meta.schema_version, "2.3.0")
         self.assertEqual(meta.rules_registry_version, 5)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
@@ -1518,11 +1614,11 @@ class VersionConsistencyTests(unittest.TestCase):
     def test_all_schema_files_declare_the_same_version(self):
         for proto in PROTO_FILES:
             meta = committed_file_metadata(proto)
-            self.assertEqual(meta.schema_version, "2.2.0", proto)
-        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
+            self.assertEqual(meta.schema_version, "2.3.0", proto)
+        self.assertEqual(INVENTORY["schema_version"], "2.3.0")
         conformance = json.loads((PKG / "evidence/conformance.json").read_text(encoding="utf-8"))
-        self.assertEqual(conformance["schema_version"], "2.2.0")
-        self.assertEqual(RULES["schema_version"], "2.2.0")
+        self.assertEqual(conformance["schema_version"], "2.3.0")
+        self.assertEqual(RULES["schema_version"], "2.3.0")
 
     def test_all_nas_messages_declare_the_file_schema_version(self):
         for file_proto in committed_file_descriptor_set().file:

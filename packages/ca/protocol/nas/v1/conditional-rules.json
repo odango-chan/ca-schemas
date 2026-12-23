@@ -1,6 +1,6 @@
 {
   "registry_version": 5,
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "description": "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Every rule is a stable identifier plus a normative reference and a structured, machine-interpretable payload: condition expressions, element wire layouts, placement segments, count derivations, length derivations, delegated boundaries, cross-field consistency and length-field widths. Each rule is classified with a readiness level; a rule that is not executable must make a strict engine fail closed rather than be ignored. conditional-rules.json is a generated, byte-checked projection of this option, not an independent source.",
   "authoritative_source": "packages/ca/protocol/nas/v1/nas_rules.proto (nascodec.v1.nas_file).rules; serialized into evidence/nas_schema.descriptor.pb",
   "generation": {

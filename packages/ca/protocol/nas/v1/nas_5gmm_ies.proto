@@ -15,7 +15,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nascodec.v1.nas_file) = {
-  schema_version: "2.2.0"
+  schema_version: "2.3.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gmm_ies"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -1185,7 +1185,11 @@ message FiveGsMobileIdentity {
   }];
 
   // Bits 4 to 8 of value octet 1, type-dependent. Exactly one group is present
-  // for a given type of identity.
+  // for a given type of identity. Every field whose wire value can be a legal
+  // zero is proto3 optional so that wire presence survives in the ProtoBuf
+  // message: a decoded zero must not be mistaken for an absent field. The
+  // fixed value 30 of guti_or_stmsi_fixed_bits is never zero, so that field
+  // keeps implicit presence.
   uint32 guti_or_stmsi_fixed_bits = 2 [(nascodec.v1.nas) = {
     encoding_order: 2
     bit_octet: 1
@@ -1202,7 +1206,7 @@ message FiveGsMobileIdentity {
     notes: "For 5G-GUTI and 5G-S-TMSI, bits 8 to 5 of octet 4 are coded as 1111 and bit 4 is spare coded as zero, i.e. bits 8 to 4 are 11110"
   }];
 
-  uint32 identity_digit_1 = 3 [(nascodec.v1.nas) = {
+  optional uint32 identity_digit_1 = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     bit_octet: 1
     bit_msb: 8
@@ -1218,7 +1222,7 @@ message FiveGsMobileIdentity {
     notes: "For IMEI and IMEISV, bits 8 to 5 of octet 4 carry identity digit 1 in BCD coding"
   }];
 
-  bool odd_even_indication = 4 [(nascodec.v1.nas) = {
+  optional bool odd_even_indication = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     bit_octet: 1
     bit_msb: 4
@@ -1232,7 +1236,7 @@ message FiveGsMobileIdentity {
     notes: "For IMEI and IMEISV: true when the number of identity digits is odd, false when it is even"
   }];
 
-  SupiFormat supi_format = 5 [(nascodec.v1.nas) = {
+  optional SupiFormat supi_format = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     bit_octet: 1
     bit_msb: 7
@@ -1246,7 +1250,7 @@ message FiveGsMobileIdentity {
     notes: "For SUCI, bits 5 to 7 of octet 4 carry the SUPI format"
   }];
 
-  uint32 suci_spare_bit8 = 6 [(nascodec.v1.nas) = {
+  optional uint32 suci_spare_bit8 = 6 [(nascodec.v1.nas) = {
     encoding_order: 6
     bit_octet: 1
     bit_msb: 8
@@ -1262,7 +1266,7 @@ message FiveGsMobileIdentity {
     notes: "For SUCI, bit 8 of octet 4 is spare and coded as zero"
   }];
 
-  uint32 suci_spare_bit4 = 7 [(nascodec.v1.nas) = {
+  optional uint32 suci_spare_bit4 = 7 [(nascodec.v1.nas) = {
     encoding_order: 7
     bit_octet: 1
     bit_msb: 4
@@ -1278,7 +1282,7 @@ message FiveGsMobileIdentity {
     notes: "For SUCI, bit 4 of octet 4 is spare and coded as zero"
   }];
 
-  bool mauri = 8 [(nascodec.v1.nas) = {
+  optional bool mauri = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
     bit_octet: 1
     bit_msb: 4
@@ -1292,7 +1296,7 @@ message FiveGsMobileIdentity {
     notes: "For MAC address, bit 4 of octet 4 is the MAC address usage restriction indication (MAURI)"
   }];
 
-  uint32 mac_spare_bits = 9 [(nascodec.v1.nas) = {
+  optional uint32 mac_spare_bits = 9 [(nascodec.v1.nas) = {
     encoding_order: 9
     bit_octet: 1
     bit_msb: 8
@@ -1308,7 +1312,7 @@ message FiveGsMobileIdentity {
     notes: "For MAC address, bits 8 to 5 of octet 4 are spare and coded as zero"
   }];
 
-  uint32 no_identity_spare_bits = 10 [(nascodec.v1.nas) = {
+  optional uint32 no_identity_spare_bits = 10 [(nascodec.v1.nas) = {
     encoding_order: 10
     bit_octet: 1
     bit_msb: 8
@@ -1324,7 +1328,7 @@ message FiveGsMobileIdentity {
     notes: "For no identity, bits 8 to 4 of octet 4 are spare and coded as zero; the length of the contents is 1"
   }];
 
-  uint32 eui64_spare_bits = 11 [(nascodec.v1.nas) = {
+  optional uint32 eui64_spare_bits = 11 [(nascodec.v1.nas) = {
     encoding_order: 11
     bit_octet: 1
     bit_msb: 8
@@ -1887,6 +1891,10 @@ message Eui64Identity {
 // The no identity variant (figure 9.11.3.4.6): no octet follows value octet 1
 // and the length of the mobile identity contents is 1.
 message NoIdentity {
+  option (nascodec.v1.nas_wire) = {
+    value_octets: 0
+    notes: "no-identity variant has no octets after value octet 1"
+  };
   reserved 1 to 20;
 }
 

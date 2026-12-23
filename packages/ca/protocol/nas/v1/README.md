@@ -4,7 +4,7 @@
 > The package carries the full **5GMM and 5GSM** message layer (37 5GMM
 > messages + the security-protected wrapper + 20 5GSM messages, 669 content
 > rows, 427 IE occurrences) and **177 structurally complete** information-element
-> definitions. Schema version **2.2.0**, rule registry **v5** (833 rules),
+> definitions. Schema version **2.3.0**, rule registry **v5** (833 rules),
 > using the public **`nascodec/v1`** custom-options contract vendored from
 > nas-codec commit `70fcff1` (Phase 2-B contract extension).
 >
@@ -108,7 +108,7 @@ and the engine design do not diverge:
 | Complete IE inventory of the message | PASS (inventory/descriptor consistency in CI) | 21 IEs: 4 mandatory header fields + 17 optional IEs; independent external table comparison is local-only |
 | All nested IEs described structurally | PASS, with explicit delegation boundaries | All 177 IEs are structurally complete: 95 bit-structured, 41 nested-typed, 41 delegated-payload; 57 carry external delegation (QoS rules, packet filters, ePCO, MBS/SOR/UPU containers, non-3GPP delay budget, URSP reports, device information, identifiers, and the 45 IEs closed this round) |
 | Structured encoding metadata (not inferred from notes/names) | PASS, Phase A: every reachable rule is a typed payload and every reference resolves | `alternate_iei` for the legacy 0x7F codepoint, `discriminator_source_kind`/`_field`/`_message` for every oneof, length-width/count/length-derivation/placement/layout/condition rules, `spec_conflicts` records |
-| Rule registry is part of the schema | PASS: 833 rules embedded in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.2.0, registry v5, 9 rule kinds; 108 rules reachable from 0xC9 |
+| Rule registry is part of the schema | PASS: 833 rules embedded in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and serialized into `evidence/nas_schema.descriptor.pb`; `conditional-rules.json` and `evidence/rule-coverage-0xc9.json` are byte-checked projections (`generate_nas_proto.py --check`, `validate_nas_rules.py --check-coverage`) | schema 2.3.0, registry v5, 9 rule kinds; 108 rules reachable from 0xC9 |
 | Executable rule metadata | PASS structurally; 3 `INCOMPLETE` rules across the full registry (non-3GPP delay budget packet-filter list boundary; unknown packet-filter component forward-compatibility boundary; SOR GAD shape-description boundary); the 0xC9 family has 2 of them (74 executable, 16 with-context, 16 delegated) | `evidence/rule-coverage-0xc9.json`, `scripts/validate_nas_rules.py`, `tests/test_nas_rule_readiness.py`, [full-schema doc](docs/full-schema-20261215.md) |
 | Descriptor identity (version/spec/schema/SHA-256) | PASS | `evidence/nas_schema.descriptor.identity.json`; digest is a side-car, never inside the descriptor set |
 | proto3 optional presence | PASS | `OptionalPresenceTests` |
@@ -222,7 +222,8 @@ descriptor, inventory, bit-field, enum and structural tests continue to run.
 clauses against the official TS 24.501 V19.6.2 DOCX (sha256
 `b21fa8f20e939067a338f85c9375179d5f6cd1c9368c395232c5e8bcae819eaa`, the archive
 is local-only). It reads the DOCX directly with python-docx and writes nothing
-inside the repository. At schema 2.2.0 / rule registry v5 it reports
+inside the repository. At schema 2.2.0 / rule registry v5 (the round-2 verification;
+not rerun for the 2.3.0 presence migration) it reports
 **PASS=10017, FAIL=0, SKIP=73, PARTIAL=0**. `PARTIAL` would count `raw_value`
 IEs and is now 0; the 73 `SKIP`s are non-mechanical bit-grid comparisons
 (41 nested/typed, 16 mixed/delegated, 8 merged columns, 6 single-value, 1
@@ -257,7 +258,7 @@ path inside the repository refused) always run.
 - **Encoding rules are structured metadata, not prose.** A generator must read
   the typed option fields and the structured rule payloads. It must never infer
   a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
-- **The rule registry is part of the schema.** 833 rules (schema 2.2.0,
+- **The rule registry is part of the schema.** 833 rules (schema 2.3.0,
   registry v5) are declared in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and
   therefore serialized into `evidence/nas_schema.descriptor.pb`.
   `conditional-rules.json` is a generated, byte-checked projection, not a

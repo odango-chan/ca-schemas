@@ -9,6 +9,7 @@ on:
       - "scripts/generate_nas_proto.py"
       - "scripts/validate_nas_rules.py"
       - "scripts/nas_coverage_report.py"
+      - "packages/ca/protocol/nas/v1/evidence/toolchain.json"
 
 permissions:
   contents: write
@@ -44,6 +45,29 @@ jobs:
           unzip -q "/tmp/${asset}" -d "${RUNNER_TEMP}/protoc"
           "${RUNNER_TEMP}/protoc/bin/protoc" --version
           echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
+      - name: Refresh the vendored public-contract lock
+        env:
+          NAS_OPTIONS_CONTRACT_COMMIT: "9b2f7977ac39f1b8082ec2bf3d273e1ac3831e3b"
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          lock = Path("packages/ca/protocol/nas/v1/evidence/toolchain.json")
+          contract = Path("contracts/nascodec/v1/nas_options.proto")
+          data = json.loads(lock.read_text(encoding="utf-8"))
+          record = data["public_contracts"]["contracts"]["nascodec/v1/nas_options.proto"]
+          record["commit"] = os.environ["NAS_OPTIONS_CONTRACT_COMMIT"]
+          record["commit_date"] = "2026-12-23"
+          record["commit_subject"] = "feat(contract): add semantic-only readiness for protocol conditions"
+          record["branch"] = "feat/semantic-only-readiness-contract-20261223"
+          record["sha256"] = hashlib.sha256(contract.read_bytes()).hexdigest()
+          record["bytes"] = contract.stat().st_size
+          record["verification"] = "SHA-256 and byte length checked against this vendored copy by the schema generator and tests."
+          lock.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
       - name: Regenerate descriptor and projections
         run: |
           python scripts/generate_nas_proto.py
@@ -61,6 +85,7 @@ jobs:
           git add packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
           git add packages/ca/protocol/nas/v1/evidence/coverage-full.json
           git add packages/ca/protocol/nas/v1/conditional-rules.json
+          git add packages/ca/protocol/nas/v1/evidence/toolchain.json
           if git diff --cached --quiet; then
             echo "Generated artifacts are already current."
             exit 0

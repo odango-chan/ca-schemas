@@ -158,7 +158,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
         schema = identity["schema"]
         self.assertEqual(schema["schema_version"], "2.4.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 7)
+        self.assertEqual(schema["rules_registry_version"], 8)
         self.assertEqual(
             set(schema["schema_identities"]),
             set(PROTO_FILES),

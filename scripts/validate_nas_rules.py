@@ -60,7 +60,7 @@ CONTRACT_PROTO = "nascodec/v1/nas_options.proto"
 RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
-SUPPORTED_SCHEMA_VERSIONS = {"2.2.0"}
+SUPPORTED_SCHEMA_VERSIONS = {"2.3.0"}
 SUPPORTED_REGISTRY_VERSIONS = {5}
 SUPPORTED_RULE_KINDS = {
     "NAS_RULE_KIND_CONDITIONAL": "condition",

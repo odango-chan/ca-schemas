@@ -156,7 +156,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
     def test_identity_records_schema_identity_and_generator(self):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
-        self.assertEqual(schema["schema_version"], "2.2.0")
+        self.assertEqual(schema["schema_version"], "2.3.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
         self.assertEqual(schema["rules_registry_version"], 5)
         self.assertEqual(
@@ -303,14 +303,14 @@ class ProjectionConsistencyTests(unittest.TestCase):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         self.assertEqual(coverage["descriptor_sha256"], identity["descriptor_sha256"])
-        self.assertEqual(coverage["schema_version"], "2.2.0")
+        self.assertEqual(coverage["schema_version"], "2.3.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
         self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 108)
         self.assertGreater(coverage["summary"]["rules_total"], 108)
 
     def test_inventory_projection_still_matches_descriptor(self):
-        self.assertEqual(INVENTORY["schema_version"], "2.2.0")
+        self.assertEqual(INVENTORY["schema_version"], "2.3.0")
         self.assertEqual(len(INVENTORY["entries"]), 21)
 
 

@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+  "descriptor_sha256": "520273add0f33b7f72fa9397eb0d24687445ec4a3711878462935c1e8d29a5f6",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -1694,7 +1694,7 @@
     }
   ],
   "rules_registry_version": 5,
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "summary": {
     "forward_compatibility_rules": [
       "R-DELEGATED-UNKNOWN-EPCO-CONTAINER",

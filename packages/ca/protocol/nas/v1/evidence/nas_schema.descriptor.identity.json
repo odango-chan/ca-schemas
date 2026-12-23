@@ -1,7 +1,7 @@
 {
-  "descriptor_bytes": 1241029,
+  "descriptor_bytes": 1241315,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "0dc3c79c374586669543ac5ac7fe9ac1c0f7bcf9509ee34b58fda8a71df9add6",
+  "descriptor_sha256": "520273add0f33b7f72fa9397eb0d24687445ec4a3711878462935c1e8d29a5f6",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -21,18 +21,18 @@
       "nas_common_ies.proto": "ca.protocol.nas.v1.nas_common_ies",
       "nas_rules.proto": "ca.protocol.nas.v1.nas_rules"
     },
-    "schema_version": "2.2.0",
+    "schema_version": "2.3.0",
     "specification": "3GPP TS 24.501 V19.6.2"
   },
   "schema_file_sha256": {
-    "nas_5gmm.proto": "2a61790081257b29ae0443a7ab98310b7b72b43bb3d232198791dafc9195fc8c",
-    "nas_5gmm_common.proto": "30defb44eeec5fac334f12a87bfc40333f2604583f15529b8f22ca7285720299",
-    "nas_5gmm_ies.proto": "9edc90ce99578fa894c36bc26bf53e1fcbbc152c94b4347eda647636e0469637",
-    "nas_5gsm.proto": "5bfb51d915bca0a5ffd414afc972a093aa022c9b2a59f45cd54eed29094d17f5",
-    "nas_5gsm_common.proto": "4e0299947c8e53ade1026c578ba2ed750e5249ebbc2d6532c9c5362644f3353a",
-    "nas_5gsm_ies.proto": "97212430ce327e7d5820cc8c1d345c39a9ac34b03d3c483b376ded8cd64371c3",
-    "nas_common_ies.proto": "bb1a126e016d4f628ec73845982e5524bbc5e28e63036bb5853cb3ceaad0c53f",
-    "nas_rules.proto": "c4892a1b14ddd5f3c10a370849d61374f811f8daedae6168cf175837fac1946d"
+    "nas_5gmm.proto": "19ed7e6b077264cf9e216955b2ccdc488a604ef9457525b86147384535df1d0f",
+    "nas_5gmm_common.proto": "480f6c470f8422df2e23db31a7b0e8f60345c80079081e685f058f91b12cb839",
+    "nas_5gmm_ies.proto": "e9dbfbbfaeb771aab00a23685724154c223857a1eb2937ad50bd055814615e0e",
+    "nas_5gsm.proto": "790a8e6e0eb22006bbf2e0142b3db195f6e4de117c0442d646517b1a664cb9be",
+    "nas_5gsm_common.proto": "748d982f4b9edca9a639ad61e1def5ae5be182b10dfdd2b3d00ff2555530b32a",
+    "nas_5gsm_ies.proto": "39b72d36cf212c42604476fad94ed93836f3557f5c909780b9a0ea8a112f6d34",
+    "nas_common_ies.proto": "ba4fa00f7c5bffd3f3b4d5b79143a28d8b414f4ac5040538ff0f037cc0222ab5",
+    "nas_rules.proto": "14dd89caad19e4d4b18864a9f6780f9e1ab747f019205b74a5f1ff2d1094e458"
   },
   "sha256_policy": "SHA-256 over the exact bytes of the FileDescriptorSet produced by the pinned protoc with --include_imports. The digest is stored in this side-car file and never inside the descriptor set, so there is no self-referential digest."
 }

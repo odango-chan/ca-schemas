@@ -30,7 +30,7 @@ option java_package = "dev.connectionagent.protocol.nas.v1";
 option java_multiple_files = true;
 
 option (nascodec.v1.nas_file) = {
-  schema_version: "2.3.0"
+  schema_version: "2.4.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_5gsm"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
@@ -50,7 +50,7 @@ message PduSessionModificationRequest {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 17
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The four mandatory header fields are plain proto3 scalars and have implicit presence (no has_presence). A 5GSM header field is always present on the wire, so no absent-versus-default distinction exists at message level. A codec generator must encode all four from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "21 information elements of table 8.3.7.1.1: 4 mandatory header fields and 17 optional IEs. Table note: UEs compliant with version 15.2.1 or earlier may encode Mapped EPS bearer contexts with IEI 7F in this message; that legacy codepoint is structured as (nascodec.v1.nas).alternate_iei on the mapped_eps_bearer_contexts field and explained by rule R-MAPPED-EPS-LEGACY-IEI-7F (kind alternate-iei). Scope: this schema models the content of a plain 5GSM message; the security-protected 5GS NAS wrapper (EPD + security header type + MAC + sequence number, TS 24.007 clause 11.2.3.1) is out of scope for this round."
@@ -504,7 +504,7 @@ message PduSessionEstablishmentRequest {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 18
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -924,7 +924,7 @@ message PduSessionEstablishmentAccept {
     significance: "dual"
     mandatory_ie_count: 8
     optional_ie_count: 21
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -1444,7 +1444,7 @@ message PduSessionEstablishmentReject {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 8
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -1682,7 +1682,7 @@ message PduSessionAuthenticationCommand {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 1
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -1793,7 +1793,7 @@ message PduSessionAuthenticationComplete {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 1
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -1904,7 +1904,7 @@ message PduSessionAuthenticationResult {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 2
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -2020,7 +2020,7 @@ message PduSessionModificationReject {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 4
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -2185,7 +2185,7 @@ message PduSessionModificationCommand {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 19
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "Legacy codepoint 7F: a network compliant with version 15.2.1 or earlier may send the Mapped EPS bearer contexts IE with IEI 7F in this message; structured as alternate_iei."
@@ -2615,7 +2615,7 @@ message PduSessionModificationComplete {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 2
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
     notes: "IEI 59 is reserved for the 5GSM cause IE in this message: a UE compliant with version 15.3.0 may include that IE there even though the content table has no 5GSM cause row; the decoder keeps it as an unknown IE (IEI 59 is not attached to any field of this message)."
@@ -2732,7 +2732,7 @@ message PduSessionModificationCommandReject {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 1
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -2843,7 +2843,7 @@ message PduSessionReleaseRequest {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 2
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -2957,7 +2957,7 @@ message PduSessionReleaseReject {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 1
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3068,7 +3068,7 @@ message PduSessionReleaseCommand {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 7
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3286,7 +3286,7 @@ message PduSessionReleaseComplete {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 2
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3402,7 +3402,7 @@ message FiveGsmStatus {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 0
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3495,7 +3495,7 @@ message ServiceLevelAuthenticationCommand {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 0
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3588,7 +3588,7 @@ message ServiceLevelAuthenticationComplete {
     significance: "dual"
     mandatory_ie_count: 5
     optional_ie_count: 0
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3681,7 +3681,7 @@ message RemoteUeReport {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 2
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };
@@ -3797,7 +3797,7 @@ message RemoteUeReportResponse {
     significance: "dual"
     mandatory_ie_count: 4
     optional_ie_count: 0
-    schema_version: "2.3.0"
+    schema_version: "2.4.0"
     field_number_policy: "stable ABI namespace; field numbers are not IEIs"
     mandatory_header_presence_policy: "The mandatory header fields are plain proto3 scalars or enums with implicit presence (no has_presence). A 5GS NAS header field is always present on the wire, so there is no absent-versus-default distinction at message level. A codec consumer must encode all header fields from their (nascodec.v1.nas) metadata and must never use ProtoBuf presence or the proto3 default value to decide whether to emit them."
   };

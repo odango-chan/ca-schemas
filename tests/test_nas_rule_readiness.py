@@ -156,9 +156,9 @@ class DescriptorDeterminismTests(unittest.TestCase):
     def test_identity_records_schema_identity_and_generator(self):
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         schema = identity["schema"]
-        self.assertEqual(schema["schema_version"], "2.3.0")
+        self.assertEqual(schema["schema_version"], "2.4.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 5)
+        self.assertEqual(schema["rules_registry_version"], 7)
         self.assertEqual(
             set(schema["schema_identities"]),
             set(PROTO_FILES),
@@ -200,7 +200,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 5)
+        self.assertEqual(meta.rules_registry_version, 7)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -215,7 +215,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 5)
+        self.assertEqual(registry.meta.rules_registry_version, 7)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)
@@ -303,14 +303,14 @@ class ProjectionConsistencyTests(unittest.TestCase):
         coverage = json.loads(COVERAGE.read_text(encoding="utf-8"))
         identity = json.loads(IDENTITY.read_text(encoding="utf-8"))
         self.assertEqual(coverage["descriptor_sha256"], identity["descriptor_sha256"])
-        self.assertEqual(coverage["schema_version"], "2.3.0")
+        self.assertEqual(coverage["schema_version"], "2.4.0")
         _registry, computed = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(coverage, computed)
         self.assertEqual(coverage["summary"]["rules_referenced_by_0xc9"], 108)
         self.assertGreater(coverage["summary"]["rules_total"], 108)
 
     def test_inventory_projection_still_matches_descriptor(self):
-        self.assertEqual(INVENTORY["schema_version"], "2.3.0")
+        self.assertEqual(INVENTORY["schema_version"], "2.4.0")
         self.assertEqual(len(INVENTORY["entries"]), 21)
 
 
@@ -349,6 +349,33 @@ class RuleVersionRejectionTests(unittest.TestCase):
 
 
 class NegativeRuleTests(unittest.TestCase):
+    def test_condition_binding_without_presence_relation_is_rejected(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        rule = next(
+            item
+            for item in meta.rules
+            if options.NasRuleKind.Name(item.kind) == "NAS_RULE_KIND_CONDITIONAL"
+        )
+        rule.condition.bindings[0].presence_relation = (
+            options.NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED
+        )
+        with self.assertRaises(VALIDATOR.ValidationError) as context:
+            VALIDATOR.validate(descriptor_set)
+        self.assertIn("unsupported presence_relation", str(context.exception))
+
+    def test_condition_binding_with_unknown_presence_relation_is_rejected(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        rule = next(
+            item
+            for item in meta.rules
+            if options.NasRuleKind.Name(item.kind) == "NAS_RULE_KIND_CONDITIONAL"
+        )
+        rule.condition.bindings[0].presence_relation = 99
+        with self.assertRaises(VALIDATOR.ValidationError):
+            VALIDATOR.validate(descriptor_set)
+
     def test_dangling_field_rule_reference_is_rejected(self):
         descriptor_set = committed_descriptor_set()
         field = message_pb2.PduSessionModificationRequest.DESCRIPTOR.fields_by_name[
@@ -416,6 +443,136 @@ class NegativeRuleTests(unittest.TestCase):
         with self.assertRaises(VALIDATOR.ValidationError) as context:
             VALIDATOR.validate(descriptor_set)
         self.assertIn("readiness_note", str(context.exception))
+
+
+class PresenceRelationTests(unittest.TestCase):
+    """Phase 2-F.3: the condition binding carries the explicit relation."""
+
+    def test_every_binding_declares_a_supported_relation(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        seen = 0
+        for rule in meta.rules:
+            if options.NasRuleKind.Name(rule.kind) != "NAS_RULE_KIND_CONDITIONAL":
+                continue
+            for binding in rule.condition.bindings:
+                seen += 1
+                relation = options.NasConditionPresenceRelation.Name(
+                    binding.presence_relation
+                )
+                self.assertIn(relation, VALIDATOR.SUPPORTED_PRESENCE_RELATIONS)
+        self.assertEqual(seen, 489)
+
+    def test_projection_carries_presence_relation(self):
+        rules = json.loads(RULES.read_text(encoding="utf-8"))
+        counts: dict[str, int] = {}
+        bindings = 0
+        for rule in rules["rules"]:
+            if rule["kind"] != "conditional":
+                continue
+            for binding in rule["condition"]["bindings"]:
+                bindings += 1
+                relation = binding.get("presence_relation")
+                self.assertIn(
+                    relation,
+                    {"necessary-only", "sufficient-only", "biconditional", "advisory"},
+                    rule["id"],
+                )
+                counts[relation] = counts.get(relation, 0) + 1
+        self.assertEqual(bindings, 489)
+        self.assertEqual(
+            counts,
+            {"necessary-only": 76, "sufficient-only": 206, "advisory": 1, "biconditional": 206},
+        )
+
+    def test_relation_distribution_matches_the_source_review(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        counts: dict[str, int] = {}
+        for rule in meta.rules:
+            if options.NasRuleKind.Name(rule.kind) != "NAS_RULE_KIND_CONDITIONAL":
+                continue
+            relation = options.NasConditionPresenceRelation.Name(
+                rule.condition.bindings[0].presence_relation
+            )
+            counts[relation] = counts.get(relation, 0) + 1
+        self.assertEqual(
+            counts,
+            {
+                "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY": 76,
+                "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY": 206,
+                "NAS_CONDITION_PRESENCE_RELATION_ADVISORY": 1,
+                "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL": 97,
+            },
+        )
+
+    def test_confirmed_phase_2f3_rules_match_the_protocol_review(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        expected = {
+            "R-DLNASTRANSPORT-BACK-OFF-TIMER-VALUE": (
+                "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY"
+            ),
+            "R-ULNASTRANSPORT-NON-3GPP-ACCESS-PATH-SWITCHING-INDICATION": (
+                "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY"
+            ),
+            "R-PDUSESSMODREJ-RE-ATTEMPT-INDICATOR": (
+                "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY"
+            ),
+            "R-PDUSESSESTREJ-BACK-OFF-TIMER-VALUE": (
+                "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY"
+            ),
+            "R-REGACC-T3512-VALUE": (
+                "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY"
+            ),
+            "R-AUTHFAIL-AUTHENTICATION-FAILURE-PARAMETER": (
+                "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL"
+            ),
+            "R-ULNASTRANSPORT-PDU-SESSION-ID": (
+                "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL"
+            ),
+            "R-TMGI-MCC-MNC-PRESENCE": (
+                "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL"
+            ),
+        }
+        for rule_id, relation in expected.items():
+            rule = rule_by_id(meta, rule_id)
+            self.assertEqual(
+                options.NasConditionPresenceRelation.Name(
+                    rule.condition.bindings[0].presence_relation
+                ),
+                relation,
+                rule_id,
+            )
+
+    def test_conditional_block_rules_remain_biconditional(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        rules = {rule.id: rule for rule in meta.rules}
+
+        def walk_steps(steps):
+            for step in steps:
+                yield step
+                yield from walk_steps(step.steps)
+
+        checked = set()
+        for rule in meta.rules:
+            if options.NasRuleKind.Name(rule.kind) != "NAS_RULE_KIND_ELEMENT_LAYOUT":
+                continue
+            for step in walk_steps(rule.element_layout.steps):
+                if not step.condition_rule_id:
+                    continue
+                condition = rules[step.condition_rule_id]
+                for binding in condition.condition.bindings:
+                    self.assertEqual(
+                        options.NasConditionPresenceRelation.Name(
+                            binding.presence_relation
+                        ),
+                        "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL",
+                        step.condition_rule_id,
+                    )
+                checked.add(step.condition_rule_id)
+        self.assertEqual(len(checked), 56)
 
 
 class C09MetadataCoverageTests(unittest.TestCase):

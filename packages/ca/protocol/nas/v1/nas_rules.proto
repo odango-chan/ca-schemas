@@ -16,13 +16,13 @@ package ca.protocol.nas.v1;
 import "nascodec/v1/nas_options.proto";
 
 option (nascodec.v1.nas_file) = {
-  schema_version: "2.3.0"
+  schema_version: "2.4.0"
   specification: "3GPP TS 24.501 V19.6.2"
   schema_identity: "ca.protocol.nas.v1.nas_rules"
   field_number_policy: "field numbers are a stable ABI namespace; they are never derived from or changed with NAS IEIs"
   iei_mapping_policy: "NAS IEIs are stored in field option (nas).iei only; a field number must never equal an IEI by construction and is checked by tests"
-  rules_registry_version: 5
-  rules_registry_description: "Authoritative CA NAS schema rule registry embedded in the FileDescriptorSet. Every rule is a stable identifier plus a normative reference and a structured, machine-interpretable payload: condition expressions, element wire layouts, placement segments, count derivations, length derivations, delegated boundaries, cross-field consistency and length-field widths. Each rule is classified with a readiness level; a rule that is not executable must make a strict engine fail closed rather than be ignored. conditional-rules.json is a generated, byte-checked projection of this option, not an independent source."
+  rules_registry_version: 7
+  rules_registry_description: "Authoritative CA NAS schema rule registry (generation 7) embedded in the FileDescriptorSet. Every rule is a stable identifier plus a normative reference and a structured, machine-interpretable payload: condition expressions with an explicit presence relationship, element wire layouts, placement segments, count derivations, length derivations, delegated boundaries, cross-field consistency and length-field widths. Each rule is classified with a readiness level; a rule that is not executable must make a strict engine fail closed rather than be ignored. conditional-rules.json is a generated, byte-checked projection of this option, not an independent source."
   descriptor_identity_policy: "The FileDescriptorSet SHA-256 is recorded in evidence/nas_schema.descriptor.identity.json, computed over the canonical descriptor artifact produced by the pinned protoc with imports included. The digest is never stored inside the descriptor set, which avoids a self-referential digest."
   rules {
     id: "R-EPCO-PROTOCOL-OPTION-LENGTH-WIDTH"
@@ -510,6 +510,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 6
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1187,6 +1188,7 @@ option (nascodec.v1.nas_file) = {
             field { field: "additional_context_parameters_container" }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1201,6 +1203,7 @@ option (nascodec.v1.nas_file) = {
             field { field: "additional_context_parameters_type" }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1226,6 +1229,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1251,6 +1255,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1266,6 +1271,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1291,6 +1297,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1316,6 +1323,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1331,6 +1339,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1346,6 +1355,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1371,6 +1381,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 0
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1386,6 +1397,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1401,6 +1413,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1416,6 +1429,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1441,6 +1455,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1456,6 +1471,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1471,6 +1487,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1486,6 +1503,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1501,6 +1519,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 2
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1516,6 +1535,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1531,6 +1551,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1556,6 +1577,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1571,6 +1593,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1596,6 +1619,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1613,6 +1637,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1642,6 +1667,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1682,6 +1708,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1712,6 +1739,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1737,6 +1765,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1752,6 +1781,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1767,6 +1797,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1782,6 +1813,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -1797,6 +1829,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -1823,6 +1856,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -2535,6 +2569,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SERVICE_LEVEL_AA_PARAMETER_TYPE_SERVICE_LEVEL_AA_PAYLOAD"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3189,6 +3224,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_S_TMSI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "identity_digit_1" }
@@ -3202,6 +3238,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "odd_even_indication" }
@@ -3215,6 +3252,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "supi_format" }
@@ -3227,6 +3265,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci_spare_bit8" }
@@ -3239,6 +3278,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci_spare_bit4" }
@@ -3251,6 +3291,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mauri" }
@@ -3263,6 +3304,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mac_spare_bits" }
@@ -3275,6 +3317,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "no_identity_spare_bits" }
@@ -3287,6 +3330,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_NO_IDENTITY"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "eui64_spare_bits" }
@@ -3299,6 +3343,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_EUI_64"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3321,6 +3366,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_GUTI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "imei_or_imeisv" }
@@ -3334,6 +3380,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_IMEISV"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "suci" }
@@ -3346,6 +3393,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_SUCI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "five_g_s_tmsi" }
@@ -3358,6 +3406,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_5G_S_TMSI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "mac_address" }
@@ -3370,6 +3419,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_MAC_ADDRESS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "eui64" }
@@ -3382,6 +3432,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_EUI_64"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.FiveGsMobileIdentity" field: "no_identity" }
@@ -3394,6 +3445,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GS_MOBILE_IDENTITY_TYPE_NO_IDENTITY"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3416,6 +3468,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SUPI_FORMAT_IMSI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.SuciIdentity" field: "suci_nai" }
@@ -3430,6 +3483,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SUPI_FORMAT_GLI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3452,6 +3506,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PROTECTION_SCHEME_ID_NULL_SCHEME"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.SuciImsiContent" field: "encrypted_scheme_output" }
@@ -3469,6 +3524,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PROTECTION_SCHEME_ID_OPERATOR_SPECIFIC_15"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3548,6 +3604,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TRACKING_AREA_LIST_TYPE_NON_CONSECUTIVE_TACS_ONE_PLMN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList" field: "consecutive_tac_list" }
@@ -3560,6 +3617,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TRACKING_AREA_LIST_TYPE_CONSECUTIVE_TACS_ONE_PLMN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.PartialTrackingAreaIdentityList" field: "different_plmn_tai_list" }
@@ -3572,6 +3630,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TRACKING_AREA_LIST_TYPE_DIFFERENT_PLMNS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -3771,6 +3830,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_CONTROL_PLANE_USER_DATA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.CiotSmallDataContainer" field: "sms_data" }
@@ -3783,6 +3843,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_SMS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field { message: "ca.protocol.nas.v1.CiotSmallDataContainer" field: "location_services_message" }
@@ -3795,6 +3856,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "CIOT_DATA_CONTAINER_DATA_TYPE_LOCATION_SERVICES_MESSAGE_CONTAINER"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4023,6 +4085,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 0
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4287,6 +4350,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 4
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4498,6 +4562,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 4
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4570,6 +4635,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PEIPS_ASSISTANCE_INFORMATION_TYPE_PAGING_SUBGROUP_ID"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -4585,6 +4651,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PEIPS_ASSISTANCE_INFORMATION_TYPE_UE_PAGING_PROBABILITY"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4643,6 +4710,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PAGING_RESTRICTION_TYPE_ALL_PAGING_RESTRICTED_EXCEPT_VOICE_AND_SPECIFIED_PDU_SESSIONS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4901,6 +4969,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "EXTENDED_REJECTED_NSSAI_TYPE_OF_LIST_WITH_BACK_OFF_TIMER"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4927,6 +4996,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4953,6 +5023,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -4978,6 +5049,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -5117,6 +5189,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -5187,6 +5260,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_DNN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5202,6 +5276,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_OS_ID_AND_OS_APP_ID"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5217,6 +5292,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "OPERATOR_DEFINED_ACCESS_CATEGORY_CRITERIA_TYPE_SNSSAI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -5549,6 +5625,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 4
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -5651,6 +5728,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SERVICE_AREA_LIST_TYPE_OF_LIST_NON_CONSECUTIVE_TACS_ONE_PLMN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5666,6 +5744,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SERVICE_AREA_LIST_TYPE_OF_LIST_CONSECUTIVE_TACS_ONE_PLMN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5681,6 +5760,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SERVICE_AREA_LIST_TYPE_OF_LIST_DIFFERENT_PLMNS"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5696,6 +5776,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SERVICE_AREA_LIST_TYPE_OF_LIST_ALL_TAIS_IN_ALLOWED_AREA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -5954,6 +6035,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 10
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5972,6 +6054,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 15
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -5991,6 +6074,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 15
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6383,6 +6467,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_TYPE_UPDATE_LIST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6408,6 +6493,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_TYPE_UPDATE_LIST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6423,6 +6509,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6448,6 +6535,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_TYPE_UPDATE_LIST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6463,6 +6551,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6630,6 +6719,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_SET_TYPE_ROUTING_INDICATOR_UPDATE_DATA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6645,6 +6735,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_SET_TYPE_DEFAULT_CONFIGURED_NSSAI_UPDATE_DATA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6660,6 +6751,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_SET_TYPE_DISASTER_ROAMING_INFORMATION_UPDATE_DATA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6675,6 +6767,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_SET_TYPE_ME_ROUTING_INDICATOR_UPDATE_DATA"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6690,6 +6783,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "UE_PARAMETERS_UPDATE_DATA_SET_TYPE_PROTECTED_UE_PARAMETERS_UPDATE_HEADER_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6777,6 +6871,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6802,6 +6897,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6817,6 +6913,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6842,6 +6939,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6857,6 +6955,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6882,6 +6981,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6897,6 +6997,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -6922,6 +7023,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_STEERING_OF_ROAMING_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -6937,6 +7039,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_DATA_TYPE_ACKNOWLEDGEMENT"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7038,6 +7141,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 0
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7081,6 +7185,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7109,6 +7214,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7183,6 +7289,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7296,6 +7403,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7321,6 +7429,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7346,6 +7455,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7461,6 +7571,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_CMCI_CRITERION_TYPE_DNN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -7476,6 +7587,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_CMCI_CRITERION_TYPE_SNSSAI_SST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -7491,6 +7603,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "SOR_CMCI_CRITERION_TYPE_SNSSAI_SST_AND_SD"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7636,6 +7749,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7661,6 +7775,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7878,6 +7993,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -7903,6 +8019,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8095,6 +8212,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8120,6 +8238,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8145,6 +8264,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8312,6 +8432,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8337,6 +8458,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8362,6 +8484,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -8695,6 +8818,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -9076,6 +9200,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -9167,6 +9292,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -9194,6 +9320,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -9324,6 +9451,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -9611,6 +9739,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 4
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -9715,6 +9844,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "RELAY_KEY_UE_ID_TYPE_SUCI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -9730,6 +9860,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "RELAY_KEY_UE_ID_TYPE_CP_PRUK_ID"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -10003,6 +10134,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3IWF_IDENTIFIER_TYPE_IPV4"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10018,6 +10150,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3IWF_IDENTIFIER_TYPE_IPV6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10033,6 +10166,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3IWF_IDENTIFIER_TYPE_IPV4V6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10048,6 +10182,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3IWF_IDENTIFIER_TYPE_FQDN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -10177,6 +10312,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10192,6 +10328,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -10217,6 +10354,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10232,6 +10370,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -10616,6 +10755,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_6_IE_CONTAINER_IEI_EXTENDED_LADN_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10631,6 +10771,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_6_IE_CONTAINER_IEI_SNSSAI_LOCATION_VALIDITY_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10646,6 +10787,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_ALLOWED_NSSAI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10661,6 +10803,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_REJECTED_NSSAI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -10679,6 +10822,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_6_IE_CONTAINER_IEI_PARTIALLY_REJECTED_NSSAI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -11080,6 +11224,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 25
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11098,6 +11243,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 25
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -11470,6 +11616,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_OF_INFORMATION_LP_WUSPS_PAGING_SUBGROUP_ID"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11485,6 +11632,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "TYPE_OF_INFORMATION_UE_PAGING_PROBABILITY_INFORMATION"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -11513,6 +11661,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV4"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11528,6 +11677,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11543,6 +11693,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "PDU_ADDRESS_SESSION_TYPE_IPV4V6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -11581,6 +11732,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -11830,6 +11982,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_5QI"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11845,6 +11998,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_GFBR_UPLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11860,6 +12014,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_GFBR_DOWNLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11875,6 +12030,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_MFBR_UPLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11890,6 +12046,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_MFBR_DOWNLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11905,6 +12062,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_AVERAGING_WINDOW"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11920,6 +12078,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_RESOURCE_TYPE"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11935,6 +12094,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_PRIORITY_LEVEL"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11950,6 +12110,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_PACKET_DELAY_BUDGET"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11965,6 +12126,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_PACKET_ERROR_RATE"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11980,6 +12142,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_DATA_BURST_VOLUME"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -11995,6 +12158,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_DOWNLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12010,6 +12174,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_MAXIMUM_PACKET_LOSS_RATE_UPLINK"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12025,6 +12190,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_ARP"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12040,6 +12206,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "N3QAI_PARAMETER_IDENTIFIER_PERIODICITY"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12342,6 +12509,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12381,6 +12549,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12420,6 +12589,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12698,6 +12868,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12731,6 +12902,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12750,6 +12922,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "REMOTE_UE_ID_TYPE_IMEISV"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12795,6 +12968,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12830,6 +13004,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12865,6 +13040,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12900,6 +13076,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12915,6 +13092,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "REMOTE_UE_PROTOCOL_IPV6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -12930,6 +13108,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "REMOTE_UE_PROTOCOL_ETHERNET"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -12968,6 +13147,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13203,6 +13383,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13230,6 +13411,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13257,6 +13439,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13284,6 +13467,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13310,6 +13494,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13336,6 +13521,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "MBS_SERVICE_AREA_INDICATION_MBS_TAI_LIST_AND_NR_CGI_LIST"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13361,6 +13547,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "MBS_TIMER_INDICATION_MBS_START_TIME"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13376,6 +13563,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "MBS_TIMER_INDICATION_MBS_BACK_OFF_TIMER"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13401,6 +13589,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13426,6 +13615,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13441,6 +13631,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13807,6 +13998,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "ECS_ADDRESS_TYPE_IPV4"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13822,6 +14014,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "ECS_ADDRESS_TYPE_IPV6"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13837,6 +14030,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "ECS_ADDRESS_TYPE_FQDN"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13852,6 +14046,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "ECS_ADDRESS_TYPE_UNSPECIFIED"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13889,6 +14084,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13916,6 +14112,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -13943,6 +14140,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -13990,6 +14188,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -14020,6 +14219,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
       bindings {
         field {
@@ -14050,6 +14250,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -14622,6 +14823,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_indicates_5gsm_capability"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14680,6 +14882,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14731,6 +14934,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14775,6 +14979,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14801,6 +15006,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_specific_qos_handling"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14827,6 +15033,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_specific_qos_flow_descriptions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14853,6 +15060,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_deletion_of_mapped_eps_bearer_contexts"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14879,6 +15087,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14905,6 +15114,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_conveys_port_management_information_container"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -14971,6 +15181,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15030,6 +15241,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15056,6 +15268,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_mbs_session_join_or_leave"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15082,6 +15295,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_modifies_established_pdu_session_for_c2_communication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15108,6 +15322,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_specific_qos_handling_for_pin_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15134,6 +15349,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_sends_ursp_rule_enforcement_reports"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15160,6 +15376,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_qos_differentiation_change_for_non_3gpp_devices"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15186,6 +15403,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_new_pdu_session_establishment"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15212,6 +15430,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_ssc_mode_for_new_pdu_session_with_dn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15238,6 +15457,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_5gsm_capabilities_relevant_for_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15282,6 +15502,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15308,6 +15529,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_always_on_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15334,6 +15556,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_provides_dn_auth_info_for_new_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15360,6 +15583,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15410,6 +15634,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15451,6 +15676,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15488,6 +15714,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15514,6 +15741,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_port_management_container_transfer"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15562,6 +15790,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15588,6 +15817,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "sender_is_wagf_acting_on_behalf_of_fn_rg"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -15614,6 +15844,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_establishes_pdu_session_for_uas_services"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15640,6 +15871,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_join_multicast_mbs_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15666,6 +15898,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_pdu_session_pair_id"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15692,6 +15925,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_rsn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15718,6 +15952,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_sends_ursp_rule_enforcement_reports"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15744,6 +15979,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "selected_pdu_session_type_differs_from_requested"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15776,6 +16012,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 3
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15802,6 +16039,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_rq_timer_value"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15846,6 +16084,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15872,6 +16111,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_decides_to_inform_always_on_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15898,6 +16138,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "eps_interworking_supported_for_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15924,6 +16165,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "external_dn_successfully_authenticated_ue_using_eap"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15950,6 +16192,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_authorized_qos_flow_descriptions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -15976,6 +16219,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16013,6 +16257,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16039,6 +16284,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_indicates_5gsm_network_feature_support"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16065,6 +16311,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_indicates_max_uplink_control_plane_data_rate"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16091,6 +16338,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "pdu_session_is_ma_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16117,6 +16365,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_determines_pdu_session_is_control_plane_ciot_only"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16167,6 +16416,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16215,6 +16465,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16241,6 +16492,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "service_level_aa_procedure_completed_successfully_by_external_dn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16267,6 +16519,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requested_to_join_multicast_mbs_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16293,6 +16546,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_n3qai"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16319,6 +16573,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_ul_pdu_set_protocol_description"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16345,6 +16600,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_determines_ecn_marking_for_l4s"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16385,6 +16641,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GSM_CAUSE_UAS_SERVICES_NOT_ALLOWED"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16415,6 +16672,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 68
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16441,6 +16699,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "external_dn_unsuccessfully_authenticated_ue_using_eap"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16486,6 +16745,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16512,6 +16772,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16563,6 +16824,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16604,6 +16866,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16630,6 +16893,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ma_pdu_session_establishment_procedure_failed"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16656,6 +16920,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16682,6 +16947,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16708,6 +16974,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "external_dn_authenticated_ue_using_eap_successfully"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16734,6 +17001,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16774,6 +17042,7 @@ option (nascodec.v1.nas_file) = {
             enum_values: "FIVE_GSM_CAUSE_QOS_DIFFERENTIATION_FOR_NON_3GPP_DEVICE_IDENTIFIERS_NOT_AVAILABLE"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16819,6 +17088,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16845,6 +17115,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16899,6 +17170,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -16925,6 +17197,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_performs_psa_relocation_for_ssc_mode_3"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16951,6 +17224,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "session_ambr_modified"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -16977,6 +17251,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_rq_timer_value"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17003,6 +17278,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_decides_to_inform_always_on_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17029,6 +17305,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "authorized_qos_rules_modified"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17066,6 +17343,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17092,6 +17370,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "authorized_qos_flow_descriptions_modified"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17118,6 +17397,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17144,6 +17424,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "atsss_parameters_of_ma_pdu_session_modified"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17181,6 +17462,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17207,6 +17489,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_conveys_port_management_information_container"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17233,6 +17516,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_indicates_max_uplink_control_plane_data_rate"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17270,6 +17554,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17321,6 +17606,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17347,6 +17633,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "service_level_aa_reauthentication_completed_successfully_by_external_dn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17373,6 +17660,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_alternative_snssai_for_ssc_mode_1_or_3_pdu_session"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17399,6 +17687,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_n3qai"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17425,6 +17714,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_provides_ul_pdu_set_protocol_description"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17451,6 +17741,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_determines_ecn_marking_for_l4s"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17477,6 +17768,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17503,6 +17795,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_conveys_port_management_information_container"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17529,6 +17822,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17555,6 +17849,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17581,6 +17876,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17607,6 +17903,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "external_dn_reauthentication_completed_unsuccessfully"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17652,6 +17949,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -17678,6 +17976,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17704,6 +18003,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_releases_user_plane_resources_of_ma_pdu_session_over_one_access_type"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17730,6 +18030,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "service_level_aa_reauthentication_completed_unsuccessfully_by_external_dn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17756,6 +18057,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_triggers_reestablishment_with_alternative_snssai_in_ssc_mode_1_or_2"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17782,6 +18084,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_indicates_error_with_mandatory_ie_in_release_command"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17808,6 +18111,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_transmits_protocol_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17834,6 +18138,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_acts_as_prose_layer_3_relay_ue_with_newly_connected_remote_ue"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17860,6 +18165,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_acts_as_prose_layer_3_relay_ue_with_disconnected_remote_ue"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17886,6 +18192,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "procedure_is_5g_aka_authentication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17912,6 +18219,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "procedure_is_5g_aka_authentication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17938,6 +18246,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "procedure_is_eap_based_primary_authentication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17964,6 +18273,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "procedure_is_5g_aka_authentication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -17990,6 +18300,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "eap_request_received_in_related_authentication_request"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18016,6 +18327,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "eap_message_contains_eap_success"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18053,6 +18365,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18094,6 +18407,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -18120,6 +18434,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_conveys_eap_failure"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18157,6 +18472,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18189,6 +18505,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18221,6 +18538,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18247,6 +18565,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_requested_nssai"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18273,6 +18592,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_holds_valid_last_visited_registered_tai"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18316,6 +18636,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18359,6 +18680,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18385,6 +18707,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18422,6 +18745,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18459,6 +18783,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18485,6 +18810,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "registration_request_is_response_to_non_3gpp_paging"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18511,6 +18837,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_ims_voice"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18537,6 +18864,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_drx_parameters"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18596,6 +18924,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18622,6 +18951,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_ladn_information"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18650,6 +18980,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18687,6 +19018,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18727,6 +19059,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18771,6 +19104,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18797,6 +19131,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_5g_srvcc_ngran_to_utran"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18823,6 +19158,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_5g_srvcc_ngran_to_utran"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18867,6 +19203,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18904,6 +19241,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18930,6 +19268,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_use_or_change_extended_drx_parameters"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -18973,6 +19312,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19017,6 +19357,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19043,6 +19384,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_has_pdn_connection_or_pdu_session_to_transfer_to_visited_plmn_with_hplmn_only_snssai"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19080,6 +19422,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19106,6 +19449,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_wus_assistance_information_per_clause_5_3_24"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19132,6 +19476,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "wagf_for_n5gc_device_performs_initial_registration"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19158,6 +19503,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_requests_nb_n1_mode_drx_parameters"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19184,6 +19530,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "musim_ue_requests_nas_signalling_connection_release"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19221,6 +19568,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19247,6 +19595,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_uas_services_and_requests_uas_registration"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19273,6 +19622,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "five_g_guti_assigned_by_other_snpn_than_registration_snpn"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19299,6 +19649,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_ue_determined_plmn_with_disaster_condition"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19357,6 +19708,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19399,6 +19751,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19425,6 +19778,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_event_makes_ue_unavailable_for_period"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19467,6 +19821,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19493,6 +19848,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "5g_rg_for_aun3_device_performs_initial_registration"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19536,6 +19892,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19580,6 +19937,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19617,6 +19975,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19643,6 +20002,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19680,6 +20040,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19720,6 +20081,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19746,6 +20108,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "valid_ladn_service_areas_exist_for_subscribed_dnns_in_current_registration_area"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19783,6 +20146,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19809,6 +20173,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "users_network_slicing_subscription_changed_in_udm"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19846,6 +20211,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19883,6 +20249,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -19920,6 +20287,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19946,6 +20314,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "nssai_inclusion_mode_required_by_operator_policy"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -19972,6 +20341,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_included_requested_drx_parameters_in_registration_request"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20009,6 +20379,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -20046,6 +20417,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20083,6 +20455,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20120,6 +20493,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20157,6 +20531,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20194,6 +20569,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20238,6 +20614,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20282,6 +20659,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20308,6 +20686,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_send_ciphering_key_data_for_ciphered_broadcast_assistance_data"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20359,6 +20738,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20410,6 +20790,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20436,6 +20817,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_included_requested_nb_n1_mode_drx_parameters_in_registration_request"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20473,6 +20855,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20499,6 +20882,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "uuAA_procedure_triggered_for_ue_supporting_uas_services"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20525,6 +20909,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_provide_peips_assistance_information"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20551,6 +20936,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20577,6 +20963,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20614,6 +21001,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20651,6 +21039,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20677,6 +21066,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_equivalent_snpns_and_serving_snpn_changes"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20703,6 +21093,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_knows_ue_will_not_treat_type_6_ie_as_unknown_comprehension_required"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20729,6 +21120,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_set_ran_timing_reconnection_supported_bit_in_5gmm_capability_of_registration_request"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20766,6 +21158,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20774,9 +21167,9 @@ option (nascodec.v1.nas_file) = {
     id: "R-REGACC-UNAVAILABILITY-CONFIGURATION"
     kind: NAS_RULE_KIND_CONDITIONAL
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 8.2.7.59"
-    summary: "Included when the network needs to provide parameters related to an unavailability period to the UE. The rule evaluates caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters; the schema does not derive this state from the message."
+    summary: "Recommended when the network needs to provide parameters related to an unavailability period to the UE. The rule evaluates caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters; the schema does not derive this state from the message."
     readiness: NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT
-    readiness_note: "The rule depends on caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters. A caller that does not supply them must get an explicit error; they are not inferred from the message."
+    readiness_note: "The rule depends on caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters. This recommendation alone requires no context for acceptance."
     condition {
       context_description: "Caller-supplied external state for TS 24.501 clause 8.2.7.59: network_needs_to_provide_unavailability_period_parameters. The flags mirror the external precondition in the specification and are not derived from the message."
       bindings {
@@ -20792,6 +21185,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_provide_unavailability_period_parameters"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_ADVISORY
       }
     }
   }
@@ -20818,6 +21212,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_provide_lp_wusps_assistance_information"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20844,6 +21239,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "general_nas_level_mm_congestion_control_active"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20870,6 +21266,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_conveys_eap_failure"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -20907,6 +21304,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20944,6 +21342,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -20974,6 +21373,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 78
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21000,6 +21400,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21026,6 +21427,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21052,6 +21454,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_slice_based_n3iwf_selection_over_non_3gpp_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21078,6 +21481,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_supports_slice_based_tngf_selection_over_trusted_non_3gpp_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21108,6 +21512,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 15
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21139,6 +21544,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -21180,6 +21586,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21220,6 +21627,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21284,6 +21692,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21348,6 +21757,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21379,6 +21789,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 12
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21424,6 +21835,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21454,6 +21866,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 1
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21480,6 +21893,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_can_provide_alternative_snssai_associated_with_snssai_to_be_replaced"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21510,6 +21924,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 7
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21541,6 +21956,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -21574,6 +21990,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 12
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21615,6 +22032,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21645,6 +22063,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 15
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21689,6 +22108,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21726,6 +22146,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21763,6 +22184,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -21789,6 +22211,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "general_nas_level_mm_congestion_control_active"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21826,6 +22249,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21863,6 +22287,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21907,6 +22332,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21933,6 +22359,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21959,6 +22386,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -21985,6 +22413,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_has_uplink_user_data_pending_to_be_sent"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22011,6 +22440,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22037,6 +22467,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "service_request_is_response_to_non_3gpp_paging_or_notification"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22074,6 +22505,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22100,6 +22532,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "musim_ue_requests_nas_signalling_connection_release_or_rejects_paging"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22137,6 +22570,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22163,6 +22597,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22200,6 +22635,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22240,6 +22676,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22277,6 +22714,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22314,6 +22752,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22340,6 +22779,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22366,6 +22806,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22392,6 +22833,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22418,6 +22860,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "general_nas_level_mm_congestion_control_active"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22444,6 +22887,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_conveys_eap_failure"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22481,6 +22925,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22518,6 +22963,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22548,6 +22994,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 78
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22574,6 +23021,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22600,6 +23048,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_sent_via_satellite_ngran_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22626,6 +23075,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "amf_needs_acknowledgement_or_registration_from_ue"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22663,6 +23113,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22689,6 +23140,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "users_network_slicing_subscription_changed_in_udm"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22726,6 +23178,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22770,6 +23223,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22814,6 +23268,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22840,6 +23295,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_wants_to_indicate_ue_registered_for_emergency_services"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -22877,6 +23333,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22903,6 +23360,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_requests_ue_to_register_without_releasing_n1_connection"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22940,6 +23398,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -22966,6 +23425,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "amf_receives_service_level_aa_payload_or_uuAA_mm_result_from_uas_nf"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23003,6 +23463,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -23061,6 +23522,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -23105,6 +23567,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -23131,6 +23594,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_inform_ue_about_access_identity_1_validity"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23157,6 +23621,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_set_ran_timing_reconnection_supported_bit_in_5gmm_capability_of_registration_request"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -23183,6 +23648,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "network_needs_to_update_lp_wusps_assistance_information"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23209,6 +23675,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_active_pdu_sessions_for_3gpp_access_over_non_3gpp_access"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23253,6 +23720,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23290,6 +23758,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23316,6 +23785,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "eap_success_sent_as_part_of_eap_based_primary_authentication"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23356,6 +23826,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23384,6 +23855,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23421,6 +23893,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23447,6 +23920,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "imeisv_requested_in_security_mode_command"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23484,6 +23958,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23528,6 +24003,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23668,6 +24144,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23696,6 +24173,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23722,6 +24200,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_send_uplink_ciot_user_data_sms_or_location_services"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23752,6 +24231,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 8
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
     }
   }
@@ -23778,6 +24258,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_needs_to_indicate_active_pdu_sessions"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23804,6 +24285,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "ue_has_uplink_user_data_pending_to_be_sent_over_user_plane"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23841,6 +24323,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23871,6 +24354,7 @@ option (nascodec.v1.nas_file) = {
             integer_values: 7
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY
       }
     }
   }
@@ -23897,6 +24381,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "cp_service_request_is_response_to_non_3gpp_paging_or_notification"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23923,6 +24408,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "musim_ue_requests_nas_signalling_connection_release_or_rejects_paging"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23960,6 +24446,7 @@ option (nascodec.v1.nas_file) = {
             }
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -23986,6 +24473,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "amf_received_eap_success_message_from_ausf"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }
@@ -24012,6 +24500,7 @@ option (nascodec.v1.nas_file) = {
             context_key: "message_conveys_eap_failure"
           }
         }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY
       }
     }
   }

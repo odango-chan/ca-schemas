@@ -20,7 +20,7 @@
   - 字节数：`1242685`
   - 生成器：pinned protoc 37.0。
 - 公开契约新增枚举和绑定字段，vendored contract 固定到 nas-codec commit
-  `b681049c0f5d9d4f2ccfe639902c18df95af8080`。
+  `39126545bbadea0b0c7efbf5dca66e5dfbf35870`。
 
 ## 2. 为什么是 Registry 7 而不是 6
 

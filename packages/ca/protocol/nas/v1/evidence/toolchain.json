@@ -237,7 +237,7 @@
       },
       "descriptor_sha256": "bf5a3a2d6592c48f73deea278d1ab37f5feb3723f001b8bd37e746a66cef0b82",
       "descriptor_bytes": 1242685,
-      "public_contract_commit": "b681049c0f5d9d4f2ccfe639902c18df95af8080",
+      "public_contract_commit": "39126545bbadea0b0c7efbf5dca66e5dfbf35870",
       "public_contract_sha256": "22c922bb5feb638cb683e7b2d5f187a428aca4caa1b9c57eddb0cc947b867831",
       "rule_review": "evidence/phase2f3-rule-review.csv",
       "report": "docs/phase2f3-conditional-presence.md",
@@ -256,7 +256,7 @@
       "nascodec/v1/nas_options.proto": {
         "repository": "odango-chan/nas-codec",
         "path": "contracts/nascodec/v1/nas_options.proto",
-        "commit": "b681049c0f5d9d4f2ccfe639902c18df95af8080",
+        "commit": "39126545bbadea0b0c7efbf5dca66e5dfbf35870",
         "commit_date": "2026-12-23",
         "commit_subject": "feat(contract): declare explicit presence relation on condition bindings",
         "branch": "feat/phase2f3-conditional-presence-semantics",

@@ -90,7 +90,10 @@ EXECUTABLE_READINESS = {
     "NAS_RULE_READINESS_EXECUTABLE",
     "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
 }
-NON_EXECUTABLE_DEPENDENCY_READINESS = {"NAS_RULE_READINESS_INCOMPLETE"}
+NON_EXECUTABLE_DEPENDENCY_READINESS = {
+    "NAS_RULE_READINESS_INCOMPLETE",
+    "NAS_RULE_READINESS_SEMANTIC_ONLY",
+}
 SUPPORTED_CONFLICT_TREATMENTS = {
     "NAS_SPEC_CONFLICT_TREATMENT_ENFORCE",
     "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
@@ -2049,9 +2052,10 @@ def check_readiness_consistency(registry: Registry, index: SchemaIndex, errors: 
                 continue
             if dependency_id in forward_compatibility:
                 continue
+            dependency_label = dependency_readiness.removeprefix("NAS_RULE_READINESS_")
             fail(
                 errors,
-                f"{rule.id}: {readiness} rule depends on INCOMPLETE rule "
+                f"{rule.id}: {readiness} rule depends on {dependency_label} rule "
                 f"{dependency_id}",
             )
 

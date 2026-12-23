@@ -161,3 +161,13 @@ Phase 2-E/2-F.2 的 848 行历史上下文中，旧 Descriptor 的 29 条
   conditional block 或 REPEATED_REQUIRED 的结构语义；
 - 不修改 Phase 2-F.2 的显式 presence 迁移或生成代码；
 - 不引入多 Registry 兼容分支，不合并、不打 Tag、不发布。
+
+## 独立复核补充（2026-12-23）
+
+本节限定前文的确认范围。上面的迁移数量描述当前实现，不代表全部规则已通过独立协议验收。
+
+- 已核对 [24.501 V19.6.2](https://www.3gpp.org/ftp/Specs/archive/24_series/24.501/24501-j62.zip) 的 DOCX 摘要与上述 SHA-256 一致。对 288 条顶层规则按条款邻近文本检索，另核对 [24.008 V19.5.0](https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip) 的 TMGI 连续八位组约束。未逐项认证所有结构表达式。
+- 8.2.6.35 有两个同号标题。Service-level-AA container 的证据已按标题修正，条件仍是 UAS 服务注册，Paging restriction 单独保留。
+- 8.2.7.59 使用 should。当前实现将其按 C ⇒ P 执行，可能把建议升级为强制要求。已标 NEEDS_REVIEW，当前 408 条未以此为首错。
+- 76 条 P ⇒ C 候选中，60 条的证据摘录不含 only。仅有 may if 不足以推导条件为假时必须禁止字段出现。该文本筛选仅用于排序，不能据此批量放宽或判错。优先核验 DL NAS Transport 的 Back-off timer value 和 UL NAS Transport 的 Non-3GPP access path switching indication，分别涉及原 22 和 4 条缺字段首错。消除错误的必选约束和证明反向禁止是两个独立问题。
+- 本次只修改证据，保留可供回放的候选实现。合并前应确认上述强制约束的独立依据或收窄执行范围。

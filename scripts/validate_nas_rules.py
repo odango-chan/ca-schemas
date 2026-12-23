@@ -61,7 +61,7 @@ RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
 SUPPORTED_SCHEMA_VERSIONS = {"2.4.0"}
-SUPPORTED_REGISTRY_VERSIONS = {7}
+SUPPORTED_REGISTRY_VERSIONS = {8}
 SUPPORTED_PRESENCE_RELATIONS = {
     "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY",
     "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY",
@@ -82,6 +82,7 @@ SUPPORTED_RULE_KINDS = {
 SUPPORTED_READINESS = {
     "NAS_RULE_READINESS_EXECUTABLE",
     "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+    "NAS_RULE_READINESS_SEMANTIC_ONLY",
     "NAS_RULE_READINESS_DELEGATED",
     "NAS_RULE_READINESS_INCOMPLETE",
 }
@@ -803,6 +804,13 @@ def check_layout_steps(
                     f"{step.condition_rule_id!r} which is not a conditional rule",
                 )
             else:
+                readiness = options.NasRuleReadiness.Name(condition.readiness)
+                if readiness == "NAS_RULE_READINESS_SEMANTIC_ONLY":
+                    fail(
+                        errors,
+                        f"{rule_id}: conditional block {step.id} cannot use "
+                        f"SEMANTIC_ONLY condition rule {step.condition_rule_id}",
+                    )
                 bindings = {
                     (binding.field.message or element_message, binding.field.field)
                     for binding in condition.condition.bindings

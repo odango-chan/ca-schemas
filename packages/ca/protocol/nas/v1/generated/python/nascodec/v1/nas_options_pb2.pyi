@@ -127,6 +127,7 @@ class NasConditionPresenceRelation(int, metaclass=_enum_type_wrapper.EnumTypeWra
     NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY: _ClassVar[NasConditionPresenceRelation]
     NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY: _ClassVar[NasConditionPresenceRelation]
     NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL: _ClassVar[NasConditionPresenceRelation]
+    NAS_CONDITION_PRESENCE_RELATION_ADVISORY: _ClassVar[NasConditionPresenceRelation]
 
 class NasConditionOperandKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -285,6 +286,7 @@ NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED: NasConditionPresenceRelation
 NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY: NasConditionPresenceRelation
 NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY: NasConditionPresenceRelation
 NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL: NasConditionPresenceRelation
+NAS_CONDITION_PRESENCE_RELATION_ADVISORY: NasConditionPresenceRelation
 NAS_CONDITION_OPERAND_KIND_UNSPECIFIED: NasConditionOperandKind
 NAS_CONDITION_OPERAND_KIND_CONTEXT_FLAG: NasConditionOperandKind
 NAS_CONDITION_OPERAND_KIND_FIELD_VALUE: NasConditionOperandKind

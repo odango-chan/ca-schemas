@@ -7,20 +7,20 @@
 ## 1. 结论
 
 - 条件绑定新增显式 `presence_relation`，取值为
-  `NECESSARY_ONLY`、`SUFFICIENT_ONLY`、`BICONDITIONAL`。
+  `NECESSARY_ONLY`、`SUFFICIENT_ONLY`、`BICONDITIONAL`、`ADVISORY`。
 - 全量复核 380 条条件规则、489 个绑定：76 条迁移为 `NECESSARY_ONLY`，
-  207 条迁移为 `SUFFICIENT_ONLY`，97 条保持/确认 `BICONDITIONAL`。
+  1 条为建议性 ADVISORY，206 条迁移为 `SUFFICIENT_ONLY`，97 条保持/确认 `BICONDITIONAL`。
   其中 92 条 `BICONDITIONAL` 是 IE 内部或布局结构条件，保持原语义。
 - 36 条摘要含 “May be included only when” 的候选规则全部迁移为
   `NECESSARY_ONLY`。另外 40 条明确使用 permission/only-if 语义的规则也迁移为
   `NECESSARY_ONLY`。
 - Schema `2.3.0` → `2.4.0`；Registry `5` → `7`；规则数量仍为 833。
 - 新 Descriptor：`evidence/nas_schema.descriptor.pb`
-  - SHA-256：`bf5a3a2d6592c48f73deea278d1ab37f5feb3723f001b8bd37e746a66cef0b82`
-  - 字节数：`1242685`
+  - SHA-256：`a491e4043069496f92829e358a674cd48d487e8b3cf05cec8a3729b58cffed08`
+  - 字节数：`1242693`
   - 生成器：pinned protoc 37.0。
 - 公开契约新增枚举和绑定字段，vendored contract 固定到 nas-codec commit
-  `39126545bbadea0b0c7efbf5dca66e5dfbf35870`。
+  `9869084db7e6a5c0cc92c3001d07e5770ba5c2c3`。
 
 ## 2. 为什么是 Registry 7 而不是 6
 
@@ -40,6 +40,7 @@ generation 6 继续由 NewNAS 源夹具占用并保持拒绝。没有长期双�
 
 ```proto
 enum NasConditionPresenceRelation {
+  NAS_CONDITION_PRESENCE_RELATION_ADVISORY = 4; // no mandatory predicate
   NAS_CONDITION_PRESENCE_RELATION_UNSPECIFIED = 0;
   NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY = 1;  // P -> C
   NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY = 2; // C -> P
@@ -109,12 +110,13 @@ spec_ref、原文关键句、当前/建议关系、Decode/Encode scope、context
 | 建议关系 | 规则数 | 说明 |
 |---|---:|---|
 | `NECESSARY_ONLY` | 76 | 36 条原文候选 + 40 条明确 permission/only-if 规则 |
-| `SUFFICIENT_ONLY` | 207 | 明确包含义务，未声明反向禁止 |
+| `SUFFICIENT_ONLY` | 206 | 明确包含义务，未声明反向禁止 |
 | `BICONDITIONAL` | 97 | 92 条结构/布局条件 + 5 条顶层规则保持双向 |
+| ADVISORY | 1 | 仅建议，不因缺失或出现拒绝报文 |
 | 合计 | 380 | |
 
-判定状态：`CONFIRMED` 288 条（283 条修改 + 5 条确认保持），`UNCHANGED` 92 条
-（结构条件），`NEEDS_REVIEW` 0 条，`SOURCE_UNAVAILABLE` 0 条。
+判定状态：`CONFIRMED` 228 条，`UNCHANGED` 92 条
+（结构条件），`NEEDS_REVIEW` 60 条，`SOURCE_UNAVAILABLE` 0 条。
 
 5 条确认保持顶层 `BICONDITIONAL` 的规则：
 
@@ -149,7 +151,7 @@ Phase 2-E/2-F.2 的 848 行历史上下文中，旧 Descriptor 的 29 条
 - `python -m unittest tests.test_nas_proto_schema tests.test_nas_rule_readiness`
   通过（182 tests，2 个 external-DOCX skip）。
 
-新增测试覆盖：全部绑定显式关系、76/207/97 分布、Phase 2-F.3 关键规则关系、
+新增测试覆盖：全部绑定显式关系、76/206/97/1 分布、Phase 2-F.3 关键规则关系、
 `UNSPECIFIED` 和未知关系被 validator 拒绝。真实样本回放和 A/B/C/D/E
 版本隔离结果见 nas-codec 报告。
 
@@ -168,6 +170,6 @@ Phase 2-E/2-F.2 的 848 行历史上下文中，旧 Descriptor 的 29 条
 
 - 已核对 [24.501 V19.6.2](https://www.3gpp.org/ftp/Specs/archive/24_series/24.501/24501-j62.zip) 的 DOCX 摘要与上述 SHA-256 一致。对 288 条顶层规则按条款邻近文本检索，另核对 [24.008 V19.5.0](https://www.3gpp.org/ftp/Specs/archive/24_series/24.008/24008-j50.zip) 的 TMGI 连续八位组约束。未逐项认证所有结构表达式。
 - 8.2.6.35 有两个同号标题。Service-level-AA container 的证据已按标题修正，条件仍是 UAS 服务注册，Paging restriction 单独保留。
-- 8.2.7.59 使用 should。当前实现将其按 C ⇒ P 执行，可能把建议升级为强制要求。已标 NEEDS_REVIEW，当前 408 条未以此为首错。
+- 8.2.7.59 使用 should。已改为 ADVISORY，四种组合均通过本绑定，不请求额外上下文，保留独立检查。
 - 76 条 P ⇒ C 候选中，60 条的证据摘录不含 only。仅有 may if 不足以推导条件为假时必须禁止字段出现。该文本筛选仅用于排序，不能据此批量放宽或判错。优先核验 DL NAS Transport 的 Back-off timer value 和 UL NAS Transport 的 Non-3GPP access path switching indication，分别涉及原 22 和 4 条缺字段首错。消除错误的必选约束和证明反向禁止是两个独立问题。
-- 本次只修改证据，保留可供回放的候选实现。合并前应确认上述强制约束的独立依据或收窄执行范围。
+- 60 条逐项标记 NEEDS_REVIEW，保留原有出现限制，未新增反向禁止。合并前应确认上述强制约束的独立依据或收窄执行范围。

@@ -475,14 +475,14 @@ class PresenceRelationTests(unittest.TestCase):
                 relation = binding.get("presence_relation")
                 self.assertIn(
                     relation,
-                    {"necessary-only", "sufficient-only", "biconditional"},
+                    {"necessary-only", "sufficient-only", "biconditional", "advisory"},
                     rule["id"],
                 )
                 counts[relation] = counts.get(relation, 0) + 1
         self.assertEqual(bindings, 489)
         self.assertEqual(
             counts,
-            {"necessary-only": 76, "sufficient-only": 207, "biconditional": 206},
+            {"necessary-only": 76, "sufficient-only": 206, "advisory": 1, "biconditional": 206},
         )
 
     def test_relation_distribution_matches_the_source_review(self):
@@ -500,7 +500,8 @@ class PresenceRelationTests(unittest.TestCase):
             counts,
             {
                 "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY": 76,
-                "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY": 207,
+                "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY": 206,
+                "NAS_CONDITION_PRESENCE_RELATION_ADVISORY": 1,
                 "NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL": 97,
             },
         )

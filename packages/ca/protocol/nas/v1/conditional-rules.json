@@ -23362,9 +23362,9 @@
       "id": "R-REGACC-UNAVAILABILITY-CONFIGURATION",
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.2.7.59",
-      "summary": "Included when the network needs to provide parameters related to an unavailability period to the UE. The rule evaluates caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters; the schema does not derive this state from the message.",
+      "summary": "Recommended when the network needs to provide parameters related to an unavailability period to the UE. The rule evaluates caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters; the schema does not derive this state from the message.",
       "readiness": "executable-with-context",
-      "readiness_note": "The rule depends on caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters. A caller that does not supply them must get an explicit error; they are not inferred from the message.",
+      "readiness_note": "The rule depends on caller-supplied external state key(s): network_needs_to_provide_unavailability_period_parameters. This recommendation alone requires no context for acceptance.",
       "condition": {
         "bindings": [
           {
@@ -23373,7 +23373,7 @@
               "message": "ca.protocol.nas.v1.RegistrationAccept"
             },
             "scope": "encode",
-            "presence_relation": "sufficient-only",
+            "presence_relation": "advisory",
             "expression": {
               "operand": {
                 "kind": "context-flag",

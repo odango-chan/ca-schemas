@@ -227,18 +227,20 @@
       "conditional_bindings": 489,
       "presence_relation_rule_counts": {
         "NECESSARY_ONLY": 76,
-        "SUFFICIENT_ONLY": 207,
+        "SUFFICIENT_ONLY": 206,
+        "ADVISORY": 1,
         "BICONDITIONAL": 97
       },
       "presence_relation_binding_counts": {
         "NECESSARY_ONLY": 76,
-        "SUFFICIENT_ONLY": 207,
+        "SUFFICIENT_ONLY": 206,
+        "ADVISORY": 1,
         "BICONDITIONAL": 206
       },
-      "descriptor_sha256": "bf5a3a2d6592c48f73deea278d1ab37f5feb3723f001b8bd37e746a66cef0b82",
-      "descriptor_bytes": 1242685,
-      "public_contract_commit": "39126545bbadea0b0c7efbf5dca66e5dfbf35870",
-      "public_contract_sha256": "22c922bb5feb638cb683e7b2d5f187a428aca4caa1b9c57eddb0cc947b867831",
+      "descriptor_sha256": "a491e4043069496f92829e358a674cd48d487e8b3cf05cec8a3729b58cffed08",
+      "descriptor_bytes": 1242693,
+      "public_contract_commit": "9869084db7e6a5c0cc92c3001d07e5770ba5c2c3",
+      "public_contract_sha256": "73f7b5fce14b51ddbb706ae5b77d91dc44e3aa89055b8aebf25dacbd8a42781b",
       "rule_review": "evidence/phase2f3-rule-review.csv",
       "report": "docs/phase2f3-conditional-presence.md",
       "version_rationale": "Registry generation 6 is already occupied by the retained NewNAS source fixture; the CA formal registry advances to generation 7.",
@@ -256,12 +258,12 @@
       "nascodec/v1/nas_options.proto": {
         "repository": "odango-chan/nas-codec",
         "path": "contracts/nascodec/v1/nas_options.proto",
-        "commit": "39126545bbadea0b0c7efbf5dca66e5dfbf35870",
+        "commit": "9869084db7e6a5c0cc92c3001d07e5770ba5c2c3",
         "commit_date": "2026-12-23",
-        "commit_subject": "feat(contract): declare explicit presence relation on condition bindings",
+        "commit_subject": "feat(contract): distinguish advisory presence from mandatory inclusion",
         "branch": "feat/phase2f3-conditional-presence-semantics",
-        "sha256": "22c922bb5feb638cb683e7b2d5f187a428aca4caa1b9c57eddb0cc947b867831",
-        "bytes": 53035,
+        "sha256": "73f7b5fce14b51ddbb706ae5b77d91dc44e3aa89055b8aebf25dacbd8a42781b",
+        "bytes": 53225,
         "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
         "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
         "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"

@@ -6,7 +6,7 @@
 > rows, 427 IE occurrences) and **177 structurally complete** information-element
 > definitions. Schema version **2.4.0**, rule registry **v7** (833 rules),
 > using the public **`nascodec/v1`** custom-options contract vendored from
-> nas-codec commit `3912654` (Phase 2-F.3 presence relations).
+> nas-codec commit `9869084` (Phase 2-F.3 presence relations).
 >
 > Full-schema spec-derived verification: `scripts/verify_nas_full_schema.py`
 > compares all 58 message tables and 177 IE clauses against the hash-pinned

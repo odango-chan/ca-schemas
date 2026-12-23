@@ -1641,7 +1641,7 @@ class VersionConsistencyTests(unittest.TestCase):
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 7)
+        self.assertEqual(meta.rules_registry_version, 8)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

@@ -12,7 +12,7 @@
   1 条为建议性 ADVISORY，206 条迁移为 `SUFFICIENT_ONLY`，97 条保持/确认 `BICONDITIONAL`。
   其中 92 条 `BICONDITIONAL` 是 IE 内部或布局结构条件，保持原语义。
 - 36 条摘要含 “May be included only when” 的候选规则全部迁移为
-  `NECESSARY_ONLY`。另外 40 条明确使用 permission/only-if 语义的规则也迁移为
+  `NECESSARY_ONLY`。另外 40 条保留出现限制，当前同样使用
   `NECESSARY_ONLY`。
 - Schema `2.3.0` → `2.4.0`；Registry `5` → `7`；规则数量仍为 833。
 - 新 Descriptor：`evidence/nas_schema.descriptor.pb`
@@ -91,17 +91,15 @@ spec_ref、原文关键句、当前/建议关系、Decode/Encode scope、context
 
 判定规则：
 
-- 协议使用 “may include”“may be included”“only if”“only when” 等
-  permission/restriction 措辞：条件只是允许出现的必要条件，迁移为
-  `NECESSARY_ONLY`。
-- 协议使用 “shall include”“shall be included”“should include” 或
+- “only if” 或 “only when” 可以支持反向禁止。仅有 “may” 时，允许省略，反向限制按历史实现保留并标记待核实。
+- “should include” 按 ADVISORY 处理，不能独立导致拒绝。
+- 协议使用 “shall include”“shall be included” 或
   被动包含义务句式，且没有 only-if/if-and-only-if 限制：条件成立要求存在，
   迁移为 `SUFFICIENT_ONLY`；该条规则不单独反向禁止条件不成立时的存在。
 - 协议明确 “if and only if”、逐位/长度决定的存在，或规则只约束 IE 内部
   结构（字段选择、块布局、length/count、表格备注规定的精确形态）：保持
   `BICONDITIONAL`。
-- 条款原文不可获取的规则保留现有执行语义；本轮没有 `NEEDS_REVIEW` 或
-  `SOURCE_UNAVAILABLE` 规则。
+- 条款原文不可获取的规则保留现有执行语义；60 条反向禁止依据仍待复核。
 
 ## 5. 判定结果
 
@@ -109,7 +107,7 @@ spec_ref、原文关键句、当前/建议关系、Decode/Encode scope、context
 
 | 建议关系 | 规则数 | 说明 |
 |---|---:|---|
-| `NECESSARY_ONLY` | 76 | 36 条原文候选 + 40 条明确 permission/only-if 规则 |
+| `NECESSARY_ONLY` | 76 | 36 条摘要候选 + 40 条其他许可规则 |
 | `SUFFICIENT_ONLY` | 206 | 明确包含义务，未声明反向禁止 |
 | `BICONDITIONAL` | 97 | 92 条结构/布局条件 + 5 条顶层规则保持双向 |
 | ADVISORY | 1 | 仅建议，不因缺失或出现拒绝报文 |

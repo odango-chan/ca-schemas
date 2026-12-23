@@ -6,7 +6,7 @@
 > rows, 427 IE occurrences) and **177 structurally complete** information-element
 > definitions. Schema version **2.4.0**, rule registry **v8** (833 rules),
 > using the public **`nascodec/v1`** custom-options contract vendored from
-> nas-codec commit `9869084` (Phase 2-F.3 presence relations).
+> nas-codec commit `9b2f797` (adds semantic-only readiness to the public options contract).
 >
 > Full-schema spec-derived verification: `scripts/verify_nas_full_schema.py`
 > compares all 58 message tables and 177 IE clauses against the hash-pinned
@@ -162,7 +162,7 @@ packages/ca/protocol/nas/v1/
 Custom options vocabulary and the extensions are **not** redefined here: the
 package imports `nascodec/v1/nas_options.proto`, vendored byte-for-byte at
 repo-root `contracts/nascodec/v1/nas_options.proto` from nas-codec commit
-`1ad5f90` (sha256 pinned in `evidence/toolchain.json` and checked by the
+`9b2f797` (sha256 pinned in `evidence/toolchain.json` and checked by the
 generator). Compilation uses `--proto_path=<repo>/contracts`.
 
 ## Quick start

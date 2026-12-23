@@ -259,7 +259,7 @@ path inside the repository refused) always run.
   the typed option fields and the structured rule payloads. It must never infer
   a rule by parsing `notes`, a rule `summary`, or a ProtoBuf field name.
 - **The rule registry is part of the schema.** 833 rules (schema 2.4.0,
-  registry v7) are declared in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and
+  registry v8) are declared in `(nascodec.v1.nas_file).rules` of `nas_rules.proto` and
   therefore serialized into `evidence/nas_schema.descriptor.pb`.
   `conditional-rules.json` is a generated, byte-checked projection, not a
   side-car protocol model. Length-width rules and the legacy-IEI rule carry

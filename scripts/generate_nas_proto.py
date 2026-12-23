@@ -99,6 +99,7 @@ READINESS_TO_JSON = {
     "NAS_RULE_READINESS_UNSPECIFIED": "unspecified",
     "NAS_RULE_READINESS_EXECUTABLE": "executable",
     "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": "executable-with-context",
+    "NAS_RULE_READINESS_SEMANTIC_ONLY": "semantic-only",
     "NAS_RULE_READINESS_DELEGATED": "delegated",
     "NAS_RULE_READINESS_INCOMPLETE": "incomplete",
 }

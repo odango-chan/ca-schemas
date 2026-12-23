@@ -908,10 +908,9 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
 
     def test_semantic_only_condition_cannot_gate_wire_layout(self):
         descriptor_set, meta = self._mutated()
-        rule = rule_by_id(meta, self.ENTRY)
-        step = rule.element_layout.steps.add()
-        step.id = "semantic-only-condition"
-        step.kind = options.NAS_LAYOUT_STEP_KIND_CONDITIONAL_BLOCK
+        step = self._find_step(
+            rule_by_id(meta, self.ENTRY), "packet-filter-block"
+        )
         semantic_rule = next(
             item
             for item in meta.rules
@@ -919,10 +918,8 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
             == "NAS_RULE_READINESS_SEMANTIC_ONLY"
         )
         step.condition_rule_id = semantic_rule.id
-        step.steps.add().kind = options.NAS_LAYOUT_STEP_KIND_END
         message = validate_error(descriptor_set)
-        self.assertIn("SEMANTIC_ONLY", message)
-        self.assertIn("depends on SEMANTIC_ONLY rule", message)
+        self.assertIn("cannot use SEMANTIC_ONLY condition rule", message)
 
     def test_executable_layout_cannot_depend_on_incomplete_variant(self):
         descriptor_set, meta = self._mutated()

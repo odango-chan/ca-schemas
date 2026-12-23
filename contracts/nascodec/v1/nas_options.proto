@@ -440,7 +440,7 @@ message NasConditionBinding {
   // Documentation only; never parsed.
   optional string note = 4;
   // Required relationship between the target field's presence and the
-  // condition. Registry generation 7 requires an explicit value; UNSPECIFIED
+  // condition. Registry generation 8 requires an explicit value; UNSPECIFIED
   // and unknown values are invalid. For registry generation 6 and earlier this
   // field does not exist, so those descriptors are rejected by version.
   NasConditionPresenceRelation presence_relation = 5;

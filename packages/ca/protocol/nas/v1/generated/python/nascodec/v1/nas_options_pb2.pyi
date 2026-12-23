@@ -103,6 +103,7 @@ class NasRuleReadiness(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT: _ClassVar[NasRuleReadiness]
     NAS_RULE_READINESS_DELEGATED: _ClassVar[NasRuleReadiness]
     NAS_RULE_READINESS_INCOMPLETE: _ClassVar[NasRuleReadiness]
+    NAS_RULE_READINESS_SEMANTIC_ONLY: _ClassVar[NasRuleReadiness]
 
 class NasEnvelopeRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -274,6 +275,7 @@ NAS_RULE_READINESS_EXECUTABLE: NasRuleReadiness
 NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT: NasRuleReadiness
 NAS_RULE_READINESS_DELEGATED: NasRuleReadiness
 NAS_RULE_READINESS_INCOMPLETE: NasRuleReadiness
+NAS_RULE_READINESS_SEMANTIC_ONLY: NasRuleReadiness
 NAS_ENVELOPE_ROLE_UNSPECIFIED: NasEnvelopeRole
 NAS_ENVELOPE_ROLE_SECURITY_PROTECTED: NasEnvelopeRole
 NAS_ENVELOPE_PAYLOAD_BOUNDARY_UNSPECIFIED: NasEnvelopePayloadBoundary

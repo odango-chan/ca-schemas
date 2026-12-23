@@ -258,15 +258,15 @@
       "nascodec/v1/nas_options.proto": {
         "repository": "odango-chan/nas-codec",
         "path": "contracts/nascodec/v1/nas_options.proto",
-        "commit": "9869084db7e6a5c0cc92c3001d07e5770ba5c2c3",
+        "commit": "9b2f7977ac39f1b8082ec2bf3d273e1ac3831e3b",
         "commit_date": "2026-12-23",
-        "commit_subject": "feat(contract): distinguish advisory presence from mandatory inclusion",
-        "branch": "feat/phase2f3-conditional-presence-semantics",
-        "sha256": "73f7b5fce14b51ddbb706ae5b77d91dc44e3aa89055b8aebf25dacbd8a42781b",
-        "bytes": 53225,
+        "commit_subject": "feat(contract): add semantic-only readiness for protocol conditions",
+        "branch": "feat/semantic-only-readiness-contract-20261223",
+        "sha256": "77adc380ea31f0c61de6b2ed217c012bc88f77d7f2518b9f887ac781a4b204da",
+        "bytes": 53479,
         "license": "0BSD (nas-codec LICENSE); the options contract is released under 0BSD",
         "vendored_at": "contracts/nascodec/v1/nas_options.proto (byte-identical copy; compiled with --proto_path=contracts)",
-        "verification": "sha256 of the vendored file is checked against this record by scripts/generate_nas_proto.py and by tests/test_nas_proto_schema.py before the schema is compiled; the contract file contains no NAS schema and no rules"
+        "verification": "SHA-256 and byte length checked against this vendored copy by the schema generator and tests."
       }
     }
   },

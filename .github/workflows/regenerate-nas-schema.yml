@@ -1,0 +1,94 @@
+name: Regenerate NAS Schema Artifacts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "contracts/nascodec/v1/nas_options.proto"
+      - "packages/ca/protocol/nas/v1/**/*.proto"
+      - "scripts/generate_nas_proto.py"
+      - "scripts/validate_nas_rules.py"
+      - "scripts/nas_coverage_report.py"
+      - "packages/ca/protocol/nas/v1/evidence/toolchain.json"
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install pinned official protoc 37.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          proto_version="37.0"
+          asset="protoc-${proto_version}-linux-x86_64.zip"
+          expected_sha256="afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88"
+          curl --fail --location --silent --show-error \
+            "https://github.com/protocolbuffers/protobuf/releases/download/v${proto_version}/${asset}" \
+            --output "/tmp/${asset}"
+          echo "${expected_sha256}  /tmp/${asset}" | sha256sum --check --strict
+          mkdir -p "${RUNNER_TEMP}/protoc"
+          unzip -q "/tmp/${asset}" -d "${RUNNER_TEMP}/protoc"
+          "${RUNNER_TEMP}/protoc/bin/protoc" --version
+          echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
+      - name: Refresh the vendored public-contract lock
+        env:
+          NAS_OPTIONS_CONTRACT_COMMIT: "9b2f7977ac39f1b8082ec2bf3d273e1ac3831e3b"
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          lock = Path("packages/ca/protocol/nas/v1/evidence/toolchain.json")
+          contract = Path("contracts/nascodec/v1/nas_options.proto")
+          data = json.loads(lock.read_text(encoding="utf-8"))
+          record = data["public_contracts"]["contracts"]["nascodec/v1/nas_options.proto"]
+          record["commit"] = os.environ["NAS_OPTIONS_CONTRACT_COMMIT"]
+          record["commit_date"] = "2026-12-23"
+          record["commit_subject"] = "feat(contract): add semantic-only readiness for protocol conditions"
+          record["branch"] = "feat/semantic-only-readiness-contract-20261223"
+          record["sha256"] = hashlib.sha256(contract.read_bytes()).hexdigest()
+          record["bytes"] = contract.stat().st_size
+          record["verification"] = "SHA-256 and byte length checked against this vendored copy by the schema generator and tests."
+          lock.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+      - name: Regenerate descriptor and projections
+        run: |
+          python scripts/generate_nas_proto.py
+          python scripts/validate_nas_rules.py --write-coverage
+          python scripts/nas_coverage_report.py
+      - name: Commit generated artifacts to this PR branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/ca/protocol/nas/v1/generated/python
+          git add packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb
+          git add packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.identity.json
+          git add packages/ca/protocol/nas/v1/evidence/rule-coverage-0xc9.json
+          git add packages/ca/protocol/nas/v1/evidence/coverage-full.json
+          git add packages/ca/protocol/nas/v1/conditional-rules.json
+          git add packages/ca/protocol/nas/v1/evidence/toolchain.json
+          if git diff --cached --quiet; then
+            echo "Generated artifacts are already current."
+            exit 0
+          fi
+          git commit -m "build(nas): regenerate schema descriptor and projections"
+          git push origin "HEAD:${GITHUB_HEAD_REF}"

@@ -61,7 +61,7 @@ RULE_REGISTRY_PROTO = "nas_rules.proto"
 
 MESSAGE_NAME = "ca.protocol.nas.v1.PduSessionModificationRequest"
 SUPPORTED_SCHEMA_VERSIONS = {"2.4.0"}
-SUPPORTED_REGISTRY_VERSIONS = {7}
+SUPPORTED_REGISTRY_VERSIONS = {8}
 SUPPORTED_PRESENCE_RELATIONS = {
     "NAS_CONDITION_PRESENCE_RELATION_NECESSARY_ONLY",
     "NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY",
@@ -82,6 +82,7 @@ SUPPORTED_RULE_KINDS = {
 SUPPORTED_READINESS = {
     "NAS_RULE_READINESS_EXECUTABLE",
     "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+    "NAS_RULE_READINESS_SEMANTIC_ONLY",
     "NAS_RULE_READINESS_DELEGATED",
     "NAS_RULE_READINESS_INCOMPLETE",
 }
@@ -89,7 +90,10 @@ EXECUTABLE_READINESS = {
     "NAS_RULE_READINESS_EXECUTABLE",
     "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
 }
-NON_EXECUTABLE_DEPENDENCY_READINESS = {"NAS_RULE_READINESS_INCOMPLETE"}
+NON_EXECUTABLE_DEPENDENCY_READINESS = {
+    "NAS_RULE_READINESS_INCOMPLETE",
+    "NAS_RULE_READINESS_SEMANTIC_ONLY",
+}
 SUPPORTED_CONFLICT_TREATMENTS = {
     "NAS_SPEC_CONFLICT_TREATMENT_ENFORCE",
     "NAS_SPEC_CONFLICT_TREATMENT_DO_NOT_ENFORCE_PENDING_REVIEW",
@@ -803,6 +807,13 @@ def check_layout_steps(
                     f"{step.condition_rule_id!r} which is not a conditional rule",
                 )
             else:
+                readiness = options.NasRuleReadiness.Name(condition.readiness)
+                if readiness == "NAS_RULE_READINESS_SEMANTIC_ONLY":
+                    fail(
+                        errors,
+                        f"{rule_id}: conditional block {step.id} cannot use "
+                        f"SEMANTIC_ONLY condition rule {step.condition_rule_id}",
+                    )
                 bindings = {
                     (binding.field.message or element_message, binding.field.field)
                     for binding in condition.condition.bindings
@@ -2041,9 +2052,10 @@ def check_readiness_consistency(registry: Registry, index: SchemaIndex, errors: 
                 continue
             if dependency_id in forward_compatibility:
                 continue
+            dependency_label = dependency_readiness.removeprefix("NAS_RULE_READINESS_")
             fail(
                 errors,
-                f"{rule.id}: {readiness} rule depends on INCOMPLETE rule "
+                f"{rule.id}: {readiness} rule depends on {dependency_label} rule "
                 f"{dependency_id}",
             )
 

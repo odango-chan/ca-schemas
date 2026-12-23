@@ -158,7 +158,7 @@ class DescriptorDeterminismTests(unittest.TestCase):
         schema = identity["schema"]
         self.assertEqual(schema["schema_version"], "2.4.0")
         self.assertEqual(schema["specification"], "3GPP TS 24.501 V19.6.2")
-        self.assertEqual(schema["rules_registry_version"], 7)
+        self.assertEqual(schema["rules_registry_version"], 8)
         self.assertEqual(
             set(schema["schema_identities"]),
             set(PROTO_FILES),
@@ -200,7 +200,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
     def test_every_rule_has_the_payload_required_by_its_kind(self):
         descriptor_set = committed_descriptor_set()
         _file, meta = file_metadata(descriptor_set)
-        self.assertEqual(meta.rules_registry_version, 7)
+        self.assertEqual(meta.rules_registry_version, 8)
         self.assertGreaterEqual(len(meta.rules), 90)
         for rule in meta.rules:
             kind = options.NasRuleKind.Name(rule.kind)
@@ -215,7 +215,7 @@ class CustomOptionCompletenessTests(unittest.TestCase):
 
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
-        self.assertEqual(registry.meta.rules_registry_version, 7)
+        self.assertEqual(registry.meta.rules_registry_version, 8)
         self.assertEqual(len(registry.rules), len(registry.meta.rules))
         self.assertEqual(coverage["message"], "PDU SESSION MODIFICATION REQUEST")
         self.assertEqual(coverage["message_type_code"], 0xC9)
@@ -605,6 +605,7 @@ class C09MetadataCoverageTests(unittest.TestCase):
                     {
                         "NAS_RULE_READINESS_EXECUTABLE",
                         "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+                        "NAS_RULE_READINESS_SEMANTIC_ONLY",
                     },
                 )
 
@@ -627,7 +628,7 @@ class C09MetadataCoverageTests(unittest.TestCase):
             summary["readiness"],
             {
                 "NAS_RULE_READINESS_EXECUTABLE": 74,
-                "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 16,
+                "NAS_RULE_READINESS_SEMANTIC_ONLY": 16,
                 "NAS_RULE_READINESS_DELEGATED": 16,
                 "NAS_RULE_READINESS_INCOMPLETE": 2,
             },
@@ -709,6 +710,7 @@ class C09MetadataCoverageTests(unittest.TestCase):
         valid = {
             "NAS_RULE_READINESS_EXECUTABLE",
             "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+            "NAS_RULE_READINESS_SEMANTIC_ONLY",
             "NAS_RULE_READINESS_DELEGATED",
             "NAS_RULE_READINESS_INCOMPLETE",
         }
@@ -903,6 +905,21 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
         step = self._find_step(rule_by_id(meta, self.ENTRY), "packet-filter-list")
         step.element_layout_rule_id = "R-NOT-REGISTERED"
         self.assertIn("R-NOT-REGISTERED", validate_error(descriptor_set))
+
+    def test_semantic_only_condition_cannot_gate_wire_layout(self):
+        descriptor_set, meta = self._mutated()
+        step = self._find_step(
+            rule_by_id(meta, self.ENTRY), "packet-filter-block"
+        )
+        semantic_rule = next(
+            item
+            for item in meta.rules
+            if options.NasRuleReadiness.Name(item.readiness)
+            == "NAS_RULE_READINESS_SEMANTIC_ONLY"
+        )
+        step.condition_rule_id = semantic_rule.id
+        message = validate_error(descriptor_set)
+        self.assertIn("cannot use SEMANTIC_ONLY condition rule", message)
 
     def test_executable_layout_cannot_depend_on_incomplete_variant(self):
         descriptor_set, meta = self._mutated()

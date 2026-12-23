@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "a491e4043069496f92829e358a674cd48d487e8b3cf05cec8a3729b58cffed08",
+  "descriptor_sha256": "858133e3424b15f7c960ac5d61537eb7a8ef481bc780382d722b6cc6ed532cca",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -964,7 +964,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-5GSM-CAPABILITY",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.five_gsm_capability",
@@ -976,7 +976,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-ALWAYS-ON-REQUESTED",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.always_on_pdu_session_requested",
@@ -988,7 +988,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-EPCO",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.extended_protocol_configuration_options",
@@ -1000,7 +1000,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-ETHERNET-HEADER-COMPRESSION",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.ethernet_header_compression_configuration",
@@ -1012,7 +1012,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-INTEGRITY-MAX-DATA-RATE",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.integrity_protection_maximum_data_rate",
@@ -1024,7 +1024,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-IP-HEADER-COMPRESSION",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.ip_header_compression_configuration",
@@ -1036,7 +1036,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-MAPPED-EPS-BEARER-CONTEXTS",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.mapped_eps_bearer_contexts",
@@ -1048,7 +1048,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-MAX-PACKET-FILTERS",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.maximum_number_of_supported_packet_filters",
@@ -1060,7 +1060,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-NON-3GPP-DELAY-BUDGET",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.non_3gpp_delay_budget",
@@ -1072,7 +1072,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-NON-3GPP-DEVICE-INFO",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.non_3gpp_device_information",
@@ -1084,7 +1084,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-PORT-MGMT-CONTAINER",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.port_management_information_container",
@@ -1096,7 +1096,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-REQUESTED-MBS-CONTAINER",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.requested_mbs_container",
@@ -1108,7 +1108,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-REQUESTED-QOS-FLOW-DESCRIPTIONS",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.requested_qos_flow_descriptions",
@@ -1120,7 +1120,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-REQUESTED-QOS-RULES",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.requested_qos_rules",
@@ -1132,7 +1132,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-SERVICE-LEVEL-AA",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.service_level_aa_container",
@@ -1144,7 +1144,7 @@
       "forward_compatibility": false,
       "id": "R-MODREQ-URSP-REPORTS",
       "kind": "NAS_RULE_KIND_CONDITIONAL",
-      "readiness": "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT",
+      "readiness": "NAS_RULE_READINESS_SEMANTIC_ONLY",
       "referenced_by": [
         {
           "field": "ca.protocol.nas.v1.PduSessionModificationRequest.ursp_rule_enforcement_reports",
@@ -1693,7 +1693,7 @@
       ]
     }
   ],
-  "rules_registry_version": 7,
+  "rules_registry_version": 8,
   "schema_version": "2.4.0",
   "summary": {
     "forward_compatibility_rules": [
@@ -1710,8 +1710,8 @@
     "readiness": {
       "NAS_RULE_READINESS_DELEGATED": 16,
       "NAS_RULE_READINESS_EXECUTABLE": 74,
-      "NAS_RULE_READINESS_EXECUTABLE_WITH_CONTEXT": 16,
-      "NAS_RULE_READINESS_INCOMPLETE": 2
+      "NAS_RULE_READINESS_INCOMPLETE": 2,
+      "NAS_RULE_READINESS_SEMANTIC_ONLY": 16
     },
     "rules_referenced_by_0xc9": 108,
     "rules_total": 833

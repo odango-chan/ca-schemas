@@ -1056,7 +1056,7 @@ class EmbeddedRuleRegistryTests(unittest.TestCase):
     def test_descriptor_carries_the_authoritative_registry(self):
         meta = committed_file_metadata()
         self.assertEqual(meta.schema_version, "2.4.0")
-        self.assertEqual(meta.rules_registry_version, 7)
+        self.assertEqual(meta.rules_registry_version, 8)
         self.assertTrue(meta.rules_registry_description)
         ids = [rule.id for rule in meta.rules]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
@@ -1641,7 +1641,7 @@ class VersionConsistencyTests(unittest.TestCase):
 
     def test_registry_version_is_recorded_and_projected(self):
         meta = committed_file_metadata()
-        self.assertEqual(meta.rules_registry_version, 7)
+        self.assertEqual(meta.rules_registry_version, 8)
         self.assertEqual(RULES["registry_version"], meta.rules_registry_version)
 
 

@@ -920,7 +920,9 @@ class LayoutRecursionNegativeTests(unittest.TestCase):
         )
         step.condition_rule_id = semantic_rule.id
         step.steps.add().kind = options.NAS_LAYOUT_STEP_KIND_END
-        self.assertIn("SEMANTIC_ONLY", validate_error(descriptor_set))
+        message = validate_error(descriptor_set)
+        self.assertIn("SEMANTIC_ONLY", message)
+        self.assertIn("depends on SEMANTIC_ONLY rule", message)
 
     def test_executable_layout_cannot_depend_on_incomplete_variant(self):
         descriptor_set, meta = self._mutated()

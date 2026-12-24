@@ -1,7 +1,6 @@
 name: NAS generated diff
 on:
-  push:
-    branches: [fix/nas-qos-placement-20261224]
+  pull_request:
 permissions:
   contents: read
 
@@ -10,6 +9,7 @@ jobs:
     # The ProtoBuf NAS schema is validated with the pinned official protoc in
     # CI, not from a maintainer's local machine. Both jobs only verify; no step
     # writes generated artifacts back into the repository or pushes commits.
+    if: github.head_ref == 'fix/nas-qos-placement-20261224'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,4 +40,10 @@ jobs:
           python scripts/generate_nas_proto.py
           python scripts/generate_nas_proto.py --check
           git diff --stat
-          git diff --binary -- packages/ca/protocol/nas/v1/ | gzip -9 | base64 -w 2500 | sed 's/^/PATCHDATA/'
+          python - <<'PY'
+          import subprocess, pathlib, base64, gzip
+          for f in subprocess.check_output(['git','diff','--name-only','--','packages/ca/protocol/nas/v1/'],text=True).splitlines():
+              data=base64.b64encode(gzip.compress(pathlib.Path(f).read_bytes())).decode()
+              for i in range(0,len(data),3000):
+                  print('GENFILE',f,i,data[i:i+3000])
+          PY

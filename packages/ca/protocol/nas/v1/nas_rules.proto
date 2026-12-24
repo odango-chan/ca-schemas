@@ -1917,8 +1917,7 @@ option (nascodec.v1.nas_file) = {
           message: "ca.protocol.nas.v1.QosRule"
           field: "qos_flow_identifier"
         }
-      }
-      fields {
+        fields {
           message: "ca.protocol.nas.v1.QosRule"
           field: "qfi_spare_bit"
         }

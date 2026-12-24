@@ -213,6 +213,29 @@ class CustomOptionCompletenessTests(unittest.TestCase):
                 if readiness == "NAS_RULE_READINESS_INCOMPLETE":
                     self.assertTrue(rule.readiness_note)
 
+    def test_registration_capability_inclusion_is_semantic_only(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        for rule_id, field_name in (
+            ("R-REGREQ-FIVE-GMM-CAPABILITY", "five_gmm_capability"),
+            ("R-REGREQ-UE-SECURITY-CAPABILITY", "ue_security_capability"),
+        ):
+            with self.subTest(rule=rule_id):
+                rule = next(item for item in meta.rules if item.id == rule_id)
+                self.assertEqual(rule.readiness, options.NAS_RULE_READINESS_SEMANTIC_ONLY)
+                self.assertEqual(len(rule.condition.bindings), 1)
+                binding = rule.condition.bindings[0]
+                self.assertEqual(binding.field.field, field_name)
+                self.assertEqual(binding.scope, options.NAS_CONDITION_SCOPE_ENCODE)
+                self.assertEqual(
+                    binding.presence_relation,
+                    options.NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY,
+                )
+                self.assertEqual(
+                    list(getattr(binding.expression, "not").operand.integer_values),
+                    [3],
+                )
+
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(registry.meta.rules_registry_version, 8)

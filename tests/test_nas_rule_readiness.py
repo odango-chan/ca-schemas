@@ -236,6 +236,23 @@ class CustomOptionCompletenessTests(unittest.TestCase):
                     [3],
                 )
 
+    def test_ue_security_capability_spare_octets_have_explicit_presence(self):
+        message = descriptor_message(
+            committed_descriptor_set(), "ca.protocol.nas.v1.UeSecurityCapability"
+        )
+        for octet in range(5, 9):
+            with self.subTest(octet=octet):
+                field = next(item for item in message.field
+                             if item.name == f"spare_octet_{octet}")
+                self.assertTrue(field.proto3_optional)
+                meta = field.options.Extensions[options.nas]
+                self.assertEqual((meta.bit_octet, meta.bit_msb, meta.bit_width),
+                                 (octet, 8, 8))
+                self.assertTrue(meta.HasField("value_min"))
+                self.assertTrue(meta.HasField("value_max"))
+                self.assertEqual((meta.value_min, meta.value_max), (0, 0))
+                self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_OPTIONAL)
+
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(registry.meta.rules_registry_version, 8)

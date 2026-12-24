@@ -9463,40 +9463,6 @@ message UeSecurityCapability {
     value_max_octets: 8
     repetition: NAS_IE_REPETITION_NOT_REPEATED
   };
-  option (nascodec.v1.nas_wire) = {
-    fixed_bit_regions {
-      bit_octet: 5
-      bit_msb: 8
-      bit_width: 8
-      value: 0
-      spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits: Spare"
-    }
-    fixed_bit_regions {
-      bit_octet: 6
-      bit_msb: 8
-      bit_width: 8
-      value: 0
-      spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits: Spare"
-    }
-    fixed_bit_regions {
-      bit_octet: 7
-      bit_msb: 8
-      bit_width: 8
-      value: 0
-      spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits: Spare"
-    }
-    fixed_bit_regions {
-      bit_octet: 8
-      bit_msb: 8
-      bit_width: 8
-      value: 0
-      spec_ref: "TS 24.501 9.11.3.54"
-      notes: "spare/fixed bits: Spare"
-    }
-  };
   bool five_g_ea7 = 1 [(nascodec.v1.nas) = {
     encoding_order: 1
     bit_octet: 1
@@ -9863,6 +9829,65 @@ message UeSecurityCapability {
     spec_table: "9.11.3.54.1"
     value_source: "wire"
     notes: "EIA0"
+  }];
+
+
+  // The optional spare octets are fixed to zero, but their presence is
+  // significant for preserving the received IE length during re-encoding.
+  optional uint32 spare_octet_5 = 53 [(nascodec.v1.nas) = {
+    encoding_order: 33
+    bit_octet: 5
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 0
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    spec_clause: "TS 24.501 9.11.3.54"
+    spec_table: "9.11.3.54.1"
+    value_source: "wire"
+    notes: "Optional spare octet; coded as zero when present"
+  }];
+
+  optional uint32 spare_octet_6 = 54 [(nascodec.v1.nas) = {
+    encoding_order: 34
+    bit_octet: 6
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 0
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    spec_clause: "TS 24.501 9.11.3.54"
+    spec_table: "9.11.3.54.1"
+    value_source: "wire"
+    notes: "Optional spare octet; coded as zero when present"
+  }];
+
+  optional uint32 spare_octet_7 = 55 [(nascodec.v1.nas) = {
+    encoding_order: 35
+    bit_octet: 7
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 0
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    spec_clause: "TS 24.501 9.11.3.54"
+    spec_table: "9.11.3.54.1"
+    value_source: "wire"
+    notes: "Optional spare octet; coded as zero when present"
+  }];
+
+  optional uint32 spare_octet_8 = 56 [(nascodec.v1.nas) = {
+    encoding_order: 36
+    bit_octet: 8
+    bit_msb: 8
+    bit_width: 8
+    value_min: 0
+    value_max: 0
+    presence: NAS_IE_PRESENCE_OPTIONAL
+    spec_clause: "TS 24.501 9.11.3.54"
+    spec_table: "9.11.3.54.1"
+    value_source: "wire"
+    notes: "Optional spare octet; coded as zero when present"
   }];
 
   reserved 33 to 52;

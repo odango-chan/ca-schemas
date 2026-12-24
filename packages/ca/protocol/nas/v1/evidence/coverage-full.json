@@ -69,9 +69,9 @@
   },
   "rules_by_readiness": {
    "NAS_RULE_READINESS_DELEGATED": 114,
-   "NAS_RULE_READINESS_EXECUTABLE": 458,
+   "NAS_RULE_READINESS_EXECUTABLE": 456,
    "NAS_RULE_READINESS_INCOMPLETE": 3,
-   "NAS_RULE_READINESS_SEMANTIC_ONLY": 258
+   "NAS_RULE_READINESS_SEMANTIC_ONLY": 260
   },
   "rules_by_structured_payload": {
    "alternate_iei": 8,
@@ -4208,7 +4208,7 @@
    "definition_source": null,
    "delegated_payload_fields": [],
    "delegation_rule_ids": [],
-   "field_count": 32,
+   "field_count": 36,
    "bit_field_count": 32,
    "spec_conflicts": []
   },

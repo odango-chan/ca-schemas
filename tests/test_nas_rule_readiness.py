@@ -213,6 +213,46 @@ class CustomOptionCompletenessTests(unittest.TestCase):
                 if readiness == "NAS_RULE_READINESS_INCOMPLETE":
                     self.assertTrue(rule.readiness_note)
 
+    def test_registration_capability_inclusion_is_semantic_only(self):
+        descriptor_set = committed_descriptor_set()
+        _file, meta = file_metadata(descriptor_set)
+        for rule_id, field_name in (
+            ("R-REGREQ-FIVE-GMM-CAPABILITY", "five_gmm_capability"),
+            ("R-REGREQ-UE-SECURITY-CAPABILITY", "ue_security_capability"),
+        ):
+            with self.subTest(rule=rule_id):
+                rule = next(item for item in meta.rules if item.id == rule_id)
+                self.assertEqual(rule.readiness, options.NAS_RULE_READINESS_SEMANTIC_ONLY)
+                self.assertEqual(len(rule.condition.bindings), 1)
+                binding = rule.condition.bindings[0]
+                self.assertEqual(binding.field.field, field_name)
+                self.assertEqual(binding.scope, options.NAS_CONDITION_SCOPE_ENCODE)
+                self.assertEqual(
+                    binding.presence_relation,
+                    options.NAS_CONDITION_PRESENCE_RELATION_SUFFICIENT_ONLY,
+                )
+                self.assertEqual(
+                    list(getattr(binding.expression, "not").operand.integer_values),
+                    [3],
+                )
+
+    def test_ue_security_capability_spare_octets_have_explicit_presence(self):
+        message = descriptor_message(
+            committed_descriptor_set(), "ca.protocol.nas.v1.UeSecurityCapability"
+        )
+        for octet in range(5, 9):
+            with self.subTest(octet=octet):
+                field = next(item for item in message.field
+                             if item.name == f"spare_octet_{octet}")
+                self.assertTrue(field.proto3_optional)
+                meta = field.options.Extensions[options.nas]
+                self.assertEqual((meta.bit_octet, meta.bit_msb, meta.bit_width),
+                                 (octet, 8, 8))
+                self.assertTrue(meta.HasField("value_min"))
+                self.assertTrue(meta.HasField("value_max"))
+                self.assertEqual((meta.value_min, meta.value_max), (0, 0))
+                self.assertEqual(meta.presence, options.NAS_IE_PRESENCE_OPTIONAL)
+
     def test_validator_accepts_the_committed_descriptor(self):
         registry, coverage = VALIDATOR.validate(committed_descriptor_set())
         self.assertEqual(registry.meta.rules_registry_version, 8)

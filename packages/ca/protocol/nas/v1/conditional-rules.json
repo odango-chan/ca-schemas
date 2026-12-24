@@ -20584,8 +20584,8 @@
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.2.6.3",
       "summary": "Included unless the UE performs periodic registration updating. Decided from fields of the message; no caller context is required.",
-      "readiness": "executable",
-      "readiness_note": "The predicate reads a nested IE value field through a named-message reference. All inputs are in the descriptor, but the pinned engine build (nas-codec 1ad5f90) rejects condition operands that reference another message and fails closed (ErrUnsupportedRule); this is a documented engine gap, not a schema simplification.",
+      "readiness": "semantic-only",
+      "readiness_note": "This encode-side protocol inclusion requirement is retained for higher-level registration procedure validation. The optional TLV is self-delimiting; its presence does not determine any wire boundary, length, or discriminator. A structural Codec preserves the actual IE presence without inventing capability values.",
       "condition": {
         "bindings": [
           {
@@ -20620,8 +20620,8 @@
       "kind": "conditional",
       "spec_ref": "3GPP TS 24.501 V19.6.2 clause 8.2.6.4",
       "summary": "Included unless the UE performs periodic registration updating. Decided from fields of the message; no caller context is required.",
-      "readiness": "executable",
-      "readiness_note": "The predicate reads a nested IE value field through a named-message reference. All inputs are in the descriptor, but the pinned engine build (nas-codec 1ad5f90) rejects condition operands that reference another message and fails closed (ErrUnsupportedRule); this is a documented engine gap, not a schema simplification.",
+      "readiness": "semantic-only",
+      "readiness_note": "This encode-side protocol inclusion requirement is retained for higher-level registration procedure validation. The optional TLV is self-delimiting; its presence does not determine any wire boundary, length, or discriminator. A structural Codec preserves the actual IE presence without inventing capability values.",
       "condition": {
         "bindings": [
           {

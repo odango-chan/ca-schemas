@@ -2031,7 +2031,7 @@ class UeParametersUpdateProtectedHeader(_message.Message):
     def __init__(self, reg: _Optional[bool] = ..., ack: _Optional[bool] = ..., upu_data_type: _Optional[_Union[UeParametersUpdateDataType, str]] = ...) -> None: ...
 
 class UeSecurityCapability(_message.Message):
-    __slots__ = ("five_g_ea7", "five_g_ea6", "five_g_ea5", "five_g_ea4", "n_128_five_g_ea3", "n_128_five_g_ea2", "n_128_five_g_ea1", "five_g_ea0", "five_g_ia7", "five_g_ia6", "five_g_ia5", "five_g_ia4", "n_128_five_g_ia3", "n_128_five_g_ia2", "n_128_five_g_ia1", "five_g_ia0", "eea7", "eea6", "eea5", "eea4", "n_128_eea3", "n_128_eea2", "n_128_eea1", "eea0", "eia7", "eia6", "eia5", "eia4", "n_128_eia3", "n_128_eia2", "n_128_eia1", "eia0")
+    __slots__ = ("five_g_ea7", "five_g_ea6", "five_g_ea5", "five_g_ea4", "n_128_five_g_ea3", "n_128_five_g_ea2", "n_128_five_g_ea1", "five_g_ea0", "five_g_ia7", "five_g_ia6", "five_g_ia5", "five_g_ia4", "n_128_five_g_ia3", "n_128_five_g_ia2", "n_128_five_g_ia1", "five_g_ia0", "eea7", "eea6", "eea5", "eea4", "n_128_eea3", "n_128_eea2", "n_128_eea1", "eea0", "eia7", "eia6", "eia5", "eia4", "n_128_eia3", "n_128_eia2", "n_128_eia1", "eia0", "spare_octet_5", "spare_octet_6", "spare_octet_7", "spare_octet_8")
     FIVE_G_EA7_FIELD_NUMBER: _ClassVar[int]
     FIVE_G_EA6_FIELD_NUMBER: _ClassVar[int]
     FIVE_G_EA5_FIELD_NUMBER: _ClassVar[int]
@@ -2064,6 +2064,10 @@ class UeSecurityCapability(_message.Message):
     N_128_EIA2_FIELD_NUMBER: _ClassVar[int]
     N_128_EIA1_FIELD_NUMBER: _ClassVar[int]
     EIA0_FIELD_NUMBER: _ClassVar[int]
+    SPARE_OCTET_5_FIELD_NUMBER: _ClassVar[int]
+    SPARE_OCTET_6_FIELD_NUMBER: _ClassVar[int]
+    SPARE_OCTET_7_FIELD_NUMBER: _ClassVar[int]
+    SPARE_OCTET_8_FIELD_NUMBER: _ClassVar[int]
     five_g_ea7: bool
     five_g_ea6: bool
     five_g_ea5: bool
@@ -2096,7 +2100,11 @@ class UeSecurityCapability(_message.Message):
     n_128_eia2: bool
     n_128_eia1: bool
     eia0: bool
-    def __init__(self, five_g_ea7: _Optional[bool] = ..., five_g_ea6: _Optional[bool] = ..., five_g_ea5: _Optional[bool] = ..., five_g_ea4: _Optional[bool] = ..., n_128_five_g_ea3: _Optional[bool] = ..., n_128_five_g_ea2: _Optional[bool] = ..., n_128_five_g_ea1: _Optional[bool] = ..., five_g_ea0: _Optional[bool] = ..., five_g_ia7: _Optional[bool] = ..., five_g_ia6: _Optional[bool] = ..., five_g_ia5: _Optional[bool] = ..., five_g_ia4: _Optional[bool] = ..., n_128_five_g_ia3: _Optional[bool] = ..., n_128_five_g_ia2: _Optional[bool] = ..., n_128_five_g_ia1: _Optional[bool] = ..., five_g_ia0: _Optional[bool] = ..., eea7: _Optional[bool] = ..., eea6: _Optional[bool] = ..., eea5: _Optional[bool] = ..., eea4: _Optional[bool] = ..., n_128_eea3: _Optional[bool] = ..., n_128_eea2: _Optional[bool] = ..., n_128_eea1: _Optional[bool] = ..., eea0: _Optional[bool] = ..., eia7: _Optional[bool] = ..., eia6: _Optional[bool] = ..., eia5: _Optional[bool] = ..., eia4: _Optional[bool] = ..., n_128_eia3: _Optional[bool] = ..., n_128_eia2: _Optional[bool] = ..., n_128_eia1: _Optional[bool] = ..., eia0: _Optional[bool] = ...) -> None: ...
+    spare_octet_5: int
+    spare_octet_6: int
+    spare_octet_7: int
+    spare_octet_8: int
+    def __init__(self, five_g_ea7: _Optional[bool] = ..., five_g_ea6: _Optional[bool] = ..., five_g_ea5: _Optional[bool] = ..., five_g_ea4: _Optional[bool] = ..., n_128_five_g_ea3: _Optional[bool] = ..., n_128_five_g_ea2: _Optional[bool] = ..., n_128_five_g_ea1: _Optional[bool] = ..., five_g_ea0: _Optional[bool] = ..., five_g_ia7: _Optional[bool] = ..., five_g_ia6: _Optional[bool] = ..., five_g_ia5: _Optional[bool] = ..., five_g_ia4: _Optional[bool] = ..., n_128_five_g_ia3: _Optional[bool] = ..., n_128_five_g_ia2: _Optional[bool] = ..., n_128_five_g_ia1: _Optional[bool] = ..., five_g_ia0: _Optional[bool] = ..., eea7: _Optional[bool] = ..., eea6: _Optional[bool] = ..., eea5: _Optional[bool] = ..., eea4: _Optional[bool] = ..., n_128_eea3: _Optional[bool] = ..., n_128_eea2: _Optional[bool] = ..., n_128_eea1: _Optional[bool] = ..., eea0: _Optional[bool] = ..., eia7: _Optional[bool] = ..., eia6: _Optional[bool] = ..., eia5: _Optional[bool] = ..., eia4: _Optional[bool] = ..., n_128_eia3: _Optional[bool] = ..., n_128_eia2: _Optional[bool] = ..., n_128_eia1: _Optional[bool] = ..., eia0: _Optional[bool] = ..., spare_octet_5: _Optional[int] = ..., spare_octet_6: _Optional[int] = ..., spare_octet_7: _Optional[int] = ..., spare_octet_8: _Optional[int] = ...) -> None: ...
 
 class UeUsageSetting(_message.Message):
     __slots__ = ("ue_s_usage_setting",)

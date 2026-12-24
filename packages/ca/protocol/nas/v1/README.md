@@ -5,7 +5,7 @@
 > messages + the security-protected wrapper + 20 5GSM messages, 669 content
 > rows, 427 IE occurrences) and **177 structurally complete** information-element
 > definitions. Schema version **2.4.0**, rule registry **v8** (833 rules),
-> Registry v8 retains 258 external-context field-presence conditions as `SEMANTIC_ONLY` metadata; the base structural Codec does not evaluate procedure state. Their complete expressions and normative references remain in the descriptor.
+> Registry v8 retains 258 external-context field-presence conditions as `SEMANTIC_ONLY` metadata; the base structural Codec does not evaluate procedure state. Their complete expressions and normative references remain in the descriptor. In addition, the two encode-side RegistrationRequest capability inclusion rules are semantic-only: their self-delimiting optional TLVs do not determine the wire layout.
 > using the public **`nascodec/v1`** custom-options contract vendored from
 > nas-codec commit `9b2f797` (adds semantic-only readiness to the public options contract).
 >

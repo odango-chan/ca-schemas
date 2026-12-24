@@ -4208,7 +4208,7 @@
    "definition_source": null,
    "delegated_payload_fields": [],
    "delegation_rule_ids": [],
-   "field_count": 32,
+   "field_count": 36,
    "bit_field_count": 32,
    "spec_conflicts": []
   },

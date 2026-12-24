@@ -1741,6 +1741,37 @@ option (nascodec.v1.nas_file) = {
         }
         presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
       }
+      bindings {
+        field {
+          message: "ca.protocol.nas.v1.QosRule"
+          field: "qfi_spare_bit"
+        }
+        scope: NAS_CONDITION_SCOPE_BOTH
+        expression {
+          all_of {
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_VALUE
+                operator: NAS_CONDITION_OPERATOR_IN
+                field { field: "rule_operation_code" }
+                enum_values: "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE"
+                enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS"
+                enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS"
+                enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS"
+                enum_values: "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+              }
+            }
+            operands {
+              operand {
+                kind: NAS_CONDITION_OPERAND_KIND_FIELD_PRESENCE
+                operator: NAS_CONDITION_OPERATOR_PRESENT
+                field { field: "qos_rule_precedence" }
+              }
+            }
+          }
+        }
+        presence_relation: NAS_CONDITION_PRESENCE_RELATION_BICONDITIONAL
+      }
     }
   }
   rules {
@@ -1885,6 +1916,11 @@ option (nascodec.v1.nas_file) = {
         fields {
           message: "ca.protocol.nas.v1.QosRule"
           field: "qos_flow_identifier"
+        }
+      }
+      fields {
+          message: "ca.protocol.nas.v1.QosRule"
+          field: "qfi_spare_bit"
         }
       }
     }

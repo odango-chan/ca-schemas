@@ -1,0 +1,43 @@
+name: NAS generated diff
+on:
+  push:
+    branches: [fix/nas-qos-placement-20261224]
+permissions:
+  contents: read
+
+jobs:
+  nas-proto-schema:
+    # The ProtoBuf NAS schema is validated with the pinned official protoc in
+    # CI, not from a maintainer's local machine. Both jobs only verify; no step
+    # writes generated artifacts back into the repository or pushes commits.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install pinned official protoc 37.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          proto_version="37.0"
+          asset="protoc-${proto_version}-linux-x86_64.zip"
+          expected_sha256="afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88"
+          curl --fail --location --silent --show-error \
+            "https://github.com/protocolbuffers/protobuf/releases/download/v${proto_version}/${asset}" \
+            --output "/tmp/${asset}"
+          echo "${expected_sha256}  /tmp/${asset}" | sha256sum --check --strict
+          mkdir -p "${RUNNER_TEMP}/protoc"
+          unzip -q "/tmp/${asset}" -d "${RUNNER_TEMP}/protoc"
+          "${RUNNER_TEMP}/protoc/bin/protoc" --version
+          echo "NAS_PROTOC=${RUNNER_TEMP}/protoc/bin/protoc" >> "${GITHUB_ENV}"
+      - run: |
+          python scripts/generate_nas_proto.py
+          python scripts/generate_nas_proto.py --check
+          git diff --stat
+          git diff --binary -- packages/ca/protocol/nas/v1/ | gzip -9 | base64 -w 2500 | sed 's/^/PATCHDATA/'

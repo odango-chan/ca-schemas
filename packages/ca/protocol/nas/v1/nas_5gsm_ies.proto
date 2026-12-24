@@ -1123,6 +1123,9 @@ message QosRule {
   // the delete operation.
   optional uint32 qos_rule_precedence = 8 [(nascodec.v1.nas) = {
     encoding_order: 8
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 8
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-QOSRULE-PRECEDENCE"
     condition_spec_ref: "TS 24.501 9.11.4.13 table 9.11.4.13.1"
@@ -1170,6 +1173,25 @@ message QosRule {
     spec_table: "9.11.4.13.1"
     value_source: "wire"
     notes: "QFI 1..63; the network shall not set 0. bit_octet is relative to the first octet of this trailer segment (variable_position=true)"
+  }];
+
+  // TS 24.501 figure 9.11.4.13.2, octet m+2. Implicit zero on encode.
+  uint32 qfi_spare_bit = 32 [(nascodec.v1.nas) = {
+    encoding_order: 11
+    bit_octet: 1
+    bit_msb: 8
+    bit_width: 1
+    value_min: 0
+    value_max: 0
+    presence: NAS_IE_PRESENCE_CONDITIONAL
+    condition_rule_id: "R-QOSRULE-QFI-OCTET"
+    condition_spec_ref: "TS 24.501 9.11.4.13 table 9.11.4.13.1"
+    variable_position: true
+    placement_rule_id: "R-QOSRULE-TRAILER-OCTETS"
+    spec_clause: "TS 24.501 9.11.4.13"
+    spec_table: "9.11.4.13.1"
+    value_source: "wire"
+    notes: "Bit 8 of octet m+2 is spare and encoded as zero"
   }];
 
   reserved 11 to 31;

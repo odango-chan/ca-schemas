@@ -461,7 +461,7 @@ class PresenceRelationTests(unittest.TestCase):
                     binding.presence_relation
                 )
                 self.assertIn(relation, VALIDATOR.SUPPORTED_PRESENCE_RELATIONS)
-        self.assertEqual(seen, 489)
+        self.assertEqual(seen, 490)
 
     def test_projection_carries_presence_relation(self):
         rules = json.loads(RULES.read_text(encoding="utf-8"))
@@ -479,10 +479,10 @@ class PresenceRelationTests(unittest.TestCase):
                     rule["id"],
                 )
                 counts[relation] = counts.get(relation, 0) + 1
-        self.assertEqual(bindings, 489)
+        self.assertEqual(bindings, 490)
         self.assertEqual(
             counts,
-            {"necessary-only": 76, "sufficient-only": 206, "advisory": 1, "biconditional": 206},
+            {"necessary-only": 76, "sufficient-only": 206, "advisory": 1, "biconditional": 207},
         )
 
     def test_relation_distribution_matches_the_source_review(self):

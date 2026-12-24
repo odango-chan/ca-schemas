@@ -1,7 +1,7 @@
 {
-  "descriptor_bytes": 1254452,
+  "descriptor_bytes": 1255227,
   "descriptor_file": "evidence/nas_schema.descriptor.pb",
-  "descriptor_sha256": "858133e3424b15f7c960ac5d61537eb7a8ef481bc780382d722b6cc6ed532cca",
+  "descriptor_sha256": "1824f0003933e2bfbd4c8eefa2ba654e0b75842c70393d4a33ebb4e568da2a9a",
   "generator": {
     "protoc_version_output": "libprotoc 37.0",
     "script": "scripts/generate_nas_proto.py",
@@ -30,9 +30,9 @@
     "nas_5gmm_ies.proto": "501fb83c98a743fb268f072ac9ec1de5a29a2facb46c8b13c825ff61f3582c67",
     "nas_5gsm.proto": "223160c8c155e1d027e6f2c0b62f56179ce5dc04a28106123bf366b07092493c",
     "nas_5gsm_common.proto": "db1a95dd2669a8fcfb46f7e6f78815804fb8e0cb80d8b8e2c00b224e960d6fcc",
-    "nas_5gsm_ies.proto": "4d439231d62714c0f23171887f51dcc1799d9adc239a410d3b60b97a5c8b9a00",
+    "nas_5gsm_ies.proto": "d04002d0f4c95a549df688afbe62f1a78ec589b0b581685bdca1e35bbf3082c1",
     "nas_common_ies.proto": "640bfefe928afde1c546a4b34eba2cf7efceabceb04f61bbf95fa2d322df061d",
-    "nas_rules.proto": "632bc6c8bf9135f8cfa33a9e95363d636ef40f913e7993a78c284251e19e9647"
+    "nas_rules.proto": "6f0200e787b20e49ee286a9a19bb8200ab805b2a16935057b0dcd65ead8f2294"
   },
   "sha256_policy": "SHA-256 over the exact bytes of the FileDescriptorSet produced by the pinned protoc with --include_imports. The digest is stored in this side-car file and never inside the descriptor set, so there is no self-referential digest."
 }

@@ -199,4 +199,5 @@ The existing [nas-codec PR #30 Phase 0](https://github.com/odango-chan/nas-codec
 - [Full-schema audit and documented contract limits](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/docs/full-schema-20261215.md)
 - [Coverage projection](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/evidence/coverage-full.json)
 - [Schema rule validator](https://github.com/odango-chan/ca-schemas/blob/main/scripts/validate_nas_rules.py)
+- [Descriptor-derived constraint inventory generator](https://github.com/odango-chan/ca-schemas/blob/docs/nas-schema-expressiveness-audit-20261225/scripts/nas_constraint_inventory.py)
 - [nas-codec Lean Placement Phase 0](https://github.com/odango-chan/nas-codec/pull/30)

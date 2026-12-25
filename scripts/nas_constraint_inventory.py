@@ -72,6 +72,7 @@ def build_inventory() -> dict:
     descriptor_bytes = DESCRIPTOR.read_bytes()
     descriptor_set.ParseFromString(descriptor_bytes)
     identity = json.loads((PACKAGE / "evidence/nas_schema.descriptor.identity.json").read_text(encoding="utf-8"))
+    coverage = json.loads((PACKAGE / "evidence/coverage-full.json").read_text(encoding="utf-8"))
 
     fields = []
     message_records = []
@@ -256,6 +257,14 @@ def build_inventory() -> dict:
             constraints.append(record)
     constraints.sort(key=lambda item: item["constraint_id"])
     constraint_status = Counter(item["status"] for item in constraints)
+    if message_kind_counts["nas_message"] != coverage["counts"]["messages_total"]:
+        raise ValueError("NAS message inventory count does not match coverage-full.json")
+    if message_kind_counts["nas_ie"] != coverage["counts"]["ie_definitions_total"]:
+        raise ValueError("IE definition inventory count does not match coverage-full.json")
+    if not fields or not constraints:
+        raise ValueError("Field-level constraint inventory is unexpectedly empty")
+    if sum(constraint_status.values()) != len(constraints):
+        raise ValueError("Field constraint status totals do not reconcile")
 
     return {
         "inventory_version": 1,

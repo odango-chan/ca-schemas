@@ -78,6 +78,10 @@ def build_inventory() -> dict:
     fixed_regions = []
     rules = []
     file_names = []
+    descriptor_fields_total = 0
+    fields_with_any_options = 0
+    fields_with_nas_extension = 0
+    field_option_debug = []
 
     for file_descriptor in sorted(descriptor_set.file, key=lambda item: item.name):
         if not file_descriptor.name.startswith("nas_"):
@@ -127,7 +131,16 @@ def build_inventory() -> dict:
                     })
 
             for field in message.field:
-                if not field.options.HasExtension(options.nas):
+                descriptor_fields_total += 1
+                option_entries = field.options.ListFields()
+                if option_entries:
+                    fields_with_any_options += 1
+                has_nas = field.options.HasExtension(options.nas)
+                if has_nas:
+                    fields_with_nas_extension += 1
+                elif option_entries and len(field_option_debug) < 5:
+                    field_option_debug.append({"message": full_name, "field": field.name, "option_names": [item.full_name for item, _ in option_entries]})
+                if not has_nas:
                     continue
                 meta = field.options.Extensions[options.nas]
                 present = {name for name, _ in meta.ListFields()}
@@ -186,6 +199,10 @@ def build_inventory() -> dict:
             "metadata_bearing_messages_total": len(message_records),
             "nas_messages": message_kind_counts["nas_message"],
             "ie_definitions": message_kind_counts["nas_ie"],
+            "descriptor_fields_total": descriptor_fields_total,
+            "fields_with_any_options": fields_with_any_options,
+            "fields_with_nas_extension": fields_with_nas_extension,
+            "field_option_debug": field_option_debug,
             "fields_with_nas_metadata": len(fields),
             "fixed_bit_regions": len(fixed_regions),
             "rules": len(rules),

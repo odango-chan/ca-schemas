@@ -3919,6 +3919,8 @@ message PduAddress {
   // direction.
   optional bytes smf_ipv6_link_local_address = 6 [(nascodec.v1.nas) = {
     encoding_order: 4
+    value_min_octets: 16
+    value_max_octets: 16
     presence: NAS_IE_PRESENCE_CONDITIONAL
     condition_rule_id: "R-PDU-ADDRESS-SMF-LINK-LOCAL-PRESENCE"
     condition_spec_ref: "TS 24.501 9.11.4.10 table 9.11.4.10.1 NOTE"

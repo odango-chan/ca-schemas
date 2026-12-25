@@ -8,6 +8,7 @@ that the Codec runtime executes or formally proves that construct.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -68,7 +69,9 @@ def walk_messages(file_descriptor, messages, prefix: str = ""):
 
 def build_inventory() -> dict:
     descriptor_set = descriptor_pb2.FileDescriptorSet()
-    descriptor_set.ParseFromString(DESCRIPTOR.read_bytes())
+    descriptor_bytes = DESCRIPTOR.read_bytes()
+    descriptor_set.ParseFromString(descriptor_bytes)
+    identity = json.loads((PACKAGE / "evidence/nas_schema.descriptor.identity.json").read_text(encoding="utf-8"))
 
     fields = []
     message_records = []
@@ -154,6 +157,9 @@ def build_inventory() -> dict:
     field_group_counts = Counter(
         group for item in fields for group in item["metadata_groups"]
     )
+    message_kind_counts = Counter(kind for item in message_records for kind in item["metadata_kinds"])
+    if len(rules) != identity["schema"]["rule_count"]:
+        raise ValueError("Descriptor rule count does not match the identity record")
     rule_readiness = Counter(item["readiness"] for item in rules)
     rule_kinds = Counter(item["kind"] for item in rules)
 
@@ -162,9 +168,11 @@ def build_inventory() -> dict:
         "source": {
             "descriptor": "packages/ca/protocol/nas/v1/evidence/nas_schema.descriptor.pb",
             "derivation": "generated exclusively from FileDescriptorSet and its typed NAS custom options",
-            "schema_version": "2.4.0",
-            "rules_registry_version": 8,
-            "specification": "3GPP TS 24.501 V19.6.2",
+            "schema_version": identity["schema"]["schema_version"],
+            "rules_registry_version": identity["schema"]["rules_registry_version"],
+            "specification": identity["schema"]["specification"],
+            "descriptor_bytes": len(descriptor_bytes),
+            "descriptor_sha256": hashlib.sha256(descriptor_bytes).hexdigest(),
             "files": file_names,
         },
         "interpretation": {
@@ -175,7 +183,9 @@ def build_inventory() -> dict:
         },
         "counts": {
             "nas_files": len(file_names),
-            "messages_with_nas_metadata": len(message_records),
+            "metadata_bearing_messages_total": len(message_records),
+            "nas_messages": message_kind_counts["nas_message"],
+            "ie_definitions": message_kind_counts["nas_ie"],
             "fields_with_nas_metadata": len(fields),
             "fixed_bit_regions": len(fixed_regions),
             "rules": len(rules),

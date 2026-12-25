@@ -78,11 +78,6 @@ def build_inventory() -> dict:
     fixed_regions = []
     rules = []
     file_names = []
-    descriptor_fields_total = 0
-    fields_with_any_options = 0
-    fields_with_nas_extension = 0
-    field_option_debug = []
-    field_option_samples = []
 
     for file_descriptor in sorted(descriptor_set.file, key=lambda item: item.name):
         if not file_descriptor.name.startswith("nas_"):
@@ -132,22 +127,10 @@ def build_inventory() -> dict:
                     })
 
             for field in message.field:
-                descriptor_fields_total += 1
-                option_entries = field.options.ListFields()
-                if option_entries:
-                    fields_with_any_options += 1
-                has_nas = field.options.HasExtension(options.nas)
-                if len(field_option_samples) < 5:
-                    extension_value = field.options.Extensions[options.nas]
-                    field_option_samples.append({"message": full_name, "field": field.name, "options_serialized_bytes": len(field.options.SerializeToString()), "nas_metadata_serialized_bytes": len(extension_value.SerializeToString()), "nas_metadata_fields": [item.name for item, _ in extension_value.ListFields()], "option_fields": [{"name": item.full_name, "value": str(value)[:300]} for item, value in option_entries]})
-                if has_nas:
-                    fields_with_nas_extension += 1
-                elif option_entries and len(field_option_debug) < 5:
-                    field_option_debug.append({"message": full_name, "field": field.name, "option_names": [item.full_name for item, _ in option_entries]})
-                if not has_nas:
+                if not field.options.HasExtension(options.nas):
                     continue
                 meta = field.options.Extensions[options.nas]
-                present = {name for name, _ in meta.ListFields()}
+                present = {descriptor.name for descriptor, _ in meta.ListFields()}
                 groups = {
                     group: [name for name in names if name in present]
                     for group, names in FIELD_GROUPS.items()
@@ -179,6 +162,66 @@ def build_inventory() -> dict:
         raise ValueError("Descriptor rule count does not match the identity record")
     rule_readiness = Counter(item["readiness"] for item in rules)
     rule_kinds = Counter(item["kind"] for item in rules)
+    readiness_by_id = {item["id"]: item["readiness"] for item in rules}
+    reference_fields = (
+        "condition_rule_id", "element_layout_rule_id", "placement_rule_id",
+        "count_rule_id", "length_derivation_rule_id", "length_width_rule_id",
+        "delegation_rule_id", "consistency_rule_id",
+    )
+    group_families = {
+        "wire_identity": "wire-framing",
+        "presence_and_order": "presence-and-order",
+        "length_and_bounds": "length-and-value-domain",
+        "bit_ownership": "bit-ownership-and-placement",
+        "layout_and_count": "layout-and-cardinality",
+        "variant_and_discriminator": "variant-selection",
+        "delegation": "external-delegation",
+        "consistency": "cross-field-consistency",
+        "codec_policy": "codec-policy",
+        "provenance": "normative-provenance",
+    }
+    constraints = []
+    for item in fields:
+        meta = item["metadata"]
+        rule_ids = set()
+        for name in reference_fields:
+            value = meta.get(name)
+            if value:
+                rule_ids.add(value)
+        for alternate in meta.get("alternate_iei", []):
+            if alternate.get("condition_rule_id"):
+                rule_ids.add(alternate["condition_rule_id"])
+        item["source_rule_ids"] = sorted(rule_ids)
+        item["constraints"] = []
+        for group, names in item["metadata_groups"].items():
+            related = [
+                readiness_by_id[rule_id]
+                for rule_id in sorted(rule_ids)
+                if rule_id in readiness_by_id
+            ]
+            if "NAS_RULE_READINESS_INCOMPLETE" in related:
+                status = "INCOMPLETE_FAIL_CLOSED"
+            elif "NAS_RULE_READINESS_SEMANTIC_ONLY" in related:
+                status = "SEMANTIC_ONLY"
+            elif "NAS_RULE_READINESS_DELEGATED" in related:
+                status = "DELEGATED_BOUNDARY_RECORDED"
+            else:
+                status = "TYPED_DESCRIPTOR_FACT_RUNTIME_NOT_VERIFIED"
+            record = {
+                "constraint_id": f"{item['message']}.{item['field']}::{group}",
+                "family": group_families[group],
+                "message": item["message"],
+                "field": item["field"],
+                "descriptor_path": item["descriptor_path"],
+                "metadata_fields": names,
+                "source_rule_ids": sorted(rule_ids),
+                "normative_ref": meta.get("spec_clause") or meta.get("spec_table"),
+                "status": status,
+            }
+            item["constraints"].append(record)
+            constraints.append(record)
+    constraints.sort(key=lambda item: item["constraint_id"])
+    constraint_status = Counter(item["status"] for item in constraints)
 
     return {
         "inventory_version": 1,
@@ -203,12 +246,9 @@ def build_inventory() -> dict:
             "metadata_bearing_messages_total": len(message_records),
             "nas_messages": message_kind_counts["nas_message"],
             "ie_definitions": message_kind_counts["nas_ie"],
-            "descriptor_fields_total": descriptor_fields_total,
-            "fields_with_any_options": fields_with_any_options,
-            "fields_with_nas_extension": fields_with_nas_extension,
-            "field_option_debug": field_option_debug,
-            "field_option_samples": field_option_samples,
             "fields_with_nas_metadata": len(fields),
+            "field_constraint_records": len(constraints),
+            "field_constraints_by_status": dict(sorted(constraint_status.items())),
             "fixed_bit_regions": len(fixed_regions),
             "rules": len(rules),
             "field_metadata_groups": dict(sorted(field_group_counts.items())),
@@ -217,6 +257,7 @@ def build_inventory() -> dict:
         },
         "messages": message_records,
         "fields": fields,
+        "constraints": constraints,
         "fixed_bit_regions": fixed_regions,
         "rules": rules,
     }

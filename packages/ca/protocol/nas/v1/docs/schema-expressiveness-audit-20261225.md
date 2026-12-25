@@ -109,7 +109,7 @@ The source-audit gaps have concrete examples in the current schema. These refere
 
 Source anchors: [TAI list](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L2487-L2558), [extended rejected NSSAI](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L10634-L10745), [Alternative NSSAI](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L12851-L12930), [ciphering data](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L3900-L3950), [S-NSSAI location validity](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L13147-L13190), [S-NSSAI time validity](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L13357-L13420), [RTP payload list](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gsm_ies.proto#L6998-L7025), [SOR header and SNPN identity](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L7494-L7550), [UPU header](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_5gmm_ies.proto#L8997-L9060).
 
-### 4.2 Semantic-only is not a wire-layout failure
+### 4.3 Semantic-only is not a wire-layout failure
 
 Registry v8 explicitly separates protocol applicability conditions from structural wire constraints. The 258 SEMANTIC_ONLY rules retain conditions for higher-level procedure validation; the base structural Codec does not evaluate caller procedure state.
 

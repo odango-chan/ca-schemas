@@ -180,6 +180,25 @@ def build_inventory() -> dict:
         "codec_policy": "codec-policy",
         "provenance": "normative-provenance",
     }
+    group_rule_fields = {
+        "presence_and_order": ("condition_rule_id",),
+        "length_and_bounds": ("length_width_rule_id", "length_derivation_rule_id"),
+        "bit_ownership": ("placement_rule_id",),
+        "layout_and_count": ("element_layout_rule_id", "count_rule_id"),
+        "delegation": ("delegation_rule_id",),
+        "consistency": ("consistency_rule_id",),
+    }
+    group_operations = {
+        "wire_identity": "resolve-wire-field-and-IE-framing",
+        "presence_and_order": "evaluate-presence-and-canonical-order",
+        "length_and_bounds": "read-write-length-and-check-value-domain",
+        "bit_ownership": "read-write-bit-slices-and-resolve-placement",
+        "layout_and_count": "interpret-layout-and-repeated-cardinality",
+        "variant_and_discriminator": "select-oneof-and-IEI-variant",
+        "delegation": "enforce-delegated-payload-boundary",
+        "consistency": "check-cross-field-or-sequence-relation",
+        "codec_policy": "exclude-decoder-only-fields-from-encoding",
+    }
     constraints = []
     for item in fields:
         meta = item["metadata"]
@@ -194,9 +213,22 @@ def build_inventory() -> dict:
         item["source_rule_ids"] = sorted(rule_ids)
         item["constraints"] = []
         for group, names in item["metadata_groups"].items():
+            if group == "provenance":
+                continue
+            group_rule_ids = set()
+            for reference_name in group_rule_fields.get(group, ()):
+                value = meta.get(reference_name)
+                if value:
+                    group_rule_ids.add(value)
+            if group == "variant_and_discriminator":
+                group_rule_ids.update(
+                    alternate["condition_rule_id"]
+                    for alternate in meta.get("alternate_iei", [])
+                    if alternate.get("condition_rule_id")
+                )
             related = [
                 readiness_by_id[rule_id]
-                for rule_id in sorted(rule_ids)
+                for rule_id in sorted(group_rule_ids)
                 if rule_id in readiness_by_id
             ]
             if "NAS_RULE_READINESS_INCOMPLETE" in related:
@@ -214,7 +246,9 @@ def build_inventory() -> dict:
                 "field": item["field"],
                 "descriptor_path": item["descriptor_path"],
                 "metadata_fields": names,
-                "source_rule_ids": sorted(rule_ids),
+                "source_rule_ids": sorted(group_rule_ids),
+                "metadata_paths": [item["descriptor_path"] + ".nas." + name for name in names],
+                "required_engine_operation": group_operations.get(group),
                 "normative_ref": meta.get("spec_clause") or meta.get("spec_table"),
                 "status": status,
             }

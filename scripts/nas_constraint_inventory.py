@@ -82,6 +82,7 @@ def build_inventory() -> dict:
     fields_with_any_options = 0
     fields_with_nas_extension = 0
     field_option_debug = []
+    field_option_samples = []
 
     for file_descriptor in sorted(descriptor_set.file, key=lambda item: item.name):
         if not file_descriptor.name.startswith("nas_"):
@@ -136,6 +137,9 @@ def build_inventory() -> dict:
                 if option_entries:
                     fields_with_any_options += 1
                 has_nas = field.options.HasExtension(options.nas)
+                if len(field_option_samples) < 5:
+                    extension_value = field.options.Extensions[options.nas]
+                    field_option_samples.append({"message": full_name, "field": field.name, "options_serialized_bytes": len(field.options.SerializeToString()), "nas_metadata_serialized_bytes": len(extension_value.SerializeToString()), "nas_metadata_fields": [item.name for item, _ in extension_value.ListFields()], "option_fields": [{"name": item.full_name, "value": str(value)[:300]} for item, value in option_entries]})
                 if has_nas:
                     fields_with_nas_extension += 1
                 elif option_entries and len(field_option_debug) < 5:
@@ -203,6 +207,7 @@ def build_inventory() -> dict:
             "fields_with_any_options": fields_with_any_options,
             "fields_with_nas_extension": fields_with_nas_extension,
             "field_option_debug": field_option_debug,
+            "field_option_samples": field_option_samples,
             "fields_with_nas_metadata": len(fields),
             "fixed_bit_regions": len(fixed_regions),
             "rules": len(rules),

@@ -12424,34 +12424,6 @@ option (nascodec.v1.nas_file) = {
     }
   }
   rules {
-    id: "R-RTP-PAYLOAD-INFORMATION-LIST-LAYOUT"
-    kind: NAS_RULE_KIND_ELEMENT_LAYOUT
-    spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.3"
-    summary: "The RTP payload information list starts with a two-octet length of the list contents, followed by the RTP payload information entries until the declared list boundary."
-    readiness: NAS_RULE_READINESS_EXECUTABLE
-    element_layout {
-      element_message: "ca.protocol.nas.v1.RtpPayloadInformationList"
-      steps {
-        id: "length"
-        kind: NAS_LAYOUT_STEP_KIND_LENGTH_FIELD
-        field: "length_of_rtp_payload_information_list"
-        length_width: NAS_LENGTH_INDICATOR_TWO_OCTETS
-        length_derivation_rule_id: "R-LENGTH-RTP-PAYLOAD-INFORMATION-LIST"
-      }
-      steps {
-        id: "rtp-payload-information"
-        kind: NAS_LAYOUT_STEP_KIND_REPEATED_ELEMENT
-        field: "rtp_payload_information"
-        element_layout_rule_id: "R-RTP-PAYLOAD-INFORMATION-LAYOUT"
-        termination: NAS_LAYOUT_TERMINATION_CONTAINER_END
-      }
-      steps {
-        id: "end"
-        kind: NAS_LAYOUT_STEP_KIND_END
-      }
-    }
-  }
-  rules {
     id: "R-RTP-PAYLOAD-INFORMATION-LAYOUT"
     kind: NAS_RULE_KIND_ELEMENT_LAYOUT
     spec_ref: "3GPP TS 24.501 V19.6.2 clause 9.11.4.39, figure 9.11.4.39.4"

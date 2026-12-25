@@ -97,9 +97,9 @@ def build_inventory() -> dict:
                     "descriptor_path": f"{file_descriptor.name}.options.(nas_file).rules[{rule.id}]",
                 })
 
-        for _, message, full_name in walk_messages(file_descriptor, file_descriptor.message_type):
+        for _, message, full_name in walk_messages(file_descriptor, file_descriptor.message_type, file_descriptor.package):
             message_kinds = []
-            for extension_name in ("nas_message", "nas_ie", "nas_wire"):
+            for extension_name in ("nas_message", "nas_ie", "nas_wire", "nas_envelope"):
                 extension = getattr(options, extension_name)
                 if message.options.HasExtension(extension):
                     message_kinds.append(extension_name)
@@ -108,6 +108,7 @@ def build_inventory() -> dict:
                     "message": full_name,
                     "file": file_descriptor.name,
                     "metadata_kinds": message_kinds,
+                    "metadata": {name: message_to_dict(message.options.Extensions[getattr(options, name)]) for name in message_kinds},
                     "descriptor_path": f"{file_descriptor.name}.{full_name}.options",
                 })
 
@@ -137,8 +138,8 @@ def build_inventory() -> dict:
                 fields.append({
                     "message": full_name,
                     "field": field.name,
-                    "protobuf_type": field.type,
-                    "label": field.label,
+                    "protobuf_type": descriptor_pb2.FieldDescriptorProto.Type.Name(field.type),
+                    "label": descriptor_pb2.FieldDescriptorProto.Label.Name(field.label),
                     "metadata_groups": groups,
                     "metadata": message_to_dict(meta),
                     "descriptor_path": f"{file_descriptor.name}.{full_name}.{field.name}.options.(nas)",

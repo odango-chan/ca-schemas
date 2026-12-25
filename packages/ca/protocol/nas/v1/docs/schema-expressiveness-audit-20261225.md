@@ -80,9 +80,9 @@ The following gaps are explicitly documented in the full-schema audit and are co
 | SE-04 | Maximum list cardinality without a count source | `NasCountRule.max_count` is attached to a count rule; it cannot bind a list whose wire format has no count field or count source | “At most N entries” constraints are not independently executable |
 | SE-05 | Variant-dependent fixed / spare bits | `NasFixedBitRegion` has no selector or condition binding | A bit that is a field in one variant and must be zero in another cannot be enforced by the fixed-region declaration alone |
 | SE-06 | Partial-bit external delegation | Delegation is attached at value / field boundary; there is no explicit bit-slice ownership contract for an externally defined subfield sharing a larger NAS octet | Some mixed local/external bit regions cannot be expressed precisely |
-| SE-07 | Explicit count encoding transforms | Count sources do not declare bias, scale, sentinel, or mapping functions beyond constant / element count | Count decoding rules that are not direct element counts require ad hoc handling or remain non-executable |
+| SE-07 | External procedure-state predicates | Complex external procedure predicates are abstracted as semantic `CONTEXT_FLAG` values; the schema does not verify caller procedure state | These predicates remain semantic inputs and cannot be established by the structural Codec alone |
 
-SE-02 and SE-03 are related but should not be collapsed: an explicit “consume to enclosing end” boundary is different from a general arithmetic expression over lengths.
+The source audit groups “remaining octets” and `length > N` as two missing operands in the same length-expression family. They should still be tested separately because an enclosing-end boundary and a numeric comparison have different runtime semantics. The `NasLengthIndicator` enum only names 1- and 2-octet indicators; the documented ECS 3-octet case is represented through `bit_width: 24` and length-derivation metadata, so it is a caveat rather than a separate unexpressed gap.
 
 ### 4.1 Known fail-closed rules
 

@@ -1925,6 +1925,43 @@
                 }
               ]
             }
+          },
+          {
+            "field": {
+              "field": "qfi_spare_bit",
+              "message": "ca.protocol.nas.v1.QosRule"
+            },
+            "scope": "both",
+            "presence_relation": "biconditional",
+            "expression": {
+              "all_of": [
+                {
+                  "operand": {
+                    "kind": "field-value",
+                    "operator": "in",
+                    "field": {
+                      "field": "rule_operation_code"
+                    },
+                    "enum_values": [
+                      "QOS_RULE_OPERATION_CODE_CREATE_NEW_QOS_RULE",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_ADD_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_REPLACE_ALL_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_AND_DELETE_PACKET_FILTERS",
+                      "QOS_RULE_OPERATION_CODE_MODIFY_EXISTING_QOS_RULE_WITHOUT_MODIFYING_PACKET_FILTERS"
+                    ]
+                  }
+                },
+                {
+                  "operand": {
+                    "kind": "field-presence",
+                    "operator": "present",
+                    "field": {
+                      "field": "qos_rule_precedence"
+                    }
+                  }
+                }
+              ]
+            }
           }
         ],
         "context_description": "Presence of the segregation/QFI trailer octet by operation code and precedence presence."
@@ -2102,6 +2139,10 @@
               },
               {
                 "field": "qos_flow_identifier",
+                "message": "ca.protocol.nas.v1.QosRule"
+              },
+              {
+                "field": "qfi_spare_bit",
                 "message": "ca.protocol.nas.v1.QosRule"
               }
             ],

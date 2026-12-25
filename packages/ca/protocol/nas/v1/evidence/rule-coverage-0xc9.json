@@ -1,6 +1,6 @@
 {
   "coverage_version": 1,
-  "descriptor_sha256": "858133e3424b15f7c960ac5d61537eb7a8ef481bc780382d722b6cc6ed532cca",
+  "descriptor_sha256": "358028e28380f468d3fe24177c68c0d530d4cdd4cb87b4eeab190ac988c52e84",
   "direction": "UE to network",
   "ie_coverage": [
     {
@@ -1509,6 +1509,10 @@
         {
           "field": "ca.protocol.nas.v1.QosRule.qos_flow_identifier",
           "option": "condition_rule_id"
+        },
+        {
+          "field": "ca.protocol.nas.v1.QosRule.qfi_spare_bit",
+          "option": "condition_rule_id"
         }
       ]
     },
@@ -1528,6 +1532,10 @@
         },
         {
           "field": "ca.protocol.nas.v1.QosRule.qos_flow_identifier",
+          "option": "placement_rule_id"
+        },
+        {
+          "field": "ca.protocol.nas.v1.QosRule.qfi_spare_bit",
           "option": "placement_rule_id"
         }
       ]

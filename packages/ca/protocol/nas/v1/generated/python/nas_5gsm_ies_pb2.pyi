@@ -375,7 +375,7 @@ class RequestedQosRules(_message.Message):
     def __init__(self, qos_rules: _Optional[_Iterable[_Union[QosRule, _Mapping[_Any, _Any]]]] = ...) -> None: ...
 
 class QosRule(_message.Message):
-    __slots__ = ("qos_rule_identifier", "length_of_qos_rule", "rule_operation_code", "dqr", "number_of_packet_filters", "packet_filter_identifiers", "packet_filters", "qos_rule_precedence", "segregation", "qos_flow_identifier")
+    __slots__ = ("qos_rule_identifier", "length_of_qos_rule", "rule_operation_code", "dqr", "number_of_packet_filters", "packet_filter_identifiers", "packet_filters", "qos_rule_precedence", "segregation", "qos_flow_identifier", "qfi_spare_bit")
     QOS_RULE_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
     LENGTH_OF_QOS_RULE_FIELD_NUMBER: _ClassVar[int]
     RULE_OPERATION_CODE_FIELD_NUMBER: _ClassVar[int]
@@ -386,6 +386,7 @@ class QosRule(_message.Message):
     QOS_RULE_PRECEDENCE_FIELD_NUMBER: _ClassVar[int]
     SEGREGATION_FIELD_NUMBER: _ClassVar[int]
     QOS_FLOW_IDENTIFIER_FIELD_NUMBER: _ClassVar[int]
+    QFI_SPARE_BIT_FIELD_NUMBER: _ClassVar[int]
     qos_rule_identifier: int
     length_of_qos_rule: int
     rule_operation_code: _nas_5gsm_common_pb2.QosRuleOperationCode
@@ -396,7 +397,8 @@ class QosRule(_message.Message):
     qos_rule_precedence: int
     segregation: bool
     qos_flow_identifier: int
-    def __init__(self, qos_rule_identifier: _Optional[int] = ..., length_of_qos_rule: _Optional[int] = ..., rule_operation_code: _Optional[_Union[_nas_5gsm_common_pb2.QosRuleOperationCode, str]] = ..., dqr: _Optional[bool] = ..., number_of_packet_filters: _Optional[int] = ..., packet_filter_identifiers: _Optional[_Union[PacketFilterIdentifiers, _Mapping[_Any, _Any]]] = ..., packet_filters: _Optional[_Union[PacketFilterList, _Mapping[_Any, _Any]]] = ..., qos_rule_precedence: _Optional[int] = ..., segregation: _Optional[bool] = ..., qos_flow_identifier: _Optional[int] = ...) -> None: ...
+    qfi_spare_bit: int
+    def __init__(self, qos_rule_identifier: _Optional[int] = ..., length_of_qos_rule: _Optional[int] = ..., rule_operation_code: _Optional[_Union[_nas_5gsm_common_pb2.QosRuleOperationCode, str]] = ..., dqr: _Optional[bool] = ..., number_of_packet_filters: _Optional[int] = ..., packet_filter_identifiers: _Optional[_Union[PacketFilterIdentifiers, _Mapping[_Any, _Any]]] = ..., packet_filters: _Optional[_Union[PacketFilterList, _Mapping[_Any, _Any]]] = ..., qos_rule_precedence: _Optional[int] = ..., segregation: _Optional[bool] = ..., qos_flow_identifier: _Optional[int] = ..., qfi_spare_bit: _Optional[int] = ...) -> None: ...
 
 class PacketFilterIdentifiers(_message.Message):
     __slots__ = ("identifiers",)

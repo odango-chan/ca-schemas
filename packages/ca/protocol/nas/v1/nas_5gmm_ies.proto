@@ -11974,6 +11974,9 @@ message NsagEntry {
   // Octet j+1: after the variable-length S-NSSAI list.
   uint32 nsag_priority = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
+    presence: NAS_IE_PRESENCE_MANDATORY
+    value_min_octets: 1
+    value_max_octets: 1
     value_min: 0
     value_max: 255
     variable_position: true
@@ -11988,6 +11991,7 @@ message NsagEntry {
   optional NsagTaiList tai_list = 5 [(nascodec.v1.nas) = {
     encoding_order: 5
     presence: NAS_IE_PRESENCE_OPTIONAL
+    element_layout_rule_id: "R-5GMM-NSAG-TAI-LIST-ELEMENT"
     variable_position: true
     placement_rule_id: "R-5GMM-NSAG-ENTRY-TRAILERS"
     spec_clause: "TS 24.501 9.11.3.87"
@@ -13987,6 +13991,7 @@ message OnDemandNssaiInformation {
   optional SliceDeregistrationInactivityTimer slice_deregistration_inactivity_timer = 3 [(nascodec.v1.nas) = {
     encoding_order: 3
     presence: NAS_IE_PRESENCE_OPTIONAL
+    element_layout_rule_id: "R-SLICE-DEREGISTRATION-INACTIVITY-TIMER-LAYOUT"
     variable_position: true
     placement_rule_id: "R-ON-DEMAND-NSSAI-INFORMATION-TRAILER"
     spec_clause: "TS 24.501 9.11.3.108"

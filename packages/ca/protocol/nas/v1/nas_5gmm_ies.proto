@@ -11975,9 +11975,8 @@ message NsagEntry {
   uint32 nsag_priority = 4 [(nascodec.v1.nas) = {
     encoding_order: 4
     presence: NAS_IE_PRESENCE_MANDATORY
-    bit_octet: 1
-    bit_msb: 8
-    bit_width: 8
+    value_min_octets: 1
+    value_max_octets: 1
     value_min: 0
     value_max: 255
     variable_position: true

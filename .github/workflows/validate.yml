@@ -46,6 +46,18 @@ jobs:
         run: python scripts/validate_nas_rules.py --check-coverage
       - name: Verify the full-schema coverage projection
         run: python scripts/nas_coverage_report.py --check
+      - name: Build the DescriptorSet-derived NAS constraint inventory
+        run: |
+          mkdir -p dist
+          python scripts/nas_constraint_inventory.py --output dist/nas-constraint-inventory.json
+          python scripts/nas_constraint_inventory.py --check --output dist/nas-constraint-inventory.json
+      - name: Upload NAS constraint inventory evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nas-schema-constraint-inventory
+          path: dist/nas-constraint-inventory.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Run the ProtoBuf NAS schema gates
         run: python -m unittest tests.test_nas_proto_schema tests.test_nas_spec_fixture tests.test_nas_rule_readiness tests.test_nas_full_schema_spec -v
       - name: Report local-only specification comparison scope

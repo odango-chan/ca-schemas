@@ -1,0 +1,189 @@
+# NAS Schema Expressiveness Audit
+
+**Date:** 2026-12-25  
+**Repository:** `odango-chan/ca-schemas`  
+**Audit base:** `main` at `73b5a7cba27c92217933cec87d414cf408812888`  
+**Scope:** public ProtoBuf custom-options contract, embedded NAS rule registry, coverage evidence, and current cross-repository work in progress.  
+**Status:** audit baseline / recommendations only; no schema contract or runtime behavior changed.
+
+## 1. Executive conclusion
+
+The current NAS schema is structurally rich, but the statement “all NAS constraints are machine-executable” is not supported.
+
+The repository currently records 833 rules in registry v8. The committed coverage projection reports 458 EXECUTABLE, 258 SEMANTIC_ONLY, 114 DELEGATED and 3 INCOMPLETE. These are readiness classifications, not a proof that every normative constraint is implemented by a runtime.
+
+The current public contract already expresses a substantial wire vocabulary: field and IE structure, bit coordinates, numeric and octet bounds, conditional presence, ordered element layouts, placement, counts, derived lengths, alternate IEIs, consistency relations and delegated boundaries. The remaining gaps are concentrated in constraints that need richer arithmetic, list cardinality independent of a wire count, variant-dependent fixed bits, and partial-bit delegation.
+
+**Recommendation:** do not begin by expanding all 833 rules into Lean. First define the exact wire-grammar fragment supported by the contract, close or explicitly classify the known expressiveness gaps, and build a machine-checkable inventory that maps each wire constraint to a typed descriptor construct and an engine operation. Then prove the contract interpreter against that fragment.
+
+## 2. Audited baseline
+
+### 2.1 Current committed baseline
+
+| Item | Current main evidence |
+|---|---|
+| Schema version | 2.4.0 |
+| Rule registry | v8 |
+| NAS message definitions | 58 (37 5GMM, 20 5GSM, 1 security-protected wrapper) |
+| Message content rows | 669 |
+| IE occurrences | 427 |
+| IE definitions | 177 structurally complete; 0 marked partial in the coverage projection |
+| Rule definitions | 833 |
+| Readiness | 458 EXECUTABLE; 258 SEMANTIC_ONLY; 114 DELEGATED; 3 INCOMPLETE |
+| Spec verifier | historical report: 10,017 PASS / 0 FAIL / 73 SKIP / 0 PARTIAL; local DOCX-backed result, not a fresh CI execution |
+
+The 177/177 figure means no `raw_value` placeholder remains in the structural inventory. It does **not** mean every external value domain, protocol procedure condition, list constraint or runtime operation has been proved.
+
+### 2.2 Cross-repository work that is not part of the audit base
+
+These open Draft PRs must remain distinct from the committed main baseline:
+
+- [ca-schemas #51](https://github.com/odango-chan/ca-schemas/pull/51): proposes classifying two RegistrationRequest capability-inclusion conditions as SEMANTIC_ONLY. Its stated rationale is that the optional TLVs are self-delimiting and their application-level inclusion predicates do not determine a wire boundary. CI was reported successful for that PR head; it is not merged.
+- [ca-schemas #52](https://github.com/odango-chan/ca-schemas/pull/52): adds explicit QoS precedence width and a QFI spare-bit field. CI was reported successful for that PR head; modify-operation presence semantics and receive-side spare-bit policy remain review items. It is not merged.
+- [nas-codec #30](https://github.com/odango-chan/nas-codec/pull/30): isolated Lean 4 Placement Phase 0 experiment. Its Lean and Go CI checks passed on the recorded head. It proves abstract fixed-width and fixed-layout properties, not a refinement of the current production Go implementation.
+- [nas-codec #29](https://github.com/odango-chan/nas-codec/pull/29): Placement integration with R1 and QoS wire vectors; open Draft.
+- [nas-codec #31](https://github.com/odango-chan/nas-codec/pull/31): SUCI condition-scope correction; open Draft.
+
+Do not combine these PR heads into one assumed accepted baseline. Re-run the audit after their eventual merge or record each accepted delta explicitly.
+
+## 3. What the current contract can already express
+
+The following constructs are present in `contracts/nascodec/v1/nas_options.proto` and the embedded registry:
+
+| Constraint family | Existing typed representation | Audit assessment |
+|---|---|---|
+| IE framing | IEI, IEI width, format, category, length-indicator width, value octet bounds | Represented |
+| Bit fields | bit octet, start bit, width, numeric range | Represented for contiguous fields using the declared MSB-first coordinate convention |
+| Fixed / spare bits | `NasFixedBitRegion` with coordinate, width and fixed value | Represented only when unconditional within the containing message value |
+| Conditional presence | Boolean expression tree, target binding, scope, explicit necessary/sufficient/biconditional relationship | Represented for the supported expression vocabulary |
+| Element framing | Ordered `NasLayoutStep` sequence, nested blocks, repeated elements, oneof variants, terminators, delegated payload steps | Represented for the declared step vocabulary |
+| Variable field placement | Absolute-offset or trailer-after-block placement segments | Represented for declared placement patterns |
+| Counts | Constant or encoded-element-count source, discriminator cases, min/max count | Represented when the count has a declared source field or constant case |
+| Derived lengths | Following octets in element, named-field octets, constant octets, discriminator cases and width-rule reference | Represented for these closed measurement forms |
+| Length-field width | Default width plus discriminator/direction cases | Represented |
+| Alternate IEI | Primary/alternate IEI mapping and message identity | Represented |
+| Cross-field consistency | Presence pairing, mutual exclusion, sequence pairing | Represented for these declared relations |
+| External delegation | Specification/clause, boundary kind, fixed/variant width, boundary-known flag | Represented for declared delegation boundaries |
+| Spec conflicts | Structured conflict records and treatment | Recorded; runtime enforcement must be checked separately |
+
+This table describes descriptor vocabulary, not proof that every consumer implements every construct.
+
+## 4. Confirmed expressiveness gaps
+
+The following gaps are explicitly documented in the full-schema audit and are consistent with the current contract definitions.
+
+| ID | Gap | Why current vocabulary is insufficient | Consequence |
+|---|---|---|---|
+| SE-01 | Biased counts such as `n-1` | `NasCountSource` supports constant or encoded element count; there is no count bias/transform operand | Cannot machine-derive or validate those encoded counts |
+| SE-02 | General remaining-octets / end-relative length | `NasLengthMeasure` supports following octets in an element, named-field octets and constants, but no general remaining-boundary operand | Some container-end length relationships remain descriptive rather than executable |
+| SE-03 | General length arithmetic / comparison | Length derivation is a closed measurement choice; there is no general typed arithmetic expression for relations such as length greater than a bound or a derived length composed from multiple terms | Some normative length constraints cannot be stated as executable predicates |
+| SE-04 | Maximum list cardinality without a count source | `NasCountRule.max_count` is attached to a count rule; it cannot bind a list whose wire format has no count field or count source | “At most N entries” constraints are not independently executable |
+| SE-05 | Variant-dependent fixed / spare bits | `NasFixedBitRegion` has no selector or condition binding | A bit that is a field in one variant and must be zero in another cannot be enforced by the fixed-region declaration alone |
+| SE-06 | Partial-bit external delegation | Delegation is attached at value / field boundary; there is no explicit bit-slice ownership contract for an externally defined subfield sharing a larger NAS octet | Some mixed local/external bit regions cannot be expressed precisely |
+| SE-07 | Explicit count encoding transforms | Count sources do not declare bias, scale, sentinel, or mapping functions beyond constant / element count | Count decoding rules that are not direct element counts require ad hoc handling or remain non-executable |
+
+SE-02 and SE-03 are related but should not be collapsed: an explicit “consume to enclosing end” boundary is different from a general arithmetic expression over lengths.
+
+### 4.1 Known fail-closed rules
+
+The current full-schema documentation identifies three INCOMPLETE rules:
+
+1. `R-NON-3GPP-DELAY-BUDGET-ENTRY-LAYOUT`: the packet-filter list boundary cannot be derived for multiple entries because the format supplies neither a count nor a per-entry length.
+2. `R-DELEGATED-UNKNOWN-PACKET-FILTER-COMPONENT`: unknown packet-filter component framing is intentionally not guessed.
+3. `R-5GMM-SOR-GAD-SHAPE-DESCRIPTION`: the external shape-description width is not derivable from the NAS descriptor.
+
+These are not all the same kind of gap. The first is a missing boundary fact in the source format; the second is a deliberate forward-compatibility boundary; the third depends on an external specification structure. A contract extension must not pretend that a new generic operand can resolve an inherently ambiguous wire boundary.
+
+### 4.2 Semantic-only is not a wire-layout failure
+
+Registry v8 explicitly separates protocol applicability conditions from structural wire constraints. The 258 SEMANTIC_ONLY rules retain conditions for higher-level procedure validation; the base structural Codec does not evaluate caller procedure state.
+
+This separation is correct in principle. It must be preserved when classifying future rules:
+- if a predicate decides whether an IE has a wire boundary, discriminator, or field layout, it belongs to the structural contract;
+- if it only decides whether a self-delimiting optional IE should be included by a procedure, it can remain semantic-only;
+- a structural decoder must preserve actual IE presence and must not fabricate missing capability values to satisfy an encode-side procedure condition.
+
+PR #51 is a pending example of this distinction, not yet part of main.
+
+## 5. Important verification distinction
+
+The existing spec verifier reports 10,017 PASS and 73 explained SKIP against a hash-pinned external DOCX in a local authoring environment. The 73 SKIPs are not passes; they are cases the verifier cannot mechanically compare as flat bit grids.
+
+The DOCX-backed tests are not provisioned in normal CI. Therefore:
+- the recorded local result is useful evidence, but not an automatically repeated CI gate;
+- a zero-Failure report does not establish that all bit-grid semantics were compared;
+- structural inventory completeness does not establish runtime correctness;
+- a Descriptor Load PASS does not establish Decode/Encode correctness;
+- a Lean theorem about an abstract field model does not establish that the Go implementation refines that model.
+
+The audit must keep these evidence levels separate.
+
+## 6. Required machine-checkable inventory
+
+Before changing the public contract, add a deterministic inventory generated from the DescriptorSet. Each constraint occurrence should have:
+
+- stable constraint ID and source rule ID;
+- normative specification reference and version;
+- target message / field / list;
+- constraint family (wire framing, field domain, bit ownership, presence, count, length, placement, consistency, delegation);
+- exact typed descriptor path that expresses it;
+- required engine operation;
+- status: `EXECUTABLE`, `SEMANTIC_ONLY`, `DELEGATED_BOUNDARY_KNOWN`, `INCOMPLETE_SOURCE_AMBIGUITY`, or `UNEXPRESSED_CONTRACT_GAP`;
+- reason and evidence for any non-executable status.
+
+The inventory must be derived from the DescriptorSet, not manually maintained as a second schema. Human-authored source-audit evidence may be a separate review input, but must not become a competing protocol model.
+
+The current 833-rule readiness count is not a substitute for this inventory: rule readiness alone does not enumerate every field-level numeric bound, bit region, list maximum, or cross-field invariant.
+
+## 7. Recommended remediation sequence
+
+### Phase A — audit and classify (no contract changes)
+
+1. Generate the descriptor-derived inventory for all 58 messages and 177 IE definitions.
+2. Add field-level facts that are not currently counted as registry rules: numeric ranges, octet bounds, fixed-bit regions, repetition and discriminator sources.
+3. Compare the inventory with the 669 message-content rows and 427 IE occurrences; explicitly state the counting denominator for each metric.
+4. Classify every non-executable constraint using the statuses in §6.
+5. Produce a gap report with no inferred normative behavior.
+
+### Phase B — decide contract extensions
+
+Only after Phase A is complete, decide whether each gap warrants a new typed option:
+- count transform (bias / mapping) for SE-01 and SE-07;
+- explicit enclosing-boundary / consume-remaining semantics for SE-02;
+- narrowly typed length predicates for SE-03, rather than embedding a general-purpose expression language;
+- list cardinality independent of count-source metadata for SE-04;
+- selector-bound fixed-bit regions for SE-05;
+- explicit bit-slice delegation ownership for SE-06.
+
+Each proposed extension needs a concrete normative example, a minimal descriptor representation, validation rules, engine behavior, and a compatibility / registry-version decision. Do not add generic operators without at least one real NAS requirement and test vector.
+
+### Phase C — prove the accepted contract fragment
+
+1. Define the Lean semantic model from the accepted public contract vocabulary.
+2. Prove descriptor well-formedness implies bit ownership, bounds, and non-overlap for each fixed segment.
+3. Prove field and segment encode/decode round trips, including shared-buffer composition and preservation of neighboring fields.
+4. Prove ordered Element Layout composition for nested, repeated, oneof, length-delimited and conditional blocks.
+5. Establish a source-level refinement relation between the Go interpreter and the Lean functions.
+6. Keep source/spec conformance, semantic interpretation, runtime refinement and end-to-end codec correctness as separate theorem groups.
+
+The existing [nas-codec PR #30 Phase 0](https://github.com/odango-chan/nas-codec/pull/30) is a useful Placement proof foundation, but it does not yet cover shared-buffer composition, the sequential layout interpreter or Go-source refinement.
+
+## 8. Acceptance criteria for the audit phase
+
+- Every declared message, IE, occurrence, field-level wire constraint and registry rule is accounted for with an explicit denominator.
+- No constraint is silently inferred from a field name, comment, summary or note.
+- Every non-executable constraint has a reason and a fail-closed / semantic-only / delegation classification.
+- The three existing INCOMPLETE rules remain explicit unless new normative evidence resolves them.
+- PR #51 and #52 deltas are separately recorded until merged.
+- No public contract, generated Descriptor, runtime API or codec behavior is changed in the audit-only phase.
+- The report clearly distinguishes historical local DOCX evidence, CI evidence, static schema inspection, Lean theorem evidence and Go runtime evidence.
+
+## 9. Sources
+
+- [ca-schemas main baseline](https://github.com/odango-chan/ca-schemas/tree/main)
+- [Public NAS custom-options contract](https://github.com/odango-chan/ca-schemas/blob/main/contracts/nascodec/v1/nas_options.proto)
+- [Embedded NAS rule registry](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/nas_rules.proto)
+- [Full-schema audit and documented contract limits](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/docs/full-schema-20261215.md)
+- [Coverage projection](https://github.com/odango-chan/ca-schemas/blob/main/packages/ca/protocol/nas/v1/evidence/coverage-full.json)
+- [Schema rule validator](https://github.com/odango-chan/ca-schemas/blob/main/scripts/validate_nas_rules.py)
+- [nas-codec Lean Placement Phase 0](https://github.com/odango-chan/nas-codec/pull/30)

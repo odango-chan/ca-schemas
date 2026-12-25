@@ -118,32 +118,45 @@ The DOCX-backed tests are not provisioned in normal CI. Therefore:
 
 The audit must keep these evidence levels separate.
 
-## 6. Required machine-checkable inventory
+## 6. Descriptor-derived machine-checkable inventory
 
-Before changing the public contract, add a deterministic inventory generated from the DescriptorSet. Each constraint occurrence should have:
+The first deterministic inventory generator is implemented in `scripts/nas_constraint_inventory.py`. CI builds the JSON projection directly from the committed FileDescriptorSet and uploads it as the `nas-schema-constraint-inventory` artifact. The generator checks its rule count against the descriptor identity record and is deterministic under a generate-then-check pass.
 
-- stable constraint ID and source rule ID;
-- normative specification reference and version;
-- target message / field / list;
-- constraint family (wire framing, field domain, bit ownership, presence, count, length, placement, consistency, delegation);
-- exact typed descriptor path that expresses it;
-- required engine operation;
-- status: `EXECUTABLE`, `SEMANTIC_ONLY`, `DELEGATED_BOUNDARY_KNOWN`, `INCOMPLETE_SOURCE_AMBIGUITY`, or `UNEXPRESSED_CONTRACT_GAP`;
-- reason and evidence for any non-executable status.
+**Inventory baseline (schema 2.4.0 / registry v8 / descriptor SHA-256 `858133e3424b15f7c960ac5d61537eb7a8ef481bc780382d722b6cc6ed532cca`):**
 
-The inventory must be derived from the DescriptorSet, not manually maintained as a second schema. Human-authored source-audit evidence may be a separate review input, but must not become a competing protocol model.
+| Inventory item | Count | Denominator / meaning |
+|---|---:|---|
+| NAS message definitions | 58 | 37 5GMM + 20 5GSM + 1 security-protected wrapper |
+| IE definitions | 177 | Message-level `nas_ie` metadata |
+| IE occurrences | 427 | 365 IEI-bearing + 62 mandatory imperative occurrences |
+| Message content rows | 669 | 196 header + 46 spare half-octet + 427 IE occurrences |
+| Fields carrying NAS metadata | 1,930 | Across all eight NAS ProtoBuf files, including nested IE structures |
+| Fixed-bit regions | 250 | Message-level `nas_wire.fixed_bit_regions` |
+| Registry rules | 833 | Embedded `NasRuleDefinition` entries |
+| Field constraint records | 6,008 | Grouped typed facts; excludes provenance-only notes / references |
 
-The current 833-rule readiness count is not a substitute for this inventory: rule readiness alone does not enumerate every field-level numeric bound, bit region, list maximum, or cross-field invariant.
+Field constraint record status is deliberately conservative:
+
+| Status | Count | Meaning |
+|---|---:|---|
+| `TYPED_DESCRIPTOR_FACT_RUNTIME_NOT_VERIFIED` | 5,626 | A typed descriptor fact exists; runtime execution is not inferred |
+| `SEMANTIC_ONLY` | 258 | The referenced rule is classified as procedure/context semantics |
+| `DELEGATED_RULE_REFERENCE` | 121 | A delegated rule is referenced; this is not a claim of local payload decoding |
+| `INCOMPLETE_FAIL_CLOSED` | 3 | An incomplete rule is retained and must not be guessed |
+
+The inventory contains stable field/group IDs, exact descriptor paths, the metadata fields that express each fact, relevant source rule IDs, normative clause/table references, and the corresponding engine operation category. Rule readiness is copied from the descriptor; it is not upgraded based on this inventory or on a successful CI run.
+
+The inventory is a DescriptorSet projection, not a second protocol model. Candidate contract gaps from §4 remain a separate review classification: absence of a descriptor construct must be supported by the source-spec audit, not inferred merely because a field has no rule reference. The JSON is produced as a CI artifact rather than checked in as a duplicate schema source.
 
 ## 7. Recommended remediation sequence
 
 ### Phase A — audit and classify (no contract changes)
 
-1. Generate the descriptor-derived inventory for all 58 messages and 177 IE definitions.
-2. Add field-level facts that are not currently counted as registry rules: numeric ranges, octet bounds, fixed-bit regions, repetition and discriminator sources.
-3. Compare the inventory with the 669 message-content rows and 427 IE occurrences; explicitly state the counting denominator for each metric.
-4. Classify every non-executable constraint using the statuses in §6.
-5. Produce a gap report with no inferred normative behavior.
+1. **Completed:** generate the descriptor-derived inventory for all 58 messages and 177 IE definitions.
+2. **Completed:** extract field-level numeric ranges, octet bounds, fixed-bit regions, repetition and discriminator sources.
+3. **Completed:** reconcile the inventory against 669 message-content rows and 427 IE occurrences with explicit denominators.
+4. **Completed (first pass):** classify 6,008 field constraint records without promoting descriptor presence into runtime-execution claims.
+5. **Next:** reconcile every source-audit gap against its target message / field and attach normative evidence; do not infer missing semantics from descriptor absence alone.
 
 ### Phase B — decide contract extensions
 

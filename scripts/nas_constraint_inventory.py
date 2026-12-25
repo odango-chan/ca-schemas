@@ -236,7 +236,7 @@ def build_inventory() -> dict:
             elif "NAS_RULE_READINESS_SEMANTIC_ONLY" in related:
                 status = "SEMANTIC_ONLY"
             elif "NAS_RULE_READINESS_DELEGATED" in related:
-                status = "DELEGATED_BOUNDARY_RECORDED"
+                status = "DELEGATED_RULE_REFERENCE"
             else:
                 status = "TYPED_DESCRIPTOR_FACT_RUNTIME_NOT_VERIFIED"
             record = {
@@ -247,7 +247,7 @@ def build_inventory() -> dict:
                 "descriptor_path": item["descriptor_path"],
                 "metadata_fields": names,
                 "source_rule_ids": sorted(group_rule_ids),
-                "metadata_paths": [item["descriptor_path"] + ".nas." + name for name in names],
+                "metadata_paths": [item["descriptor_path"] + "." + name for name in names],
                 "required_engine_operation": group_operations.get(group),
                 "normative_ref": meta.get("spec_clause") or meta.get("spec_table"),
                 "status": status,

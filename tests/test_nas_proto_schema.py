@@ -1754,5 +1754,44 @@ class Phase2BLoaderMetadataTests(unittest.TestCase):
         self.assertEqual(payload_meta.wire_role, options.NAS_WIRE_ROLE_MANDATORY_IE)
 
 
+class NasFieldDictionaryTests(unittest.TestCase):
+    def test_field_contract_and_external_paths(self):
+        import csv
+        import keyword
+        root = ROOT / "docs" / "nas-fields"
+        with (root / "dictionary.tsv").open(encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        expected = {(r["message"], r["field"]): r for r in rows}
+        self.assertEqual(len(rows), len(expected))
+        actual = {}
+        for file in committed_file_descriptor_set().file:
+            if file.name not in {"nas_" + n + ".proto" for n in
+                                 ("5gmm", "5gsm", "5gmm_ies", "5gsm_ies", "common_ies")}:
+                continue
+            for msg in file.message_type:
+                for f in msg.field:
+                    key = (msg.name, f.name)
+                    actual[key] = f
+                    row = expected[key]
+                    typ = f.type_name.split(".")[-1] or f.Type.Name(f.type)[5:].lower()
+                    self.assertEqual((file.name, f.number, typ, f.label == f.LABEL_REPEATED),
+                                     ("nas_" + row["source"] + ".proto", int(row["number"]),
+                                      row["type"].split(".")[-1], row["label"] == "repeated"), key)
+                    self.assertRegex(f.name, r"^[a-z][a-z0-9_]*$")
+                    if keyword.iskeyword(f.name):
+                        self.assertEqual(key, ("FiveGsRegistrationType", "for"))
+        self.assertEqual(set(expected), set(actual))
+        mapping = json.loads((root / "wireshark.json").read_text(encoding="utf-8"))
+        for owner, paths in mapping.items():
+            self.assertEqual(len(set(paths.values())), len(paths))
+            for path in paths.values():
+                current = owner
+                for part in path.split("."):
+                    f = actual[current, part.removesuffix("[]")]
+                    self.assertEqual(part.endswith("[]"), f.label == f.LABEL_REPEATED, path)
+                    current = f.type_name.split(".")[-1]
+                self.assertNotEqual(f.type, f.TYPE_MESSAGE, path)
+
+
 if __name__ == "__main__":
     unittest.main()

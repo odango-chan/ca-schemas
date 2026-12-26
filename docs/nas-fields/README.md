@@ -7,4 +7,5 @@ wireshark.json 按顶层消息限定 Wireshark 4.6.7 的 nas-5gs.* 字段与 Pro
 ## 待审名称
 - FiveGsRegistrationType.for 表示 Follow-on request。Python 保留字，现有访问须使用 getattr(obj, "for")。建议评审 follow_on_request。
 - FiveGsIdentityType.type_ofidentity 的词边界不清晰。建议评审 type_of_identity。
-- 两项均保留现有接口。改名涉及生成类、JSON、条件规则、路径和下游使用者，即使编号不变也须独立评审。
+- ControlPlaneServiceType.control_plane_service_typevalue 与 service_type_value 分词不一致，建议评审 control_plane_service_type_value。
+- 三项均保留现有接口。改名涉及生成类、JSON、条件规则、路径和下游使用者，即使编号不变也须独立评审。

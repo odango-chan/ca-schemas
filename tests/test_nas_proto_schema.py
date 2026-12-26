@@ -1782,6 +1782,14 @@ class NasFieldDictionaryTests(unittest.TestCase):
                         self.assertEqual(key, ("FiveGsRegistrationType", "for"))
         self.assertEqual(set(expected), set(actual))
         mapping = json.loads((root / "wireshark.json").read_text(encoding="utf-8"))
+        with (root / "external.tsv").open(encoding="utf-8") as stream:
+            labels = list(csv.DictReader(stream, delimiter="\t"))
+        self.assertCountEqual(
+            [(row["message"], row["wireshark_key"], row["path"]) for row in labels],
+            [(msg, "nas-5gs." + key, path) for msg, paths in mapping.items()
+             for key, path in paths.items()],
+        )
+        self.assertTrue(all(row["wireshark_label"].strip() for row in labels))
         for owner, paths in mapping.items():
             self.assertEqual(len(set(paths.values())), len(paths))
             for path in paths.values():

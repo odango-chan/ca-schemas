@@ -9,3 +9,6 @@ wireshark.json 按顶层消息限定 Wireshark 4.6.7 的 nas-5gs.* 字段与 Pro
 - FiveGsIdentityType.type_ofidentity 的词边界不清晰。建议评审 type_of_identity。
 - ControlPlaneServiceType.control_plane_service_typevalue 与 service_type_value 分词不一致，建议评审 control_plane_service_type_value。
 - 三项均保留现有接口。改名涉及生成类、JSON、条件规则、路径和下游使用者，即使编号不变也须独立评审。
+
+## 外部名称复核
+external.tsv 将 301 个消息限定路径与 TShark 4.6.7 的 -G fields 注册名及显示名配对，按 nas-5gs. 前缀筛选。显示名便于人工复核，不是 3GPP 原文。5G-IA4 的实际注册键为 nas-5gs.mm.5g_128_ia4，不可按其他位推算。CI 同步核对外部清单与机器映射。实际样本对照见 odango-chan/nas-codec#124。

@@ -1,0 +1,302 @@
+message	path	wireshark_key	wireshark_label
+RegistrationRequest	five_gs_registration_type.for	nas-5gs.mm.for	Follow-On Request bit (FOR)
+RegistrationRequest	five_gs_registration_type.five_gs_registration_type_value	nas-5gs.mm.5gs_reg_type	5GS registration type
+RegistrationRequest	ng_ksi.tsc	nas-5gs.mm.tsc.h1	Type of security context flag (TSC)
+RegistrationRequest	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id.h1	NAS key set identifier
+RegistrationRequest	ue_security_capability.five_g_ea0	nas-5gs.mm.5g_ea0	5G-EA0
+RegistrationRequest	ue_security_capability.five_g_ia0	nas-5gs.mm.ia0	5G-IA0
+RegistrationRequest	ue_security_capability.n_128_five_g_ea1	nas-5gs.mm.128_5g_ea1	128-5G-EA1
+RegistrationRequest	ue_security_capability.n_128_five_g_ia1	nas-5gs.mm.5g_128_ia1	128-5G-IA1
+RegistrationRequest	ue_security_capability.n_128_five_g_ea2	nas-5gs.mm.128_5g_ea2	128-5G-EA2
+RegistrationRequest	ue_security_capability.n_128_five_g_ia2	nas-5gs.mm.5g_128_ia2	128-5G-IA2
+RegistrationRequest	ue_security_capability.n_128_five_g_ea3	nas-5gs.mm.128_5g_ea3	128-5G-EA3
+RegistrationRequest	ue_security_capability.n_128_five_g_ia3	nas-5gs.mm.5g_128_ia3	128-5G-IA3
+RegistrationRequest	ue_security_capability.five_g_ea4	nas-5gs.mm.5g_ea4	5G-EA4
+RegistrationRequest	ue_security_capability.five_g_ia4	nas-5gs.mm.5g_128_ia4	5G-IA4
+RegistrationRequest	ue_security_capability.five_g_ea5	nas-5gs.mm.5g_ea5	5G-EA5
+RegistrationRequest	ue_security_capability.five_g_ia5	nas-5gs.mm.5g_ia5	5G-IA5
+RegistrationRequest	ue_security_capability.five_g_ea6	nas-5gs.mm.5g_ea6	5G-EA6
+RegistrationRequest	ue_security_capability.five_g_ia6	nas-5gs.mm.5g_ia6	5G-IA6
+RegistrationRequest	ue_security_capability.five_g_ea7	nas-5gs.mm.5g_ea7	5G-EA7
+RegistrationRequest	ue_security_capability.five_g_ia7	nas-5gs.mm.5g_ia7	5G-IA7
+RegistrationRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RegistrationRequest	message_type	nas-5gs.mm.message_type	Message type
+RegistrationRequest	security_header_type	nas-5gs.security_header_type	Security header type
+RegistrationAccept	five_gs_registration_result.five_gs_registration_result_value	nas-5gs.mm.reg_res.res	5GS registration result
+RegistrationAccept	five_gs_registration_result.sms_allowed	nas-5gs.mm.reg_res.sms_all	SMS over NAS
+RegistrationAccept	five_gs_registration_result.nssaa_performed	nas-5gs.mm.reg_res.nssaa_perf	NSSAA Performed
+RegistrationAccept	five_gs_registration_result.emergency_registered	nas-5gs.mm.reg_res.emergency_reg	Emergency registered
+RegistrationAccept	five_gs_registration_result.disaster_roaming_registration_result_value	nas-5gs.mm.reg_res.disaster_roaming_reg_res	Disaster roaming registration result
+RegistrationAccept	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RegistrationAccept	message_type	nas-5gs.mm.message_type	Message type
+RegistrationAccept	security_header_type	nas-5gs.security_header_type	Security header type
+SecurityModeCommand	selected_nas_security_algorithms.type_of_ciphering_algorithm	nas-5gs.mm.nas_sec_algo_enc	Type of ciphering algorithm
+SecurityModeCommand	selected_nas_security_algorithms.type_of_integrity_protection_algorithm	nas-5gs.mm.nas_sec_algo_ip	Type of integrity protection algorithm
+SecurityModeCommand	ng_ksi.tsc	nas-5gs.mm.tsc	Type of security context flag (TSC)
+SecurityModeCommand	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id	NAS key set identifier
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ea0	nas-5gs.mm.5g_ea0	5G-EA0
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ia0	nas-5gs.mm.ia0	5G-IA0
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ea1	nas-5gs.mm.128_5g_ea1	128-5G-EA1
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ia1	nas-5gs.mm.5g_128_ia1	128-5G-IA1
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ea2	nas-5gs.mm.128_5g_ea2	128-5G-EA2
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ia2	nas-5gs.mm.5g_128_ia2	128-5G-IA2
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ea3	nas-5gs.mm.128_5g_ea3	128-5G-EA3
+SecurityModeCommand	replayed_ue_security_capabilities.n_128_five_g_ia3	nas-5gs.mm.5g_128_ia3	128-5G-IA3
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ea4	nas-5gs.mm.5g_ea4	5G-EA4
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ia4	nas-5gs.mm.5g_128_ia4	5G-IA4
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ea5	nas-5gs.mm.5g_ea5	5G-EA5
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ia5	nas-5gs.mm.5g_ia5	5G-IA5
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ea6	nas-5gs.mm.5g_ea6	5G-EA6
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ia6	nas-5gs.mm.5g_ia6	5G-IA6
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ea7	nas-5gs.mm.5g_ea7	5G-EA7
+SecurityModeCommand	replayed_ue_security_capabilities.five_g_ia7	nas-5gs.mm.5g_ia7	5G-IA7
+SecurityModeCommand	additional_five_g_security_information.hdp	nas-5gs.mm.hdp	Horizontal derivation parameter (HDP)
+SecurityModeCommand	additional_five_g_security_information.rinmr	nas-5gs.mm.rinmr	Retransmission of initial NAS message request (RINMR)
+SecurityModeCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+SecurityModeCommand	message_type	nas-5gs.mm.message_type	Message type
+SecurityModeCommand	security_header_type	nas-5gs.security_header_type	Security header type
+AuthenticationRequest	ng_ksi.tsc	nas-5gs.mm.tsc	Type of security context flag (TSC)
+AuthenticationRequest	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id	NAS key set identifier
+AuthenticationRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+AuthenticationRequest	message_type	nas-5gs.mm.message_type	Message type
+AuthenticationRequest	security_header_type	nas-5gs.security_header_type	Security header type
+DlNasTransport	payload_container_type.payload_container_type_value	nas-5gs.mm.pld_cont_type	Payload container type
+DlNasTransport	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+DlNasTransport	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+DlNasTransport	message_type	nas-5gs.mm.message_type	Message type
+DlNasTransport	security_header_type	nas-5gs.security_header_type	Security header type
+UlNasTransport	payload_container_type.payload_container_type_value	nas-5gs.mm.pld_cont_type	Payload container type
+UlNasTransport	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+UlNasTransport	message_type	nas-5gs.mm.message_type	Message type
+UlNasTransport	security_header_type	nas-5gs.security_header_type	Security header type
+PduSessionEstablishmentAccept	selected_ssc_mode.ssc_mode_value	nas-5gs.sm.sel_sc_mode	Selected SSC mode
+PduSessionEstablishmentAccept	selected_pdu_session_type.pdu_session_type_value	nas-5gs.sm.pdu_session_type	PDU session type
+PduSessionEstablishmentAccept	session_ambr.unit_for_session_ambr_for_downlink	nas-5gs.sm.unit_for_session_ambr_dl	Unit for Session-AMBR for downlink
+PduSessionEstablishmentAccept	session_ambr.session_ambr_for_downlink	nas-5gs.sm.session_ambr_dl	Session-AMBR for downlink
+PduSessionEstablishmentAccept	session_ambr.unit_for_session_ambr_for_uplink	nas-5gs.sm.unit_for_session_ambr_ul	Unit for Session-AMBR for uplink
+PduSessionEstablishmentAccept	session_ambr.session_ambr_for_uplink	nas-5gs.sm.session_ambr_ul	Session-AMBR for uplink
+PduSessionEstablishmentAccept	authorized_qos_rules.qos_rules[].qos_rule_identifier	nas-5gs.sm.qos_rule_id	QoS rule identifier
+PduSessionEstablishmentAccept	authorized_qos_rules.qos_rules[].rule_operation_code	nas-5gs.sm.rop	Rule operation code
+PduSessionEstablishmentAccept	authorized_qos_rules.qos_rules[].dqr	nas-5gs.sm.dqr	DQR
+PduSessionEstablishmentAccept	authorized_qos_rules.qos_rules[].number_of_packet_filters	nas-5gs.sm.nof_pkt_filters	Number of packet filters
+PduSessionEstablishmentAccept	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionEstablishmentAccept	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionEstablishmentAccept	message_type	nas-5gs.sm.message_type	Message type
+PduSessionEstablishmentAccept	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionEstablishmentAccept	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionEstablishmentRequest	integrity_protection_maximum_data_rate.uplink	nas-5gs.sm.int_prot_max_data_rate_ul	Integrity protection maximum data rate for uplink
+PduSessionEstablishmentRequest	integrity_protection_maximum_data_rate.downlink	nas-5gs.sm.int_prot_max_data_rate_dl	Integrity protection maximum data rate for downlink
+PduSessionEstablishmentRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionEstablishmentRequest	message_type	nas-5gs.sm.message_type	Message type
+PduSessionEstablishmentRequest	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionEstablishmentRequest	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionModificationRequest	requested_qos_rules.qos_rules[].qos_rule_identifier	nas-5gs.sm.qos_rule_id	QoS rule identifier
+PduSessionModificationRequest	requested_qos_rules.qos_rules[].rule_operation_code	nas-5gs.sm.rop	Rule operation code
+PduSessionModificationRequest	requested_qos_rules.qos_rules[].dqr	nas-5gs.sm.dqr	DQR
+PduSessionModificationRequest	requested_qos_rules.qos_rules[].number_of_packet_filters	nas-5gs.sm.nof_pkt_filters	Number of packet filters
+PduSessionModificationRequest	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionModificationRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionModificationRequest	message_type	nas-5gs.sm.message_type	Message type
+PduSessionModificationRequest	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionModificationRequest	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionModificationCommand	authorized_qos_rules.qos_rules[].qos_rule_identifier	nas-5gs.sm.qos_rule_id	QoS rule identifier
+PduSessionModificationCommand	authorized_qos_rules.qos_rules[].rule_operation_code	nas-5gs.sm.rop	Rule operation code
+PduSessionModificationCommand	authorized_qos_rules.qos_rules[].dqr	nas-5gs.sm.dqr	DQR
+PduSessionModificationCommand	authorized_qos_rules.qos_rules[].number_of_packet_filters	nas-5gs.sm.nof_pkt_filters	Number of packet filters
+PduSessionModificationCommand	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionModificationCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionModificationCommand	message_type	nas-5gs.sm.message_type	Message type
+PduSessionModificationCommand	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionModificationCommand	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+AuthenticationFailure	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+AuthenticationFailure	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+AuthenticationFailure	message_type	nas-5gs.mm.message_type	Message type
+AuthenticationFailure	security_header_type	nas-5gs.security_header_type	Security header type
+RegistrationReject	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+RegistrationReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RegistrationReject	message_type	nas-5gs.mm.message_type	Message type
+RegistrationReject	security_header_type	nas-5gs.security_header_type	Security header type
+DeregistrationRequestUeTerminated	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+DeregistrationRequestUeTerminated	de_registration_type.access_type	nas-5gs.mm.acc_type	Access type
+DeregistrationRequestUeTerminated	de_registration_type.re_registration_required	nas-5gs.mm.re_reg_req	Re-registration required
+DeregistrationRequestUeTerminated	de_registration_type.switchoff	nas-5gs.mm.switch_off	Switch off
+DeregistrationRequestUeTerminated	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+DeregistrationRequestUeTerminated	message_type	nas-5gs.mm.message_type	Message type
+DeregistrationRequestUeTerminated	security_header_type	nas-5gs.security_header_type	Security header type
+ServiceReject	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+ServiceReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ServiceReject	message_type	nas-5gs.mm.message_type	Message type
+ServiceReject	security_header_type	nas-5gs.security_header_type	Security header type
+SecurityModeReject	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+SecurityModeReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+SecurityModeReject	message_type	nas-5gs.mm.message_type	Message type
+SecurityModeReject	security_header_type	nas-5gs.security_header_type	Security header type
+FiveGmmStatus	five_gmm_cause.cause_value	nas-5gs.mm.5gmm_cause	5GMM cause
+FiveGmmStatus	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+FiveGmmStatus	message_type	nas-5gs.mm.message_type	Message type
+FiveGmmStatus	security_header_type	nas-5gs.security_header_type	Security header type
+PduSessionEstablishmentReject	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionEstablishmentReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionEstablishmentReject	message_type	nas-5gs.sm.message_type	Message type
+PduSessionEstablishmentReject	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionEstablishmentReject	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionModificationReject	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionModificationReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionModificationReject	message_type	nas-5gs.sm.message_type	Message type
+PduSessionModificationReject	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionModificationReject	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionModificationCommandReject	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionModificationCommandReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionModificationCommandReject	message_type	nas-5gs.sm.message_type	Message type
+PduSessionModificationCommandReject	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionModificationCommandReject	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionReleaseRequest	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionReleaseRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionReleaseRequest	message_type	nas-5gs.sm.message_type	Message type
+PduSessionReleaseRequest	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionReleaseRequest	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionReleaseReject	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionReleaseReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionReleaseReject	message_type	nas-5gs.sm.message_type	Message type
+PduSessionReleaseReject	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionReleaseReject	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionReleaseCommand	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionReleaseCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionReleaseCommand	message_type	nas-5gs.sm.message_type	Message type
+PduSessionReleaseCommand	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionReleaseCommand	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionReleaseComplete	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+PduSessionReleaseComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionReleaseComplete	message_type	nas-5gs.sm.message_type	Message type
+PduSessionReleaseComplete	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionReleaseComplete	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+FiveGsmStatus	five_gsm_cause.cause	nas-5gs.sm.5gsm_cause	5GSM cause
+FiveGsmStatus	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+FiveGsmStatus	message_type	nas-5gs.sm.message_type	Message type
+FiveGsmStatus	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+FiveGsmStatus	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+IdentityRequest	identity_type.type_ofidentity	nas-5gs.mm.type_id	Type of identity
+IdentityRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+IdentityRequest	message_type	nas-5gs.mm.message_type	Message type
+IdentityRequest	security_header_type	nas-5gs.security_header_type	Security header type
+Notification	access_type.access_type	nas-5gs.cmn.acc_type	Access type
+Notification	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+Notification	message_type	nas-5gs.mm.message_type	Message type
+Notification	security_header_type	nas-5gs.security_header_type	Security header type
+AuthenticationResult	ng_ksi.tsc	nas-5gs.mm.tsc	Type of security context flag (TSC)
+AuthenticationResult	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id	NAS key set identifier
+AuthenticationResult	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+AuthenticationResult	message_type	nas-5gs.mm.message_type	Message type
+AuthenticationResult	security_header_type	nas-5gs.security_header_type	Security header type
+ServiceRequest	ng_ksi.tsc	nas-5gs.mm.tsc	Type of security context flag (TSC)
+ServiceRequest	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id	NAS key set identifier
+ServiceRequest	service_type.service_type_value	nas-5gs.mm.serv_type	Service type
+ServiceRequest	five_g_s_tmsi.type_of_identity	nas-5gs.mm.type_id	Type of identity
+ServiceRequest	five_g_s_tmsi.five_g_s_tmsi.amf_set_id	nas-5gs.amf_set_id	AMF Set ID
+ServiceRequest	five_g_s_tmsi.five_g_s_tmsi.amf_pointer	nas-5gs.amf_pointer	AMF Pointer
+ServiceRequest	five_g_s_tmsi.five_g_s_tmsi.five_g_tmsi	nas-5gs.5g_tmsi	5G-TMSI
+ServiceRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ServiceRequest	message_type	nas-5gs.mm.message_type	Message type
+ServiceRequest	security_header_type	nas-5gs.security_header_type	Security header type
+ControlPlaneServiceRequest	control_plane_service_type.control_plane_service_typevalue	nas-5gs.mm.ctrl_plane_serv_type	Control plane service type
+ControlPlaneServiceRequest	ng_ksi.tsc	nas-5gs.mm.tsc.h1	Type of security context flag (TSC)
+ControlPlaneServiceRequest	ng_ksi.nas_key_set_identifier	nas-5gs.mm.nas_key_set_id.h1	NAS key set identifier
+ControlPlaneServiceRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ControlPlaneServiceRequest	message_type	nas-5gs.mm.message_type	Message type
+ControlPlaneServiceRequest	security_header_type	nas-5gs.security_header_type	Security header type
+DeregistrationRequestUeOriginating	de_registration_type.access_type	nas-5gs.mm.acc_type	Access type
+DeregistrationRequestUeOriginating	de_registration_type.re_registration_required	nas-5gs.mm.re_reg_req	Re-registration required
+DeregistrationRequestUeOriginating	de_registration_type.switchoff	nas-5gs.mm.switch_off	Switch off
+DeregistrationRequestUeOriginating	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+DeregistrationRequestUeOriginating	message_type	nas-5gs.mm.message_type	Message type
+DeregistrationRequestUeOriginating	security_header_type	nas-5gs.security_header_type	Security header type
+IdentityResponse	mobile_identity.type_of_identity	nas-5gs.mm.type_id	Type of identity
+IdentityResponse	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+IdentityResponse	message_type	nas-5gs.mm.message_type	Message type
+IdentityResponse	security_header_type	nas-5gs.security_header_type	Security header type
+AuthenticationResponse	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+AuthenticationResponse	message_type	nas-5gs.mm.message_type	Message type
+AuthenticationResponse	security_header_type	nas-5gs.security_header_type	Security header type
+AuthenticationReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+AuthenticationReject	message_type	nas-5gs.mm.message_type	Message type
+AuthenticationReject	security_header_type	nas-5gs.security_header_type	Security header type
+RegistrationComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RegistrationComplete	message_type	nas-5gs.mm.message_type	Message type
+RegistrationComplete	security_header_type	nas-5gs.security_header_type	Security header type
+DeregistrationAcceptUeOriginating	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+DeregistrationAcceptUeOriginating	message_type	nas-5gs.mm.message_type	Message type
+DeregistrationAcceptUeOriginating	security_header_type	nas-5gs.security_header_type	Security header type
+DeregistrationAcceptUeTerminated	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+DeregistrationAcceptUeTerminated	message_type	nas-5gs.mm.message_type	Message type
+DeregistrationAcceptUeTerminated	security_header_type	nas-5gs.security_header_type	Security header type
+ServiceAccept	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ServiceAccept	message_type	nas-5gs.mm.message_type	Message type
+ServiceAccept	security_header_type	nas-5gs.security_header_type	Security header type
+ConfigurationUpdateCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ConfigurationUpdateCommand	message_type	nas-5gs.mm.message_type	Message type
+ConfigurationUpdateCommand	security_header_type	nas-5gs.security_header_type	Security header type
+ConfigurationUpdateComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ConfigurationUpdateComplete	message_type	nas-5gs.mm.message_type	Message type
+ConfigurationUpdateComplete	security_header_type	nas-5gs.security_header_type	Security header type
+NotificationResponse	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+NotificationResponse	message_type	nas-5gs.mm.message_type	Message type
+NotificationResponse	security_header_type	nas-5gs.security_header_type	Security header type
+SecurityModeComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+SecurityModeComplete	message_type	nas-5gs.mm.message_type	Message type
+SecurityModeComplete	security_header_type	nas-5gs.security_header_type	Security header type
+NetworkSliceSpecificAuthenticationCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+NetworkSliceSpecificAuthenticationCommand	message_type	nas-5gs.mm.message_type	Message type
+NetworkSliceSpecificAuthenticationCommand	security_header_type	nas-5gs.security_header_type	Security header type
+NetworkSliceSpecificAuthenticationComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+NetworkSliceSpecificAuthenticationComplete	message_type	nas-5gs.mm.message_type	Message type
+NetworkSliceSpecificAuthenticationComplete	security_header_type	nas-5gs.security_header_type	Security header type
+NetworkSliceSpecificAuthenticationResult	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+NetworkSliceSpecificAuthenticationResult	message_type	nas-5gs.mm.message_type	Message type
+NetworkSliceSpecificAuthenticationResult	security_header_type	nas-5gs.security_header_type	Security header type
+RelayKeyRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RelayKeyRequest	message_type	nas-5gs.mm.message_type	Message type
+RelayKeyRequest	security_header_type	nas-5gs.security_header_type	Security header type
+RelayKeyAccept	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RelayKeyAccept	message_type	nas-5gs.mm.message_type	Message type
+RelayKeyAccept	security_header_type	nas-5gs.security_header_type	Security header type
+RelayKeyReject	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RelayKeyReject	message_type	nas-5gs.mm.message_type	Message type
+RelayKeyReject	security_header_type	nas-5gs.security_header_type	Security header type
+RelayAuthenticationRequest	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RelayAuthenticationRequest	message_type	nas-5gs.mm.message_type	Message type
+RelayAuthenticationRequest	security_header_type	nas-5gs.security_header_type	Security header type
+RelayAuthenticationResponse	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RelayAuthenticationResponse	message_type	nas-5gs.mm.message_type	Message type
+RelayAuthenticationResponse	security_header_type	nas-5gs.security_header_type	Security header type
+PduSessionAuthenticationCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionAuthenticationCommand	message_type	nas-5gs.sm.message_type	Message type
+PduSessionAuthenticationCommand	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionAuthenticationCommand	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionAuthenticationComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionAuthenticationComplete	message_type	nas-5gs.sm.message_type	Message type
+PduSessionAuthenticationComplete	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionAuthenticationComplete	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionAuthenticationResult	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionAuthenticationResult	message_type	nas-5gs.sm.message_type	Message type
+PduSessionAuthenticationResult	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionAuthenticationResult	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+PduSessionModificationComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+PduSessionModificationComplete	message_type	nas-5gs.sm.message_type	Message type
+PduSessionModificationComplete	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+PduSessionModificationComplete	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+ServiceLevelAuthenticationCommand	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ServiceLevelAuthenticationCommand	message_type	nas-5gs.sm.message_type	Message type
+ServiceLevelAuthenticationCommand	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+ServiceLevelAuthenticationCommand	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+ServiceLevelAuthenticationComplete	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+ServiceLevelAuthenticationComplete	message_type	nas-5gs.sm.message_type	Message type
+ServiceLevelAuthenticationComplete	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+ServiceLevelAuthenticationComplete	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+RemoteUeReport	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RemoteUeReport	message_type	nas-5gs.sm.message_type	Message type
+RemoteUeReport	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+RemoteUeReport	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
+RemoteUeReportResponse	extended_protocol_discriminator	nas-5gs.epd	Extended protocol discriminator
+RemoteUeReportResponse	message_type	nas-5gs.sm.message_type	Message type
+RemoteUeReportResponse	pdu_session_identity	nas-5gs.pdu_session_id	PDU session identity
+RemoteUeReportResponse	procedure_transaction_identity	nas-5gs.proc_trans_id	Procedure transaction identity
